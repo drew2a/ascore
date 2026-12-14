@@ -61,6 +61,14 @@ ascore . --json        # the full breakdown: sub-metrics, counts, worst offender
 `ascore <dir>` exits 0 when the scan succeeds and 2 on an error such as a
 missing directory.
 
+**The number is for comparing, not for keeping.** It means something only
+next to another number measured by the same ascore version: the base of a
+pull request against its head, this week against last week measured again
+today. Do not store it in the repository, a database or a dashboard as a
+record: the next release may score the same tree differently, and a saved
+number then says nothing. When a baseline is needed, check out the old
+commit and measure it again; a scan takes a fraction of a second.
+
 ### The pull-request rule
 
 ```sh
