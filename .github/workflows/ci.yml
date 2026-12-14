@@ -22,10 +22,12 @@ jobs:
             target
           key: test-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
       # Dependabot updates action versions only under .github/workflows, so
-      # the two copies may differ in those version numbers and nothing else.
+      # the two copies may differ in those version numbers. The installed
+      # copy also runs the action from this checkout (`uses: ./`), where the
+      # reference names a release of it. Nothing else may differ.
       - name: The installed pull-request check must be the reference one
         run: |
-          versionless() { sed -E 's/(uses: [^@]+)@.*/\1/' "$1"; }
+          versionless() { sed -E -e 's/(uses: [^@]+)@.*/\1/' -e 's|uses: drew2a/ascore$|uses: ./|' "$1"; }
           diff <(versionless examples/ascore-pr.yml) <(versionless .github/workflows/ascore.yml)
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked

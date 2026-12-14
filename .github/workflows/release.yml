@@ -1,11 +1,17 @@
-# Builds the release binaries and publishes them with their SHA-256 sums.
+# Builds the release binaries and publishes them with their SHA-256 sums,
+# and pushes the Docker image ghcr.io/drew2a/ascore built from them.
 #
 # A release is cut by merging a new `version` in Cargo.toml into main: when
 # no tag carries that version yet, this workflow builds it, creates the tag
 # and publishes. A push to main with a version that is already released
 # builds nothing.
 #
-# Pushing a version tag (v1.2.3) by hand releases that tag, as before.
+# The tag is not put on the commit from main but on a child of it, which
+# this workflow creates. The child differs in one file, action.lock: it
+# names the new release and the SHA-256 of its binaries, which are known
+# only after the build. So the GitHub Action (action.yml) at tag v1.2.3
+# downloads ascore 1.2.3 and can check it. For the same reason a tag pushed
+# by hand releases nothing: its commit cannot hold the sums.
 #
 # It can also be started by hand (Actions → release → Run workflow). With a
 # version filled in, it releases the commit it runs on and creates the tag
@@ -17,7 +23,6 @@ on:
   push:
     branches: [main]
     paths: [Cargo.toml]
-    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
   workflow_dispatch:
     inputs:
       version:
@@ -29,8 +34,8 @@ permissions:
   contents: read
 
 jobs:
-  # Decides what this run publishes. A pushed tag and a hand-started run say
-  # it themselves. A push to main publishes the version in Cargo.toml when no
+  # Decides what this run publishes. A hand-started run says it itself. A
+  # push to main publishes the version in Cargo.toml when no
   # tag carries it yet; otherwise there is nothing to build.
   plan:
     runs-on: ubuntu-24.04
@@ -45,9 +50,7 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
           tag='' build=true
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            tag=$GITHUB_REF_NAME
-          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             tag=${INPUT_VERSION:+v$INPUT_VERSION}
           else
             tag=v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
@@ -69,9 +72,11 @@ jobs:
           - asset: ascore-linux-x86_64
             runner: ubuntu-24.04
             target: x86_64-unknown-linux-musl
+            image_arch: amd64
           - asset: ascore-linux-aarch64
             runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-musl
+            image_arch: arm64
           - asset: ascore-macos-arm64
             runner: macos-latest
             target: aarch64-apple-darwin
@@ -117,6 +122,18 @@ jobs:
       # reports byte for byte.
       - run: ./${{ matrix.asset }} tests/fixtures --json > ${{ matrix.asset }}.report.json
 
+      # The image is built here, on a runner of its own architecture, from
+      # the Dockerfile and the binary that the release job publishes. It
+      # runs without a network, which also shows that ascore needs none.
+      - name: The Docker image must give the same report as the binary
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p image/${{ matrix.image_arch }}
+          cp ${{ matrix.asset }} image/${{ matrix.image_arch }}/ascore
+          docker build --file Dockerfile --tag ascore-under-test image
+          docker run --rm --network none --volume "$PWD:/repository:ro" --workdir /repository \
+            ascore-under-test tests/fixtures --json | cmp - ${{ matrix.asset }}.report.json
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.asset }}
@@ -132,7 +149,9 @@ jobs:
       RELEASE_TAG: ${{ needs.plan.outputs.tag }}
     permissions:
       contents: write
+      packages: write
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           merge-multiple: true
@@ -147,13 +166,50 @@ jobs:
           sha256sum ascore-linux-x86_64 ascore-linux-aarch64 ascore-macos-arm64 > SHA256SUMS
           cat SHA256SUMS
 
+      # One image for both Linux architectures, from the binaries above. A
+      # run that releases nothing still builds it and pushes nothing. The
+      # image is pushed before the tag exists, because a failed run can push
+      # an image again and cannot create a tag twice.
+      - name: Build the Docker image and push it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p image/amd64 image/arm64
+          cp ascore-linux-x86_64 image/amd64/ascore
+          cp ascore-linux-aarch64 image/arm64/ascore
+          # The default builder cannot hold an image of two architectures.
+          docker buildx create --use
+          publish=()
+          if [ -n "$RELEASE_TAG" ]; then
+            echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+            publish=(--push
+              --tag "ghcr.io/$GITHUB_REPOSITORY:${RELEASE_TAG#v}"
+              --tag "ghcr.io/$GITHUB_REPOSITORY:latest")
+          fi
+          docker buildx build --platform linux/amd64,linux/arm64 "${publish[@]}" \
+            --file Dockerfile image
+
+      - name: Tag a commit whose action.lock names this release
+        if: env.RELEASE_TAG != ''
+        run: |
+          {
+            grep '^#' action.lock
+            echo "version=${RELEASE_TAG#v}"
+            cat SHA256SUMS
+          } > action.lock.new
+          mv action.lock.new action.lock
+          git add action.lock
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --message "Release $RELEASE_TAG: name its binaries in action.lock"
+          git tag "$RELEASE_TAG"
+          git push origin "refs/tags/$RELEASE_TAG"
+
       - name: Publish the release
         if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        # With a pushed tag this attaches the release to it; otherwise it
-        # creates the tag on the commit the run was built from.
         run: |
-          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "ascore $RELEASE_TAG" --generate-notes \
             ascore-linux-x86_64 ascore-linux-aarch64 ascore-macos-arm64 SHA256SUMS

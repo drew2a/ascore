@@ -55,6 +55,15 @@ release carries a `SHA256SUMS` file. Check a download with
 You can also build from source with a recent Rust:
 `cargo install --git https://github.com/drew2a/ascore`.
 
+There is a Docker image too, for `linux/amd64` and `linux/arm64`. It holds
+the same static binary and nothing else:
+
+```sh
+docker run --rm -v "$PWD:/src:ro" ghcr.io/drew2a/ascore /src
+```
+
+Add a tag such as `:0.3.1` to pin a version.
+
 ## Use
 
 ```sh
@@ -141,11 +150,33 @@ base from time to time.
 
 ### In GitHub Actions
 
-[`examples/ascore-pr.yml`](examples/ascore-pr.yml) is the reference check.
-Copy it to `.github/workflows/ascore.yml`. On every pull request it
-downloads a pinned ascore release and verifies its SHA-256. Then it measures
-the base branch and the pull request merged into it, and it fails the check
-when `compare` fails. The verdict appears in the summary of the run.
+The check is one step after the checkout:
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 2
+- uses: drew2a/ascore@v0.3.1
+```
+
+[`examples/ascore-pr.yml`](examples/ascore-pr.yml) is the whole workflow.
+Copy it to `.github/workflows/ascore.yml`. On every pull request the action
+downloads the ascore release of its own version and verifies its SHA-256.
+The sums are written in the action's own commit, in `action.lock`. Then it
+measures the base branch and the pull request merged into it, and it fails
+the check when `compare` fails. The verdict appears in the summary of the
+run. The download is the only network call.
+
+The action takes three inputs, and none is required. `margin` and
+`allow-new-cycles` override the pull request's `ascore.toml`. `directory`
+scores one directory of the repository and not all of it.
+
+It runs on the Linux runners, x86-64 and ARM, and on the macOS ARM runners.
+On `ubuntu-latest` the step adds about half a second to a job: 0.5 s
+measured on this repository, of which the comparison itself took 0.06 s and
+the download most of the rest.
+
+### In any other CI
 
 Anywhere else the same takes four lines. Compare clean trees, so that local
 leftovers cannot matter:
@@ -157,6 +188,16 @@ git archive "$HEAD_SHA" | tar -x -C head
 ascore compare base head
 ```
 
+Where a job runs containers more easily than it downloads binaries, the
+Docker image replaces the last line:
+
+```sh
+docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/drew2a/ascore:0.3.1 compare /src/base /src/head
+```
+
+The image is 3.9 MB for one architecture, so the job pays for one small pull
+and for the start of a container.
+
 ### When ascore itself changes
 
 A new ascore version may score the same tree differently. Formulas get
@@ -166,9 +207,10 @@ the pull-request check honest through that:
 1. Measure both sides with the same binary, in the same run. Never keep
    yesterday's number as the baseline. The reference workflow follows this
    rule. So upgrading ascore is an ordinary pull request that changes the
-   pinned version and checksum, and it cannot fail because of the upgrade.
-2. Pin the version and its SHA-256, and do not download "latest". Then the
-   number changes only when you decide to upgrade.
+   version of the action, and it cannot fail because of the upgrade.
+2. Pin the version, and do not run "latest". The action at one tag always
+   runs the ascore of that tag and checks its SHA-256. Then the number
+   changes only when you decide to upgrade.
 3. Every report carries a `score_version`. It goes up whenever a release
    changes the number any tree can get, and the release notes say so.
    `compare` refuses two reports with different `score_version`s. It will
@@ -509,8 +551,15 @@ The metrics are borrowed ideas. None of the code is borrowed.
 
 A release is cut by a pull request that changes `version` in `Cargo.toml`.
 When it is merged into `main`, the release workflow builds the binaries,
-creates the tag and publishes them. A merge that leaves the version alone
-releases nothing.
+creates the tag and publishes them, and it pushes the Docker image
+`ghcr.io/drew2a/ascore`. A merge that leaves the version alone releases
+nothing.
+
+The tag sits on a commit that the workflow adds on top of the merged one. It
+changes one file, `action.lock`, which names the release and the SHA-256 of
+its binaries for the GitHub Action. That commit is not on `main`. There
+`action.lock` keeps naming an earlier release, and this repository's own
+check runs that one, until a pull request copies the new sums in.
 
 What ascore promises its users is the number, the command line, the exit
 codes and the shape of the `--json` report. The version says which of them

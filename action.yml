@@ -1,0 +1,82 @@
+# The pull-request check as one step. It fails a pull request that lowers the
+# architecture score by more than the margin, adds a dependency cycle or adds
+# a boundary violation, and it writes the verdict to the summary of the run.
+#
+# The job must check the pull request out with `fetch-depth: 2` before this
+# step. GitHub checks out a trial merge of the pull request into its base
+# branch: that commit is the "after", and its first parent, the tip of the
+# base branch, is the "before". Both are measured by the same binary.
+#
+# Which binary: the release named in action.lock, next to this file. The
+# action downloads it and refuses it unless its SHA-256 is the one written
+# there. That download is the only network call; ascore itself runs offline.
+name: ascore
+description: Fail a pull request that lowers the architecture score or adds a dependency cycle
+inputs:
+  margin:
+    description: Points the score may drop. Empty takes `compare.margin` from the pull request's ascore.toml, or 25.
+    required: false
+    default: ''
+  allow-new-cycles:
+    description: Set to `true` to pass a pull request that adds dependency cycles or grows them.
+    required: false
+    default: 'false'
+  directory:
+    description: The directory to score, relative to the repository root.
+    required: false
+    default: '.'
+runs:
+  using: composite
+  steps:
+    - name: Download ascore and check its SHA-256
+      shell: bash
+      run: |
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) asset=ascore-linux-x86_64 ;;
+          Linux-ARM64) asset=ascore-linux-aarch64 ;;
+          macOS-ARM64) asset=ascore-macos-arm64 ;;
+          *) echo "::error::ascore has no binary for $RUNNER_OS $RUNNER_ARCH"; exit 1 ;;
+        esac
+        lock="$GITHUB_ACTION_PATH/action.lock"
+        version=$(sed -n 's/^version=//p' "$lock")
+        sha256=$(awk -v asset="$asset" '$2 == asset { print $1 }' "$lock")
+        curl -fsSL -o "$RUNNER_TEMP/ascore" \
+          "https://github.com/drew2a/ascore/releases/download/v$version/$asset"
+        echo "$sha256  $RUNNER_TEMP/ascore" | shasum -a 256 --check
+        chmod +x "$RUNNER_TEMP/ascore"
+
+    - name: Compare the architecture score
+      shell: bash
+      env:
+        MARGIN: ${{ inputs.margin }}
+        ALLOW_NEW_CYCLES: ${{ inputs.allow-new-cycles }}
+        DIRECTORY: ${{ inputs.directory }}
+      run: |
+        if ! git rev-parse --verify --quiet 'HEAD^1' > /dev/null; then
+          echo "::error::ascore found no base commit. Check the pull request out with fetch-depth: 2."
+          exit 1
+        fi
+        base="$RUNNER_TEMP/ascore-base"
+        [ -d "$base" ] || git worktree add --detach "$base" 'HEAD^1'
+
+        # Without these flags the rule comes from the pull request's own
+        # ascore.toml, so a pull request can loosen it for itself, and its
+        # diff shows that it did.
+        flags=()
+        [ -z "$MARGIN" ] || flags+=(--margin "$MARGIN")
+        [ "$ALLOW_NEW_CYCLES" != true ] || flags+=(--allow-new-cycles)
+
+        status=0
+        "$RUNNER_TEMP/ascore" compare "${flags[@]}" "$base/$DIRECTORY" "$DIRECTORY" \
+          > "$RUNNER_TEMP/ascore-verdict.txt" 2>&1 || status=$?
+        cat "$RUNNER_TEMP/ascore-verdict.txt"
+        {
+          echo '### ascore'
+          echo '```'
+          cat "$RUNNER_TEMP/ascore-verdict.txt"
+          echo '```'
+          if [ "$status" -ne 0 ]; then
+            echo 'Run `ascore . --json` locally to see the cycles, the files with the most imports and the other worst offenders.'
+          fi
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit "$status"
