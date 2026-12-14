@@ -172,6 +172,9 @@ The action takes three inputs, and none is required. `margin` and
 scores one directory of the repository and not all of it.
 
 It runs on the Linux runners, x86-64 and ARM, and on the macOS ARM runners.
+On `ubuntu-latest` the step adds about half a second to a job: 0.5 s
+measured on this repository, of which the comparison itself took 0.06 s and
+the download most of the rest.
 
 ### In any other CI
 
@@ -191,6 +194,9 @@ Docker image replaces the last line:
 ```sh
 docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/drew2a/ascore:0.3.1 compare /src/base /src/head
 ```
+
+The image is 3.9 MB for one architecture, so the job pays for one small pull
+and for the start of a container.
 
 ### When ascore itself changes
 
