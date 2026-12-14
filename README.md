@@ -1,5 +1,11 @@
 # ascore
 
+[![ci](https://github.com/drew2a/ascore/actions/workflows/ci.yml/badge.svg)](https://github.com/drew2a/ascore/actions/workflows/ci.yml)
+[![codeql](https://github.com/drew2a/ascore/actions/workflows/codeql.yml/badge.svg)](https://github.com/drew2a/ascore/actions/workflows/codeql.yml)
+[![semgrep](https://github.com/drew2a/ascore/actions/workflows/semgrep.yml/badge.svg)](https://github.com/drew2a/ascore/actions/workflows/semgrep.yml)
+[![release](https://img.shields.io/github/v/release/drew2a/ascore)](https://github.com/drew2a/ascore/releases/latest)
+[![license: MIT](https://img.shields.io/github/license/drew2a/ascore)](LICENSE)
+
 One number for the architecture quality of a code base. Fast, offline,
 deterministic. It reads TypeScript and JavaScript today; the metrics do not
 depend on the language, and [more can be added](#languages).
