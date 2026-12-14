@@ -386,6 +386,23 @@ The metrics are borrowed ideas; none of the code is.
   from an evenly spaced sample of 2,000 files instead of all of them
   (still deterministic).
 
+## Releases
+
+A release is cut by a pull request that changes `version` in `Cargo.toml`.
+When it is merged into `main`, the release workflow builds the binaries,
+creates the tag and publishes them. A merge that leaves the version alone
+releases nothing.
+
+What ascore promises its users is the number, the command line, the exit
+codes and the shape of the `--json` report. The version says which of them
+changed:
+
+| Change | Before 1.0 | From 1.0 |
+| --- | --- | --- |
+| `score_version` goes up, or an option, an exit code or a report field is removed or changes its meaning | minor (0.2.0 → 0.3.0) | major |
+| A new option, language or report field; existing trees keep their numbers | patch | minor |
+| A fix or a speed-up that changes no number and no interface | patch | patch |
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

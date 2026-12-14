@@ -1,5 +1,11 @@
-# Builds the release binaries when a version tag (v1.2.3) is pushed and
-# publishes them with their SHA-256 sums.
+# Builds the release binaries and publishes them with their SHA-256 sums.
+#
+# A release is cut by merging a new `version` in Cargo.toml into main: when
+# no tag carries that version yet, this workflow builds it, creates the tag
+# and publishes. A push to main with a version that is already released
+# builds nothing.
+#
+# Pushing a version tag (v1.2.3) by hand releases that tag, as before.
 #
 # It can also be started by hand (Actions → release → Run workflow). With a
 # version filled in, it releases the commit it runs on and creates the tag
@@ -9,6 +15,8 @@ name: release
 
 on:
   push:
+    branches: [main]
+    paths: [Cargo.toml]
     tags: ['v[0-9]+.[0-9]+.[0-9]+*']
   workflow_dispatch:
     inputs:
@@ -17,15 +25,43 @@ on:
         required: false
         type: string
 
-env:
-  # The tag this run releases; empty for a build that publishes nothing.
-  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || (inputs.version && format('v{0}', inputs.version)) || '' }}
-
 permissions:
   contents: read
 
 jobs:
+  # Decides what this run publishes. A pushed tag and a hand-started run say
+  # it themselves. A push to main publishes the version in Cargo.toml when no
+  # tag carries it yet; otherwise there is nothing to build.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      # The tag to release; empty for a build that publishes nothing.
+      tag: ${{ steps.plan.outputs.tag }}
+      build: ${{ steps.plan.outputs.build }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - id: plan
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          tag='' build=true
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag=$GITHUB_REF_NAME
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            tag=${INPUT_VERSION:+v$INPUT_VERSION}
+          else
+            tag=v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+              echo "$tag is already released; nothing to build"
+              tag='' build=false
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
     strategy:
       fail-fast: true
       matrix:
@@ -41,6 +77,7 @@ jobs:
             target: aarch64-apple-darwin
     runs-on: ${{ matrix.runner }}
     env:
+      RELEASE_TAG: ${{ needs.plan.outputs.tag }}
       # mimalloc is C; the musl targets compile it with the musl wrapper of gcc.
       CC_x86_64_unknown_linux_musl: musl-gcc
       CC_aarch64_unknown_linux_musl: musl-gcc
@@ -89,8 +126,10 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: build
+    needs: [plan, build]
     runs-on: ubuntu-24.04
+    env:
+      RELEASE_TAG: ${{ needs.plan.outputs.tag }}
     permissions:
       contents: write
     steps:
@@ -112,8 +151,8 @@ jobs:
         if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        # With a pushed tag this attaches the release to it; started by hand
-        # it creates the tag on the commit the run was built from.
+        # With a pushed tag this attaches the release to it; otherwise it
+        # creates the tag on the commit the run was built from.
         run: |
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "ascore $RELEASE_TAG" --generate-notes \
