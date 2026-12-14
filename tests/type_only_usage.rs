@@ -66,6 +66,12 @@ fn verbatim_module_syntax_turns_the_inference_off() {
 }
 
 #[test]
+fn emit_decorator_metadata_turns_the_inference_off() {
+    let tsconfig = ("tsconfig.json", r#"{"compilerOptions":{"emitDecoratorMetadata":true}}"#);
+    assert_eq!(cycles(IMPORT_B, "export let x: A | undefined;", "ts", &[tsconfig]), 1);
+}
+
+#[test]
 fn a_setting_inherited_through_extends_turns_the_inference_off() {
     let base = ("base.json", r#"{"compilerOptions":{"importsNotUsedAsValues":"preserve"}}"#);
     let tsconfig = ("tsconfig.json", r#"{"extends":"./base.json"}"#);

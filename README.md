@@ -536,8 +536,11 @@ The metrics are borrowed ideas. None of the code is borrowed.
   re-exported (`export { X } from`) and then used as a type. It never does
   this in a JavaScript file. It stops when the `tsconfig.json` of the file
   keeps such imports (`verbatimModuleSyntax`, `preserveValueImports`, or
-  `importsNotUsedAsValues` set to `preserve` or `error`). Then only a written
-  `import type` counts.
+  `importsNotUsedAsValues` set to `preserve` or `error`), or sets
+  `emitDecoratorMetadata`, which makes the compiler emit the parameter types
+  of a decorated class. Then only a written `import type` counts. The name a
+  classic JSX transform calls (`React`, `h`) is not seen as used when it is
+  imported from a file of the tree.
 - Imports with a computed specifier (`require(name)`) are not edges.
 - A `tsconfig.json` that `extends` a configuration from an npm package
   cannot be followed without `node_modules`. `paths` that point into

@@ -370,11 +370,15 @@ impl Resolver for EcmascriptResolver<'_> {
 
 impl EcmascriptResolver<'_> {
     /// The tsconfig that governs the file keeps imports that are never used
-    /// as values (`verbatimModuleSyntax` and its older forms).
+    /// as values (`verbatimModuleSyntax` and its older forms), or may turn a
+    /// type into a value: with `emitDecoratorMetadata` the compiler emits the
+    /// parameter types of a decorated class, which is how Angular and NestJS
+    /// inject dependencies, and the import stays.
     fn keeps_unused_imports(&self, importer: &Path) -> bool {
         let Ok(Some(tsconfig)) = self.with_tsconfig.find_tsconfig(importer) else { return false };
         let options = &tsconfig.compiler_options;
         options.verbatim_module_syntax == Some(true)
+            || options.emit_decorator_metadata == Some(true)
             || options.preserve_value_imports == Some(true)
             || matches!(options.imports_not_used_as_values.as_deref(), Some("preserve" | "error"))
     }
