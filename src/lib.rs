@@ -42,7 +42,32 @@ pub fn analyze(root: &Path, options: &Options) -> Result<Report, String> {
 }
 
 pub fn analyze_timed(root: &Path, options: &Options) -> Result<(Report, Timing), String> {
-    let options = options.clone().merged_with(&config::FileConfig::load(root)?);
+    analyze_with(root, options, &config::FileConfig::load(root)?)
+}
+
+/// Like `analyze`, but the rules (`entries`, `packages`, `layers`) come from
+/// the `ascore.toml` of `rules_root` instead of the scanned directory's own.
+/// Everything else in the scanned directory's `ascore.toml` still applies.
+/// A comparison uses it to measure the base by the head's rules.
+pub fn analyze_by_rules_of(
+    root: &Path,
+    rules_root: &Path,
+    options: &Options,
+) -> Result<(Report, Timing), String> {
+    let mut file = config::FileConfig::load(root)?;
+    let rules = config::FileConfig::load(rules_root)?;
+    file.entries = rules.entries;
+    file.packages = rules.packages;
+    file.layers = rules.layers;
+    analyze_with(root, options, &file)
+}
+
+fn analyze_with(
+    root: &Path,
+    options: &Options,
+    file: &config::FileConfig,
+) -> Result<(Report, Timing), String> {
+    let options = options.clone().merged_with(file);
     // Bad patterns are reported before any file is read.
     let rules = boundaries::Rules::new(&options.packages, &options.layers)?;
     let entries = (!options.entries.is_empty())
@@ -54,19 +79,21 @@ pub fn analyze_timed(root: &Path, options: &Options) -> Result<(Report, Timing),
     let tree = scan::walk_tree(root, &options)?;
     timing.walk = start.elapsed();
 
+    // Test files are read only to see which exports they use, which matters
+    // only when dead code is measured.
     let start = Instant::now();
     let files = scan::parse_all(&tree);
-    let tests = scan::parse_tests(&tree);
+    let tests = entries.is_some().then(|| scan::parse_tests(&tree));
     timing.parse = start.elapsed();
 
     let start = Instant::now();
-    let (graph, imports, usage) = resolve::build_graph(&tree, &files, &tests);
+    let (graph, imports, usage) = resolve::build_graph(&tree, &files, tests.as_deref());
     timing.resolve = start.elapsed();
 
     let start = Instant::now();
     let findings = metrics::Findings {
         boundaries: (!rules.is_empty()).then(|| boundaries::violations(&graph, &rules)),
-        dead_code: Some(dead_code::analyze(&graph, &files, &usage, entries.as_ref())),
+        dead_code: entries.as_ref().map(|entries| dead_code::analyze(&graph, &files, &usage, entries)),
     };
     let report = metrics::score_with(&graph, imports, &findings);
     timing.score = start.elapsed();

@@ -3,7 +3,7 @@ use std::process::ExitCode;
 
 use ascore::compare::{compare, Rule};
 use ascore::config::{FileConfig, DEFAULT_MARGIN};
-use ascore::{analyze_timed, Options, Report};
+use ascore::{analyze_by_rules_of, analyze_timed, Options, Report, Timing};
 use clap::{Args, Parser, Subcommand};
 
 /// One number for the architecture quality of a JavaScript / TypeScript code base.
@@ -121,7 +121,24 @@ fn options(scan: &ScanArgs) -> Options {
 }
 
 fn scan_dir(dir: &Path, scan: &ScanArgs) -> Result<Report, String> {
-    let (report, timing) = analyze_timed(dir, &options(scan))?;
+    report_scan(dir, scan, analyze_timed(dir, &options(scan))?)
+}
+
+/// Scans `dir` with the rules (`entries`, `packages`, `layers`) of the
+/// `ascore.toml` in `rules_root`.
+fn scan_dir_by_rules_of(
+    dir: &Path,
+    rules_root: &Path,
+    scan: &ScanArgs,
+) -> Result<Report, String> {
+    report_scan(dir, scan, analyze_by_rules_of(dir, rules_root, &options(scan))?)
+}
+
+fn report_scan(
+    dir: &Path,
+    scan: &ScanArgs,
+    (report, timing): (Report, Timing),
+) -> Result<Report, String> {
     if report.counts.files == 0 {
         eprintln!(
             "ascore: no JavaScript or TypeScript files found in {} (after exclusions)",
@@ -153,9 +170,14 @@ fn score(dir: &Path, json: bool, scan: &ScanArgs) -> Result<ExitCode, String> {
 
 /// A side of a comparison: a directory is scanned, a file is read as a
 /// report written by `ascore --json`.
-fn load_side(path: &Path, scan: &ScanArgs) -> Result<Report, String> {
+/// When `rules_root` is given, a directory is scanned by the rules of that
+/// directory's `ascore.toml`.
+fn load_side(path: &Path, rules_root: Option<&Path>, scan: &ScanArgs) -> Result<Report, String> {
     if path.is_dir() {
-        return scan_dir(path, scan);
+        return match rules_root {
+            Some(rules_root) => scan_dir_by_rules_of(path, rules_root, scan),
+            None => scan_dir(path, scan),
+        };
     }
     let text = std::fs::read_to_string(path)
         .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
@@ -181,8 +203,12 @@ fn run_compare(
         allow_new_violations: allow_new_violations
             || file.compare.allow_new_violations.unwrap_or(false),
     };
-    let base_report = load_side(base, scan)?;
-    let head_report = load_side(head, scan)?;
+    // When both sides are directories, the base is measured by the head's
+    // rules, so that a head which introduces rules is compared with a base
+    // measured the same way.
+    let base_rules_root = (base.is_dir() && head.is_dir()).then_some(head);
+    let base_report = load_side(base, base_rules_root, scan)?;
+    let head_report = load_side(head, None, scan)?;
     let verdict = compare(&base_report, &head_report, rule);
     if json {
         let value = serde_json::json!({

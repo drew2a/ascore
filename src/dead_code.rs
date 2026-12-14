@@ -20,29 +20,19 @@ pub struct DeadCode {
     pub unreachable_files: Vec<String>,
 }
 
-/// With `entries` configured, the entries are the files matching one of its
-/// patterns; without it, every file that no other file imports. A file is
-/// reachable when an entry reaches it along the edges of the graph; an
-/// export is unused when no import names it, in a file that no import takes
-/// as a whole. Entries are the roots of the graph, so their exports are not
-/// judged.
+/// The entries are the files matching one of the `entries` patterns of
+/// `ascore.toml`. A file is reachable when an entry reaches it along the
+/// edges of the graph; an export is unused when no import names it, in a
+/// file that no import takes as a whole. Entries are the roots of the graph,
+/// so their exports are not judged.
 pub fn analyze(
     graph: &Graph,
     files: &[SourceFile],
     usage: &Usage,
-    entries: Option<&Patterns>,
+    entries: &Patterns,
 ) -> DeadCode {
     let n = graph.len();
-    let is_entry: Vec<bool> = match entries {
-        Some(patterns) => graph.paths.iter().map(|path| patterns.matches(path)).collect(),
-        None => {
-            let mut imported = vec![false; n];
-            for &(_, to, _) in &graph.edges {
-                imported[to as usize] = true;
-            }
-            imported.into_iter().map(|imported| !imported).collect()
-        }
-    };
+    let is_entry: Vec<bool> = graph.paths.iter().map(|path| entries.matches(path)).collect();
 
     let successors = graph.successors(false);
     let mut reached = is_entry.clone();

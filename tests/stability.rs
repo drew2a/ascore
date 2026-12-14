@@ -252,6 +252,8 @@ fn adding_one_unused_export_moves_the_score_a_little() {
         }
         let refs: Vec<(&str, &str)> = rendered.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
         write_tree(dir.path(), &refs);
+        // Dead code is measured only with entries: the top directory is the entry.
+        write_tree(dir.path(), &[("ascore.toml", "entries = [\"/src/d14/*.ts\"]\n")]);
         scan(dir.path())
     };
     let base = score_named(None);

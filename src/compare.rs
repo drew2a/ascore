@@ -27,6 +27,9 @@ pub struct Verdict {
     pub boundaries_measured: bool,
     pub base_violations: u64,
     pub head_violations: u64,
+    /// Whether either report measured dead code; the line about unused
+    /// exports and unreachable files appears only then.
+    pub dead_code_measured: bool,
     pub base_unused_exports: u64,
     pub head_unused_exports: u64,
     pub base_unreachable_files: u64,
@@ -80,13 +83,15 @@ impl Verdict {
                 }
             }
         }
-        text.push_str(&format!(
-            "unused exports: {} → {}, unreachable files: {} → {}\n",
-            self.base_unused_exports,
-            self.head_unused_exports,
-            self.base_unreachable_files,
-            self.head_unreachable_files
-        ));
+        if self.dead_code_measured {
+            text.push_str(&format!(
+                "unused exports: {} → {}, unreachable files: {} → {}\n",
+                self.base_unused_exports,
+                self.head_unused_exports,
+                self.base_unreachable_files,
+                self.head_unreachable_files
+            ));
+        }
         if self.passed() {
             text.push_str("ok\n");
         }
@@ -154,6 +159,8 @@ pub fn compare(base: &Report, head: &Report, rule: Rule) -> Verdict {
             || head.metrics.boundaries.score.is_some(),
         base_violations: base.counts.boundary_violations,
         head_violations: head.counts.boundary_violations,
+        dead_code_measured: base.metrics.dead_code.score.is_some()
+            || head.metrics.dead_code.score.is_some(),
         base_unused_exports: base.counts.unused_exports,
         head_unused_exports: head.counts.unused_exports,
         base_unreachable_files: base.counts.unreachable_files,

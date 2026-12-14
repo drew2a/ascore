@@ -83,8 +83,20 @@ The `boundary violations` line appears when either side has boundary rules
 (see [What the number means](#what-the-number-means)). When
 the number went up, the lines under `new boundary violations:` name each
 import that is in the head's list and not in the base's, as `  <from> → <to>
-(<rule>)`. The `unused exports` line only reports; dead code never fails
+(<rule>)`. The `unused exports` line appears when either side measures dead
+code (that needs `entries`); it only reports, and dead code never fails
 `compare` by itself, it acts through the score.
+
+When both sides are directories, `entries`, `packages` and `layers` are read
+from the head's `ascore.toml` and applied to both sides; the base's own values
+for these three keys are ignored, and if the head sets none of them, neither
+side is measured on them. The reason: a pull request that introduces rules
+would otherwise be compared against a base measured without them, and the
+difference in the score would come from the new rules, not from the change to
+the code. Measuring both sides by the same rules compares like with like.
+Everything else in the base's `ascore.toml` (`exclude`, `include_tests`,
+`default_excludes`) still comes from the base's own file. A side given as a
+`--json` report is used as it is.
 
 `compare` exits 1 when any of these holds, and 0 otherwise:
 
@@ -180,7 +192,8 @@ exclude = ["docs", "legacy/**"]
 include_tests = false
 default_excludes = true
 
-# Files nothing imports by design: the roots of the graph.
+# Files nothing imports by design: the roots of the graph. Dead code is
+# measured only when this is set.
 entries = ["/src/main.tsx", "/worker/src/index.ts", "/bot/*.mjs"]
 
 # Parts of the tree that may not be imported from outside themselves.
@@ -204,7 +217,8 @@ allow_new_violations = false
 `entries`, `packages` and the `paths` of each layer use the same `.gitignore`
 syntax as `exclude`, relative to the scanned directory. A pattern that does
 not parse is an error (exit 2) that names it. There are no command-line
-options for them.
+options for them. Without `entries` the dead-code metric is not measured and
+the test files are not read at all, which makes the scan faster.
 
 ## What the number means
 
@@ -309,8 +323,9 @@ Definitions:
   violation. The metric is not measured without `packages` and `layers`, or
   when the graph has no edges.
 - **Dead code** starts from the **entries**: the scanned files that match
-  `entries`, or, without it, every scanned file no other scanned file
-  imports. A file is **unreachable** when no entry reaches it along the
+  `entries` in `ascore.toml`. Without `entries` the metric is not measured,
+  its weight goes to the other metrics, its counts stay 0, and the test
+  files are not read. A file is **unreachable** when no entry reaches it along the
   edges; an entry is reachable. An exported name is **unused** when it is
   in a file that is not an entry, no import uses that name, and no import
   uses the file as a whole. Names: `default` for a default export;
@@ -452,9 +467,9 @@ The metrics are borrowed ideas; none of the code is.
   so is dead code inside a file: ascore measures structure between files.
   Dead code is read between files only, from names that imports use; a name
   used only through a computed access (`ns[name]`) or from a language
-  ascore does not read looks unused. Without `entries`, a file nothing
-  imports counts as an entry, so a forgotten file is never reported as
-  unreachable: list the real entries to make it so.
+  ascore does not read looks unused. Dead code is measured only when
+  `entries` lists the real entries of the code base; without it, no file is
+  judged unreachable or unused.
 - The main-sequence metric was designed for object-oriented packages. A
   folder of plain utility functions is "stable and concrete" and scores
   badly on it even when it is harmless, which is why its weight is small.

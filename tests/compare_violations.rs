@@ -76,7 +76,8 @@ fn allowing_violations_does_not_allow_new_cycles() {
 
 #[test]
 fn the_text_output_lists_the_counts_in_order_and_the_new_violations() {
-    let (base, head) = base_and_head(RULES);
+    // Entries on the head make dead code measured on both sides.
+    let (base, head) = base_and_head("packages = [\"/p\"]\nentries = [\"/x.ts\", \"/p/b.ts\"]\n");
     let text = stdout(&compare_out(&base, &head, &[]));
     let line = |needle: &str| text.find(needle).unwrap_or_else(|| panic!("missing {needle:?} in:\n{text}"));
     let cycles = line("files in cycles: 0 → 0\n");
@@ -107,7 +108,8 @@ fn the_boundary_line_appears_when_only_the_head_has_rules() {
     let base = tree(&[("p/a.ts", "export const a = 1;\n"), ("x.ts", "import { a } from './p/a.js';\nexport const x = a;\n")]);
     let head = tree(&head_files(RULES));
     let text = stdout(&compare_out(&base, &head, &["--allow-new-violations"]));
-    assert!(text.contains("boundary violations: 0 → 1"), "{text}");
+    // The head's rules measure the base too, and the base already has the violating import.
+    assert!(text.contains("boundary violations: 1 → 1"), "{text}");
 }
 
 #[test]
@@ -116,13 +118,15 @@ fn the_boundary_line_is_absent_when_neither_side_has_rules() {
     let (base, head) = (tree(&files), tree(&files));
     let text = stdout(&compare_out(&base, &head, &[]));
     assert!(!text.contains("boundary violations"), "{text}");
-    assert!(text.contains("unused exports: 0 → 0, unreachable files: 0 → 0"), "{text}");
+    assert!(!text.contains("unused exports"), "no entries, no dead-code line: {text}");
 }
 
 #[test]
 fn growth_of_dead_code_alone_does_not_fail_compare() {
-    let base = tree(&[("main.ts", "import { a } from './t.js';\nconsole.log(a);\n"), ("t.ts", "export const a = 1;\n")]);
+    let config = ("ascore.toml", "entries = [\"/main.ts\"]\n");
+    let base = tree(&[config, ("main.ts", "import { a } from './t.js';\nconsole.log(a);\n"), ("t.ts", "export const a = 1;\n")]);
     let head = tree(&[
+        config,
         ("main.ts", "import { a } from './t.js';\nconsole.log(a);\n"),
         ("t.ts", "export const a = 1;\nexport const unused = 2;\n"),
     ]);

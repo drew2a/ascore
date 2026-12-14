@@ -30,13 +30,13 @@ pub struct Usage {
 
 /// Resolves every import with the resolver of the importing file's language.
 /// Files are resolved in parallel and collected in file order, so the graph
-/// does not depend on thread scheduling. The test files are resolved the
-/// same way, but only to find out what they use: they add no edge and no
-/// count.
+/// does not depend on thread scheduling. The test files, when given, are
+/// resolved the same way, but only to find out what they use: they add no
+/// edge and no count.
 pub fn build_graph(
     tree: &Tree,
     files: &[SourceFile],
-    tests: &[SourceFile],
+    tests: Option<&[SourceFile]>,
 ) -> (Graph, ImportCounts, Usage) {
     let project = Project::new(&tree.root, files, &tree.manifests);
     // One resolver per language, in the order of `languages()`; a file finds
@@ -47,7 +47,7 @@ pub fn build_graph(
         .collect();
 
     let per_file: Vec<_> = files.par_iter().map(|file| resolve_file(&resolvers, file)).collect();
-    let per_test: Vec<_> = tests.par_iter().map(|file| resolve_file(&resolvers, file)).collect();
+    let per_test: Vec<_> = tests.unwrap_or_default().par_iter().map(|file| resolve_file(&resolvers, file)).collect();
 
     let mut edges: Vec<(u32, u32, bool)> = Vec::new();
     let mut counts = ImportCounts::default();

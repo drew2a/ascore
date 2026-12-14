@@ -28,11 +28,15 @@ fn names_of(report: &Value, file: &str) -> Vec<String> {
     unused(report).into_iter().filter(|(f, _)| f == file).map(|(_, n)| n).collect()
 }
 
+/// The configuration that makes `main.ts` the only entry. Dead code is
+/// measured only when `entries` is set.
+const MAIN_ENTRY: (&str, &str) = ("ascore.toml", "entries = [\"/main.ts\"]\n");
+
 const TARGET: &str = "export const a = 1;\nexport const b = 2;\nexport default 3;\n";
 
 /// A main file that is the only entry, using `t.ts` through `import_line`.
 fn unused_in_target(import_line: &str) -> Vec<String> {
-    let dir = tree(&[("main.ts", import_line), ("t.ts", TARGET)]);
+    let dir = tree(&[MAIN_ENTRY, ("main.ts", import_line), ("t.ts", TARGET)]);
     let r = report_json(dir.path());
     assert_eq!(r["counts"]["edges"], 1, "{import_line}");
     names_of(&r, "t.ts")
@@ -87,15 +91,16 @@ fn a_require_uses_everything() {
 fn a_renamed_export_is_known_by_its_new_name() {
     // `export { a as b }` exports `b`, not `a`.
     let target = "const a = 1;\nexport { a as b };\n";
-    let used = tree(&[("main.ts", "import { b } from './t.js';\nconsole.log(b);\n"), ("t.ts", target)]);
+    let used = tree(&[MAIN_ENTRY, ("main.ts", "import { b } from './t.js';\nconsole.log(b);\n"), ("t.ts", target)]);
     assert!(unused(&report_json(used.path())).is_empty());
-    let unused_dir = tree(&[("main.ts", "import { a } from './t.js';\nconsole.log(a);\n"), ("t.ts", target)]);
+    let unused_dir = tree(&[MAIN_ENTRY, ("main.ts", "import { a } from './t.js';\nconsole.log(a);\n"), ("t.ts", target)]);
     assert_eq!(unused(&report_json(unused_dir.path())), [("t.ts".to_string(), "b".to_string())]);
 }
 
 #[test]
 fn an_export_only_a_test_file_uses_is_not_unused_and_adds_no_edge() {
     let files = [
+        MAIN_ENTRY,
         ("main.ts", "import { a } from './t.js';\nconsole.log(a);\n"),
         ("t.ts", "export const a = 1;\nexport const b = 2;\n"),
     ];
@@ -116,27 +121,82 @@ fn an_export_only_a_test_file_uses_is_not_unused_and_adds_no_edge() {
 fn a_test_file_importing_the_whole_target_uses_everything_in_it() {
     let r = report_json(
         tree(&[
+            MAIN_ENTRY,
             ("main.ts", "import { a } from './t.js';\nconsole.log(a);\n"),
             ("t.ts", "export const a = 1;\nexport const b = 2;\n"),
             ("t.spec.ts", "import * as t from './t.js';\nconsole.log(t);\n"),
         ])
         .path(),
     );
+    assert_eq!(r["counts"]["unused_exports"], 0);
     assert!(unused(&r).is_empty());
 }
 
 #[test]
-fn without_configured_entries_every_file_nobody_imports_is_an_entry() {
-    // `main` exports a name nobody imports; as an entry it is not judged.
+fn without_entries_dead_code_is_not_measured_and_its_counts_are_zero() {
+    // `orphan.ts` is unreachable from anywhere and `t.ts` has an unused export,
+    // but with no `entries` nothing is judged.
     let dir = tree(&[
+        ("main.ts", "import { a } from './t.js';\nconsole.log(a);\n"),
+        ("t.ts", "export const a = 1;\nexport const unusedName = 2;\n"),
+        ("orphan.ts", "export const o = 1;\n"),
+    ]);
+    let r = report_json(dir.path());
+    assert!(r["metrics"]["dead_code"]["score"].is_null());
+    assert_eq!(r["counts"]["unused_exports"], 0);
+    assert_eq!(r["counts"]["unreachable_files"], 0);
+    assert!(unused(&r).is_empty());
+    assert!(unreachable_files(&r).is_empty());
+}
+
+#[test]
+fn a_file_nobody_imports_is_not_an_entry() {
+    // The removed fallback treated `main.ts` as an entry because nothing
+    // imports it. With `entries` naming only `t.ts`, `main.ts` is judged.
+    let dir = tree(&[
+        ("ascore.toml", "entries = [\"/t.ts\"]\n"),
         ("main.ts", "import { a } from './t.js';\nexport const nobodyImportsThis = a;\n"),
         ("t.ts", "export const a = 1;\n"),
     ]);
     let r = report_json(dir.path());
     assert_eq!(r["counts"]["entries"], 1);
-    assert_eq!(r["counts"]["exported_names"], 1);
-    assert!(unused(&r).is_empty());
-    assert!(unreachable_files(&r).is_empty());
+    assert_eq!(unreachable_files(&r), ["main.ts"]);
+    assert_eq!(unused(&r), [("main.ts".to_string(), "nobodyImportsThis".to_string())]);
+}
+
+#[test]
+fn without_entries_a_file_losing_its_only_importer_does_not_raise_the_score() {
+    let base = tree(&[
+        ("a/x.ts", "import { y } from '../b/y.js';\nexport const x = y;\n"),
+        ("b/y.ts", "export const y = 1;\n"),
+        ("c/z.ts", "import { y } from '../b/y.js';\nexport const z = y;\n"),
+    ]);
+    // Head: `b/y.ts` loses its importers and becomes dead code, with its export unused.
+    let head = tree(&[
+        ("a/x.ts", "export const x = 1;\n"),
+        ("b/y.ts", "export const y = 1;\n"),
+        ("c/z.ts", "import { x } from '../a/x.js';\nexport const z = x;\n"),
+    ]);
+    let (b, h) = (report_json(base.path()), report_json(head.path()));
+    assert!(b["metrics"]["dead_code"]["score"].is_null());
+    assert!(h["metrics"]["dead_code"]["score"].is_null());
+    assert_eq!(h["counts"]["unused_exports"], 0);
+    assert_eq!(h["counts"]["unreachable_files"], 0);
+}
+
+#[test]
+fn without_entries_test_files_do_not_influence_the_report() {
+    let files = [
+        ("a/x.ts", "import { y } from '../b/y.js';\nexport const x = y;\n"),
+        ("b/y.ts", "export const y = 1;\nexport const spare = 2;\n"),
+    ];
+    let plain = tree(&files);
+    let mut with = files.to_vec();
+    with.push(("b/y.test.ts", "import { spare } from './y.js';\nconsole.log(spare);\n"));
+    with.push(("a/x.spec.ts", "import * as x from './x.js';\nconsole.log(x);\n"));
+    let with = tree(&with);
+    let bytes = |dir: &std::path::Path| String::from_utf8(common::run(&[dir.to_str().unwrap(), "--json"]).stdout).unwrap();
+    assert_eq!(bytes(plain.path()), bytes(with.path()));
 }
 
 #[test]
@@ -181,9 +241,9 @@ fn a_type_only_import_makes_a_file_reachable() {
 
 #[test]
 fn two_files_importing_only_each_other_are_an_unreachable_island() {
-    // Nothing imports `main`, so it is the one default entry; each island file
-    // is imported by the other, so neither is an entry and nothing reaches them.
+    // `main` is the entry; the island files import only each other, so nothing reaches them.
     let dir = tree(&[
+        MAIN_ENTRY,
         ("main.ts", "import './used.js';\n"),
         ("used.ts", "export const u = 1;\n"),
         ("island1.ts", "import './island2.js';\nexport const one = 1;\n"),
@@ -221,6 +281,7 @@ fn the_metric_counts_unused_exports_and_unreachable_files_over_names_plus_files(
 #[test]
 fn a_clean_tree_has_a_perfect_dead_code_score() {
     let dir = tree(&[
+        MAIN_ENTRY,
         ("main.ts", "import { a } from './t.js';\nconsole.log(a);\n"),
         ("t.ts", "export const a = 1;\n"),
     ]);
@@ -229,7 +290,7 @@ fn a_clean_tree_has_a_perfect_dead_code_score() {
 
 #[test]
 fn the_metric_is_not_measured_without_exports_and_files() {
-    let dir = tree(&[("README.md", "nothing to scan\n")]);
+    let dir = tree(&[MAIN_ENTRY, ("README.md", "nothing to scan\n")]);
     let r = report_json(dir.path());
     assert_eq!(r["counts"]["files"], 0);
     assert!(r["metrics"]["dead_code"]["score"].is_null());
@@ -239,6 +300,7 @@ fn the_metric_is_not_measured_without_exports_and_files() {
 fn unused_exports_are_sorted_by_file_then_name() {
     // Written out of order on purpose.
     let dir = tree(&[
+        MAIN_ENTRY,
         ("main.ts", "import { q } from './z.js';\nimport { q as q2 } from './a.js';\nconsole.log(q, q2);\n"),
         ("z.ts", "export const q = 1;\nexport const b = 2;\nexport const a = 3;\n"),
         ("a.ts", "export const q = 1;\nexport const y = 2;\nexport const x = 3;\n"),
@@ -267,7 +329,7 @@ fn the_unused_export_list_is_capped_at_fifty_but_the_count_is_not() {
     for i in (0..60).rev() {
         big.push_str(&format!("export const n{i:02} = {i};\n"));
     }
-    let dir = tree(&[("main.ts", "import { n00 } from './big.js';\nconsole.log(n00);\n"), ("big.ts", &big)]);
+    let dir = tree(&[MAIN_ENTRY, ("main.ts", "import { n00 } from './big.js';\nconsole.log(n00);\n"), ("big.ts", &big)]);
     let r = report_json(dir.path());
     assert_eq!(r["counts"]["unused_exports"], 59);
     let listed = unused(&r);
