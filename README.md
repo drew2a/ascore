@@ -86,8 +86,16 @@ still catches the second kind in a single pull request. A margin of 0 would
 fail honest pull requests for noise. A slow slide of small drops is better
 caught by comparing against a fixed older base from time to time.
 
-In CI, compare clean trees so that local leftovers cannot matter, for
-example with `git archive`:
+### In GitHub Actions
+
+[`examples/ascore-pr.yml`](examples/ascore-pr.yml) is the reference check:
+copy it to `.github/workflows/ascore.yml`. On every pull request it
+downloads a pinned ascore release, verifies its SHA-256, measures the base
+branch and the pull request merged into it, and fails the check when
+`compare` fails. The verdict appears in the run's summary.
+
+Elsewhere, the same in four lines — compare clean trees, so that local
+leftovers cannot matter:
 
 ```sh
 mkdir base head
@@ -95,6 +103,23 @@ git archive "$BASE_SHA" | tar -x -C base
 git archive "$HEAD_SHA" | tar -x -C head
 ascore compare base head
 ```
+
+### When ascore itself changes
+
+A new ascore version may score the same tree differently: formulas get
+better, a language is added, a resolution rule is fixed. Three rules keep
+the pull-request check honest through that:
+
+- **Measure both sides with the same binary, in the same run.** Never keep
+  yesterday's number as the baseline. The reference workflow does this, so
+  upgrading ascore is an ordinary pull request that changes the pinned
+  version and checksum, and it cannot fail because of the upgrade.
+- **Pin the version** (and its SHA-256) rather than downloading "latest",
+  so the number changes only when you decide to upgrade.
+- Every report carries a `score_version`. It goes up whenever a release
+  changes the number any tree can get, and the release notes say so.
+  `compare` refuses two reports with different `score_version`s instead of
+  comparing numbers that do not mean the same thing.
 
 ## What is scanned
 
