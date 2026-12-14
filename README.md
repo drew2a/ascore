@@ -1,7 +1,8 @@
 # ascore
 
-One number for the architecture quality of a JavaScript / TypeScript code
-base. Fast, offline, deterministic.
+One number for the architecture quality of a code base. Fast, offline,
+deterministic. It reads TypeScript and JavaScript today; the metrics do not
+depend on the language, and [more can be added](#languages).
 
 ```console
 $ ascore .
@@ -115,7 +116,7 @@ Options:
 
 | Option | Effect |
 | --- | --- |
-| `--exclude <glob>` | Also skip paths matching the pattern (`.gitignore` syntax, relative to the scanned directory). Repeatable. |
+| `--exclude <glob>` | Also skip paths matching the pattern. Repeatable. The syntax is that of `.gitignore`, relative to the scanned directory: `docs` skips every file or folder named `docs` at any depth, `/docs` only the one at the root, `legacy/**/*.js` the JavaScript files under `legacy`. |
 | `--include-tests` | Scan the test files too. |
 | `--no-default-excludes` | Drop the built-in lists above (`.gitignore` still applies). |
 | `--timing` | Print the time of each phase to standard error. |
@@ -158,8 +159,10 @@ Definitions:
 
 - An **edge** exists once per ordered pair of files, however many import
   statements connect them. It is *type-only* when every one of those imports
-  is an `import type` / `export type`. A file importing itself is not an
-  edge.
+  is an `import type` / `export type`, or an import whose every name carries
+  the modifier (`import { type A, type B } from`). An import that names
+  nothing (`import "./setup"`) runs the module and is never type-only. A
+  file importing itself is not an edge.
 - **Connected files** (`n`) are files with at least one edge. Files with
   none (**orphans**: standalone scripts, framework entry points) are counted
   in the report but neither raise nor lower the score.
@@ -216,9 +219,11 @@ chain, and the directories farthest from the main sequence.
 Every sub-metric is a ratio over the whole graph, so one file or one import
 changes it by about one part in the size of the code base. Nothing hangs on
 a single maximum except the longest chain, which carries a small weight. The
-repository's tests hold this: on a generated code base, typical small
-changes move the score by a few points, and a new cycle or a new god file
-moves it by much more.
+repository's tests hold this on a generated code base of 300 files: a new
+file, a new import or a deleted file moves the score by at most 10 points; a
+whole new folder of files — one percent of that code base at once — by more,
+but well inside the default margin; a file that starts importing 80 others,
+or a cycle closed across the layers, by hundreds or thousands.
 
 ### Why it is the same everywhere
 
@@ -238,19 +243,37 @@ moves it by much more.
 Scores are comparable only between runs of the same `score_version` (see
 `--json`); `compare` refuses reports of different versions.
 
+## Languages
+
+TypeScript and JavaScript (`ts tsx mts cts js jsx mjs cjs`) are read today.
+
+Nothing else in ascore knows a programming language. The graph, the six
+sub-metrics, the report and `compare` work on files, directories and
+imports, which every language with modules has. A language is one module
+behind one interface (`src/lang/`): it names its file extensions and its
+default exclusions, reads the imports and exported declarations of one
+file, and resolves an import to a file of the tree. TypeScript's `import
+type` is the general notion of an import that exists only at compile time;
+a directory is the package in Go, Java and Python as well.
+
+Adding a language is therefore a new file in `src/lang/` and one line in the
+list of languages; a mixed repository then gets one graph and one number.
+The scores of existing code bases do not change when a language is added.
+
 ## Why this tooling
 
 The speed target — a pull-request check nobody waits for — decides the
-stack. What was considered:
+stack. What was considered, checked in December 2026:
 
 | Tool | Role | Why chosen or not |
 | --- | --- | --- |
-| [`oxc_parser`](https://oxc.rs) | parse JS/TS/JSX | **Chosen.** The fastest JS/TS parser available as a library (about 3× faster than SWC and 5× faster than Biome in the [parser benchmark](https://github.com/oxc-project/bench-javascript-parser-written-in-rust) its authors maintain), and it hands back the module record (imports, re-exports, dynamic imports, `import type`) directly. |
-| [`oxc_resolver`](https://github.com/oxc-project/oxc-resolver) | specifier → file | **Chosen.** A Rust port of webpack's `enhanced-resolve` with the TypeScript parts built in: `tsconfig.json` `paths`, `extends` and project references, `package.json` `exports` / `imports`, index files, `.js` → `.ts` extension swaps. Used by oxlint, Rolldown and Rspack. |
+| [`oxc_parser`](https://oxc.rs) | parse JS/TS/JSX | **Chosen.** The fastest *established* JS/TS parser available as a Rust library: in the [benchmark its authors maintain](https://github.com/oxc-project/bench-javascript-parser-written-in-rust), SWC takes about 2.7 times as long. It hands back the module record (imports, re-exports, dynamic imports, `import type`) directly, so no syntax tree has to be walked for ES modules. |
+| [`oxc_resolver`](https://github.com/oxc-project/oxc-resolver) | specifier → file | **Chosen.** A Rust port of webpack's `enhanced-resolve` with the TypeScript parts built in: `tsconfig.json` `paths`, `extends` and project references, `package.json` `exports` / `imports`, index files, `.js` → `.ts` extension swaps. Used by oxlint and Rolldown. |
 | [`ignore`](https://crates.io/crates/ignore) | walk the tree | **Chosen.** ripgrep's parallel directory walker; it implements `.gitignore` semantics exactly. |
 | [`rayon`](https://crates.io/crates/rayon) | parallelism | **Chosen.** Parsing and resolving are independent per file; an order-preserving parallel map keeps the result deterministic. |
-| SWC (`swc_ecma_parser`) | parser | Mature and close in features, but slower, and resolution would still need a separate crate. |
-| tree-sitter | parser | What multi-language tools such as sentrux use. Good for many languages at once; for JS/TS alone it is slower than oxc and leaves import semantics and resolution to the caller. |
+| [SWC Next](https://github.com/swc-project/swc-next) | parser | A rewrite of SWC that the same benchmark now shows ahead of oxc (oxc takes 1.2 to 1.55 times as long). Not chosen yet: it is at version 0.x and new, and parsing is about 40 ms of ascore's run on a large repository, so the gain would be some 10 ms. The parser sits behind the language interface; swapping it later touches one file. |
+| SWC (`swc_ecma_parser`) | parser | Mature, but the slowest of the three, and resolution would still need a separate crate. |
+| tree-sitter | parser | What multi-language tools such as sentrux use, and the likely choice here for languages without a faster dedicated Rust parser. For JS/TS it is slower than oxc and leaves import semantics and resolution to the caller. |
 | dependency-cruiser, madge | whole tool | The reference for dependency rules in the JS world, but they run on Node and take many seconds on a large repository, and they report violations rather than one number. |
 | `es-module-lexer` | import scanner | Very fast, but it does not read TypeScript and cannot tell an `import type`. |
 
@@ -287,8 +310,11 @@ The metrics are borrowed ideas; none of the code is.
 
 ## Limits
 
-- JavaScript and TypeScript only. Vue, Svelte and Astro single-file
-  components are not read.
+- JavaScript and TypeScript only for now (see [Languages](#languages)).
+  Vue, Svelte and Astro single-file components are not read.
+- An import of a value that the code uses only as a type is a runtime
+  import to ascore unless it is written `import type` (telling the two apart
+  needs type analysis, which costs more than the whole scan).
 - Imports with a computed specifier (`require(name)`) are not edges.
 - A `tsconfig.json` that `extends` a configuration from an npm package
   cannot be followed without `node_modules`. `paths` that point into
