@@ -1,0 +1,20 @@
+# Dependabot opens pull requests for outdated dependencies: one grouped pull
+# request a month per ecosystem, so updates arrive as a batch that CI checks
+# rather than as a stream. Security fixes are not held back by the schedule:
+# GitHub opens those as soon as an advisory is published.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      cargo:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
