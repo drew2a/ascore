@@ -462,6 +462,11 @@ well-known open-source repository moved over its history. They were drawn by
 month (or a week) from the default branch and scores each with the same
 ascore binary.
 
+A chart is quick to make. The first one below has 45 points, one a month
+over four years, and on a laptop it takes 4.4 seconds to check out, score
+and draw once the repository is cloned. Tracing its four steps to their
+commits takes 17 seconds more.
+
 Read the shape and not the height. The vertical axis is the change since
 the first measured commit, and no chart prints a score. Each repository has
 its own chart and its own zero. The charts do not rank the repositories and

@@ -12,6 +12,8 @@ From a repository URL to a chart:
 uv run tools/history/history.py https://github.com/vuejs/core --ascore target/release/ascore --out docs/trends
 ```
 
+On a laptop, 45 monthly points of a 600-file repository take 4.4 seconds once it is cloned. Tracing four steps to their commits takes 17 seconds more, because every commit inside each step is scored.
+
 The script needs `uv`, `git` and `tar`. `uv` installs matplotlib. A URL is cloned with its full history. A local path is used as it is and is never modified.
 
 ## Options
