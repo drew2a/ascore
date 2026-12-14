@@ -1,5 +1,5 @@
 //! The pull-request rule: the head may not score more than a margin below
-//! its base, and may not add dependency cycles.
+//! its base, and may not add dependency cycles or grow existing ones.
 
 use std::collections::BTreeSet;
 
@@ -18,6 +18,8 @@ pub struct Verdict {
     pub head_score: u32,
     pub base_cycles: u64,
     pub head_cycles: u64,
+    pub base_files_in_cycles: u64,
+    pub head_files_in_cycles: u64,
     /// Why the head fails; empty when it passes.
     pub failures: Vec<String>,
     /// Files that are in a cycle in the head and were not in the base
@@ -34,10 +36,18 @@ impl Verdict {
     pub fn render(&self, rule: Rule) -> String {
         let delta = i64::from(self.head_score) - i64::from(self.base_score);
         let mut text = format!(
-            "score: {} → {} ({delta:+}, margin {})\ncycles: {} → {}\n",
-            self.base_score, self.head_score, rule.margin, self.base_cycles, self.head_cycles
+            "score: {} → {} ({delta:+}, margin {})\ncycles: {} → {}\nfiles in cycles: {} → {}\n",
+            self.base_score,
+            self.head_score,
+            rule.margin,
+            self.base_cycles,
+            self.head_cycles,
+            self.base_files_in_cycles,
+            self.head_files_in_cycles
         );
-        if !self.files_new_in_cycles.is_empty() && self.head_cycles > self.base_cycles {
+        let cycles_grew = self.head_cycles > self.base_cycles
+            || self.head_files_in_cycles > self.base_files_in_cycles;
+        if !self.files_new_in_cycles.is_empty() && cycles_grew {
             text.push_str("files new in a cycle:\n");
             for file in &self.files_new_in_cycles {
                 text.push_str(&format!("  {file}\n"));
@@ -75,6 +85,17 @@ pub fn compare(base: &Report, head: &Report, rule: Rule) -> Verdict {
         ));
     }
 
+    // A cycle can get worse without a new one appearing: redirecting one
+    // import can pull more files into an existing group. Because a group is
+    // one step of the longest chain, that can even raise the score, so the
+    // number of files caught in cycles is guarded on its own.
+    if head.counts.files_in_cycles > base.counts.files_in_cycles && !rule.allow_new_cycles {
+        failures.push(format!(
+            "files in dependency cycles went up from {} to {} (--allow-new-cycles permits this)",
+            base.counts.files_in_cycles, head.counts.files_in_cycles
+        ));
+    }
+
     let in_cycles = |report: &Report| -> BTreeSet<String> {
         report.offenders.cycles.iter().flat_map(|group| group.files.iter().cloned()).collect()
     };
@@ -84,6 +105,8 @@ pub fn compare(base: &Report, head: &Report, rule: Rule) -> Verdict {
         head_score: head.score,
         base_cycles: base.counts.cycles,
         head_cycles: head.counts.cycles,
+        base_files_in_cycles: base.counts.files_in_cycles,
+        head_files_in_cycles: head.counts.files_in_cycles,
         failures,
         files_new_in_cycles: in_cycles(head).into_iter().filter(|f| !before.contains(f)).collect(),
     }

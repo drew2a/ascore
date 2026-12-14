@@ -70,9 +70,9 @@ fn two_file_cycle() {
     // cycles = edges - files + 1 = 2 - 2 + 1 = 1.
     // acyclicity 1 - sqrt(2/2) = 0.
     // coupling: each reaches the other, mean 1, propagation 1/(2-1) = 1 -> 0.
-    // depth: the group counts as 2 files, chain 2, free 3 -> 1. fan_out 1.
-    // modularity: m=2, inside 0, out_a=in_a=out_b=in_b=1, expected 0.25+0.25 = 0.5,
-    //   Q = -0.5 -> floored at 0.
+    // depth: the group is one step, chain 1, free 3 -> 1. fan_out 1.
+    // modularity: m=2. One module per folder: inside 0, expected 0.25+0.25,
+    //   Q = -0.5. One module around both: inside 2, expected 1, Q = 0 -> 0.
     // main sequence: each dir Ce=1, Ca=1, I=0.5, A=0, D=0.5 -> 0.5.
     // score = 0.15 + 0.10 + 0.05 = 0.30 -> 3000. ccd = 1*2 + 2 = 4.
     let r = report(&["a/x.ts", "b/y.ts"], &[(0, 1, false), (1, 0, false)]);
@@ -86,7 +86,7 @@ fn two_file_cycle() {
     assert_eq!(r.counts.cycles, 1);
     assert_eq!(r.counts.cycle_groups, 1);
     assert_eq!(r.counts.files_in_cycles, 2);
-    assert_eq!(r.counts.max_depth, 2);
+    assert_eq!(r.counts.max_depth, 1);
     assert_eq!(r.counts.ccd, 4);
     assert_close(Some(r.counts.propagation_cost), 1.0, "propagation_cost");
     assert_eq!(r.offenders.cycles[0].files, vec!["a/x.ts", "b/y.ts"]);
@@ -96,13 +96,13 @@ fn two_file_cycle() {
 fn three_file_ring() {
     // a -> b -> c -> a in one directory: 3 edges, 3 files, cycles = 3 - 3 + 1 = 1.
     // acyclicity 0; coupling: each reaches 2 others, propagation 2/2 = 1 -> 0.
-    // depth: chain 3, free 2*log2(4) = 4 -> 1. fan_out 1. Two metrics not measured.
+    // depth: the ring is one step, free 2*log2(4) = 4 -> 1. fan_out 1. Two metrics not measured.
     // score = (0.15 + 0.10) / 0.70 = 0.357143 -> 3571.
     let r = report(&["a.ts", "b.ts", "c.ts"], &[(0, 1, false), (1, 2, false), (2, 0, false)]);
     assert_eq!(r.counts.cycles, 1);
     assert_eq!(r.counts.cycle_groups, 1);
     assert_eq!(r.counts.files_in_cycles, 3);
-    assert_eq!(r.counts.max_depth, 3);
+    assert_eq!(r.counts.max_depth, 1);
     assert_close(r.metrics.acyclicity.score, 0.0, "acyclicity");
     assert_close(r.metrics.coupling.score, 0.0, "coupling");
     assert_close(r.metrics.depth.score, 1.0, "depth");
@@ -260,16 +260,16 @@ fn depth_of_a_long_chain() {
 }
 
 #[test]
-fn depth_counts_a_whole_cycle_group_in_the_chain() {
+fn depth_of_a_chain_into_a_cycle_group() {
     // Ring r0->r1->r2->r0 and a chain x1->x2->x3->x4->r0: n = 7.
-    // Longest chain: x1..x4 (4) + the ring (3 files) = 7; free = 2*log2(8) = 6;
-    // depth = 6/7 = 0.857143. (Counting the ring as one file would give 5 -> 1.)
+    // Longest chain: x1..x4 (4) + the ring (one step) = 5; free = 2*log2(8) = 6;
+    // depth = 1. (Score version 1 counted the ring's 3 files: 7 -> 0.857143.)
     let r = report(
         &["r0.ts", "r1.ts", "r2.ts", "x1.ts", "x2.ts", "x3.ts", "x4.ts"],
         &[(0, 1, false), (1, 2, false), (2, 0, false), (3, 4, false), (4, 5, false), (5, 6, false), (6, 0, false)],
     );
-    assert_eq!(r.counts.max_depth, 7);
-    assert_close(r.metrics.depth.score, 0.857143, "depth");
+    assert_eq!(r.counts.max_depth, 5);
+    assert_close(r.metrics.depth.score, 1.0, "depth");
 }
 
 #[test]
@@ -305,4 +305,88 @@ fn weights_are_published() {
     assert_close(Some(r.metrics.fan_out.weight), 0.15, "w fan_out");
     assert_close(Some(r.metrics.depth.weight), 0.10, "w depth");
     assert_close(Some(r.metrics.main_sequence.weight), 0.10, "w main_sequence");
+}
+
+#[test]
+fn depth_counts_a_cycle_group_as_one_step() {
+    // a -> b -> c -> a is one cycle group; c -> d -> e hangs below it.
+    // The chain is group, d, e: 3 steps (it was 5 files in score version 1).
+    // n = 5, free depth 2*log2(6) = 5 -> depth 1.
+    let r = report(
+        &["a.ts", "b.ts", "c.ts", "d.ts", "e.ts"],
+        &[(0, 1, false), (1, 2, false), (2, 0, false), (2, 3, false), (3, 4, false)],
+    );
+    assert_eq!(r.counts.max_depth, 3);
+    assert_eq!(r.offenders.deepest_chain.len(), 3);
+    assert_close(r.metrics.depth.score, 1.0, "depth");
+}
+
+#[test]
+fn modularity_treats_a_folder_with_subfolders_as_one_module() {
+    // Two features, each an index file plus components/ and hooks/; every
+    // import stays inside its feature. m = 6.
+    // One module per folder: no import stays inside, Q < 0.
+    // Cut at f1 | f2: all 6 inside, expected 0.5*0.5 + 0.5*0.5 = 0.5, Q = 0.5.
+    // Denominator, from the folders themselves: f1 and f2 have out 2, in 0;
+    // components out 1, in 1; hooks out 0, in 2 -> expected 2*(1/36) = 1/18.
+    // modularity = 0.5 / (17/18) = 9/17.
+    let r = report(
+        &[
+            "f1/components/a.ts",
+            "f1/hooks/h.ts",
+            "f1/index.ts",
+            "f2/components/b.ts",
+            "f2/hooks/g.ts",
+            "f2/index.ts",
+        ],
+        &[(2, 0, false), (2, 1, false), (0, 1, false), (5, 3, false), (5, 4, false), (3, 4, false)],
+    );
+    assert_close(Some(r.counts.modularity_q), 0.5, "modularity_q");
+    assert_close(r.metrics.modularity.score, 9.0 / 17.0, "modularity");
+}
+
+#[test]
+fn modularity_of_a_trivial_split_stays_low() {
+    // big/a and big/b only import across each other (9 imports); tiny/ has
+    // one import of its own. m = 10.
+    // Per folder: inside 1, expected 0.01, Q = 0.09.
+    // Cut at big | tiny: inside 10, expected 0.81 + 0.01, Q = 0.18 — the best
+    // cut, and still low: joining two tangled folders does not hide the tangle.
+    // modularity = 0.18 / (1 - 0.01) = 0.181818.
+    let mut edges = Vec::new();
+    for a in 0..3 {
+        for b in 3..6 {
+            edges.push((a, b, false));
+        }
+    }
+    edges.push((6, 7, false));
+    let r = report(
+        &[
+            "big/a/1.ts", "big/a/2.ts", "big/a/3.ts", "big/b/1.ts", "big/b/2.ts", "big/b/3.ts",
+            "tiny/x.ts", "tiny/y.ts",
+        ],
+        &edges,
+    );
+    assert_close(Some(r.counts.modularity_q), 0.18, "modularity_q");
+    assert_close(r.metrics.modularity.score, 0.181818, "modularity");
+}
+
+#[test]
+fn modularity_does_not_depend_on_how_folder_names_sort() {
+    // "(shop)" and "+admin" sort before ".", the name of the root; the result
+    // must be the same as for folders named f1 and f2.
+    let edges = [(2, 0, false), (2, 1, false), (0, 1, false), (5, 3, false), (5, 4, false), (3, 4, false)];
+    let r = report(
+        &[
+            "(shop)/components/a.ts",
+            "(shop)/hooks/h.ts",
+            "(shop)/index.ts",
+            "+admin/components/b.ts",
+            "+admin/hooks/g.ts",
+            "+admin/index.ts",
+        ],
+        &edges,
+    );
+    assert_close(Some(r.counts.modularity_q), 0.5, "modularity_q");
+    assert_close(r.metrics.modularity.score, 9.0 / 17.0, "modularity");
 }

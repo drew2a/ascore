@@ -15,8 +15,8 @@ use common::{assert_close, fixture, scan};
 #[test]
 fn golden_fixture_is_pinned() {
     let r = scan(&fixture("golden"));
-    assert_eq!(r.score_version, 1);
-    assert_eq!(r.score, 6110);
+    assert_eq!(r.score_version, 2);
+    assert_eq!(r.score, 6282);
     assert_eq!(r.counts.files, 22);
     assert_eq!(r.counts.connected_files, 21);
     assert_eq!(r.counts.orphans, 1);
@@ -31,7 +31,7 @@ fn golden_fixture_is_pinned() {
     assert_eq!(r.counts.god_files, 0);
     assert_eq!(r.counts.ccd, 134);
     assert_close(r.metrics.acyclicity.score, 0.691393, "acyclicity");
-    assert_close(r.metrics.modularity.score, 0.184, "modularity");
+    assert_close(r.metrics.modularity.score, 0.27, "modularity");
     assert_close(r.metrics.coupling.score, 0.481302, "coupling");
     assert_close(r.metrics.main_sequence.score, 0.550907, "main_sequence");
     assert_eq!(
