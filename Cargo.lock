@@ -72,7 +72,6 @@ name = "ascore"
 version = "0.1.0"
 dependencies = [
  "clap",
- "globset",
  "ignore",
  "mimalloc",
  "oxc_allocator",

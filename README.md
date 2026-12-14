@@ -1,2 +1,307 @@
-# archscore
-One number for a repository's architectural quality. Fast, offline, no telemetry.
+# ascore
+
+One number for the architecture quality of a JavaScript / TypeScript code
+base. Fast, offline, deterministic.
+
+```console
+$ ascore .
+6412
+```
+
+The number is an integer from 0 to 10000, higher is better. It is computed
+from the import graph of the code — which file depends on which — and says
+nothing about style, formatting or lint. Its main use is a pull-request rule:
+**a pull request may not lower the number by more than a margin**, and may
+not add dependency cycles.
+
+- **Fast.** A TypeScript monorepo of several thousand files is scored in
+  well under a tenth of a second on a 4-core machine.
+- **Offline and private.** ascore reads files and prints a number. It never
+  opens a network connection: no telemetry, no update check, no crash
+  reports. Nothing leaves the machine.
+- **Deterministic.** The same tree gives the same number on every run and
+  every machine. The output contains no timestamps, no paths outside the
+  tree, nothing else that changes between runs.
+
+## Install
+
+Download the binary for your platform from the
+[releases page](https://github.com/drew2a/ascore/releases). The Linux
+binaries are fully static (musl), so they run on any distribution and any
+glibc version, including Amazon Linux 2023.
+
+```sh
+curl -fsSL -o ascore https://github.com/drew2a/ascore/releases/latest/download/ascore-linux-x86_64
+chmod +x ascore
+```
+
+Other assets: `ascore-linux-aarch64`, `ascore-macos-arm64`. Every release
+carries a `SHA256SUMS` file; check a download with
+`sha256sum --check --ignore-missing SHA256SUMS`.
+
+Or build from source with a recent Rust:
+`cargo install --git https://github.com/drew2a/ascore`.
+
+## Use
+
+```sh
+ascore                 # score the current directory, print one number
+ascore path/to/repo    # score another directory
+ascore . --json        # the full breakdown: sub-metrics, counts, worst offenders
+```
+
+`ascore <dir>` exits 0 when the scan succeeds and 2 on an error such as a
+missing directory.
+
+### The pull-request rule
+
+```sh
+ascore compare <base> <head>             # two directories
+ascore compare base.json head.json       # or two reports written by --json
+ascore compare <base> <head> --margin 40 --allow-new-cycles
+```
+
+```console
+$ ascore compare ../main .
+score: 6412 → 6398 (-14, margin 25)
+cycles: 3 → 3
+ok
+```
+
+`compare` exits 1 when either of these holds, and 0 otherwise:
+
+- the head scores **more than the margin below** the base;
+- the head has **more dependency cycles** than the base (unless
+  `--allow-new-cycles` is given).
+
+**The default margin is 25 points** (0.25 % of the scale). The reason: the
+score is built so that an ordinary pull request — a few files, a few imports
+— moves it by a handful of points at most (0 to 6 on the code bases it was
+tried on, from a hundred files to a few thousand), while a real structural
+step back — a new tangle, a file that starts importing half the code base, a
+folder boundary dissolved — moves it by tens or hundreds. 25 sits between
+the two: it lets normal work through without ever asking for an override and
+still catches the second kind in a single pull request. A margin of 0 would
+fail honest pull requests for noise. A slow slide of small drops is better
+caught by comparing against a fixed older base from time to time.
+
+In CI, compare clean trees so that local leftovers cannot matter, for
+example with `git archive`:
+
+```sh
+mkdir base head
+git archive "$BASE_SHA" | tar -x -C base
+git archive "$HEAD_SHA" | tar -x -C head
+ascore compare base head
+```
+
+## What is scanned
+
+Files with the extensions `ts tsx mts cts js jsx mjs cjs`.
+
+Skipped by default:
+
+- everything the `.gitignore` files inside the scanned directory ignore, and
+  hidden files and directories (`.next`, `.turbo`, …);
+- dependencies, build output and generated code: `node_modules`,
+  `bower_components`, `vendor`, `dist`, `build`, `out`, `coverage`,
+  `*.min.js`, `*.generated.*`, `*.gen.*`, `__generated__`;
+- tests: `*.test.*`, `*.spec.*`, `*.e2e.*`, `*.stories.*`, and the
+  directories `__tests__`, `__mocks__`, `__fixtures__`, `__snapshots__`,
+  `test`, `tests`, `e2e`, `cypress`, `playwright`, `fixtures`. Tests import
+  the application on purpose; that says nothing about its architecture.
+
+Options:
+
+| Option | Effect |
+| --- | --- |
+| `--exclude <glob>` | Also skip paths matching the pattern (`.gitignore` syntax, relative to the scanned directory). Repeatable. |
+| `--include-tests` | Scan the test files too. |
+| `--no-default-excludes` | Drop the built-in lists above (`.gitignore` still applies). |
+| `--timing` | Print the time of each phase to standard error. |
+
+The same settings can live in an optional `ascore.toml` at the root of the
+scanned directory; command-line options add to it.
+
+```toml
+exclude = ["docs", "legacy/**"]
+include_tests = false
+default_excludes = true
+
+[compare]
+margin = 25
+allow_new_cycles = false
+```
+
+## What the number means
+
+ascore builds a graph: a node per file, an edge per import of another
+scanned file (`import`, `export … from`, `import()`, `require()`). Imports
+of npm packages and Node built-ins are counted but are not edges.
+
+The score is the weighted mean of six sub-metrics, each between 0 and 1,
+multiplied by 10000 and rounded. A sub-metric the tree gives nothing to
+measure (for instance modularity when all files sit in one directory) is
+left out and its weight shared among the others. A tree with no imports
+between its files has no known flaw and scores 10000.
+
+| Sub-metric | Weight | Question | Formula |
+| --- | --- | --- | --- |
+| `acyclicity` | 25 % | How much of the code is caught in dependency cycles? | `1 − sqrt(files in cycles / connected files)` |
+| `modularity` | 20 % | Do imports stay inside folders more than chance would have it? | Newman's Q with one community per directory, divided by the best Q that partition allows, floored at 0 |
+| `coupling` | 20 % | How much of the code base does an average file drag along? | `1 − sqrt(propagation cost)` |
+| `fan_out` | 15 % | Do a few files know too much? | `1 − (imports beyond 15 per file) / (all imports)` |
+| `depth` | 10 % | How long is the longest dependency chain? | `min(1, 2·log2(n + 1) / longest chain)` |
+| `main_sequence` | 10 % | Are the folders others depend on the abstract ones? | `1 − mean distance from the main sequence` |
+
+Definitions:
+
+- An **edge** exists once per ordered pair of files, however many import
+  statements connect them. It is *type-only* when every one of those imports
+  is an `import type` / `export type`. A file importing itself is not an
+  edge.
+- **Connected files** (`n`) are files with at least one edge. Files with
+  none (**orphans**: standalone scripts, framework entry points) are counted
+  in the report but neither raise nor lower the score.
+- **Cycles** are found on runtime edges only: a type-only import is erased
+  by the compiler and cannot create a cycle at run time. A **cycle group**
+  is a set of two or more files that all reach each other (a strongly
+  connected component). The number of **cycles** the report shows, and
+  `compare` guards, is the number of *independent* cycles: per group, its
+  runtime edges minus its files plus one. That is how many imports have to
+  go before the graph is acyclic. Unlike the number of groups, it goes up
+  with every import that closes a new loop and never when a tangle is partly
+  untangled.
+- **Modularity**: with `m` edges, `e` of them inside a directory, and for
+  each directory `d` the number of edges leaving its files `out_d` and
+  entering its files `in_d` (edges inside the directory count in both),
+  `Q = e/m − Σ_d (out_d/m)·(in_d/m)`. The best Q the partition allows is
+  `1 − Σ_d (out_d/m)·(in_d/m)`. The metric is `Q` divided by that, kept
+  within 0 and 1. A directory is the folder a file sits in directly. The
+  metric is not measured when fewer than two directories have edges.
+- **Propagation cost** is the share of the other connected files that an
+  average connected file depends on, directly or through other files:
+  the mean number of transitive dependencies, divided by `n − 1`. It is
+  Lakos' cumulative component dependency (CCD) put on a 0–1 scale; the
+  report also gives CCD, ACD and NCCD. The square root spreads out the range
+  real code bases occupy (roughly 1 % to 30 %). Coupling and depth use all
+  edges, type-only ones included, and are not measured with fewer than two
+  connected files.
+- **Fan-out** is the number of scanned files a file imports. A file over the
+  budget of 15 is listed as a **god file**; only the imports over the budget
+  count against the score.
+- **Longest chain** is counted in files. A cycle group counts with all its
+  files, because a change at its bottom travels through every one of them.
+  `2·log2(n + 1)` — twice the height of a balanced tree of the same size —
+  is free. `log2` is interpolated linearly between powers of two
+  (`log2(6) = 2.5`).
+- **Main sequence** (Robert C. Martin), with a directory as the package:
+  instability `I = Ce / (Ca + Ce)`, where `Ce` is the number of the
+  directory's files that import a file outside it and `Ca` the number of
+  outside files that import into it; abstractness `A` is the share of the
+  directory's exported declarations that are interfaces, type aliases or
+  abstract classes (0 when it exports nothing); distance
+  `D = |A + I − 1|`. The mean is weighted by the directories' file counts;
+  directories with no edge in or out are left out, and the metric is not
+  measured when fewer than two directories remain.
+
+`--json` prints each sub-metric, the counts (files, edges, cycles, god
+files, longest chain, CCD/ACD/NCCD, raw Q, …) and the ten worst offenders of
+each kind: the largest cycle groups with their files, the files with the
+highest fan-out, fan-in and number of transitive dependencies, the longest
+chain, and the directories farthest from the main sequence.
+
+### Why the number is stable
+
+Every sub-metric is a ratio over the whole graph, so one file or one import
+changes it by about one part in the size of the code base. Nothing hangs on
+a single maximum except the longest chain, which carries a small weight. The
+repository's tests hold this: on a generated code base, typical small
+changes move the score by a few points, and a new cycle or a new god file
+moves it by much more.
+
+### Why it is the same everywhere
+
+- Files are processed in parallel but indexed in path order; every list is
+  sorted before it is used or printed.
+- Only `.gitignore` files inside the scanned directory apply — not the
+  user's global gitignore or `.git/info/exclude`, which differ per machine.
+  They apply even without a `.git` directory, so a `git archive` tree and a
+  checkout score the same.
+- Imports are never resolved through `node_modules`, so installing
+  dependencies does not change the number. Workspace packages are found by
+  the `name` in the `package.json` files of the tree itself.
+- The arithmetic uses only operations that IEEE 754 defines exactly
+  (including a `log2` built from integer operations), so x86-64 and arm64
+  agree to the last digit.
+
+Scores are comparable only between runs of the same `score_version` (see
+`--json`); `compare` refuses reports of different versions.
+
+## Why this tooling
+
+The speed target — a pull-request check nobody waits for — decides the
+stack. What was considered:
+
+| Tool | Role | Why chosen or not |
+| --- | --- | --- |
+| [`oxc_parser`](https://oxc.rs) | parse JS/TS/JSX | **Chosen.** The fastest JS/TS parser available as a library (about 3× faster than SWC and 5× faster than Biome in the [parser benchmark](https://github.com/oxc-project/bench-javascript-parser-written-in-rust) its authors maintain), and it hands back the module record (imports, re-exports, dynamic imports, `import type`) directly. |
+| [`oxc_resolver`](https://github.com/oxc-project/oxc-resolver) | specifier → file | **Chosen.** A Rust port of webpack's `enhanced-resolve` with the TypeScript parts built in: `tsconfig.json` `paths`, `extends` and project references, `package.json` `exports` / `imports`, index files, `.js` → `.ts` extension swaps. Used by oxlint, Rolldown and Rspack. |
+| [`ignore`](https://crates.io/crates/ignore) | walk the tree | **Chosen.** ripgrep's parallel directory walker; it implements `.gitignore` semantics exactly. |
+| [`rayon`](https://crates.io/crates/rayon) | parallelism | **Chosen.** Parsing and resolving are independent per file; an order-preserving parallel map keeps the result deterministic. |
+| SWC (`swc_ecma_parser`) | parser | Mature and close in features, but slower, and resolution would still need a separate crate. |
+| tree-sitter | parser | What multi-language tools such as sentrux use. Good for many languages at once; for JS/TS alone it is slower than oxc and leaves import semantics and resolution to the caller. |
+| dependency-cruiser, madge | whole tool | The reference for dependency rules in the JS world, but they run on Node and take many seconds on a large repository, and they report violations rather than one number. |
+| `es-module-lexer` | import scanner | Very fast, but it does not read TypeScript and cannot tell an `import type`. |
+
+Measured on a private TypeScript monorepo with several thousand files (a
+Node backend, a Next.js frontend, scripts) on a 4-core Linux machine, the
+static binary takes about 65 ms end to end: 7 ms to walk the tree, 40 ms to
+parse, 16 ms to resolve, 2 ms for all graph metrics. `ascore --timing`
+shows the same split for your code. The static Linux binaries use
+[mimalloc](https://github.com/microsoft/mimalloc) because musl's own
+allocator made the same run three times slower.
+
+## Credits
+
+The metrics are borrowed ideas; none of the code is.
+
+- [dependency-cruiser](https://github.com/sverweij/dependency-cruiser):
+  cycles and orphans as first-class findings, and the option to leave
+  type-only imports out of cycle detection.
+- Robert C. Martin, *Agile Software Development: Principles, Patterns, and
+  Practices*: instability, abstractness and the distance from the main
+  sequence.
+- M. E. J. Newman, "Modularity and community structure in networks" (2006),
+  and E. A. Leicht and M. E. J. Newman, "Community structure in directed
+  networks" (2008): modularity Q.
+- John Lakos, *Large-Scale C++ Software Design*: levelization, CCD, ACD and
+  NCCD.
+- A. MacCormack, J. Rusnak and C. Baldwin, "Exploring the structure of
+  complex software designs" (2006): propagation cost.
+- [sentrux](https://github.com/sentrux/sentrux): the idea of folding
+  modularity, acyclicity, depth, equality and redundancy into one
+  0–10000 score with a gate between two states. ascore shares the scale and
+  the idea, not the formulas or any code, so the two numbers are not
+  comparable.
+
+## Limits
+
+- JavaScript and TypeScript only. Vue, Svelte and Astro single-file
+  components are not read.
+- Imports with a computed specifier (`require(name)`) are not edges.
+- A `tsconfig.json` that `extends` a configuration from an npm package
+  cannot be followed without `node_modules`. `paths` that point into
+  `node_modules` resolve to nothing scanned.
+- Function-level measures (complexity, duplication, dead code) are out of
+  scope: ascore measures structure between files.
+- The main-sequence metric was designed for object-oriented packages. A
+  folder of plain utility functions is "stable and concrete" and scores
+  badly on it even when it is harmless, which is why its weight is small.
+- Above 40,000 dependency groups the transitive-dependency count is taken
+  from an evenly spaced sample of 2,000 files instead of all of them
+  (still deterministic).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -110,6 +110,12 @@ fn options(scan: &ScanArgs) -> Options {
 
 fn scan_dir(dir: &Path, scan: &ScanArgs) -> Result<Report, String> {
     let (report, timing) = analyze_timed(dir, &options(scan))?;
+    if report.counts.files == 0 {
+        eprintln!(
+            "ascore: no JavaScript or TypeScript files found in {} (after exclusions)",
+            dir.display()
+        );
+    }
     if scan.timing {
         eprintln!(
             "{}: walk {:.1?}, parse {:.1?}, resolve {:.1?}, score {:.1?}",

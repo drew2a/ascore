@@ -416,14 +416,11 @@ fn main_sequence(graph: &Graph, counts: &mut Counts, offenders: &mut Offenders) 
     let count = directories.len();
     let mut files = vec![0u64; count];
     let mut exports = vec![(0u64, 0u64); count];
-    for file in 0..graph.len() {
-        let d = directory_of[file];
+    for (&d, &(exported, abstract_exported)) in directory_of.iter().zip(&graph.exports) {
         files[d] += 1;
-        exports[d].0 += u64::from(graph.exports[file].0);
-        exports[d].1 += u64::from(graph.exports[file].1);
+        exports[d].0 += u64::from(exported);
+        exports[d].1 += u64::from(abstract_exported);
     }
-    // Edges are sorted by importer, then by imported file, so "first time
-    // this file is seen in this role" is a change of the neighbouring entry.
     let mut depends_out = vec![false; graph.len()];
     let mut afferent: Vec<Vec<u32>> = vec![Vec::new(); count];
     for &(from, to, _) in &graph.edges {
@@ -434,8 +431,8 @@ fn main_sequence(graph: &Graph, counts: &mut Counts, offenders: &mut Offenders) 
         }
     }
     let mut efferent = vec![0u64; count];
-    for file in 0..graph.len() {
-        efferent[directory_of[file]] += u64::from(depends_out[file]);
+    for (&directory, &depends) in directory_of.iter().zip(&depends_out) {
+        efferent[directory] += u64::from(depends);
     }
 
     let mut packages: Vec<Package> = Vec::new();

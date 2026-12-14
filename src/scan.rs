@@ -81,15 +81,14 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
             let mut batch = Batch { found: &found, sources: Vec::new(), package_jsons: Vec::new() };
             let root = &root;
             Box::new(move |entry: Result<ignore::DirEntry, ignore::Error>| {
-                if let Ok(entry) = entry {
-                    if entry.file_type().is_some_and(|t| t.is_file()) {
-                        if let Some(rel) = relative(root, entry.path()) {
-                            if entry.file_name() == "package.json" {
-                                batch.package_jsons.push(rel);
-                            } else if is_source(entry.path()) {
-                                batch.sources.push(rel);
-                            }
-                        }
+                if let Ok(entry) = entry
+                    && entry.file_type().is_some_and(|t| t.is_file())
+                    && let Some(rel) = relative(root, entry.path())
+                {
+                    if entry.file_name() == "package.json" {
+                        batch.package_jsons.push(rel);
+                    } else if is_source(entry.path()) {
+                        batch.sources.push(rel);
                     }
                 }
                 if batch.sources.len() >= 256 {
@@ -240,21 +239,22 @@ struct RequireCalls {
 
 impl<'a> Visit<'a> for RequireCalls {
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
-        if let Expression::Identifier(callee) = &call.callee {
-            if callee.name == "require" && call.arguments.len() == 1 {
-                match &call.arguments[0] {
-                    Argument::StringLiteral(literal) => {
-                        if let Some(value) = literal.value.as_str() {
-                            self.specifiers.push(value.to_string());
-                        }
+        if let Expression::Identifier(callee) = &call.callee
+            && callee.name == "require"
+            && call.arguments.len() == 1
+        {
+            match &call.arguments[0] {
+                Argument::StringLiteral(literal) => {
+                    if let Some(value) = literal.value.as_str() {
+                        self.specifiers.push(value.to_string());
                     }
-                    Argument::TemplateLiteral(template) if template.expressions.is_empty() => {
-                        if let Some(quasi) = template.quasis.first() {
-                            self.specifiers.push(quasi.value.raw.to_string());
-                        }
-                    }
-                    _ => {}
                 }
+                Argument::TemplateLiteral(template) if template.expressions.is_empty() => {
+                    if let Some(quasi) = template.quasis.first() {
+                        self.specifiers.push(quasi.value.raw.to_string());
+                    }
+                }
+                _ => {}
             }
         }
         walk::walk_call_expression(self, call);

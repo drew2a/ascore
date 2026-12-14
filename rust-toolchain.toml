@@ -1,0 +1,4 @@
+# One compiler for local builds, CI and releases, so a release binary can be rebuilt.
+[toolchain]
+channel = "1.97.0"
+components = ["clippy"]

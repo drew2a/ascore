@@ -1,0 +1,101 @@
+# Builds the release binaries when a version tag (v1.2.3) is pushed and
+# publishes them with their SHA-256 sums.
+name: release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - asset: ascore-linux-x86_64
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+          - asset: ascore-linux-aarch64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+          - asset: ascore-macos-arm64
+            runner: macos-14
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.runner }}
+    env:
+      # mimalloc is C; the musl targets compile it with the musl wrapper of gcc.
+      CC_x86_64_unknown_linux_musl: musl-gcc
+      CC_aarch64_unknown_linux_musl: musl-gcc
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The tag must be the version in Cargo.toml
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "v$version" = "$GITHUB_REF_NAME" || {
+            echo "tag $GITHUB_REF_NAME does not match Cargo.toml version $version"; exit 1; }
+
+      - name: Install the musl C compiler
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - run: rustup target add ${{ matrix.target }}
+      - run: cargo test --locked
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - run: cp target/${{ matrix.target }}/release/ascore ${{ matrix.asset }}
+
+      - name: The Linux binary must be static
+        if: runner.os == 'Linux'
+        run: |
+          file ${{ matrix.asset }}
+          file ${{ matrix.asset }} | grep -Eq 'static(ally|-pie) linked'
+
+      - name: Run it on Amazon Linux 2023 (glibc 2.34)
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: |
+          docker run --rm -v "$PWD:/work:ro" public.ecr.aws/amazonlinux/amazonlinux:2023 \
+            /work/${{ matrix.asset }} /work/tests/fixtures
+
+      # Every platform scores the same tree; the release job compares the
+      # reports byte for byte.
+      - run: ./${{ matrix.asset }} tests/fixtures --json > ${{ matrix.asset }}.report.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: |
+            ${{ matrix.asset }}
+            ${{ matrix.asset }}.report.json
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - name: All platforms must give the same report
+        run: |
+          cmp ascore-linux-x86_64.report.json ascore-linux-aarch64.report.json
+          cmp ascore-linux-x86_64.report.json ascore-macos-arm64.report.json
+
+      - name: SHA-256 sums
+        run: |
+          sha256sum ascore-linux-x86_64 ascore-linux-aarch64 ascore-macos-arm64 > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "ascore $GITHUB_REF_NAME" --generate-notes \
+            ascore-linux-x86_64 ascore-linux-aarch64 ascore-macos-arm64 SHA256SUMS
