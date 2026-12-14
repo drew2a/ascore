@@ -19,7 +19,7 @@ The number is an integer from 0 to 10000, higher is better. It is computed
 from the import graph of the code — which file depends on which — and says
 nothing about style, formatting or lint. Its main use is a pull-request rule:
 **a pull request may not lower the number by more than a margin**, and may
-not add dependency cycles.
+not add dependency cycles or grow existing ones.
 
 - **Fast.** A TypeScript monorepo of several thousand files is scored in
   well under a tenth of a second on a 4-core machine.
@@ -72,14 +72,19 @@ ascore compare <base> <head> --margin 40 --allow-new-cycles
 $ ascore compare ../main .
 score: 6412 → 6398 (-14, margin 25)
 cycles: 3 → 3
+files in cycles: 11 → 11
 ok
 ```
 
-`compare` exits 1 when either of these holds, and 0 otherwise:
+`compare` exits 1 when any of these holds, and 0 otherwise:
 
 - the head scores **more than the margin below** the base;
-- the head has **more dependency cycles** than the base (unless
-  `--allow-new-cycles` is given).
+- the head has **more dependency cycles** than the base;
+- the head has **more files in dependency cycles** than the base: a cycle
+  can get worse without a new one appearing, when a changed import pulls
+  more files into an existing group.
+
+`--allow-new-cycles` switches the last two off.
 
 **The default margin is 25 points** (0.25 % of the scale). The reason: the
 score is built so that an ordinary pull request — a few files, a few imports
@@ -237,8 +242,11 @@ Definitions:
 - **Longest chain** is counted in steps: a file is one step, and so is a
   whole cycle group. What a cycle costs is measured by acyclicity and
   coupling; counting its files here too would charge the same tangle again.
-  The price is that closing a cycle over a chain shortens the chain — but
-  acyclicity then drops by more than depth gains, so the score still falls.
+  The price is that a cycle closed along a long chain shortens the chain.
+  For the first cycle of a code base, acyclicity drops by more than depth
+  gains and the score falls; a cycle that already exists and grows along
+  the chain can raise the score. That is why `compare` fails on more
+  cycles and on more files in cycles whatever the score does.
   `2·log2(n + 1)` — twice the height of a balanced tree of the same size —
   is free. `log2` is interpolated linearly between powers of two
   (`log2(6) = 2.5`).

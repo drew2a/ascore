@@ -54,8 +54,8 @@ enum Command {
     /// Compare a head against its base; exit 1 when the head is worse.
     ///
     /// Each side is a directory to scan or a file written by `ascore --json`.
-    /// Fails when the head scores more than the margin below the base, or
-    /// has more dependency cycles than the base.
+    /// Fails when the head scores more than the margin below the base, has
+    /// more dependency cycles than the base, or has more files in cycles.
     Compare {
         base: PathBuf,
         head: PathBuf,
@@ -65,7 +65,7 @@ enum Command {
         #[arg(long, value_name = "POINTS")]
         margin: Option<i64>,
 
-        /// Do not fail when the number of dependency cycles goes up.
+        /// Do not fail when dependency cycles are added or grow.
         #[arg(long)]
         allow_new_cycles: bool,
 
