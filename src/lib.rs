@@ -1,9 +1,14 @@
-//! ascore: one number for the architecture quality of a JavaScript or
-//! TypeScript code base, computed from its import graph.
+//! ascore: one number for the architecture quality of a code base, computed
+//! from its import graph.
+//!
+//! The pipeline: `scan` walks the tree and has each file read by its
+//! language (`lang`), `resolve` turns imports into the edges of a `graph`,
+//! `metrics` scores the graph. Only `lang` knows any programming language.
 
 pub mod compare;
 pub mod config;
 pub mod graph;
+pub mod lang;
 pub mod metrics;
 pub mod resolve;
 pub mod scan;

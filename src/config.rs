@@ -4,43 +4,26 @@ use std::path::Path;
 
 use serde::Deserialize;
 
-/// Directories and files that are never architecture: dependencies, build
-/// output and generated code. Patterns use `.gitignore` syntax.
+use crate::lang::languages;
+
+/// Paths that are never architecture in any language: third-party code
+/// kept in the tree, build output and generated code. Patterns use
+/// `.gitignore` syntax. Each language adds its own (see `Language`).
 pub const DEFAULT_EXCLUDES: &[&str] = &[
-    "node_modules",
-    "bower_components",
     "vendor",
     "dist",
     "build",
     "out",
     "coverage",
-    "*.min.js",
     "*.generated.*",
     "*.gen.*",
     "__generated__",
 ];
 
-/// Test code, excluded unless `include_tests` is set: tests import the whole
-/// application on purpose, which is not a statement about its architecture.
-pub const TEST_EXCLUDES: &[&str] = &[
-    "*.test.*",
-    "*.spec.*",
-    "*.e2e.*",
-    "*.stories.*",
-    "__tests__",
-    "__mocks__",
-    "__fixtures__",
-    "__snapshots__",
-    "test",
-    "tests",
-    "e2e",
-    "cypress",
-    "playwright",
-    "fixtures",
-];
-
-/// The extensions that are scanned. Everything else is ignored.
-pub const SOURCE_EXTENSIONS: &[&str] = &["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"];
+/// Test code in any language, excluded unless `include_tests` is set: tests
+/// import the whole application on purpose, which is not a statement about
+/// its architecture. Each language adds its own conventions.
+pub const TEST_EXCLUDES: &[&str] = &["test", "tests", "e2e", "fixtures"];
 
 /// The default for `compare --margin`, in points of the 0–10000 score.
 pub const DEFAULT_MARGIN: i64 = 25;
@@ -101,10 +84,13 @@ impl Options {
     /// Every exclusion pattern in force, in `.gitignore` syntax.
     pub fn exclude_patterns(&self) -> Vec<String> {
         let mut patterns: Vec<String> = Vec::new();
+        let mut add = |list: &[&str]| patterns.extend(list.iter().map(|s| (*s).to_string()));
         if !self.no_default_excludes {
-            patterns.extend(DEFAULT_EXCLUDES.iter().map(|s| (*s).to_string()));
+            add(DEFAULT_EXCLUDES);
+            languages().iter().for_each(|language| add(language.default_excludes()));
             if !self.include_tests {
-                patterns.extend(TEST_EXCLUDES.iter().map(|s| (*s).to_string()));
+                add(TEST_EXCLUDES);
+                languages().iter().for_each(|language| add(language.test_excludes()));
             }
         }
         patterns.extend(self.exclude.iter().cloned());

@@ -1,0 +1,308 @@
+//! JavaScript and TypeScript: parsed with `oxc_parser`, resolved with
+//! `oxc_resolver`.
+
+use std::cell::RefCell;
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::ast::{
+    Argument, CallExpression, Declaration, ExportDefaultDeclarationKind, Expression,
+    ImportOrExportKind, Statement,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_parser::Parser;
+use oxc_resolver::{
+    AliasValue, ResolveError, ResolveOptions, Resolver as OxcResolver, TsconfigDiscovery,
+};
+use oxc_span::SourceType;
+use rayon::prelude::*;
+
+use super::{Import, Language, Project, Resolved, Resolver, SourceFile};
+
+pub struct Ecmascript;
+
+impl Language for Ecmascript {
+    fn name(&self) -> &'static str {
+        "ecmascript"
+    }
+
+    fn extensions(&self) -> &'static [&'static str] {
+        &["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"]
+    }
+
+    fn manifests(&self) -> &'static [&'static str] {
+        &["package.json"]
+    }
+
+    fn default_excludes(&self) -> &'static [&'static str] {
+        &["node_modules", "bower_components", "*.min.js"]
+    }
+
+    fn test_excludes(&self) -> &'static [&'static str] {
+        &[
+            "*.test.*",
+            "*.spec.*",
+            "*.e2e.*",
+            "*.stories.*",
+            "__tests__",
+            "__mocks__",
+            "__fixtures__",
+            "__snapshots__",
+            "cypress",
+            "playwright",
+        ]
+    }
+
+    fn parse(&self, path: &Path, text: &str) -> SourceFile {
+        thread_local! {
+            // The parser's arena, reused by every file a thread parses.
+            static ALLOCATOR: RefCell<Allocator> = RefCell::new(Allocator::default());
+        }
+        ALLOCATOR.with_borrow_mut(|allocator| {
+            allocator.reset();
+            parse(allocator, path, text)
+        })
+    }
+
+    fn resolver<'a>(&'a self, project: &'a Project<'a>) -> Box<dyn Resolver + 'a> {
+        let packages = workspace_packages(project);
+        let with_tsconfig = OxcResolver::new(resolve_options(project, &packages, true));
+        let plain = with_tsconfig.clone_with_options(resolve_options(project, &packages, false));
+        Box::new(EcmascriptResolver { project, packages, with_tsconfig, plain })
+    }
+}
+
+fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
+    let source_type = SourceType::from_path(path).unwrap_or_default();
+    let parsed = Parser::new(allocator, text, source_type).parse();
+    let record = &parsed.module_record;
+    let mut file = SourceFile::default();
+    let mut add = |specifier: &str, type_only: bool| {
+        match file.imports.iter_mut().find(|i| i.specifier == specifier) {
+            // A module imported both for types and for values is a value import.
+            Some(existing) => existing.type_only &= type_only,
+            None => file.imports.push(Import { specifier: specifier.to_string(), type_only }),
+        }
+    };
+
+    for (specifier, requests) in &record.requested_modules {
+        let type_only = requests.iter().all(|request| {
+            // `import type { A } from` — or `import { type A, type B } from`,
+            // where every imported name carries the modifier. An import
+            // without names (`import "./x"`) runs the module: never type-only.
+            request.is_type || (request.is_import && {
+                let mut names = record
+                    .import_entries
+                    .iter()
+                    .filter(|entry| entry.statement_span == request.statement_span)
+                    .peekable();
+                names.peek().is_some() && names.all(|entry| entry.is_type)
+            })
+        });
+        add(specifier.as_str(), type_only);
+    }
+    for dynamic in &record.dynamic_imports {
+        if let Some(specifier) = string_literal(dynamic.module_request.source_text(text)) {
+            add(specifier, false);
+        }
+    }
+    if text.contains("require(") || text.contains("require (") {
+        let mut requires = RequireCalls { specifiers: Vec::new() };
+        requires.visit_program(&parsed.program);
+        for specifier in requires.specifiers {
+            add(&specifier, false);
+        }
+    }
+    file.imports.sort_unstable_by(|a, b| a.specifier.cmp(&b.specifier));
+
+    for statement in &parsed.program.body {
+        match statement {
+            Statement::ExportDeclaration(export) => match &export.declaration {
+                Declaration::TSInterfaceDeclaration(_) | Declaration::TSTypeAliasDeclaration(_) => {
+                    file.exports += 1;
+                    file.abstract_exports += 1;
+                }
+                Declaration::ClassDeclaration(class) => {
+                    file.exports += 1;
+                    file.abstract_exports += u32::from(class.r#abstract);
+                }
+                Declaration::VariableDeclaration(variables) => {
+                    file.exports += variables.declarations.len() as u32;
+                }
+                _ => file.exports += 1,
+            },
+            Statement::ExportNamedDeclaration(export) => {
+                let count = export.specifiers.len() as u32;
+                file.exports += count;
+                if export.export_kind == ImportOrExportKind::Type {
+                    file.abstract_exports += count;
+                }
+            }
+            Statement::ExportDefaultDeclaration(export) => {
+                file.exports += 1;
+                if matches!(
+                    export.declaration,
+                    ExportDefaultDeclarationKind::TSInterfaceDeclaration(_)
+                ) {
+                    file.abstract_exports += 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    file
+}
+
+/// The content of a plain string literal (`'x'`, `"x"` or a template without
+/// substitutions); `None` for a computed specifier, which cannot be resolved.
+fn string_literal(source: &str) -> Option<&str> {
+    let source = source.trim();
+    let quote = source.chars().next()?;
+    if source.len() < 2 || !matches!(quote, '\'' | '"' | '`') || !source.ends_with(quote) {
+        return None;
+    }
+    let inner = &source[1..source.len() - 1];
+    (!inner.contains(quote) && !inner.contains("${") && !inner.contains('\\')).then_some(inner)
+}
+
+/// Collects `require("literal")` calls anywhere in a file.
+struct RequireCalls {
+    specifiers: Vec<String>,
+}
+
+impl<'a> Visit<'a> for RequireCalls {
+    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+        if let Expression::Identifier(callee) = &call.callee
+            && callee.name == "require"
+            && call.arguments.len() == 1
+        {
+            match &call.arguments[0] {
+                Argument::StringLiteral(literal) => {
+                    if let Some(value) = literal.value.as_str() {
+                        self.specifiers.push(value.to_string());
+                    }
+                }
+                Argument::TemplateLiteral(template) if template.expressions.is_empty() => {
+                    if let Some(quasi) = template.quasis.first() {
+                        self.specifiers.push(quasi.value.raw.to_string());
+                    }
+                }
+                _ => {}
+            }
+        }
+        walk::walk_call_expression(self, call);
+    }
+}
+
+/// Resolves the way TypeScript and Node do — relative paths, `tsconfig.json`
+/// `paths`, `package.json` `imports`, index files, extension swaps — but
+/// never through `node_modules`: whether dependencies happen to be installed
+/// must not change the result.
+struct EcmascriptResolver<'a> {
+    project: &'a Project<'a>,
+    /// `(name, directory)` of the packages of the tree itself.
+    packages: Vec<(String, String)>,
+    with_tsconfig: OxcResolver,
+    plain: OxcResolver,
+}
+
+impl Resolver for EcmascriptResolver<'_> {
+    fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved {
+        let specifier = import.specifier.as_str();
+        let importer = self.project.root.join(&importer.path);
+        let resolved = match self.with_tsconfig.resolve_file(&importer, specifier) {
+            // A broken or unreachable tsconfig (for example one that extends
+            // a package that is not installed) must not lose the file's
+            // plain relative imports.
+            Err(error) if is_tsconfig_error(&error) => self.plain.resolve_file(&importer, specifier),
+            other => other,
+        };
+        let file = match resolved {
+            Ok(resolution) => self.project.file_at(resolution.path()),
+            // A workspace package whose declared entry is build output that
+            // is not there: fall back to its source entry.
+            Err(_) => self
+                .packages
+                .iter()
+                .find(|(name, _)| name == specifier)
+                .and_then(|(_, directory)| {
+                    let directory = self.project.root.join(directory);
+                    ["./src/index", "./index"].into_iter().find_map(|entry| {
+                        let resolution = self.plain.resolve(&directory, entry).ok()?;
+                        self.project.file_at(resolution.path())
+                    })
+                }),
+        };
+        match file {
+            Some(file) => Resolved::File(file),
+            None if specifier.starts_with('.') => Resolved::Missing,
+            None => Resolved::External,
+        }
+    }
+}
+
+fn is_tsconfig_error(error: &ResolveError) -> bool {
+    matches!(
+        error,
+        ResolveError::TsconfigNotFound(_)
+            | ResolveError::TsconfigCircularExtend(_)
+            | ResolveError::TsconfigSelfReference(_)
+            | ResolveError::Json(_)
+            | ResolveError::IOError(_)
+    )
+}
+
+/// The packages of the tree itself: `(name, directory)` for every
+/// `package.json` with a name, so that `import "@acme/ui"` between workspace
+/// packages resolves without `node_modules` links.
+fn workspace_packages(project: &Project) -> Vec<(String, String)> {
+    let mut packages: Vec<(String, String)> = project
+        .manifests
+        .par_iter()
+        .filter_map(|manifest| {
+            let directory = manifest.strip_suffix("package.json")?.trim_end_matches('/');
+            let text = std::fs::read_to_string(project.root.join(manifest)).ok()?;
+            let json: serde_json::Value = serde_json::from_str(&text).ok()?;
+            Some((json.get("name")?.as_str()?.to_string(), directory.to_string()))
+        })
+        .collect();
+    // If two packages claim one name, the first path wins on every machine.
+    packages.sort();
+    packages.dedup_by(|later, earlier| later.0 == earlier.0);
+    packages
+}
+
+fn resolve_options(
+    project: &Project,
+    packages: &[(String, String)],
+    tsconfig: bool,
+) -> ResolveOptions {
+    let strings = |items: &[&str]| items.iter().map(|s| (*s).to_string()).collect::<Vec<_>>();
+    ResolveOptions {
+        tsconfig: tsconfig.then_some(TsconfigDiscovery::Auto),
+        alias: packages
+            .iter()
+            .map(|(name, directory)| {
+                let directory = project.root.join(directory).to_string_lossy().into_owned();
+                (name.clone(), vec![AliasValue::Path(directory)])
+            })
+            .collect(),
+        condition_names: strings(&["import", "require", "node", "default"]),
+        extensions: strings(&[
+            ".ts", ".tsx", ".d.ts", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
+        ]),
+        // TypeScript sources import their siblings by the name of the emitted file.
+        extension_alias: vec![
+            (".js".into(), strings(&[".ts", ".tsx", ".js", ".jsx"])),
+            (".jsx".into(), strings(&[".tsx", ".jsx"])),
+            (".mjs".into(), strings(&[".mts", ".mjs"])),
+            (".cjs".into(), strings(&[".cts", ".cjs"])),
+        ],
+        main_fields: strings(&["source", "module", "main"]),
+        // No `node_modules` lookup at all: see `EcmascriptResolver`.
+        modules: Vec::new(),
+        symlinks: false,
+        builtin_modules: true,
+        ..ResolveOptions::default()
+    }
+}

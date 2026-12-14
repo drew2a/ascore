@@ -1,0 +1,122 @@
+//! The seam between a programming language and the language-independent
+//! rest: a language says which files are its sources, reads the imports and
+//! exports of one, and resolves an import to a file. The graph, the metrics
+//! and the report never look at source text.
+//!
+//! To add a language: implement [`Language`] in a new module and list it in
+//! [`languages`].
+
+pub mod ecmascript;
+
+use std::collections::HashMap;
+use std::path::Path;
+
+/// One import of a file, as written in the source.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Import {
+    pub specifier: String,
+    /// Needed only by the compiler or type checker and gone at run time
+    /// (TypeScript's `import type`), so it cannot form a runtime cycle.
+    pub type_only: bool,
+}
+
+/// What a language reads from one source file.
+#[derive(Debug, Clone, Default)]
+pub struct SourceFile {
+    /// Path relative to the scanned root, with `/` separators.
+    pub path: String,
+    pub imports: Vec<Import>,
+    /// Exported declarations, and how many of them are pure contracts
+    /// (interfaces, type aliases, abstract classes) — Martin's abstractness.
+    pub exports: u32,
+    pub abstract_exports: u32,
+}
+
+/// Everything a resolver may look at: the scanned tree as a whole.
+pub struct Project<'a> {
+    /// Absolute, canonical path of the scanned directory.
+    pub root: &'a Path,
+    /// Every scanned source file of every language, sorted by path.
+    pub files: &'a [SourceFile],
+    /// The manifest files found (see [`Language::manifests`]), sorted, as
+    /// paths relative to the root.
+    pub manifests: &'a [String],
+    index: HashMap<&'a str, u32>,
+}
+
+impl<'a> Project<'a> {
+    pub fn new(root: &'a Path, files: &'a [SourceFile], manifests: &'a [String]) -> Self {
+        let index = files.iter().enumerate().map(|(i, f)| (f.path.as_str(), i as u32)).collect();
+        Self { root, files, manifests, index }
+    }
+
+    /// The number of the scanned file at this absolute path, if it is one.
+    /// The match is exact and case-sensitive on every platform.
+    pub fn file_at(&self, absolute: &Path) -> Option<u32> {
+        let relative = absolute.strip_prefix(self.root).ok()?.to_str()?;
+        if std::path::MAIN_SEPARATOR == '/' {
+            self.index.get(relative).copied()
+        } else {
+            self.index.get(relative.replace('\\', "/").as_str()).copied()
+        }
+    }
+}
+
+/// Where an import leads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Resolved {
+    /// A scanned file: an edge of the graph.
+    File(u32),
+    /// A library, a built-in, or a file outside the scanned set.
+    External,
+    /// An import of something local that is not a scanned source file
+    /// (an asset, a style sheet, data, an excluded or missing file).
+    Missing,
+}
+
+/// Resolves the imports of one language within one project. Called from
+/// many threads at once.
+pub trait Resolver: Sync {
+    fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved;
+}
+
+pub trait Language: Sync {
+    fn name(&self) -> &'static str;
+
+    /// File extensions (without the dot) of this language's sources.
+    fn extensions(&self) -> &'static [&'static str];
+
+    /// Names of files the resolver needs besides the sources, such as
+    /// `package.json`. The walk collects them into [`Project::manifests`].
+    fn manifests(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    /// Paths that are never this language's architecture — installed
+    /// dependencies, minified bundles — in `.gitignore` syntax.
+    fn default_excludes(&self) -> &'static [&'static str];
+
+    /// This language's conventions for test code, in `.gitignore` syntax.
+    fn test_excludes(&self) -> &'static [&'static str];
+
+    /// Reads the imports and exports of one file. Called from many threads
+    /// at once; `path` is only for telling dialects apart (`.ts` / `.tsx`).
+    /// The caller fills in [`SourceFile::path`].
+    fn parse(&self, path: &Path, text: &str) -> SourceFile;
+
+    /// Prepares import resolution for a project. Whatever index the language
+    /// needs (packages by name, modules by path) is built here, once.
+    fn resolver<'a>(&'a self, project: &'a Project<'a>) -> Box<dyn Resolver + 'a>;
+}
+
+/// Every supported language. The order is fixed: it decides nothing but
+/// must not change between runs.
+pub fn languages() -> &'static [&'static dyn Language] {
+    &[&ecmascript::Ecmascript]
+}
+
+/// The language that owns a file, by its extension.
+pub fn language_of(path: &Path) -> Option<&'static dyn Language> {
+    let extension = path.extension()?.to_str()?;
+    languages().iter().copied().find(|language| language.extensions().contains(&extension))
+}
