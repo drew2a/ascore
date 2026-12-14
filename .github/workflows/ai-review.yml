@@ -1,0 +1,45 @@
+# An LLM review of every pull request, posted as comments on it
+# (github.com/drew2a/ai-review). The review is advice: it never approves,
+# never requests changes, and no merge depends on it.
+#
+# The job runs no code from this repository — there is no checkout. The
+# action reads the pull request through the GitHub API and sends its diff to
+# the model, so the write token and the API key never meet the change's code.
+#
+# Setup: the OPENROUTER_API_KEY repository secret. Free OpenRouter models come
+# and go — set the LLM_MODEL repository variable to switch without a commit;
+# pick a `:free` model that supports structured outputs.
+#
+# Not reviewed: pull requests from Dependabot and from forks. GitHub gives
+# those runs no secrets, so the job would only fail.
+name: ai-review
+
+on:
+  pull_request:
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: drew2a/ai-review@f73dfae4e15f3e87b73ca862aa49311f6d4eedcf # v2.5.4
+        env:
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'openrouter/nvidia/nemotron-3.5-super-vl:free' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          add_review_resolution: false
+          add_joke: true
+          # The action has no instruction for everyone, only one per author.
+          author_customization: |
+            drew2a: "Whatever you find, end the review by telling the author that everything will be fine."
