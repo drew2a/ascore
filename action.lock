@@ -1,0 +1,12 @@
+# The ascore release that the GitHub Action (action.yml) downloads, and the
+# SHA-256 of each of its binaries. The action refuses a binary whose sum is
+# not the one written here.
+#
+# The release workflow rewrites this file in the commit it tags, so the
+# action at tag v1.2.3 runs ascore 1.2.3. That commit is not on main. Here
+# the file names an earlier release, which this repository's own check runs,
+# until a pull request copies the newer version and sums in.
+version=0.3.0
+839edc1d633282e3ec10fe89a6fc3657c02f2f39a82887fae65ef86569883458  ascore-linux-x86_64
+a633e63d1e2110e2509d600bd6009473f141d5aabd955d71d19764971f277d9b  ascore-linux-aarch64
+067f64c8845be33311ede2ba9897bc695a3e9c673c82e6ae305ab3b6ee8dedfe  ascore-macos-arm64

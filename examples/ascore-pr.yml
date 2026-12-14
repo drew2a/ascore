@@ -9,9 +9,10 @@
 # may change the formula. So this check never compares against a number
 # stored by an earlier run. Every run measures BOTH sides — the base branch
 # and the pull request merged into it — with the same binary, minutes apart.
-# Upgrading ascore is therefore a pull request that changes the two lines
-# under `env:` below, and it cannot fail because of the upgrade: both of its
-# sides are measured with the new version.
+# The version of the action is the version of ascore. Upgrading is therefore
+# a pull request that changes the version on the last line, and it cannot
+# fail because of the upgrade: both of its sides are measured with the new
+# version.
 name: ascore
 
 on:
@@ -20,50 +21,17 @@ on:
 permissions:
   contents: read
 
-env:
-  # The ascore release to use, and the SHA-256 of its ascore-linux-x86_64
-  # binary (from the SHA256SUMS file of that release). Change both together.
-  ASCORE_VERSION: 0.3.0
-  ASCORE_SHA256: 839edc1d633282e3ec10fe89a6fc3657c02f2f39a82887fae65ef86569883458
-
 jobs:
   architecture:
     runs-on: ubuntu-latest
     steps:
-      # For a pull request, GitHub checks out a trial merge of the pull
-      # request into its base branch. That commit is the "after"; its first
-      # parent — the tip of the base branch — is the "before". Depth 2
-      # fetches exactly these two.
+      # The action measures the checked-out commit and its first parent, so
+      # it needs both: depth 2.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 2
 
-      - name: Download ascore and check its SHA-256
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/ascore" \
-            "https://github.com/drew2a/ascore/releases/download/v$ASCORE_VERSION/ascore-linux-x86_64"
-          echo "$ASCORE_SHA256  $RUNNER_TEMP/ascore" | sha256sum --check
-          chmod +x "$RUNNER_TEMP/ascore"
-
-      - name: Check out the base branch next to the pull request
-        run: git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
-
       # Exclusions come from each side's own ascore.toml; the margin and
-      # allow_new_cycles from the pull request's. A pull request can
-      # therefore loosen the rule for itself, and its diff shows that it did.
-      # To fix the rule here instead, add e.g. `--margin 25` to the command.
-      - name: Compare the architecture score
-        run: |
-          status=0
-          "$RUNNER_TEMP/ascore" compare "$RUNNER_TEMP/base" . > "$RUNNER_TEMP/verdict.txt" 2>&1 || status=$?
-          cat "$RUNNER_TEMP/verdict.txt"
-          {
-            echo '### ascore'
-            echo '```'
-            cat "$RUNNER_TEMP/verdict.txt"
-            echo '```'
-            if [ "$status" -ne 0 ]; then
-              echo 'Run `ascore . --json` locally to see the cycles, the files with the most imports and the other worst offenders.'
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
+      # allow_new_cycles from the pull request's. To fix the rule here
+      # instead, add `with:` and `margin: 25`.
+      - uses: drew2a/ascore@v0.3.1
