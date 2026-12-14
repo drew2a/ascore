@@ -23,8 +23,8 @@ permissions:
 env:
   # The ascore release to use, and the SHA-256 of its ascore-linux-x86_64
   # binary (from the SHA256SUMS file of that release). Change both together.
-  ASCORE_VERSION: 0.1.0
-  ASCORE_SHA256: 2c53dad0715a236987c60a733cc65521999f9e5b2f39f90330214e34e076e4f3
+  ASCORE_VERSION: 0.2.0
+  ASCORE_SHA256: dfb8e098e0c1b89acd0a78010b71f7aabdcb5578cd8f08062411dd95fef16d99
 
 jobs:
   architecture:
