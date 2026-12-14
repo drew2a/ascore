@@ -98,7 +98,7 @@ fn assert_moves_at_most(label: &str, base: &ascore::Report, head: &ascore::Repor
     println!("STABILITY {label}: {} -> {} (delta {delta:+})", base.score, head.score);
     assert!(delta.abs() <= bound, "{label}: moved by {delta}");
     // An ordinary change passes the default margin, in both directions.
-    let rule = Rule { margin: 25, allow_new_cycles: false };
+    let rule = Rule { margin: 25, allow_new_cycles: false, allow_new_violations: false };
     assert!(compare(base, head, rule).passed(), "{label}: base -> mutated fails compare");
     assert!(compare(head, base, rule).passed(), "{label}: mutated -> base fails compare");
 }
@@ -111,7 +111,7 @@ fn assert_damage(label: &str, base: &ascore::Report, head: &ascore::Report) {
         "{label}: dropped by only {}",
         i64::from(base.score) - i64::from(head.score)
     );
-    let verdict = compare(base, head, Rule { margin: 25, allow_new_cycles: false });
+    let verdict = compare(base, head, Rule { margin: 25, allow_new_cycles: false, allow_new_violations: false });
     assert!(!verdict.passed(), "{label}: compare passed");
 }
 
@@ -219,4 +219,43 @@ fn closing_a_cycle_through_a_long_chain_is_caught() {
     let head_report = score_of(&head);
     assert!(head_report.counts.cycles >= 1);
     assert_damage("cycle between lowest and highest layer", &score_of(&base_files), &head_report);
+}
+
+/// Like `render`, but every import names what it uses, so that an export
+/// nobody names counts as unused.
+fn render_named(files: &BTreeMap<String, Vec<String>>) -> Vec<(String, String)> {
+    files
+        .iter()
+        .map(|(path, imports)| {
+            let from = Path::new(path).parent().unwrap();
+            let mut text = String::from("export const value = 1;\n");
+            for (i, target) in imports.iter().enumerate() {
+                let rel = pathdiff(Path::new(target), from);
+                text.push_str(&format!("import {{ value as v{i} }} from '{rel}';\nexport const w{i} = v{i};\n"));
+            }
+            (path.clone(), text)
+        })
+        .collect()
+}
+
+#[test]
+fn adding_one_unused_export_moves_the_score_a_little() {
+    let base_files = generate();
+    // A file that other files import, so that its new export is judged.
+    let imported = base_files.values().flatten().next().expect("some import exists").clone();
+    let score_named = |extra: Option<&str>| {
+        let dir = tempfile::tempdir().unwrap();
+        let mut rendered = render_named(&base_files);
+        if let Some(extra) = extra {
+            let file = rendered.iter_mut().find(|(path, _)| *path == imported).unwrap();
+            file.1.push_str(extra);
+        }
+        let refs: Vec<(&str, &str)> = rendered.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        write_tree(dir.path(), &refs);
+        scan(dir.path())
+    };
+    let base = score_named(None);
+    let head = score_named(Some("export const extra = 2;\n"));
+    assert_eq!(head.counts.unused_exports, base.counts.unused_exports + 1);
+    assert_small("one new unused export", &base, &head);
 }

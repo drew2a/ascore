@@ -19,7 +19,8 @@ The number is an integer from 0 to 10000, higher is better. It is computed
 from the import graph of the code — which file depends on which — and says
 nothing about style, formatting or lint. Its main use is a pull-request rule:
 **a pull request may not lower the number by more than a margin**, and may
-not add dependency cycles or grow existing ones.
+not add dependency cycles, grow existing ones or add boundary violations
+(imports your `ascore.toml` forbids).
 
 - **Fast.** A TypeScript monorepo of several thousand files is scored in
   well under a tenth of a second on a 4-core machine.
@@ -65,7 +66,7 @@ missing directory.
 ```sh
 ascore compare <base> <head>             # two directories
 ascore compare base.json head.json       # or two reports written by --json
-ascore compare <base> <head> --margin 40 --allow-new-cycles
+ascore compare <base> <head> --margin 40 --allow-new-cycles --allow-new-violations
 ```
 
 ```console
@@ -73,8 +74,17 @@ $ ascore compare ../main .
 score: 6412 → 6398 (-14, margin 25)
 cycles: 3 → 3
 files in cycles: 11 → 11
+boundary violations: 2 → 2
+unused exports: 31 → 30, unreachable files: 4 → 4
 ok
 ```
+
+The `boundary violations` line appears when either side has boundary rules
+(see [What the number means](#what-the-number-means)). When
+the number went up, the lines under `new boundary violations:` name each
+import that is in the head's list and not in the base's, as `  <from> → <to>
+(<rule>)`. The `unused exports` line only reports; dead code never fails
+`compare` by itself, it acts through the score.
 
 `compare` exits 1 when any of these holds, and 0 otherwise:
 
@@ -82,9 +92,12 @@ ok
 - the head has **more dependency cycles** than the base;
 - the head has **more files in dependency cycles** than the base: a cycle
   can get worse without a new one appearing, when a changed import pulls
-  more files into an existing group.
+  more files into an existing group;
+- the head has **more boundary violations** than the base.
 
-`--allow-new-cycles` switches the last two off.
+`--allow-new-cycles` switches the cycle rules off, `--allow-new-violations`
+the last one. `compare.allow_new_violations = true` in the head's
+`ascore.toml` does the same.
 
 **The default margin is 25 points** (0.25 % of the scale). The reason: the
 score is built so that an ordinary pull request — a few files, a few imports
@@ -147,6 +160,8 @@ Skipped by default:
   directories `__tests__`, `__mocks__`, `__fixtures__`, `__snapshots__`,
   `test`, `tests`, `e2e`, `cypress`, `playwright`, `fixtures`. Tests import
   the application on purpose; that says nothing about its architecture.
+  They are still read for the names they import, so that an export only a
+  test uses is not reported as unused; they are never counted or scored.
 
 Options:
 
@@ -165,10 +180,31 @@ exclude = ["docs", "legacy/**"]
 include_tests = false
 default_excludes = true
 
+# Files nothing imports by design: the roots of the graph.
+entries = ["/src/main.tsx", "/worker/src/index.ts", "/bot/*.mjs"]
+
+# Parts of the tree that may not be imported from outside themselves.
+packages = ["/src", "/worker", "/bot"]
+
+# Lowest first. A file may import its own layer or a lower one.
+[[layers]]
+name = "logic"
+paths = ["/src/*.ts"]
+
+[[layers]]
+name = "components"
+paths = ["/src/components"]
+
 [compare]
 margin = 25
 allow_new_cycles = false
+allow_new_violations = false
 ```
+
+`entries`, `packages` and the `paths` of each layer use the same `.gitignore`
+syntax as `exclude`, relative to the scanned directory. A pattern that does
+not parse is an error (exit 2) that names it. There are no command-line
+options for them.
 
 ## What the number means
 
@@ -176,7 +212,7 @@ ascore builds a graph: a node per file, an edge per import of another
 scanned file (`import`, `export … from`, `import()`, `require()`). Imports
 of npm packages and Node built-ins are counted but are not edges.
 
-The score is the weighted mean of six sub-metrics, each between 0 and 1,
+The score is the weighted mean of eight sub-metrics, each between 0 and 1,
 multiplied by 10000 and rounded. A sub-metric the tree gives nothing to
 measure (for instance modularity when all files sit in one directory) is
 left out and its weight shared among the others. A tree with no imports
@@ -184,12 +220,14 @@ between its files has no known flaw and scores 10000.
 
 | Sub-metric | Weight | Question | Formula |
 | --- | --- | --- | --- |
-| `acyclicity` | 25 % | How much of the code is caught in dependency cycles? | `1 − sqrt(files in cycles / connected files)` |
-| `modularity` | 20 % | Do imports stay inside modules more than chance would have it? | Newman's Q of the best cut of the folder tree into modules, divided by the best Q one module per directory allows |
-| `coupling` | 20 % | How much of the code base does an average file drag along? | `1 − sqrt(propagation cost)` |
-| `fan_out` | 15 % | Do a few files know too much? | `1 − (imports beyond 15 per file) / (all imports)` |
-| `depth` | 10 % | How long is the longest dependency chain? | `min(1, 2·log2(n + 1) / longest chain)` |
-| `main_sequence` | 10 % | Are the folders others depend on the abstract ones? | `1 − mean distance from the main sequence` |
+| `acyclicity` | 20 % | How much of the code is caught in dependency cycles? | `1 − sqrt(files in cycles / connected files)` |
+| `modularity` | 16 % | Do imports stay inside modules more than chance would have it? | Newman's Q of the best cut of the folder tree into modules, divided by the best Q one module per directory allows |
+| `coupling` | 16 % | How much of the code base does an average file drag along? | `1 − sqrt(propagation cost)` |
+| `fan_out` | 12 % | Do a few files know too much? | `1 − (imports beyond 15 per file) / (all imports)` |
+| `depth` | 8 % | How long is the longest dependency chain? | `min(1, 2·log2(n + 1) / longest chain)` |
+| `main_sequence` | 8 % | Are the folders others depend on the abstract ones? | `1 − mean distance from the main sequence` |
+| `boundaries` | 10 % | Do imports respect the packages and layers you declared? | `1 − sqrt(violating edges / edges)` |
+| `dead_code` | 10 % | Is there code nothing uses? | `1 − (unused exports + unreachable files) / (exported names of non-entry files + files)` |
 
 Definitions:
 
@@ -259,12 +297,39 @@ Definitions:
   `D = |A + I − 1|`. The mean is weighted by the directories' file counts;
   directories with no edge in or out are left out, and the metric is not
   measured when fewer than two directories remain.
+- **Boundary violation**: an edge (type-only ones included) that breaks a
+  rule of `ascore.toml`. A file belongs to the first `packages` pattern that
+  matches it and to the first layer one of whose `paths` matches it; it may
+  belong to none. An edge is a violation when the imported file is in a
+  package and the importer is not in that same package (an importer in no
+  package counts as outside), rule text `crosses a package boundary`;
+  otherwise, when both files are in a layer and the imported file's layer
+  comes later in the list than the importer's, rule text
+  `<importer layer> imports <imported layer>`. One edge is at most one
+  violation. The metric is not measured without `packages` and `layers`, or
+  when the graph has no edges.
+- **Dead code** starts from the **entries**: the scanned files that match
+  `entries`, or, without it, every scanned file no other scanned file
+  imports. A file is **unreachable** when no entry reaches it along the
+  edges; an entry is reachable. An exported name is **unused** when it is
+  in a file that is not an entry, no import uses that name, and no import
+  uses the file as a whole. Names: `default` for a default export;
+  `export { a as b }` exports `b`; `export * from` adds none. An import uses
+  the names it lists (`import { a as b }` uses `a`, a default import uses
+  `default`), and uses the whole file when it is a namespace import
+  (`import * as`), an import without names (`import "./x"`), `export * from`,
+  `import()` or `require()`. The test files the default exclusions skip are
+  read for what they import and for nothing else: the names they use count
+  as used, but they are never files of the graph and change no other
+  number. The metric is not measured when the denominator is 0.
 
 `--json` prints each sub-metric, the counts (files, edges, cycles, god
 files, longest chain, CCD/ACD/NCCD, raw Q, …) and the ten worst offenders of
 each kind: the largest cycle groups with their files, the files with the
 highest fan-out, fan-in and number of transitive dependencies, the longest
-chain, and the directories farthest from the main sequence.
+chain, and the directories farthest from the main sequence. The boundary
+violations (importer, imported file, rule), the unused exports and the
+unreachable files are listed too, up to 50 of each, sorted.
 
 ### Why the number is stable
 
@@ -272,7 +337,7 @@ Every sub-metric is a ratio over the whole graph, so one file or one import
 changes it by about one part in the size of the code base. Nothing hangs on
 a single maximum except the longest chain, which carries a small weight. The
 repository's tests hold this on a generated code base of 300 files: a new
-file, a new import or a deleted file moves the score by at most 10 points; a
+file, a new import, a deleted file or a new unused export moves the score by at most 10 points; a
 whole new folder of files — one percent of that code base at once — by more,
 but well inside the default margin; a file that starts importing 80 others,
 or a cycle closed across the layers, by hundreds or thousands.
@@ -301,11 +366,17 @@ takes the best cut of the directory tree instead of one module per
 directory. Both can only raise a score. A baseline report saved with version
 1 has to be written again.
 
+Score version 3 adds the `boundaries` and `dead_code` sub-metrics and moves
+the weights to 20, 16, 16, 12, 8, 8, 10 and 10 %, in the order of the table.
+It changes the score of every tree, and a report written by an older
+version still loads, but `compare` refuses it because the versions differ.
+Write the baseline again.
+
 ## Languages
 
 TypeScript and JavaScript (`ts tsx mts cts js jsx mjs cjs`) are read today.
 
-Nothing else in ascore knows a programming language. The graph, the six
+Nothing else in ascore knows a programming language. The graph, the eight
 sub-metrics, the report and `compare` work on files, directories and
 imports, which every language with modules has. A language is one module
 behind one interface (`src/lang/`): it names its file extensions and its
@@ -377,8 +448,13 @@ The metrics are borrowed ideas; none of the code is.
 - A `tsconfig.json` that `extends` a configuration from an npm package
   cannot be followed without `node_modules`. `paths` that point into
   `node_modules` resolve to nothing scanned.
-- Function-level measures (complexity, duplication, dead code) are out of
-  scope: ascore measures structure between files.
+- Function-level measures (complexity, duplication) are out of scope, and
+  so is dead code inside a file: ascore measures structure between files.
+  Dead code is read between files only, from names that imports use; a name
+  used only through a computed access (`ns[name]`) or from a language
+  ascore does not read looks unused. Without `entries`, a file nothing
+  imports counts as an entry, so a forgotten file is never reported as
+  unreachable: list the real entries to make it so.
 - The main-sequence metric was designed for object-oriented packages. A
   folder of plain utility functions is "stable and concrete" and scores
   badly on it even when it is harmless, which is why its weight is small.

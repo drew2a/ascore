@@ -9,20 +9,24 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::boundaries;
+use crate::dead_code::{self, DeadCode};
 use crate::graph::{
     chain_lengths, components, condensation, log2_interpolated, transitive_dependencies, Graph,
 };
 use crate::resolve::ImportCounts;
 
 /// Bump when the formula changes: scores of different versions do not compare.
-pub const SCORE_VERSION: u32 = 2;
+pub const SCORE_VERSION: u32 = 3;
 
-pub const WEIGHT_ACYCLICITY: f64 = 0.25;
-pub const WEIGHT_MODULARITY: f64 = 0.20;
-pub const WEIGHT_COUPLING: f64 = 0.20;
-pub const WEIGHT_FAN_OUT: f64 = 0.15;
-pub const WEIGHT_DEPTH: f64 = 0.10;
-pub const WEIGHT_MAIN_SEQUENCE: f64 = 0.10;
+pub const WEIGHT_ACYCLICITY: f64 = 0.20;
+pub const WEIGHT_MODULARITY: f64 = 0.16;
+pub const WEIGHT_COUPLING: f64 = 0.16;
+pub const WEIGHT_FAN_OUT: f64 = 0.12;
+pub const WEIGHT_DEPTH: f64 = 0.08;
+pub const WEIGHT_MAIN_SEQUENCE: f64 = 0.08;
+pub const WEIGHT_BOUNDARIES: f64 = 0.10;
+pub const WEIGHT_DEAD_CODE: f64 = 0.10;
 
 /// Imports of other files a single file may have before the rest counts
 /// against the score.
@@ -32,6 +36,8 @@ pub const FAN_OUT_BUDGET: u32 = 15;
 const OFFENDERS: usize = 10;
 /// How many files of one cycle group are listed.
 const CYCLE_FILES: usize = 50;
+/// How many entries each of the boundary and dead-code lists keeps.
+pub const FINDINGS: usize = 50;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Report {
@@ -54,9 +60,13 @@ pub struct Metrics {
     pub fan_out: Metric,
     pub depth: Metric,
     pub main_sequence: Metric,
+    #[serde(default)]
+    pub boundaries: Metric,
+    #[serde(default)]
+    pub dead_code: Metric,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct Metric {
     /// 0–1, or `null` when the tree gives the metric nothing to measure
     /// (its weight is then shared among the others).
@@ -100,6 +110,20 @@ pub struct Counts {
     pub modularity_q: f64,
     /// Mean distance from Martin's main sequence over directories, 0–1.
     pub mean_distance: f64,
+    /// Imports that break a package or layer rule (0 without rules).
+    #[serde(default)]
+    pub boundary_violations: u64,
+    /// Exported names of files that are not entries that no import uses.
+    #[serde(default)]
+    pub unused_exports: u64,
+    /// Files no entry reaches.
+    #[serde(default)]
+    pub unreachable_files: u64,
+    /// Exported names of the files that are not entries.
+    #[serde(default)]
+    pub exported_names: u64,
+    #[serde(default)]
+    pub entries: u64,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -111,6 +135,37 @@ pub struct Offenders {
     /// One file per step of the longest dependency chain, importer first.
     pub deepest_chain: Vec<String>,
     pub main_sequence: Vec<Package>,
+    /// At most `FINDINGS`, sorted by importer, then imported file.
+    #[serde(default)]
+    pub boundary_violations: Vec<BoundaryViolation>,
+    /// At most `FINDINGS`, sorted by file, then name.
+    #[serde(default)]
+    pub unused_exports: Vec<UnusedExport>,
+    /// At most `FINDINGS`, sorted.
+    #[serde(default)]
+    pub unreachable_files: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BoundaryViolation {
+    pub from: String,
+    pub to: String,
+    pub rule: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct UnusedExport {
+    pub file: String,
+    pub name: String,
+}
+
+/// What the boundary rules and the dead-code analysis found, to be scored
+/// together with the graph.
+#[derive(Debug, Clone, Default)]
+pub struct Findings {
+    /// Every violation, or `None` when no package or layer rule is configured.
+    pub boundaries: Option<Vec<BoundaryViolation>>,
+    pub dead_code: Option<DeadCode>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -135,8 +190,14 @@ pub struct Package {
     pub distance: f64,
 }
 
-/// Scores a dependency graph.
+/// Scores a dependency graph alone: nothing is known of boundary rules or
+/// dead code.
 pub fn score(graph: &Graph, imports: ImportCounts) -> Report {
+    score_with(graph, imports, &Findings::default())
+}
+
+/// Scores a dependency graph together with its boundary and dead-code findings.
+pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> Report {
     let n = graph.len();
     let all = graph.successors(false);
     let runtime = graph.successors(true);
@@ -167,6 +228,8 @@ pub fn score(graph: &Graph, imports: ImportCounts) -> Report {
     let fan_out_score = fan_out_metric(graph, &fan_out, &fan_in, &mut counts, &mut offenders);
     let modularity = modularity(graph, &mut counts);
     let main_sequence = main_sequence(graph, &mut counts, &mut offenders);
+    let boundaries = boundaries::metric(graph, findings, &mut counts, &mut offenders);
+    let dead_code = dead_code::metric(graph, findings, &mut counts, &mut offenders);
 
     let metrics = Metrics {
         acyclicity: Metric { score: acyclicity.map(round6), weight: WEIGHT_ACYCLICITY },
@@ -175,6 +238,8 @@ pub fn score(graph: &Graph, imports: ImportCounts) -> Report {
         fan_out: Metric { score: fan_out_score.map(round6), weight: WEIGHT_FAN_OUT },
         depth: Metric { score: depth.map(round6), weight: WEIGHT_DEPTH },
         main_sequence: Metric { score: main_sequence.map(round6), weight: WEIGHT_MAIN_SEQUENCE },
+        boundaries: Metric { score: boundaries.map(round6), weight: WEIGHT_BOUNDARIES },
+        dead_code: Metric { score: dead_code.map(round6), weight: WEIGHT_DEAD_CODE },
     };
     Report {
         ascore: env!("CARGO_PKG_VERSION").to_string(),
@@ -197,6 +262,8 @@ pub fn total(metrics: &Metrics) -> u32 {
         &metrics.fan_out,
         &metrics.depth,
         &metrics.main_sequence,
+        &metrics.boundaries,
+        &metrics.dead_code,
     ];
     let mut sum = 0.0;
     let mut weight = 0.0;
@@ -213,7 +280,7 @@ pub fn total(metrics: &Metrics) -> u32 {
 }
 
 /// Rounded to six decimals so the JSON is identical on every platform.
-fn round6(value: f64) -> f64 {
+pub fn round6(value: f64) -> f64 {
     (value * 1e6).round() / 1e6
 }
 

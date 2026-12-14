@@ -35,7 +35,11 @@ fn layered_fixture() {
     //   No cut of the tree does better: one module around src has Q = 0.
     // Main sequence: ui D 0 (I 1), services D 1/3 (I 2/3), domain D 1 (I 0), no abstractions;
     //   weighted by 2 files each: (0 + 2/3 + 2)/6 = 0.444444 -> 0.555556.
-    // score = 0.25 + 0.2*0.027778 + 0.2*0.452277 + 0.15 + 0.1 + 0.1*0.555556 = 0.651567 -> 6516.
+    // Dead code: page is the only entry and reaches all; the 5 exported names of the other files are all used,
+    //   so dead_code = 1 - 0/(5 + 6) = 1. Boundaries: no rules, not measured, its 0.10 is shared.
+    // Measured weights: 0.20 + 0.16 + 0.16 + 0.12 + 0.08 + 0.08 + 0.10 = 0.90.
+    // score = (0.20 + 0.16*0.027778 + 0.16*0.452277 + 0.12 + 0.08 + 0.08*0.555556 + 0.10) / 0.90
+    //       = 0.621253 / 0.90 = 0.690281 -> 6903.
     let r = scan(&fixture("layered"));
     assert_eq!(r.counts.files, 6);
     assert_eq!(r.counts.edges, 7);
@@ -47,7 +51,9 @@ fn layered_fixture() {
     assert_close(r.metrics.fan_out.score, 1.0, "fan_out");
     assert_close(r.metrics.depth.score, 1.0, "depth");
     assert_close(r.metrics.main_sequence.score, 0.555556, "main_sequence");
-    assert_eq!(r.score, 6516);
+    assert_close(r.metrics.dead_code.score, 1.0, "dead_code");
+    assert!(r.metrics.boundaries.score.is_none());
+    assert_eq!(r.score, 6903);
     assert!(r.offenders.cycles.is_empty());
 }
 
@@ -58,7 +64,10 @@ fn god_module_fixture() {
     // Modularity: no import stays in a folder, Q = 0 - 0 -> 0; one module
     //   around both folders has Q = 0 as well.
     // Main sequence: src D 0 (I 1), features D 1 (I 0): mean 17/18 -> 0.055556.
-    // score = 0.25 + 0 + 0.2*0.764298 + 0.15*0.882353 + 0.1 + 0.1*0.055556 = 0.640768 -> 6408.
+    // Dead code: app is the only entry; the features are imported without names, which uses them whole;
+    //   dead_code = 1 - 0/(17 + 18) = 1. No rules, so the boundaries weight is shared.
+    // score = (0.20 + 0 + 0.16*0.764298 + 0.12*0.882353 + 0.08 + 0.08*0.055556 + 0.10) / 0.90
+    //       = 0.612615 / 0.90 = 0.680683 -> 6807.
     let r = scan(&fixture("god-module"));
     assert_eq!(r.counts.files, 18);
     assert_eq!(r.counts.edges, 17);
@@ -69,7 +78,8 @@ fn god_module_fixture() {
     assert_close(r.metrics.coupling.score, 0.764298, "coupling");
     assert_close(r.metrics.modularity.score, 0.0, "modularity");
     assert_close(r.metrics.main_sequence.score, 0.055556, "main_sequence");
-    assert_eq!(r.score, 6408);
+    assert_close(r.metrics.dead_code.score, 1.0, "dead_code");
+    assert_eq!(r.score, 6807);
 }
 
 #[test]

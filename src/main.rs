@@ -55,7 +55,8 @@ enum Command {
     ///
     /// Each side is a directory to scan or a file written by `ascore --json`.
     /// Fails when the head scores more than the margin below the base, has
-    /// more dependency cycles than the base, or has more files in cycles.
+    /// more dependency cycles than the base, has more files in cycles, or
+    /// has more boundary violations (packages and layers of ascore.toml).
     Compare {
         base: PathBuf,
         head: PathBuf,
@@ -68,6 +69,10 @@ enum Command {
         /// Do not fail when dependency cycles are added or grow.
         #[arg(long)]
         allow_new_cycles: bool,
+
+        /// Do not fail when boundary violations are added.
+        #[arg(long)]
+        allow_new_violations: bool,
 
         /// Print both reports and the verdict as JSON.
         #[arg(long)]
@@ -87,9 +92,15 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     let result = match cli.command {
         None => score(&cli.dir, cli.json, &cli.scan),
-        Some(Command::Compare { base, head, margin, allow_new_cycles, json, scan }) => {
-            run_compare(&base, &head, margin, allow_new_cycles, json, &scan)
-        }
+        Some(Command::Compare {
+            base,
+            head,
+            margin,
+            allow_new_cycles,
+            allow_new_violations,
+            json,
+            scan,
+        }) => run_compare(&base, &head, margin, allow_new_cycles, allow_new_violations, json, &scan),
     };
     match result {
         Ok(code) => code,
@@ -105,6 +116,7 @@ fn options(scan: &ScanArgs) -> Options {
         exclude: scan.exclude.clone(),
         include_tests: scan.include_tests,
         no_default_excludes: scan.no_default_excludes,
+        ..Options::default()
     }
 }
 
@@ -156,6 +168,7 @@ fn run_compare(
     head: &Path,
     margin: Option<i64>,
     allow_new_cycles: bool,
+    allow_new_violations: bool,
     json: bool,
     scan: &ScanArgs,
 ) -> Result<ExitCode, String> {
@@ -165,6 +178,8 @@ fn run_compare(
     let rule = Rule {
         margin: margin.or(file.compare.margin).unwrap_or(DEFAULT_MARGIN),
         allow_new_cycles: allow_new_cycles || file.compare.allow_new_cycles.unwrap_or(false),
+        allow_new_violations: allow_new_violations
+            || file.compare.allow_new_violations.unwrap_or(false),
     };
     let base_report = load_side(base, scan)?;
     let head_report = load_side(head, scan)?;
@@ -174,8 +189,10 @@ fn run_compare(
             "passed": verdict.passed(),
             "margin": rule.margin,
             "allow_new_cycles": rule.allow_new_cycles,
+            "allow_new_violations": rule.allow_new_violations,
             "failures": verdict.failures,
             "files_new_in_cycles": verdict.files_new_in_cycles,
+            "new_boundary_violations": verdict.new_boundary_violations,
             "base": base_report,
             "head": head_report,
         });

@@ -10,14 +10,14 @@ use common::{code, copy_dir, fixture, run, scan, stdout, write_tree};
 fn prints_one_line_with_the_integer() {
     let out = run(&[fixture("layered").to_str().unwrap()]);
     assert_eq!(code(&out), 0);
-    assert_eq!(stdout(&out), "6516\n");
+    assert_eq!(stdout(&out), "6903\n");
 }
 
 #[test]
 fn defaults_to_the_current_directory() {
     let out = common::run_in(&fixture("layered"), &[]);
     assert_eq!(code(&out), 0);
-    assert_eq!(stdout(&out), "6516\n");
+    assert_eq!(stdout(&out), "6903\n");
 }
 
 #[test]
@@ -78,8 +78,10 @@ fn compare_equal_trees_passes() {
     let out = run(&compare_args(b, b, &[]));
     assert_eq!(code(&out), 0);
     let text = stdout(&out);
-    assert!(text.starts_with("score: 6516 → 6516 (+0, margin 25)\n"), "{text}");
+    assert!(text.starts_with("score: 6903 → 6903 (+0, margin 25)\n"), "{text}");
     assert!(text.contains("cycles: 0 → 0"));
+    assert!(text.contains("unused exports: 0 → 0, unreachable files: 0 → 0"), "{text}");
+    assert!(!text.contains("boundary violations"), "no rules, no boundary line: {text}");
     assert!(text.trim_end().ends_with("ok"));
 }
 
@@ -141,7 +143,7 @@ fn compare_accepts_two_json_reports() {
     let (b, h) = (base_json.to_str().unwrap(), head_json.to_str().unwrap());
     let out = run(&compare_args(b, h, &[]));
     assert_eq!(code(&out), 1);
-    assert!(stdout(&out).starts_with("score: 6516 → "));
+    assert!(stdout(&out).starts_with("score: 6903 → "));
     let out = run(&compare_args(b, h, &["--margin", "10000"]));
     assert_eq!(code(&out), 0);
     let same = run(&compare_args(b, b, &[]));

@@ -11,8 +11,8 @@ use ascore::metrics::score;
 use ascore::resolve::ImportCounts;
 use common::{code, run, scan, stdout, write_tree};
 
-const RULE: Rule = Rule { margin: 25, allow_new_cycles: false };
-const ALLOW: Rule = Rule { margin: 25, allow_new_cycles: true };
+const RULE: Rule = Rule { margin: 25, allow_new_cycles: false, allow_new_violations: false };
+const ALLOW: Rule = Rule { margin: 25, allow_new_cycles: true, allow_new_violations: false };
 
 fn report(files: usize, edges: &[(u32, u32)]) -> ascore::Report {
     let paths: Vec<String> = (0..files).map(|i| format!("f{i:02}.ts")).collect();
@@ -34,10 +34,10 @@ fn more_files_in_cycles_with_the_same_number_of_cycles_fails() {
     assert_eq!(head.counts.cycles, 1);
     assert_eq!(base.counts.files_in_cycles, 3);
     assert_eq!(head.counts.files_in_cycles, 4);
-    let verdict = compare(&base, &head, Rule { margin: 10_000, allow_new_cycles: false });
+    let verdict = compare(&base, &head, Rule { margin: 10_000, allow_new_cycles: false, allow_new_violations: false });
     assert!(!verdict.passed());
     assert!(verdict.failures.iter().any(|f| f.contains("files in")), "{:?}", verdict.failures);
-    let allowed = compare(&base, &head, Rule { margin: 10_000, allow_new_cycles: true });
+    let allowed = compare(&base, &head, Rule { margin: 10_000, allow_new_cycles: true, allow_new_violations: false });
     assert!(allowed.passed());
 }
 
@@ -45,7 +45,7 @@ fn more_files_in_cycles_with_the_same_number_of_cycles_fails() {
 fn fewer_or_equal_files_in_cycles_passes() {
     let big = report(6, &[(0, 1), (1, 2), (2, 3), (3, 0), (4, 5)]);
     let small = ring3();
-    let wide = Rule { margin: 10_000, allow_new_cycles: false };
+    let wide = Rule { margin: 10_000, allow_new_cycles: false, allow_new_violations: false };
     assert!(compare(&big, &small, wide).passed());
     assert!(compare(&small, &small, wide).passed());
 }

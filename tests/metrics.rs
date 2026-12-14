@@ -299,12 +299,14 @@ fn main_sequence_uses_abstractness() {
 #[test]
 fn weights_are_published() {
     let r = report(&["a.ts"], &[]);
-    assert_close(Some(r.metrics.acyclicity.weight), 0.25, "w acyclicity");
-    assert_close(Some(r.metrics.modularity.weight), 0.20, "w modularity");
-    assert_close(Some(r.metrics.coupling.weight), 0.20, "w coupling");
-    assert_close(Some(r.metrics.fan_out.weight), 0.15, "w fan_out");
-    assert_close(Some(r.metrics.depth.weight), 0.10, "w depth");
-    assert_close(Some(r.metrics.main_sequence.weight), 0.10, "w main_sequence");
+    assert_close(Some(r.metrics.acyclicity.weight), 0.20, "w acyclicity");
+    assert_close(Some(r.metrics.modularity.weight), 0.16, "w modularity");
+    assert_close(Some(r.metrics.coupling.weight), 0.16, "w coupling");
+    assert_close(Some(r.metrics.fan_out.weight), 0.12, "w fan_out");
+    assert_close(Some(r.metrics.depth.weight), 0.08, "w depth");
+    assert_close(Some(r.metrics.main_sequence.weight), 0.08, "w main_sequence");
+    assert_close(Some(r.metrics.boundaries.weight), 0.10, "w boundaries");
+    assert_close(Some(r.metrics.dead_code.weight), 0.10, "w dead_code");
 }
 
 #[test]
