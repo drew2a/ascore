@@ -1,12 +1,25 @@
 # Builds the release binaries when a version tag (v1.2.3) is pushed and
-# publishes them with their SHA-256 sums. Started by hand (Actions → release
-# → Run workflow) it builds and checks everything but publishes nothing.
+# publishes them with their SHA-256 sums.
+#
+# It can also be started by hand (Actions → release → Run workflow). With a
+# version filled in, it releases the commit it runs on and creates the tag
+# itself; with the field left empty it builds and checks everything and
+# publishes nothing.
 name: release
 
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, as in Cargo.toml (0.1.0). Empty builds without publishing.
+        required: false
+        type: string
+
+env:
+  # The tag this run releases; empty for a build that publishes nothing.
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || (inputs.version && format('v{0}', inputs.version)) || '' }}
 
 permissions:
   contents: read
@@ -34,13 +47,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: The tag must be the version in Cargo.toml
-        if: github.ref_type == 'tag'
+      - name: The release must be the version in Cargo.toml
+        if: env.RELEASE_TAG != ''
         shell: bash
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          test "v$version" = "$GITHUB_REF_NAME" || {
-            echo "tag $GITHUB_REF_NAME does not match Cargo.toml version $version"; exit 1; }
+          test "v$version" = "$RELEASE_TAG" || {
+            echo "release $RELEASE_TAG does not match Cargo.toml version $version"; exit 1; }
 
       - name: Install the musl C compiler
         if: runner.os == 'Linux'
@@ -96,10 +109,12 @@ jobs:
           cat SHA256SUMS
 
       - name: Publish the release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
+        # With a pushed tag this attaches the release to it; started by hand
+        # it creates the tag on the commit the run was built from.
         run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --title "ascore $GITHUB_REF_NAME" --generate-notes \
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "ascore $RELEASE_TAG" --generate-notes \
             ascore-linux-x86_64 ascore-linux-aarch64 ascore-macos-arm64 SHA256SUMS
