@@ -1,0 +1,185 @@
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use ascore::compare::{compare, Rule};
+use ascore::config::{FileConfig, DEFAULT_MARGIN};
+use ascore::{analyze_timed, Options, Report};
+use clap::{Args, Parser, Subcommand};
+
+/// One number for the architecture quality of a JavaScript / TypeScript code base.
+///
+/// Prints an integer from 0 to 10000 (higher is better), computed from the
+/// import graph. Runs offline: no network access, no telemetry.
+#[derive(Parser)]
+#[command(name = "ascore", version, args_conflicts_with_subcommands = true)]
+struct Cli {
+    #[command(subcommand)]
+    command: Option<Command>,
+
+    /// The directory to score.
+    #[arg(default_value = ".")]
+    dir: PathBuf,
+
+    /// Print the full breakdown as JSON instead of the one number.
+    #[arg(long)]
+    json: bool,
+
+    #[command(flatten)]
+    scan: ScanArgs,
+}
+
+#[derive(Args, Clone)]
+struct ScanArgs {
+    /// Exclude paths matching this pattern (.gitignore syntax, relative to
+    /// the scanned directory). Repeatable.
+    #[arg(long, value_name = "GLOB")]
+    exclude: Vec<String>,
+
+    /// Also scan test files and test directories.
+    #[arg(long)]
+    include_tests: bool,
+
+    /// Drop the built-in exclusions (dependencies, build output, generated
+    /// code, tests). .gitignore files still apply.
+    #[arg(long)]
+    no_default_excludes: bool,
+
+    /// Print how long each phase took, to standard error.
+    #[arg(long)]
+    timing: bool,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Compare a head against its base; exit 1 when the head is worse.
+    ///
+    /// Each side is a directory to scan or a file written by `ascore --json`.
+    /// Fails when the head scores more than the margin below the base, or
+    /// has more dependency cycles than the base.
+    Compare {
+        base: PathBuf,
+        head: PathBuf,
+
+        /// Points the score may drop [default: 25, or `compare.margin` in
+        /// the head's ascore.toml].
+        #[arg(long, value_name = "POINTS")]
+        margin: Option<i64>,
+
+        /// Do not fail when the number of dependency cycles goes up.
+        #[arg(long)]
+        allow_new_cycles: bool,
+
+        /// Print both reports and the verdict as JSON.
+        #[arg(long)]
+        json: bool,
+
+        #[command(flatten)]
+        scan: ScanArgs,
+    },
+}
+
+/// The system allocator of a static (musl) build is several times slower
+/// under threads; mimalloc is the same speed on every platform.
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    let result = match cli.command {
+        None => score(&cli.dir, cli.json, &cli.scan),
+        Some(Command::Compare { base, head, margin, allow_new_cycles, json, scan }) => {
+            run_compare(&base, &head, margin, allow_new_cycles, json, &scan)
+        }
+    };
+    match result {
+        Ok(code) => code,
+        Err(message) => {
+            eprintln!("ascore: {message}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn options(scan: &ScanArgs) -> Options {
+    Options {
+        exclude: scan.exclude.clone(),
+        include_tests: scan.include_tests,
+        no_default_excludes: scan.no_default_excludes,
+    }
+}
+
+fn scan_dir(dir: &Path, scan: &ScanArgs) -> Result<Report, String> {
+    let (report, timing) = analyze_timed(dir, &options(scan))?;
+    if scan.timing {
+        eprintln!(
+            "{}: walk {:.1?}, parse {:.1?}, resolve {:.1?}, score {:.1?}",
+            dir.display(),
+            timing.walk,
+            timing.parse,
+            timing.resolve,
+            timing.score
+        );
+    }
+    Ok(report)
+}
+
+fn score(dir: &Path, json: bool, scan: &ScanArgs) -> Result<ExitCode, String> {
+    let report = scan_dir(dir, scan)?;
+    if json {
+        println!("{}", to_json(&report)?);
+    } else {
+        println!("{}", report.score);
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+/// A side of a comparison: a directory is scanned, a file is read as a
+/// report written by `ascore --json`.
+fn load_side(path: &Path, scan: &ScanArgs) -> Result<Report, String> {
+    if path.is_dir() {
+        return scan_dir(path, scan);
+    }
+    let text = std::fs::read_to_string(path)
+        .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    serde_json::from_str(&text)
+        .map_err(|e| format!("{} is not an ascore --json report: {e}", path.display()))
+}
+
+fn run_compare(
+    base: &Path,
+    head: &Path,
+    margin: Option<i64>,
+    allow_new_cycles: bool,
+    json: bool,
+    scan: &ScanArgs,
+) -> Result<ExitCode, String> {
+    // The rule's defaults come from the head: a pull request may adjust the
+    // rule, and the diff shows that it did.
+    let file = if head.is_dir() { FileConfig::load(head)? } else { FileConfig::default() };
+    let rule = Rule {
+        margin: margin.or(file.compare.margin).unwrap_or(DEFAULT_MARGIN),
+        allow_new_cycles: allow_new_cycles || file.compare.allow_new_cycles.unwrap_or(false),
+    };
+    let base_report = load_side(base, scan)?;
+    let head_report = load_side(head, scan)?;
+    let verdict = compare(&base_report, &head_report, rule);
+    if json {
+        let value = serde_json::json!({
+            "passed": verdict.passed(),
+            "margin": rule.margin,
+            "allow_new_cycles": rule.allow_new_cycles,
+            "failures": verdict.failures,
+            "files_new_in_cycles": verdict.files_new_in_cycles,
+            "base": base_report,
+            "head": head_report,
+        });
+        println!("{}", to_json(&value)?);
+    } else {
+        print!("{}", verdict.render(rule));
+    }
+    Ok(if verdict.passed() { ExitCode::SUCCESS } else { ExitCode::from(1) })
+}
+
+fn to_json<T: serde::Serialize>(value: &T) -> Result<String, String> {
+    serde_json::to_string_pretty(value).map_err(|e| e.to_string())
+}

@@ -1,0 +1,90 @@
+//! The pull-request rule: the head may not score more than a margin below
+//! its base, and may not add dependency cycles.
+
+use std::collections::BTreeSet;
+
+use crate::metrics::Report;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Rule {
+    /// Points the score may drop without failing.
+    pub margin: i64,
+    pub allow_new_cycles: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Verdict {
+    pub base_score: u32,
+    pub head_score: u32,
+    pub base_cycles: u64,
+    pub head_cycles: u64,
+    /// Why the head fails; empty when it passes.
+    pub failures: Vec<String>,
+    /// Files that are in a cycle in the head and were not in the base
+    /// (limited to the cycle groups the reports list).
+    pub files_new_in_cycles: Vec<String>,
+}
+
+impl Verdict {
+    pub fn passed(&self) -> bool {
+        self.failures.is_empty()
+    }
+
+    /// The text `ascore compare` prints.
+    pub fn render(&self, rule: Rule) -> String {
+        let delta = i64::from(self.head_score) - i64::from(self.base_score);
+        let mut text = format!(
+            "score: {} → {} ({delta:+}, margin {})\ncycles: {} → {}\n",
+            self.base_score, self.head_score, rule.margin, self.base_cycles, self.head_cycles
+        );
+        if !self.files_new_in_cycles.is_empty() && self.head_cycles > self.base_cycles {
+            text.push_str("files new in a cycle:\n");
+            for file in &self.files_new_in_cycles {
+                text.push_str(&format!("  {file}\n"));
+            }
+        }
+        if self.passed() {
+            text.push_str("ok\n");
+        }
+        for failure in &self.failures {
+            text.push_str(&format!("FAIL: {failure}\n"));
+        }
+        text
+    }
+}
+
+pub fn compare(base: &Report, head: &Report, rule: Rule) -> Verdict {
+    let mut failures = Vec::new();
+    if base.score_version != head.score_version {
+        failures.push(format!(
+            "the two reports use different scoring formulas (versions {} and {}) and cannot be compared",
+            base.score_version, head.score_version
+        ));
+    }
+    let drop = i64::from(base.score) - i64::from(head.score);
+    if drop > rule.margin {
+        failures.push(format!(
+            "the score dropped by {drop} points, more than the margin of {}",
+            rule.margin
+        ));
+    }
+    if head.counts.cycles > base.counts.cycles && !rule.allow_new_cycles {
+        failures.push(format!(
+            "dependency cycles went up from {} to {} (--allow-new-cycles permits this)",
+            base.counts.cycles, head.counts.cycles
+        ));
+    }
+
+    let in_cycles = |report: &Report| -> BTreeSet<String> {
+        report.offenders.cycles.iter().flat_map(|group| group.files.iter().cloned()).collect()
+    };
+    let before = in_cycles(base);
+    Verdict {
+        base_score: base.score,
+        head_score: head.score,
+        base_cycles: base.counts.cycles,
+        head_cycles: head.counts.cycles,
+        failures,
+        files_new_in_cycles: in_cycles(head).into_iter().filter(|f| !before.contains(f)).collect(),
+    }
+}
