@@ -100,7 +100,7 @@ fn resolve_file<'f>(
     let Some(resolver) = resolver else { return (targets, counts) };
     for import in &file.imports {
         match resolver.resolve(file, import) {
-            Resolved::File(target) => targets.push((target, import.type_only, import)),
+            Resolved::File(target) => targets.push((target, resolver.is_type_only(file, import), import)),
             Resolved::External => counts.external += 1,
             Resolved::Missing => counts.unresolved_relative += 1,
         }

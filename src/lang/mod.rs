@@ -18,6 +18,11 @@ pub struct Import {
     /// Needed only by the compiler or type checker and gone at run time
     /// (TypeScript's `import type`), so it cannot form a runtime cycle.
     pub type_only: bool,
+    /// The compiler erases this import because no name it brings in is used
+    /// as a value (inferred from the file alone). It counts as type-only
+    /// unless the project's compiler settings keep unused imports, which
+    /// only the resolver can see: see [`Resolver::is_type_only`].
+    pub unused_as_value: bool,
     /// The exports of the target this import names, sorted, `default` for
     /// the default export. Meaningless when `whole` is set.
     pub names: Vec<String>,
@@ -87,6 +92,12 @@ pub enum Resolved {
 /// many threads at once.
 pub trait Resolver: Sync {
     fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved;
+
+    /// Whether the import is gone at run time, so that it cannot form a
+    /// runtime cycle.
+    fn is_type_only(&self, _importer: &SourceFile, import: &Import) -> bool {
+        import.type_only
+    }
 }
 
 pub trait Language: Sync {

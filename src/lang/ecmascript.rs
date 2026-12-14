@@ -12,10 +12,11 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
+use oxc_semantic::SemanticBuilder;
 use oxc_resolver::{
     AliasValue, ResolveError, ResolveOptions, Resolver as OxcResolver, TsconfigDiscovery,
 };
-use oxc_span::SourceType;
+use oxc_span::{SourceType, Span};
 use rayon::prelude::*;
 
 use super::{Import, Language, Project, Resolved, Resolver, SourceFile};
@@ -78,17 +79,19 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
     let parsed = Parser::new(allocator, text, source_type).parse();
     let record = &parsed.module_record;
     let mut file = SourceFile::default();
-    let mut add = |specifier: &str, type_only: bool, names: Vec<String>, whole: bool| {
+    let mut add = |specifier: &str, type_only: bool, unused: bool, names: Vec<String>, whole: bool| {
         match file.imports.iter_mut().find(|i| i.specifier == specifier) {
             // A module imported both for types and for values is a value import.
             Some(existing) => {
                 existing.type_only &= type_only;
+                existing.unused_as_value &= unused;
                 existing.names.extend(names);
                 existing.whole |= whole;
             }
             None => file.imports.push(Import {
                 specifier: specifier.to_string(),
                 type_only,
+                unused_as_value: unused,
                 names,
                 whole,
             }),
@@ -96,6 +99,11 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
     };
 
     let mut uses = used_names(&parsed.program);
+    let unused_statements = if source_type.is_typescript() && !record.import_entries.is_empty() {
+        unused_import_statements(&parsed.program)
+    } else {
+        Vec::new()
+    };
     for (specifier, requests) in &record.requested_modules {
         let type_only = requests.iter().all(|request| {
             // `import type { A } from` — or `import { type A, type B } from`,
@@ -110,21 +118,26 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
                 names.peek().is_some() && names.all(|entry| entry.is_type)
             })
         });
+        // The same, but also an import whose names are all unused as values.
+        let unused = type_only
+            || requests.iter().all(|request| {
+                request.is_import && unused_statements.contains(&request.statement_span)
+            });
         // A request no statement above explains (`import x = require("y")`)
         // is taken as a whole.
         let (names, whole) = uses.remove(specifier.as_str()).unwrap_or((Vec::new(), true));
-        add(specifier.as_str(), type_only, names, whole);
+        add(specifier.as_str(), type_only, unused, names, whole);
     }
     for dynamic in &record.dynamic_imports {
         if let Some(specifier) = string_literal(dynamic.module_request.source_text(text)) {
-            add(specifier, false, Vec::new(), true);
+            add(specifier, false, false, Vec::new(), true);
         }
     }
     if text.contains("require(") || text.contains("require (") {
         let mut requires = RequireCalls { specifiers: Vec::new() };
         requires.visit_program(&parsed.program);
         for specifier in requires.specifiers {
-            add(&specifier, false, Vec::new(), true);
+            add(&specifier, false, false, Vec::new(), true);
         }
     }
     file.imports.sort_unstable_by(|a, b| a.specifier.cmp(&b.specifier));
@@ -186,6 +199,33 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
         }
     }
     file
+}
+
+/// The spans of the import statements that bring in names and in which no
+/// name has a value reference: the compiler drops them. A re-export of an
+/// imported name (`export { X }`) is a value reference, so it keeps the import.
+fn unused_import_statements(program: &Program) -> Vec<Span> {
+    let semantic = SemanticBuilder::new().with_build_nodes(false).build(program).semantic;
+    let scoping = semantic.scoping();
+    let mut unused = Vec::new();
+    for statement in &program.body {
+        let Statement::ImportDeclaration(import) = statement else { continue };
+        let Some(specifiers) = &import.specifiers else { continue };
+        let used_as_value = specifiers.iter().any(|specifier| {
+            let binding = match specifier {
+                ImportDeclarationSpecifier::ImportSpecifier(s) => &s.local,
+                ImportDeclarationSpecifier::ImportDefaultSpecifier(s) => &s.local,
+                ImportDeclarationSpecifier::ImportNamespaceSpecifier(s) => &s.local,
+            };
+            binding.symbol_id.get().is_none_or(|symbol| {
+                scoping.get_resolved_references(symbol).any(|reference| reference.is_value())
+            })
+        });
+        if !specifiers.is_empty() && !used_as_value {
+            unused.push(import.span);
+        }
+    }
+    unused
 }
 
 /// What a file takes from each module it imports or re-exports, by
@@ -319,6 +359,24 @@ impl Resolver for EcmascriptResolver<'_> {
             None if specifier.starts_with('.') => Resolved::Missing,
             None => Resolved::External,
         }
+    }
+
+    fn is_type_only(&self, importer: &SourceFile, import: &Import) -> bool {
+        import.type_only
+            || (import.unused_as_value
+                && !self.keeps_unused_imports(&self.project.root.join(&importer.path)))
+    }
+}
+
+impl EcmascriptResolver<'_> {
+    /// The tsconfig that governs the file keeps imports that are never used
+    /// as values (`verbatimModuleSyntax` and its older forms).
+    fn keeps_unused_imports(&self, importer: &Path) -> bool {
+        let Ok(Some(tsconfig)) = self.with_tsconfig.find_tsconfig(importer) else { return false };
+        let options = &tsconfig.compiler_options;
+        options.verbatim_module_syntax == Some(true)
+            || options.preserve_value_imports == Some(true)
+            || matches!(options.imports_not_used_as_values.as_deref(), Some("preserve" | "error"))
     }
 }
 

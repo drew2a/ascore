@@ -309,9 +309,14 @@ Definitions:
 - There is one **edge** per ordered pair of files, however many import
   statements connect them. It is *type-only* when every one of those imports
   is an `import type` / `export type`, or an import whose every name carries
-  the modifier (`import { type A, type B } from`). An import that names
-  nothing (`import "./setup"`) runs the module and is never type-only. A
-  file that imports itself makes no edge.
+  the modifier (`import { type A, type B } from`). In a TypeScript file it
+  is also type-only when no name it brings in is used as a value: the
+  compiler erases such an import. A name used only in type positions
+  (annotations, generics, `implements`, `typeof X` inside a type) or not used
+  at all is not used as a value. `new X`, a call, `extends`, a decorator, JSX
+  and `export { X }` are. An import that names nothing (`import "./setup"`)
+  runs the module and is never type-only. A file that imports itself makes no
+  edge.
 - **Connected files** (`n`) are the files with at least one edge. Files with
   none are **orphans**: standalone scripts, framework entry points. The
   report counts them, and they neither raise nor lower the score.
@@ -525,9 +530,14 @@ The metrics are borrowed ideas. None of the code is borrowed.
 - ascore reads only JavaScript and TypeScript for now (see
   [Languages](#languages)). It does not read Vue, Svelte and Astro
   single-file components.
-- A value may be imported and used only as a type. To ascore that is a
-  runtime import unless it is written `import type`. Telling the two apart
-  needs type analysis, and type analysis costs more than the whole scan.
+- A value may be imported and used only as a type. In a TypeScript file
+  ascore sees this from the scopes of the file alone, with no type analysis,
+  and takes the import as type-only. It does not see a type that is
+  re-exported (`export { X } from`) and then used as a type. It never does
+  this in a JavaScript file. It stops when the `tsconfig.json` of the file
+  keeps such imports (`verbatimModuleSyntax`, `preserveValueImports`, or
+  `importsNotUsedAsValues` set to `preserve` or `error`). Then only a written
+  `import type` counts.
 - Imports with a computed specifier (`require(name)`) are not edges.
 - A `tsconfig.json` that `extends` a configuration from an npm package
   cannot be followed without `node_modules`. `paths` that point into
