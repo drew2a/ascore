@@ -211,14 +211,15 @@ pub fn transitive_dependencies(
     result
 }
 
-/// The longest dependency chain below each component, counted in files: a
-/// component counts with all its files, because a change at the bottom of a
-/// cycle travels through every file of it.
-pub fn chain_lengths(components: &Components, dag: &[Vec<u32>]) -> Vec<u32> {
+/// The longest dependency chain below each component, counted in steps: a
+/// file is one step and so is a whole cycle group. What a cycle costs is
+/// measured by acyclicity and coupling; counting its files here as well
+/// would charge the same tangle a third time.
+pub fn chain_lengths(dag: &[Vec<u32>]) -> Vec<u32> {
     let mut length = vec![0u32; dag.len()];
     for c in 0..dag.len() {
         let below = dag[c].iter().map(|&d| length[d as usize]).max().unwrap_or(0);
-        length[c] = below + components.members[c].len() as u32;
+        length[c] = below + 1;
     }
     length
 }

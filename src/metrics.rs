@@ -15,7 +15,7 @@ use crate::graph::{
 use crate::resolve::ImportCounts;
 
 /// Bump when the formula changes: scores of different versions do not compare.
-pub const SCORE_VERSION: u32 = 1;
+pub const SCORE_VERSION: u32 = 2;
 
 pub const WEIGHT_ACYCLICITY: f64 = 0.25;
 pub const WEIGHT_MODULARITY: f64 = 0.20;
@@ -83,7 +83,7 @@ pub struct Counts {
     /// Groups of files that all import each other, directly or not.
     pub cycle_groups: u64,
     pub files_in_cycles: u64,
-    /// Files on the longest dependency chain.
+    /// Steps on the longest dependency chain; a cycle group is one step.
     pub max_depth: u64,
     /// Files that import more than the fan-out budget.
     pub god_files: u64,
@@ -95,7 +95,8 @@ pub struct Counts {
     pub nccd: f64,
     /// Share of the code base an average file depends on, 0–1.
     pub propagation_cost: f64,
-    /// Newman's modularity Q of the directory structure, before normalising.
+    /// Newman's modularity Q of the best cut of the directory tree, before
+    /// normalising.
     pub modularity_q: f64,
     /// Mean distance from Martin's main sequence over directories, 0–1.
     pub mean_distance: f64,
@@ -265,7 +266,8 @@ fn acyclicity(
 /// file depends on, directly or not.
 ///
 /// Depth is `min(1, 2·log2(n + 1) / longest chain)`: a chain up to twice the
-/// height of a balanced tree is free, longer ones cost in proportion.
+/// height of a balanced tree is free, longer ones cost in proportion. The
+/// chain is counted in steps, a cycle group being one step.
 fn layering(
     graph: &Graph,
     all: &[Vec<u32>],
@@ -276,7 +278,7 @@ fn layering(
     let sccs = components(all);
     let dag = condensation(all, &sccs);
 
-    let lengths = chain_lengths(&sccs, &dag);
+    let lengths = chain_lengths(&dag);
     let deepest = (0..dag.len()).max_by_key(|&c| (lengths[c], std::cmp::Reverse(c)));
     if let Some(mut c) = deepest {
         counts.max_depth = u64::from(lengths[c]);
@@ -362,32 +364,116 @@ fn fan_out_metric(
     (!graph.edges.is_empty()).then(|| 1.0 - excess as f64 / graph.edges.len() as f64)
 }
 
-/// Newman's modularity Q (the directed form of Leicht and Newman) with one
-/// community per directory, divided by the highest Q that partition could
-/// reach, floored at 0.
+/// Newman's modularity Q (the directed form of Leicht and Newman) of the
+/// best cut of the directory tree, divided by the highest Q one module per
+/// directory could reach.
 ///
-/// It answers: do imports stay inside folders more than chance would have it?
+/// It answers: do imports stay inside modules more than chance would have
+/// it? A module is a directory, alone or together with everything below it:
+/// a feature folder split into `components/` and `hooks/` is one module, not
+/// three. Of all the ways to cut the tree into such modules the one with the
+/// highest Q counts. Joining folders only pays when the imports between them
+/// outweigh what chance predicts for the joined module, so one folder around
+/// the whole code base scores 0, and the fixed denominator keeps a cut into
+/// few large modules from looking better than it is.
 fn modularity(graph: &Graph, counts: &mut Counts) -> Option<f64> {
     let (directory_of, directories) = directories(graph);
     counts.directories = directories.len() as u64;
     let m = graph.edges.len() as f64;
-    let mut inside = 0u64;
     let mut out = vec![0u64; directories.len()];
     let mut into = vec![0u64; directories.len()];
     for &(from, to, _) in &graph.edges {
-        let (a, b) = (directory_of[from as usize], directory_of[to as usize]);
-        out[a] += 1;
-        into[b] += 1;
-        inside += u64::from(a == b);
+        out[directory_of[from as usize]] += 1;
+        into[directory_of[to as usize]] += 1;
     }
     if out.iter().zip(&into).filter(|(o, i)| **o + **i > 0).count() < 2 {
         return None;
     }
     let expected: f64 = out.iter().zip(&into).map(|(&o, &i)| (o as f64 / m) * (i as f64 / m)).sum();
-    let q = inside as f64 / m - expected;
+    let q = best_cut(graph, &directory_of, &directories) as f64 / (m * m);
     counts.modularity_q = round6(q);
     let best = 1.0 - expected;
     Some(if best > 0.0 { (q / best).clamp(0.0, 1.0) } else { 0.0 })
+}
+
+/// The highest modularity any cut of the directory tree reaches, times m².
+///
+/// A cut makes every directory either one module together with everything
+/// below it, or a module of its own files next to the modules its
+/// subdirectories are cut into. A module with `inside` imports between its
+/// files, `out` imports leaving its files and `in` entering them (inside ones
+/// count in both) adds `inside/m − out·in/m²` to Q, so the best cut of a
+/// directory is the better of the two choices and is found bottom-up. The
+/// arithmetic is in integers (Q times m²), so every platform agrees.
+fn best_cut(graph: &Graph, directory_of: &[usize], directories: &[String]) -> i128 {
+    // The tree: the directories that hold files and all their ancestors.
+    // Sorted, so a directory comes before what is below it; the root is the
+    // last node, whatever the names sort like.
+    let mut index: BTreeMap<&str, usize> = BTreeMap::new();
+    for directory in directories {
+        let mut path = directory.as_str();
+        while path != "." && index.insert(path, 0).is_none() {
+            match path.rfind('/') {
+                Some(slash) => path = &path[..slash],
+                None => break,
+            }
+        }
+    }
+    for (i, slot) in index.values_mut().enumerate() {
+        *slot = i;
+    }
+    let root = index.len();
+    let names: Vec<&str> = index.keys().copied().collect();
+    let node = |directory: &str| if directory == "." { root } else { index[directory] };
+    let node_of: Vec<usize> = directories.iter().map(|d| node(d)).collect();
+    let parent = |child: usize| names[child].rfind('/').map_or(root, |slash| index[&names[child][..slash]]);
+
+    // Per node: imports inside, leaving and entering its own files, and
+    // (`joined`) the imports whose two ends first meet at this node.
+    let count = root + 1;
+    let (mut inside, mut out, mut into) = (vec![0i128; count], vec![0i128; count], vec![0i128; count]);
+    let mut joined = vec![0i128; count];
+    for &(from, to, _) in &graph.edges {
+        let (a, b) = (node_of[directory_of[from as usize]], node_of[directory_of[to as usize]]);
+        out[a] += 1;
+        into[b] += 1;
+        if a == b {
+            inside[a] += 1;
+        }
+        let meet = if a == root || b == root { "." } else { common_directory(names[a], names[b]) };
+        joined[node(meet)] += 1;
+    }
+
+    let m = graph.edges.len() as i128;
+    let value = |inside: i128, out: i128, into: i128| inside * m - out * into;
+    // Totals of the subtree of each node, and the best cut of what is below.
+    let (mut tree_inside, mut tree_out, mut tree_into) = (joined, out.clone(), into.clone());
+    let mut below = vec![0i128; count];
+    for child in (0..root).rev() {
+        let whole = value(tree_inside[child], tree_out[child], tree_into[child]);
+        let split = value(inside[child], out[child], into[child]) + below[child];
+        let up = parent(child);
+        tree_inside[up] += tree_inside[child];
+        tree_out[up] += tree_out[child];
+        tree_into[up] += tree_into[child];
+        below[up] += whole.max(split);
+    }
+    // One module around everything has Q = 0, so the result is never negative.
+    let whole = value(tree_inside[root], tree_out[root], tree_into[root]);
+    whole.max(value(inside[root], out[root], into[root]) + below[root])
+}
+
+/// The deepest directory that contains both, `"."` when only the root does.
+fn common_directory<'a>(a: &'a str, b: &str) -> &'a str {
+    let mut end = 0;
+    let mut segments = b.split('/');
+    for segment in a.split('/') {
+        if segments.next() != Some(segment) {
+            break;
+        }
+        end += segment.len() + usize::from(end > 0);
+    }
+    if end == 0 { "." } else { &a[..end] }
 }
 
 /// Each file's directory as an index, and the directory names in order.

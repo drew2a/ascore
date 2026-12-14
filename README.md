@@ -174,7 +174,7 @@ between its files has no known flaw and scores 10000.
 | Sub-metric | Weight | Question | Formula |
 | --- | --- | --- | --- |
 | `acyclicity` | 25 % | How much of the code is caught in dependency cycles? | `1 − sqrt(files in cycles / connected files)` |
-| `modularity` | 20 % | Do imports stay inside folders more than chance would have it? | Newman's Q with one community per directory, divided by the best Q that partition allows, floored at 0 |
+| `modularity` | 20 % | Do imports stay inside modules more than chance would have it? | Newman's Q of the best cut of the folder tree into modules, divided by the best Q one module per directory allows |
 | `coupling` | 20 % | How much of the code base does an average file drag along? | `1 − sqrt(propagation cost)` |
 | `fan_out` | 15 % | Do a few files know too much? | `1 − (imports beyond 15 per file) / (all imports)` |
 | `depth` | 10 % | How long is the longest dependency chain? | `min(1, 2·log2(n + 1) / longest chain)` |
@@ -200,13 +200,23 @@ Definitions:
   go before the graph is acyclic. Unlike the number of groups, it goes up
   with every import that closes a new loop and never when a tangle is partly
   untangled.
-- **Modularity**: with `m` edges, `e` of them inside a directory, and for
-  each directory `d` the number of edges leaving its files `out_d` and
-  entering its files `in_d` (edges inside the directory count in both),
-  `Q = e/m − Σ_d (out_d/m)·(in_d/m)`. The best Q the partition allows is
-  `1 − Σ_d (out_d/m)·(in_d/m)`. The metric is `Q` divided by that, kept
-  within 0 and 1. A directory is the folder a file sits in directly. The
-  metric is not measured when fewer than two directories have edges.
+- **Modularity**: a **module** is a directory, either together with
+  everything below it or with only the files directly in it (its
+  subdirectories are then cut into modules of their own). So a feature
+  folder split into `components/` and `hooks/` can count as one module
+  instead of three. With `m` edges, and for each module `c` the edges
+  between its files `e_c`, leaving its files `out_c` and entering its files
+  `in_c` (edges inside the module count in both),
+  `Q = Σ_c (e_c/m − (out_c/m)·(in_c/m))`. Of all cuts of the directory tree
+  the one with the highest `Q` counts; the report gives it as
+  `modularity_q`. The metric is that `Q` divided by
+  `1 − Σ_d (out_d/m)·(in_d/m)` taken over the single directories `d` — the
+  best any cut could reach — and lies between 0 and 1. Joining folders is
+  not free: the chance term `out·in` of a joined module grows faster than
+  its parts', so one module around the whole code base has `Q = 0`, and two
+  tangled folders joined into one still score low. A directory is the
+  folder a file sits in directly. The metric is not measured when fewer
+  than two directories have edges.
 - **Propagation cost** is the share of the other connected files that an
   average connected file depends on, directly or through other files:
   the mean number of transitive dependencies, divided by `n − 1`. It is
@@ -218,8 +228,11 @@ Definitions:
 - **Fan-out** is the number of scanned files a file imports. A file over the
   budget of 15 is listed as a **god file**; only the imports over the budget
   count against the score.
-- **Longest chain** is counted in files. A cycle group counts with all its
-  files, because a change at its bottom travels through every one of them.
+- **Longest chain** is counted in steps: a file is one step, and so is a
+  whole cycle group. What a cycle costs is measured by acyclicity and
+  coupling; counting its files here too would charge the same tangle again.
+  The price is that closing a cycle over a chain shortens the chain — but
+  acyclicity then drops by more than depth gains, so the score still falls.
   `2·log2(n + 1)` — twice the height of a balanced tree of the same size —
   is free. `log2` is interpolated linearly between powers of two
   (`log2(6) = 2.5`).
@@ -267,6 +280,12 @@ or a cycle closed across the layers, by hundreds or thousands.
 
 Scores are comparable only between runs of the same `score_version` (see
 `--json`); `compare` refuses reports of different versions.
+
+Score version 2 differs from version 1 in two sub-metrics: the longest chain
+counts a cycle group as one step instead of all its files, and modularity
+takes the best cut of the directory tree instead of one module per
+directory. Both can only raise a score. A baseline report saved with version
+1 has to be written again.
 
 ## Languages
 
