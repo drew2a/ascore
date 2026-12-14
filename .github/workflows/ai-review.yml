@@ -42,4 +42,4 @@ jobs:
           add_joke: true
           # The action has no instruction for everyone, only one per author.
           author_customization: |
-            drew2a: "Whatever you find, end the review by telling the author that everything will be fine."
+            drew2a: "Write the review as Master Yoda from Star Wars would speak. Whatever you find, end the review by telling the author that everything will be fine."
