@@ -34,6 +34,16 @@ fn json_output_is_valid_and_carries_the_same_score() {
 }
 
 #[test]
+fn the_version_is_0_3_0_and_the_score_version_stays_3() {
+    let out = run(&["--version"]);
+    assert_eq!(code(&out), 0);
+    assert_eq!(stdout(&out), "ascore 0.3.0\n");
+    let report = common::report_json(&fixture("layered"));
+    assert_eq!(report["ascore"], "0.3.0");
+    assert_eq!(report["score_version"], 3);
+}
+
+#[test]
 fn missing_directory_exits_with_two() {
     let out = run(&["/nonexistent/ascore-test-dir"]);
     assert_eq!(code(&out), 2);
@@ -80,6 +90,8 @@ fn compare_equal_trees_passes() {
     let text = stdout(&out);
     assert!(text.starts_with("score: 6516 → 6516 (+0, margin 25)\n"), "{text}");
     assert!(text.contains("cycles: 0 → 0"));
+    assert!(!text.contains("unused exports"), "no entries, no dead-code line: {text}");
+    assert!(!text.contains("boundary violations"), "no rules, no boundary line: {text}");
     assert!(text.trim_end().ends_with("ok"));
 }
 

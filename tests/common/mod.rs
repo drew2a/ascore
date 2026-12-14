@@ -63,3 +63,17 @@ pub fn stdout(output: &Output) -> String {
 pub fn code(output: &Output) -> i32 {
     output.status.code().unwrap()
 }
+
+/// The `--json` report of a directory, as the binary prints it.
+pub fn report_json(root: &Path) -> serde_json::Value {
+    let out = run(&[root.to_str().unwrap(), "--json"]);
+    assert_eq!(code(&out), 0, "{}", String::from_utf8_lossy(&out.stderr));
+    serde_json::from_str(&stdout(&out)).unwrap()
+}
+
+/// A temporary directory holding the given files.
+pub fn tree(files: &[(&str, &str)]) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    write_tree(dir.path(), files);
+    dir
+}

@@ -18,6 +18,12 @@ pub struct Import {
     /// Needed only by the compiler or type checker and gone at run time
     /// (TypeScript's `import type`), so it cannot form a runtime cycle.
     pub type_only: bool,
+    /// The exports of the target this import names, sorted, `default` for
+    /// the default export. Meaningless when `whole` is set.
+    pub names: Vec<String>,
+    /// The import uses every export of its target: a namespace import, an
+    /// import without names, `export * from`, `import()` or `require()`.
+    pub whole: bool,
 }
 
 /// What a language reads from one source file.
@@ -30,6 +36,9 @@ pub struct SourceFile {
     /// (interfaces, type aliases, abstract classes) — Martin's abstractness.
     pub exports: u32,
     pub abstract_exports: u32,
+    /// The names the file exports, sorted and unique, `default` for the
+    /// default export. `export * from` adds none.
+    pub export_names: Vec<String>,
 }
 
 /// Everything a resolver may look at: the scanned tree as a whole.

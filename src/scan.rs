@@ -9,6 +9,7 @@ use rayon::prelude::*;
 
 use crate::config::Options;
 use crate::lang::{SourceFile, language_of, languages};
+use crate::patterns::Patterns;
 
 /// The files of a tree, sorted by path: the sources of every supported
 /// language, and the manifest files their resolvers asked for.
@@ -16,6 +17,10 @@ pub struct Tree {
     pub root: PathBuf,
     pub sources: Vec<String>,
     pub manifests: Vec<String>,
+    /// Sources that only the built-in test exclusions keep out of `sources`.
+    /// They are not part of the scanned code; they are read for the names
+    /// they import from it.
+    pub tests: Vec<String>,
 }
 
 /// Walks `root`, honouring `.gitignore` files inside it and the exclusions.
@@ -30,8 +35,10 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
         return Err(format!("{} is not a directory", root.display()));
     }
 
+    // The walk keeps the test files so that they can be told apart from the
+    // sources afterwards; everything else excluded never enters it.
     let mut overrides = OverrideBuilder::new(&root);
-    for pattern in options.exclude_patterns() {
+    for pattern in options.walk_exclude_patterns() {
         // An override that starts with `!` excludes; a plain one would turn
         // the whole set into an allow-list.
         overrides
@@ -71,10 +78,16 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
                 WalkState::Continue
             }) as Box<dyn FnMut(_) -> WalkState + Send>
         });
-    let (mut sources, mut manifests) = found.into_inner().unwrap();
+    let (sources, mut manifests) = found.into_inner().unwrap();
+    // A test directory's own manifests must not influence resolution either.
+    let tests = Patterns::new(&options.test_exclude_patterns(), "test exclude")?;
+    manifests.retain(|path| !tests.matches(path));
+    let (mut tests_found, mut sources): (Vec<String>, Vec<String>) =
+        sources.into_iter().partition(|path| tests.matches(path));
     sources.sort_unstable();
+    tests_found.sort_unstable();
     manifests.sort_unstable();
-    Ok(Tree { root, sources, manifests })
+    Ok(Tree { root, sources, manifests, tests: tests_found })
 }
 
 /// What one walker thread has found and not yet handed over. Threads collect
@@ -114,10 +127,19 @@ fn is_manifest(entry: &ignore::DirEntry) -> bool {
 /// keeps the order of `tree.sources`, so it does not depend on thread
 /// scheduling.
 pub fn parse_all(tree: &Tree) -> Vec<SourceFile> {
-    tree.sources
+    parse_paths(&tree.root, &tree.sources)
+}
+
+/// Has the test files of the tree read the same way as its sources.
+pub fn parse_tests(tree: &Tree) -> Vec<SourceFile> {
+    parse_paths(&tree.root, &tree.tests)
+}
+
+fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
+    paths
         .par_iter()
         .map(|relative| {
-            let absolute = tree.root.join(relative);
+            let absolute = root.join(relative);
             let mut file = match (language_of(&absolute), std::fs::read_to_string(&absolute)) {
                 (Some(language), Ok(text)) => language.parse(&absolute, &text),
                 // Unreadable or not UTF-8: the file exists but imports nothing.

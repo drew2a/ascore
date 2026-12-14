@@ -2,12 +2,13 @@
 //! `oxc_resolver`.
 
 use std::cell::RefCell;
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     Argument, CallExpression, Declaration, ExportDefaultDeclarationKind, Expression,
-    ImportOrExportKind, Statement,
+    ImportDeclarationSpecifier, ImportOrExportKind, Program, Statement,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -77,14 +78,24 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
     let parsed = Parser::new(allocator, text, source_type).parse();
     let record = &parsed.module_record;
     let mut file = SourceFile::default();
-    let mut add = |specifier: &str, type_only: bool| {
+    let mut add = |specifier: &str, type_only: bool, names: Vec<String>, whole: bool| {
         match file.imports.iter_mut().find(|i| i.specifier == specifier) {
             // A module imported both for types and for values is a value import.
-            Some(existing) => existing.type_only &= type_only,
-            None => file.imports.push(Import { specifier: specifier.to_string(), type_only }),
+            Some(existing) => {
+                existing.type_only &= type_only;
+                existing.names.extend(names);
+                existing.whole |= whole;
+            }
+            None => file.imports.push(Import {
+                specifier: specifier.to_string(),
+                type_only,
+                names,
+                whole,
+            }),
         }
     };
 
+    let mut uses = used_names(&parsed.program);
     for (specifier, requests) in &record.requested_modules {
         let type_only = requests.iter().all(|request| {
             // `import type { A } from` — or `import { type A, type B } from`,
@@ -99,21 +110,45 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
                 names.peek().is_some() && names.all(|entry| entry.is_type)
             })
         });
-        add(specifier.as_str(), type_only);
+        // A request no statement above explains (`import x = require("y")`)
+        // is taken as a whole.
+        let (names, whole) = uses.remove(specifier.as_str()).unwrap_or((Vec::new(), true));
+        add(specifier.as_str(), type_only, names, whole);
     }
     for dynamic in &record.dynamic_imports {
         if let Some(specifier) = string_literal(dynamic.module_request.source_text(text)) {
-            add(specifier, false);
+            add(specifier, false, Vec::new(), true);
         }
     }
     if text.contains("require(") || text.contains("require (") {
         let mut requires = RequireCalls { specifiers: Vec::new() };
         requires.visit_program(&parsed.program);
         for specifier in requires.specifiers {
-            add(&specifier, false);
+            add(&specifier, false, Vec::new(), true);
         }
     }
     file.imports.sort_unstable_by(|a, b| a.specifier.cmp(&b.specifier));
+    for import in &mut file.imports {
+        import.names.sort_unstable();
+        import.names.dedup();
+    }
+
+    // The name sits in the source at the export name's span (an identifier,
+    // or a quoted string for `export { a as "b c" }`).
+    file.export_names = record
+        .local_export_entries
+        .iter()
+        .chain(record.indirect_export_entries.iter())
+        .filter_map(|entry| {
+            if entry.export_name.is_default() {
+                return Some("default".to_string());
+            }
+            let source = entry.export_name.span()?.source_text(text);
+            Some(string_literal(source).unwrap_or(source).to_string())
+        })
+        .collect();
+    file.export_names.sort_unstable();
+    file.export_names.dedup();
 
     for statement in &parsed.program.body {
         match statement {
@@ -151,6 +186,52 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
         }
     }
     file
+}
+
+/// What a file takes from each module it imports or re-exports, by
+/// specifier: the names, and whether it takes the module as a whole. The
+/// module record lists the names but its types cannot be named without a
+/// direct dependency on `oxc_syntax`, so the statements are read instead.
+fn used_names(program: &Program) -> BTreeMap<String, (Vec<String>, bool)> {
+    let mut uses: BTreeMap<String, (Vec<String>, bool)> = BTreeMap::new();
+    for statement in &program.body {
+        match statement {
+            Statement::ImportDeclaration(import) => {
+                let Some(source) = import.source.value.as_str() else { continue };
+                let entry = uses.entry(source.to_string()).or_default();
+                match &import.specifiers {
+                    None => entry.1 = true,
+                    Some(specifiers) if specifiers.is_empty() => entry.1 = true,
+                    Some(specifiers) => {
+                        for specifier in specifiers {
+                            match specifier {
+                                ImportDeclarationSpecifier::ImportSpecifier(named) => {
+                                    entry.0.push(named.imported.name().to_string())
+                                }
+                                ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => {
+                                    entry.0.push("default".to_string())
+                                }
+                                ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => {
+                                    entry.1 = true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Statement::ExportFromDeclaration(export) => {
+                let Some(source) = export.source.value.as_str() else { continue };
+                let entry = uses.entry(source.to_string()).or_default();
+                entry.0.extend(export.specifiers.iter().map(|s| s.local.name().to_string()));
+            }
+            Statement::ExportAllDeclaration(export) => {
+                let Some(source) = export.source.value.as_str() else { continue };
+                uses.entry(source.to_string()).or_default().1 = true;
+            }
+            _ => {}
+        }
+    }
+    uses
 }
 
 /// The content of a plain string literal (`'x'`, `"x"` or a template without

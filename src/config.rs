@@ -34,6 +34,20 @@ pub struct Options {
     pub exclude: Vec<String>,
     pub include_tests: bool,
     pub no_default_excludes: bool,
+    /// Files nothing imports by design, in `.gitignore` syntax.
+    pub entries: Vec<String>,
+    /// Parts of the tree that may not be imported from outside themselves.
+    pub packages: Vec<String>,
+    /// Lowest layer first.
+    pub layers: Vec<Layer>,
+}
+
+/// A named group of paths in the layer order of `ascore.toml`.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Layer {
+    pub name: String,
+    pub paths: Vec<String>,
 }
 
 /// The optional `ascore.toml` at the root of the scanned directory.
@@ -45,6 +59,12 @@ pub struct FileConfig {
     pub include_tests: Option<bool>,
     pub default_excludes: Option<bool>,
     #[serde(default)]
+    pub entries: Vec<String>,
+    #[serde(default)]
+    pub packages: Vec<String>,
+    #[serde(default)]
+    pub layers: Vec<Layer>,
+    #[serde(default)]
     pub compare: CompareConfig,
 }
 
@@ -53,6 +73,7 @@ pub struct FileConfig {
 pub struct CompareConfig {
     pub margin: Option<i64>,
     pub allow_new_cycles: Option<bool>,
+    pub allow_new_violations: Option<bool>,
 }
 
 impl FileConfig {
@@ -78,22 +99,51 @@ impl Options {
         self.include_tests = self.include_tests || file.include_tests.unwrap_or(false);
         self.no_default_excludes =
             self.no_default_excludes || file.default_excludes == Some(false);
+        self.entries = file.entries.clone();
+        self.packages = file.packages.clone();
+        self.layers = file.layers.clone();
         self
     }
 
     /// Every exclusion pattern in force, in `.gitignore` syntax.
     pub fn exclude_patterns(&self) -> Vec<String> {
+        let mut patterns = self.default_exclude_patterns();
+        patterns.extend(self.test_exclude_patterns());
+        patterns.extend(self.exclude.iter().cloned());
+        patterns
+    }
+
+    /// Every exclusion in force except the built-in test ones: what the walk
+    /// of the tree prunes.
+    pub fn walk_exclude_patterns(&self) -> Vec<String> {
+        let mut patterns = self.default_exclude_patterns();
+        patterns.extend(self.exclude.iter().cloned());
+        patterns
+    }
+
+    /// The built-in exclusions of dependencies, build output and generated code.
+    fn default_exclude_patterns(&self) -> Vec<String> {
         let mut patterns: Vec<String> = Vec::new();
-        let mut add = |list: &[&str]| patterns.extend(list.iter().map(|s| (*s).to_string()));
         if !self.no_default_excludes {
-            add(DEFAULT_EXCLUDES);
-            languages().iter().for_each(|language| add(language.default_excludes()));
-            if !self.include_tests {
-                add(TEST_EXCLUDES);
-                languages().iter().for_each(|language| add(language.test_excludes()));
+            patterns.extend(DEFAULT_EXCLUDES.iter().map(|s| (*s).to_string()));
+            for language in languages() {
+                patterns.extend(language.default_excludes().iter().map(|s| (*s).to_string()));
             }
         }
-        patterns.extend(self.exclude.iter().cloned());
+        patterns
+    }
+
+    /// The built-in test exclusions; empty when tests are scanned or the
+    /// built-in lists are off. The files they keep out of the scan are still
+    /// read for what they import (see `scan::walk_tree`).
+    pub fn test_exclude_patterns(&self) -> Vec<String> {
+        let mut patterns: Vec<String> = Vec::new();
+        if !self.no_default_excludes && !self.include_tests {
+            patterns.extend(TEST_EXCLUDES.iter().map(|s| (*s).to_string()));
+            for language in languages() {
+                patterns.extend(language.test_excludes().iter().map(|s| (*s).to_string()));
+            }
+        }
         patterns
     }
 }

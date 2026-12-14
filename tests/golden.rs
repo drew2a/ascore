@@ -9,13 +9,15 @@ use common::{assert_close, fixture, scan};
 
 // These numbers were taken from the program's own output on this fixture, not
 // derived by hand (the structure counts below were checked by hand: 34 edges,
-// 4 of them type-only, one two-file cycle). The pin must change only together
+// 4 of them type-only, one two-file cycle). The fixture sets no `entries`, so dead code is
+// not measured; the score agrees with the pinned sub-metrics: (0.2*0.691393 + 0.16*0.27 +
+// 0.16*0.481302 + 0.12*1 + 0.08*1 + 0.08*0.550907) / 0.80 = 0.6282. The pin must change only together
 // with `score_version`: a different number for the same tree is a different
 // formula and must be announced as one.
 #[test]
 fn golden_fixture_is_pinned() {
     let r = scan(&fixture("golden"));
-    assert_eq!(r.score_version, 2);
+    assert_eq!(r.score_version, 3);
     assert_eq!(r.score, 6282);
     assert_eq!(r.counts.files, 22);
     assert_eq!(r.counts.connected_files, 21);
@@ -30,6 +32,10 @@ fn golden_fixture_is_pinned() {
     assert_eq!(r.counts.max_depth, 8);
     assert_eq!(r.counts.god_files, 0);
     assert_eq!(r.counts.ccd, 134);
+    assert_eq!(r.counts.unused_exports, 0);
+    assert_eq!(r.counts.unreachable_files, 0);
+    assert!(r.metrics.dead_code.score.is_none());
+    assert!(r.metrics.boundaries.score.is_none());
     assert_close(r.metrics.acyclicity.score, 0.691393, "acyclicity");
     assert_close(r.metrics.modularity.score, 0.27, "modularity");
     assert_close(r.metrics.coupling.score, 0.481302, "coupling");
