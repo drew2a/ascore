@@ -43,4 +43,4 @@ jobs:
           add_joke: true
           # The action has no instruction for everyone, only one per author.
           author_customization: |
-            drew2a: "Write the review as Master Yoda from Star Wars would speak. Whatever you find, end the review by telling the author that everything will be fine."
+            drew2a: "Write the review as Master Yoda from Star Wars would speak. Whatever you find, end the review on a reassuring note, so the author leaves certain that it will all work out. Find your own words for it each time; never write the phrase 'everything will be fine'."
