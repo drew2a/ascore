@@ -24,7 +24,7 @@ fn app() -> tempfile::TempDir {
             ("README.md", "# readme\n"),
             ("src/style.css", "a {}\n"),
             ("src/data.json", "{}\n"),
-            ("script.py", "print(1)\n"),
+            ("script.rb", "puts 1\n"),
         ],
     );
     dir
@@ -184,7 +184,7 @@ fn files_of_other_languages_are_neither_counted_nor_scored() {
     write_tree(
         mixed.path(),
         &[
-            ("tools/run.py", "import os\n"),
+            ("tools/run.rb", "require 'os'\n"),
             ("cmd/main.go", "package main\nimport \"fmt\"\n"),
             ("native/lib.rs", "use std::fs;\n"),
             ("src/App.vue", "<script>import './b.js'</script>\n"),

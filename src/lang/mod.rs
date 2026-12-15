@@ -7,6 +7,7 @@
 //! [`languages`].
 
 pub mod ecmascript;
+pub mod python;
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -100,6 +101,13 @@ pub trait Resolver: Sync {
     fn edge_kind(&self, _importer: &SourceFile, import: &Import) -> EdgeKind {
         if import.type_only { EdgeKind::Marked } else { EdgeKind::Value }
     }
+
+    /// Whether the import takes every export of its target. By default this
+    /// is what the import says; a language may know better once it has
+    /// resolved it (Python's `from a import b`, where `b` is a module).
+    fn takes_whole(&self, _importer: &SourceFile, import: &Import, _target: u32) -> bool {
+        import.whole
+    }
 }
 
 pub trait Language: Sync {
@@ -115,7 +123,10 @@ pub trait Language: Sync {
     }
 
     /// Paths that are never this language's architecture — installed
-    /// dependencies, minified bundles — in `.gitignore` syntax.
+    /// dependencies, minified bundles — in `.gitignore` syntax. The lists of
+    /// all languages are pooled and applied to every file, so a pattern may
+    /// only name this language's file extension or a directory that no other
+    /// language uses.
     fn default_excludes(&self) -> &'static [&'static str];
 
     /// This language's conventions for test code, in `.gitignore` syntax.
@@ -134,7 +145,7 @@ pub trait Language: Sync {
 /// Every supported language. The order is fixed: it decides nothing but
 /// must not change between runs.
 pub fn languages() -> &'static [&'static dyn Language] {
-    &[&ecmascript::Ecmascript]
+    &[&ecmascript::Ecmascript, &python::Python]
 }
 
 /// The language that owns a file, by its extension.

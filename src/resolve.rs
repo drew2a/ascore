@@ -52,12 +52,12 @@ pub fn build_graph(
     let mut edges: Vec<(u32, u32, EdgeKind)> = Vec::new();
     let mut counts = ImportCounts::default();
     let mut usage = Usage { whole: vec![false; files.len()], names: vec![BTreeSet::new(); files.len()] };
-    let mut take = |from: Option<usize>, to: u32, import: &Import| {
+    let mut take = |from: Option<usize>, to: u32, whole: bool, import: &Import| {
         // A file using its own exports is no use to anyone else.
         if from == Some(to as usize) {
             return;
         }
-        if import.whole {
+        if whole {
             usage.whole[to as usize] = true;
         } else {
             usage.names[to as usize].extend(import.names.iter().cloned());
@@ -66,14 +66,14 @@ pub fn build_graph(
     for (from, (targets, file_counts)) in per_file.into_iter().enumerate() {
         counts.external += file_counts.external;
         counts.unresolved_relative += file_counts.unresolved_relative;
-        for (to, kind, import) in targets {
-            take(Some(from), to, import);
+        for (to, kind, whole, import) in targets {
+            take(Some(from), to, whole, import);
             edges.push((from as u32, to, kind));
         }
     }
     for (targets, _) in per_test {
-        for (to, _, import) in targets {
-            take(None, to, import);
+        for (to, _, whole, import) in targets {
+            take(None, to, whole, import);
         }
     }
     let graph = Graph::new(
@@ -91,7 +91,7 @@ type Resolvers<'a> = [(&'a str, Box<dyn Resolver + 'a>)];
 fn resolve_file<'f>(
     resolvers: &Resolvers,
     file: &'f SourceFile,
-) -> (Vec<(u32, EdgeKind, &'f Import)>, ImportCounts) {
+) -> (Vec<(u32, EdgeKind, bool, &'f Import)>, ImportCounts) {
     let mut targets = Vec::new();
     let mut counts = ImportCounts::default();
     let resolver = language_of(file.path.as_ref()).and_then(|language| {
@@ -100,7 +100,7 @@ fn resolve_file<'f>(
     let Some(resolver) = resolver else { return (targets, counts) };
     for import in &file.imports {
         match resolver.resolve(file, import) {
-            Resolved::File(target) => targets.push((target, resolver.edge_kind(file, import), import)),
+            Resolved::File(target) => targets.push((target, resolver.edge_kind(file, import), resolver.takes_whole(file, import, target), import)),
             Resolved::External => counts.external += 1,
             Resolved::Missing => counts.unresolved_relative += 1,
         }

@@ -141,7 +141,7 @@ fn report_scan(
 ) -> Result<Report, String> {
     if report.counts.files == 0 {
         eprintln!(
-            "ascore: no JavaScript or TypeScript files found in {} (after exclusions)",
+            "ascore: no source files found in {} (after exclusions)",
             dir.display()
         );
     }
