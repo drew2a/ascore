@@ -65,6 +65,18 @@ fn workspace_package_imported_by_its_package_json_name() {
 }
 
 #[test]
+fn package_json_with_an_empty_name_does_not_capture_every_import() {
+    assert_eq!(
+        resolve(&[
+            ("tools/package.json", r#"{ "name": "" }"#),
+            ("src/a.ts", "import { b } from './b';\nexport const c = b;\n"),
+            ("src/b.ts", TARGET),
+        ]),
+        (1, 0, 0, 0)
+    );
+}
+
+#[test]
 fn require_call() {
     assert_eq!(
         resolve(&[("a.js", "const b = require('./b');\nmodule.exports = b;\n"), ("b.js", "module.exports = 1;\n")]),

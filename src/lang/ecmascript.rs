@@ -413,7 +413,9 @@ fn workspace_packages(project: &Project) -> Vec<(String, String)> {
             let directory = manifest.strip_suffix("package.json")?.trim_end_matches('/');
             let text = std::fs::read_to_string(project.root.join(manifest)).ok()?;
             let json: serde_json::Value = serde_json::from_str(&text).ok()?;
-            Some((json.get("name")?.as_str()?.to_string(), directory.to_string()))
+            // An empty name would become an alias that matches every import.
+            let name = json.get("name")?.as_str().filter(|name| !name.is_empty())?;
+            Some((name.to_string(), directory.to_string()))
         })
         .collect();
     // If two packages claim one name, the first path wins on every machine.
