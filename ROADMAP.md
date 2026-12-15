@@ -26,7 +26,7 @@ after that.
 
 ## 1. Calibrate Python
 
-Measure Python pull requests the way the TypeScript ones were measured:
+[Issue 29](https://github.com/drew2a/ascore/issues/29). Measure Python pull requests the way the TypeScript ones were measured:
 a set where a cycle was removed, and a control set of documentation and test
 changes. Decide three things with the numbers:
 
@@ -43,17 +43,22 @@ was checked against.
 
 - `compare` names every new cycle file and every new boundary violation.
   Today it finds them in lists cut to 50 entries and can fail a pull request
-  without naming the cause.
+  without naming the cause ([issue 30](https://github.com/drew2a/ascore/issues/30)).
 - Findings in a form a person or an LLM can act on: each violation with its
   place and what can be done about it
   ([issue 15](https://github.com/drew2a/ascore/issues/15)).
 
 ## 3. Put our own house in order
 
-- Move the report types out of `metrics.rs`. This removes two import cycles
-  between ascore's own modules.
-- Small clean-ups: count languages in the walk, remove a method without
-  callers, hold the rule about default exclusions with a test.
+- Hold the speed promise with a test ([issue 32](https://github.com/drew2a/ascore/issues/32)). A CI job scans one
+  well-known repository per language, pinned to a commit, and fails when
+  the scan takes longer than that language's budget. Today the README
+  promises speed and nothing checks it.
+- Move the report types out of `metrics.rs` ([issue 31](https://github.com/drew2a/ascore/issues/31)). This
+  removes two import cycles between ascore's own modules.
+- Small clean-ups, in the same issue: count languages in the walk, remove a
+  method without callers, hold the rule about default exclusions with a
+  test.
 
 ## 4. Read Rust, and check ascore with ascore
 
@@ -67,7 +72,8 @@ was checked against.
 
 ## Later, when someone needs it
 
-Each of these is a reader and a calibration, not a reader alone.
+Each of these is a reader, a calibration and a speed budget, not a reader
+alone.
 
 - Vue, Svelte and Astro components
   ([issue 2](https://github.com/drew2a/ascore/issues/2)).
