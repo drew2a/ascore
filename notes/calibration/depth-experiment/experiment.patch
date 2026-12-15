@@ -1,0 +1,38 @@
+diff --git a/src/graph.rs b/src/graph.rs
+index 902547b..fe5b95b 100644
+--- a/src/graph.rs
++++ b/src/graph.rs
+@@ -215,11 +215,17 @@ pub fn transitive_dependencies(
+ /// file is one step and so is a whole cycle group. What a cycle costs is
+ /// measured by acyclicity and coupling; counting its files here as well
+ /// would charge the same tangle a third time.
+-pub fn chain_lengths(dag: &[Vec<u32>]) -> Vec<u32> {
++pub fn chain_lengths(dag: &[Vec<u32>], sizes: &[u32]) -> Vec<u32> {
++    let variant = std::env::var("ASCORE_DEPTH").unwrap_or_default();
+     let mut length = vec![0u32; dag.len()];
+     for c in 0..dag.len() {
+         let below = dag[c].iter().map(|&d| length[d as usize]).max().unwrap_or(0);
+-        length[c] = below + 1;
++        let own = match variant.as_str() {
++            "size" => sizes[c],
++            "log" => (64 - (sizes[c] as u64 + 1 - 1).leading_zeros()) as u32,
++            _ => 1,
++        };
++        length[c] = below + own.max(1);
+     }
+     length
+ }
+diff --git a/src/metrics.rs b/src/metrics.rs
+index 3ac0550..7a600d1 100644
+--- a/src/metrics.rs
++++ b/src/metrics.rs
+@@ -345,7 +345,8 @@ fn layering(
+     let sccs = components(all);
+     let dag = condensation(all, &sccs);
+ 
+-    let lengths = chain_lengths(&dag);
++    let sizes: Vec<u32> = sccs.members.iter().map(|m| m.len() as u32).collect();
++    let lengths = chain_lengths(&dag, &sizes);
+     let deepest = (0..dag.len()).max_by_key(|&c| (lengths[c], std::cmp::Reverse(c)));
+     if let Some(mut c) = deepest {
+         counts.max_depth = u64::from(lengths[c]);

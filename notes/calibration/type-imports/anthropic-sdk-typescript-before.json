@@ -1,0 +1,366 @@
+{
+  "ascore": "0.3.1",
+  "score_version": 3,
+  "score": 5010,
+  "metrics": {
+    "acyclicity": {
+      "score": 0.335789,
+      "weight": 0.2
+    },
+    "modularity": {
+      "score": 0.247489,
+      "weight": 0.16
+    },
+    "coupling": {
+      "score": 0.280177,
+      "weight": 0.16
+    },
+    "fan_out": {
+      "score": 0.947348,
+      "weight": 0.12
+    },
+    "depth": {
+      "score": 1.0,
+      "weight": 0.08
+    },
+    "main_sequence": {
+      "score": 0.694041,
+      "weight": 0.08
+    },
+    "boundaries": {
+      "score": null,
+      "weight": 0.1
+    },
+    "dead_code": {
+      "score": null,
+      "weight": 0.1
+    }
+  },
+  "counts": {
+    "files": 600,
+    "connected_files": 544,
+    "orphans": 56,
+    "directories": 143,
+    "edges": 2526,
+    "type_only_edges": 228,
+    "external_imports": 220,
+    "unresolved_relative_imports": 54,
+    "cycles": 546,
+    "cycle_groups": 4,
+    "files_in_cycles": 240,
+    "max_depth": 11,
+    "god_files": 16,
+    "ccd": 153600,
+    "acd": 282.352941,
+    "nccd": 34.696183,
+    "propagation_cost": 0.518145,
+    "modularity_q": 0.242215,
+    "mean_distance": 0.305959,
+    "boundary_violations": 0,
+    "unused_exports": 0,
+    "unreachable_files": 0,
+    "exported_names": 0,
+    "entries": 0
+  },
+  "offenders": {
+    "cycles": [
+      {
+        "size": 231,
+        "cycles": 538,
+        "files": [
+          "src/client.ts",
+          "src/core/error-classes.ts",
+          "src/core/resource.ts",
+          "src/helpers/beta/json-schema.ts",
+          "src/index.ts",
+          "src/lib/BetaMessageStream.ts",
+          "src/lib/MessageStream.ts",
+          "src/lib/beta-parser.ts",
+          "src/lib/environments/worker.ts",
+          "src/lib/internal/BetaToolRunnerStream.ts",
+          "src/lib/internal/environments/lease.ts",
+          "src/lib/internal/toolsets/errors.ts",
+          "src/lib/internal/toolsets/run.ts",
+          "src/lib/parser.ts",
+          "src/lib/threads/BetaMessageThread.ts",
+          "src/lib/tools/BetaRunnableTool.ts",
+          "src/lib/tools/BetaRunnableToolset.ts",
+          "src/lib/tools/BetaToolRunner.ts",
+          "src/lib/tools/SessionToolRunner.ts",
+          "src/lib/tools/ToolError.ts",
+          "src/resources/beta.ts",
+          "src/resources/beta/agents/agents.ts",
+          "src/resources/beta/agents/index.ts",
+          "src/resources/beta/agents/versions.ts",
+          "src/resources/beta/beta.ts",
+          "src/resources/beta/compliance/compliance.ts",
+          "src/resources/beta/compliance/index.ts",
+          "src/resources/beta/compliance/review/cases.ts",
+          "src/resources/beta/compliance/review/index.ts",
+          "src/resources/beta/compliance/review/items.ts",
+          "src/resources/beta/compliance/review/notices.ts",
+          "src/resources/beta/compliance/review/review.ts",
+          "src/resources/beta/deployment-runs.ts",
+          "src/resources/beta/deployments.ts",
+          "src/resources/beta/dreams.ts",
+          "src/resources/beta/environments/environments.ts",
+          "src/resources/beta/environments/index.ts",
+          "src/resources/beta/environments/work.ts",
+          "src/resources/beta/files.ts",
+          "src/resources/beta/index.ts",
+          "src/resources/beta/memory-stores/index.ts",
+          "src/resources/beta/memory-stores/memories.ts",
+          "src/resources/beta/memory-stores/memory-stores.ts",
+          "src/resources/beta/memory-stores/memory-versions.ts",
+          "src/resources/beta/messages/batches.ts",
+          "src/resources/beta/messages/index.ts",
+          "src/resources/beta/messages/messages.ts",
+          "src/resources/beta/models.ts",
+          "src/resources/beta/organization/analytics/analytics.ts",
+          "src/resources/beta/organization/analytics/apps/apps.ts"
+        ]
+      },
+      {
+        "size": 4,
+        "cycles": 6,
+        "files": [
+          "src/resources/beta/bedrock/sessions/events.ts",
+          "src/resources/beta/bedrock/sessions/sessions.ts",
+          "src/resources/beta/bedrock/sessions/threads/events.ts",
+          "src/resources/beta/bedrock/sessions/threads/threads.ts"
+        ]
+      },
+      {
+        "size": 3,
+        "cycles": 1,
+        "files": [
+          "src/core/streaming.ts",
+          "src/internal/request-options.ts",
+          "src/internal/utils/log.ts"
+        ]
+      },
+      {
+        "size": 2,
+        "cycles": 1,
+        "files": [
+          "src/resources/beta/bedrock/agents/agents.ts",
+          "src/resources/beta/bedrock/agents/versions.ts"
+        ]
+      }
+    ],
+    "fan_out": [
+      {
+        "file": "src/client.ts",
+        "count": 39
+      },
+      {
+        "file": "src/core/error-classes.ts",
+        "count": 32
+      },
+      {
+        "file": "src/resources/beta/organization/organization.ts",
+        "count": 31
+      },
+      {
+        "file": "src/resources/shared.ts",
+        "count": 31
+      },
+      {
+        "file": "src/resources/beta/organization/index.ts",
+        "count": 27
+      },
+      {
+        "file": "src/lib/tools/BetaToolRunner.ts",
+        "count": 25
+      },
+      {
+        "file": "src/lib/environments/worker.ts",
+        "count": 24
+      },
+      {
+        "file": "src/resources/beta/messages/messages.ts",
+        "count": 22
+      },
+      {
+        "file": "src/lib/tools/SessionToolRunner.ts",
+        "count": 20
+      },
+      {
+        "file": "src/resources/organization/organization.ts",
+        "count": 20
+      }
+    ],
+    "fan_in": [
+      {
+        "file": "src/core/resource.ts",
+        "count": 173
+      },
+      {
+        "file": "src/internal/request-options.ts",
+        "count": 169
+      },
+      {
+        "file": "src/internal/tracing.ts",
+        "count": 167
+      },
+      {
+        "file": "src/core/pagination.ts",
+        "count": 138
+      },
+      {
+        "file": "src/core/api-promise.ts",
+        "count": 121
+      },
+      {
+        "file": "src/internal/utils/path.ts",
+        "count": 113
+      },
+      {
+        "file": "src/internal/headers.ts",
+        "count": 101
+      },
+      {
+        "file": "src/resources/beta/beta.ts",
+        "count": 87
+      },
+      {
+        "file": "src/core/error.ts",
+        "count": 82
+      },
+      {
+        "file": "src/index.ts",
+        "count": 63
+      }
+    ],
+    "transitive_dependencies": [
+      {
+        "file": "src/resources/beta/bedrock.ts",
+        "count": 337
+      },
+      {
+        "file": "src/resources/beta/bedrock/index.ts",
+        "count": 336
+      },
+      {
+        "file": "src/resources/organization.ts",
+        "count": 334
+      },
+      {
+        "file": "src/helpers/beta/toolsets.ts",
+        "count": 333
+      },
+      {
+        "file": "src/resources/organization/index.ts",
+        "count": 333
+      },
+      {
+        "file": "src/helpers/beta/toolsets/index.ts",
+        "count": 332
+      },
+      {
+        "file": "src/resources/beta/bedrock/bedrock.ts",
+        "count": 331
+      },
+      {
+        "file": "src/helpers/beta/toolsets/browser.ts",
+        "count": 330
+      },
+      {
+        "file": "src/helpers/beta/toolsets/computer.ts",
+        "count": 330
+      },
+      {
+        "file": "src/resources/beta/bedrock/sessions.ts",
+        "count": 330
+      }
+    ],
+    "deepest_chain": [
+      "src/helpers/beta/toolsets.ts",
+      "src/helpers/beta/toolsets/index.ts",
+      "src/helpers/beta/toolsets/browser.ts",
+      "src/lib/internal/toolsets/pipeline.ts",
+      "src/lib/internal/toolsets/registry.ts",
+      "src/lib/internal/toolsets/computer-members.ts",
+      "src/lib/internal/toolsets/inputs.ts",
+      "src/client.ts",
+      "src/internal/file-store.ts",
+      "src/internal/node.ts",
+      "src/internal/builtins/node.ts"
+    ],
+    "main_sequence": [
+      {
+        "directory": "src/internal",
+        "files": 24,
+        "instability": 0.066351,
+        "abstractness": 0.302817,
+        "distance": 0.630832
+      },
+      {
+        "directory": "src/resources/beta/organization",
+        "files": 28,
+        "instability": 0.823529,
+        "abstractness": 0.711009,
+        "distance": 0.534539
+      },
+      {
+        "directory": "src/internal/utils",
+        "files": 15,
+        "instability": 0.043478,
+        "abstractness": 0.090909,
+        "distance": 0.865613
+      },
+      {
+        "directory": "src/resources/beta/organization/analytics",
+        "files": 16,
+        "instability": 0.8,
+        "abstractness": 0.748466,
+        "distance": 0.548466
+      },
+      {
+        "directory": "src/resources/organization",
+        "files": 17,
+        "instability": 0.73913,
+        "abstractness": 0.715517,
+        "distance": 0.454648
+      },
+      {
+        "directory": "src/lib/internal",
+        "files": 9,
+        "instability": 0.217391,
+        "abstractness": 0.083333,
+        "distance": 0.699275
+      },
+      {
+        "directory": "src/core",
+        "files": 10,
+        "instability": 0.041841,
+        "abstractness": 0.338235,
+        "distance": 0.619924
+      },
+      {
+        "directory": "src",
+        "files": 10,
+        "instability": 0.081081,
+        "abstractness": 0.333333,
+        "distance": 0.585586
+      },
+      {
+        "directory": "src/resources/organization/analytics",
+        "files": 9,
+        "instability": 0.692308,
+        "abstractness": 0.756098,
+        "distance": 0.448405
+      },
+      {
+        "directory": "packages/foundry-sdk/src/core",
+        "files": 4,
+        "instability": 0.0,
+        "abstractness": 0.0,
+        "distance": 1.0
+      }
+    ],
+    "boundary_violations": [],
+    "unused_exports": [],
+    "unreachable_files": []
+  }
+}

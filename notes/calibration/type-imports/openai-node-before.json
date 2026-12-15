@@ -1,0 +1,410 @@
+{
+  "ascore": "0.3.1",
+  "score_version": 3,
+  "score": 6205,
+  "metrics": {
+    "acyclicity": {
+      "score": 0.617562,
+      "weight": 0.2
+    },
+    "modularity": {
+      "score": 0.322768,
+      "weight": 0.16
+    },
+    "coupling": {
+      "score": 0.402994,
+      "weight": 0.16
+    },
+    "fan_out": {
+      "score": 0.946436,
+      "weight": 0.12
+    },
+    "depth": {
+      "score": 1.0,
+      "weight": 0.08
+    },
+    "main_sequence": {
+      "score": 0.790115,
+      "weight": 0.08
+    },
+    "boundaries": {
+      "score": null,
+      "weight": 0.1
+    },
+    "dead_code": {
+      "score": null,
+      "weight": 0.1
+    }
+  },
+  "counts": {
+    "files": 643,
+    "connected_files": 588,
+    "orphans": 55,
+    "directories": 125,
+    "edges": 2315,
+    "type_only_edges": 336,
+    "external_imports": 385,
+    "unresolved_relative_imports": 9,
+    "cycles": 73,
+    "cycle_groups": 20,
+    "files_in_cycles": 86,
+    "max_depth": 15,
+    "god_files": 11,
+    "ccd": 123607,
+    "acd": 210.215986,
+    "nccd": 25.396959,
+    "propagation_cost": 0.356416,
+    "modularity_q": 0.315408,
+    "mean_distance": 0.209885,
+    "boundary_violations": 0,
+    "unused_exports": 0,
+    "unreachable_files": 0,
+    "exported_names": 0,
+    "entries": 0
+  },
+  "offenders": {
+    "cycles": [
+      {
+        "size": 18,
+        "cycles": 19,
+        "files": [
+          "src/_vendor/zod-to-json-schema/parseDef.ts",
+          "src/_vendor/zod-to-json-schema/parsers/array.ts",
+          "src/_vendor/zod-to-json-schema/parsers/branded.ts",
+          "src/_vendor/zod-to-json-schema/parsers/catch.ts",
+          "src/_vendor/zod-to-json-schema/parsers/default.ts",
+          "src/_vendor/zod-to-json-schema/parsers/effects.ts",
+          "src/_vendor/zod-to-json-schema/parsers/intersection.ts",
+          "src/_vendor/zod-to-json-schema/parsers/map.ts",
+          "src/_vendor/zod-to-json-schema/parsers/nullable.ts",
+          "src/_vendor/zod-to-json-schema/parsers/object.ts",
+          "src/_vendor/zod-to-json-schema/parsers/optional.ts",
+          "src/_vendor/zod-to-json-schema/parsers/pipeline.ts",
+          "src/_vendor/zod-to-json-schema/parsers/promise.ts",
+          "src/_vendor/zod-to-json-schema/parsers/readonly.ts",
+          "src/_vendor/zod-to-json-schema/parsers/record.ts",
+          "src/_vendor/zod-to-json-schema/parsers/set.ts",
+          "src/_vendor/zod-to-json-schema/parsers/tuple.ts",
+          "src/_vendor/zod-to-json-schema/parsers/union.ts"
+        ]
+      },
+      {
+        "size": 16,
+        "cycles": 15,
+        "files": [
+          "src/resources/beta/agents/agents.ts",
+          "src/resources/beta/agents/automations/automations.ts",
+          "src/resources/beta/agents/automations/invocations.ts",
+          "src/resources/beta/agents/environments/environments.ts",
+          "src/resources/beta/agents/environments/templates.ts",
+          "src/resources/beta/agents/history-stores/history-stores.ts",
+          "src/resources/beta/agents/history-stores/sessions.ts",
+          "src/resources/beta/agents/sessions/events.ts",
+          "src/resources/beta/agents/sessions/items.ts",
+          "src/resources/beta/agents/sessions/sessions.ts",
+          "src/resources/beta/agents/sessions/subagents/items.ts",
+          "src/resources/beta/agents/sessions/subagents/subagents.ts",
+          "src/resources/beta/agents/sessions/subagents/turns/items.ts",
+          "src/resources/beta/agents/sessions/subagents/turns/turns.ts",
+          "src/resources/beta/agents/sessions/turns/items.ts",
+          "src/resources/beta/agents/sessions/turns/turns.ts"
+        ]
+      },
+      {
+        "size": 5,
+        "cycles": 4,
+        "files": [
+          "src/resources/realtime/calls.ts",
+          "src/resources/realtime/client-secrets.ts",
+          "src/resources/realtime/realtime.ts",
+          "src/resources/realtime/translations/client-secrets.ts",
+          "src/resources/realtime/translations/translations.ts"
+        ]
+      },
+      {
+        "size": 4,
+        "cycles": 3,
+        "files": [
+          "src/resources/admin/organization/projects/api-keys.ts",
+          "src/resources/admin/organization/projects/projects.ts",
+          "src/resources/admin/organization/projects/service-accounts/api-keys.ts",
+          "src/resources/admin/organization/projects/service-accounts/service-accounts.ts"
+        ]
+      },
+      {
+        "size": 4,
+        "cycles": 7,
+        "files": [
+          "src/resources/beta/assistants.ts",
+          "src/resources/beta/threads/messages.ts",
+          "src/resources/beta/threads/runs/runs.ts",
+          "src/resources/beta/threads/threads.ts"
+        ]
+      },
+      {
+        "size": 4,
+        "cycles": 3,
+        "files": [
+          "src/resources/live/forks/forks.ts",
+          "src/resources/live/live.ts",
+          "src/resources/live/sessions.ts",
+          "src/resources/live/sideband/sideband.ts"
+        ]
+      },
+      {
+        "size": 3,
+        "cycles": 1,
+        "files": [
+          "src/core/streaming.ts",
+          "src/internal/request-options.ts",
+          "src/internal/utils/log.ts"
+        ]
+      },
+      {
+        "size": 3,
+        "cycles": 3,
+        "files": [
+          "src/resources/audio/audio.ts",
+          "src/resources/audio/transcriptions.ts",
+          "src/resources/audio/translations.ts"
+        ]
+      },
+      {
+        "size": 3,
+        "cycles": 2,
+        "files": [
+          "src/resources/beta/chatkit/chatkit.ts",
+          "src/resources/beta/chatkit/sessions.ts",
+          "src/resources/beta/chatkit/threads.ts"
+        ]
+      },
+      {
+        "size": 3,
+        "cycles": 2,
+        "files": [
+          "src/resources/beta/responses/input-items.ts",
+          "src/resources/beta/responses/input-tokens.ts",
+          "src/resources/beta/responses/responses.ts"
+        ]
+      }
+    ],
+    "fan_out": [
+      {
+        "file": "src/client.ts",
+        "count": 61
+      },
+      {
+        "file": "src/_vendor/zod-to-json-schema/index.ts",
+        "count": 35
+      },
+      {
+        "file": "src/_vendor/zod-to-json-schema/parseDef.ts",
+        "count": 34
+      },
+      {
+        "file": "src/resources/index.ts",
+        "count": 28
+      },
+      {
+        "file": "src/resources/admin/organization/organization.ts",
+        "count": 22
+      },
+      {
+        "file": "src/resources/admin/organization/projects/projects.ts",
+        "count": 21
+      },
+      {
+        "file": "src/resources/admin/organization/index.ts",
+        "count": 20
+      },
+      {
+        "file": "src/resources/beta/agents/sessions/sessions.ts",
+        "count": 19
+      },
+      {
+        "file": "src/resources/chat/completions/completions.ts",
+        "count": 17
+      },
+      {
+        "file": "src/lib/ChatCompletionStream.ts",
+        "count": 16
+      }
+    ],
+    "fan_in": [
+      {
+        "file": "src/internal/request-options.ts",
+        "count": 159
+      },
+      {
+        "file": "src/core/resource.ts",
+        "count": 149
+      },
+      {
+        "file": "src/core/api-promise.ts",
+        "count": 124
+      },
+      {
+        "file": "src/internal/utils/path.ts",
+        "count": 106
+      },
+      {
+        "file": "src/core/pagination.ts",
+        "count": 85
+      },
+      {
+        "file": "src/index.ts",
+        "count": 82
+      },
+      {
+        "file": "src/internal/query-request-options.ts",
+        "count": 70
+      },
+      {
+        "file": "src/internal/headers.ts",
+        "count": 67
+      },
+      {
+        "file": "src/core/error.ts",
+        "count": 50
+      },
+      {
+        "file": "src/client.ts",
+        "count": 40
+      }
+    ],
+    "transitive_dependencies": [
+      {
+        "file": "src/helpers/beta/agents/zod.ts",
+        "count": 306
+      },
+      {
+        "file": "src/helpers/zod.ts",
+        "count": 304
+      },
+      {
+        "file": "src/resources/beta.ts",
+        "count": 290
+      },
+      {
+        "file": "src/resources/beta/index.ts",
+        "count": 289
+      },
+      {
+        "file": "src/resources/live.ts",
+        "count": 284
+      },
+      {
+        "file": "src/resources/live/index.ts",
+        "count": 283
+      },
+      {
+        "file": "src/resources/admin.ts",
+        "count": 276
+      },
+      {
+        "file": "src/resources/beta/responses.ts",
+        "count": 276
+      },
+      {
+        "file": "src/resources/responses.ts",
+        "count": 276
+      },
+      {
+        "file": "src/resources/admin/index.ts",
+        "count": 275
+      }
+    ],
+    "deepest_chain": [
+      "src/resources/live.ts",
+      "src/resources/live/index.ts",
+      "src/resources/live/forks.ts",
+      "src/resources/live/forks/index.ts",
+      "src/resources/live/forks/ws.ts",
+      "src/resources/live/forks/internal-base.ts",
+      "src/internal/ws-connection-controller.ts",
+      "src/internal/ws-connection.ts",
+      "src/azure.ts",
+      "src/internal/utils/query.ts",
+      "src/internal/qs/stringify.ts",
+      "src/internal/qs/utils.ts",
+      "src/internal/utils/values.ts",
+      "src/core/error.ts",
+      "src/internal/errors.ts"
+    ],
+    "main_sequence": [
+      {
+        "directory": "src/internal",
+        "files": 34,
+        "instability": 0.097222,
+        "abstractness": 0.361963,
+        "distance": 0.540815
+      },
+      {
+        "directory": "src/_vendor/zod-to-json-schema/parsers",
+        "files": 30,
+        "instability": 0.92,
+        "abstractness": 0.407407,
+        "distance": 0.327407
+      },
+      {
+        "directory": "src/internal/utils",
+        "files": 10,
+        "instability": 0.032051,
+        "abstractness": 0.051282,
+        "distance": 0.916667
+      },
+      {
+        "directory": "src/resources/admin/organization",
+        "files": 21,
+        "instability": 0.724138,
+        "abstractness": 0.606452,
+        "distance": 0.33059
+      },
+      {
+        "directory": "src/resources/admin/organization/projects",
+        "files": 17,
+        "instability": 0.73913,
+        "abstractness": 0.595745,
+        "distance": 0.334875
+      },
+      {
+        "directory": "src/resources",
+        "files": 29,
+        "instability": 0.466667,
+        "abstractness": 0.694805,
+        "distance": 0.161472
+      },
+      {
+        "directory": "src",
+        "files": 12,
+        "instability": 0.076389,
+        "abstractness": 0.545455,
+        "distance": 0.378157
+      },
+      {
+        "directory": "src/core",
+        "files": 7,
+        "instability": 0.032864,
+        "abstractness": 0.325581,
+        "distance": 0.641555
+      },
+      {
+        "directory": "scripts/_vendor/tsc-multi/src",
+        "files": 9,
+        "instability": 0.25,
+        "abstractness": 0.363636,
+        "distance": 0.386364
+      },
+      {
+        "directory": "src/_vendor/zod-to-json-schema",
+        "files": 7,
+        "instability": 0.076923,
+        "abstractness": 0.444444,
+        "distance": 0.478632
+      }
+    ],
+    "boundary_violations": [],
+    "unused_exports": [],
+    "unreachable_files": []
+  }
+}

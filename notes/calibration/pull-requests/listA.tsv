@@ -1,0 +1,36 @@
+A	canvas-commons/canvas-commons	294	refactor(2d): break signal import cycle
+A	codaxy/cxjs	1387	fix: remove the circular import between Container and SharedInstance
+A	hashicorp/design-system	4315	Fix advanced table circular dependencies
+A	kaitranntt/ccs	1843	refactor(arch): consolidate shared infra and eliminate all runtime circular dependencies
+A	opencollective/opencollective-api	12649	fix(queries): import Collective via models index to avoid circular import crash
+A	phaserjs/phaser	7373	Fix circular dependency between BatchHandler and the renderer index
+A	RaspberryPiFoundation/blockly	10612	chore: resolve circular dependency
+A	react-querybuilder/react-querybuilder	1124	Avoid TDZ errors from circular imports
+A	shelljs/shelljs	1204	refactor: avoid dependency cycle
+A	surveyjs/survey-creator	8237	Fix/circular imports
+A	sveltejs/kit	16115	fix: avoid circular dependency
+A	tryethernal/ethernal	1271	fix(queueCaps): lazy-require models to break circular import
+A	vercel/eve	7614	refactor(tui): break all circular dependencies and extract contracts, block types, and key stream
+A	spencerc99/playhtml	839	react: apply early configureCursors options; break circular import
+A	Enzoo404/gravitybox	65	refactor(arch): break all 4 circular dependency SCCs and lock maxCycles to 0 (Batch 1)
+A	Fei-Craft/DS-Bot	3167	chore(host): break host import cycles and add static cycle guard
+A	HiveForensics-AI/knolo-core	235	fix(core): break the V5 CBOR import cycle
+A	aimpact-inc/repo-harness	3521	refactor(operator): break shared read dependency cycles (#3510)
+A	ChisaAlter/Wisle	791	refactor(main): extract leaf window registry, theme bus, and circular-dependency lint guard
+A	atomantic/PortOS	17708	refactor: cut five sibling circular imports in musicVideo (#17579)
+A	atomantic/PortOS	18039	refactor: break fleetHost import cycle, share GGUF quant parser (#17939)
+A	atomantic/PortOS	22917	Break static ESM import cycles in testMemo and clipboard
+A	coveo/ui-kit	9426	chore(atomic): break the quickview word highlight circular import j:KIT-6917
+A	fedeya/corte	491	refactor(core): remove runtime import cycles
+A	leggedrobotics/kleinkram	2724	refactor(backend): break circular import between user and access-query services
+A	kubestellar/console	24397	fix: break MCP local-agent circular import
+A	Longhorn-Developers/UT-Registration-Plus	971	refactor: fix color circular imports
+A	Longhorn-Developers/UT-Registration-Plus	975	refactor: fix map circular imports
+A	omnimux-ai/omnimux-client	881	refactor(architecture): eliminate all 9 runtime circular dependencies and add zero-cycle CI gate
+A	shamash92/KuraZetu	530	[ui] Break circular dependencies through App.tsx
+A	ajvincent/es-membrane	300	No import cycles
+A	SchneiderDaniel/cheasee-pi	2120	feat(#2104): [Bug] 2 Circular Dependencies
+A	gchq/Bailo	4507	Circular Dependency Changes
+A	GeneGulanesJr/LaPis	155	Remove dead code, fix circular imports, and clean up incomplete wiring
+A	LodyAI/Lody	3999	fix(components): break circular import TDZ for SESSION_DOC_PREFIX on WebKit
+A	czcorpus/kontext	6608	Fix - circular import

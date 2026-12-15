@@ -1,0 +1,21 @@
+current, latent 0            | A 23/ 9/ 3 med +18.0 | B 18/ 1/ 5 med  +6.5 | block+940 corne+1128 excal+191 grafa-1 metam+495 model+31 n8n-4 playw+44 types-3670 xterm-203
+no depth, latent 0           | A 25/ 9/ 1 med +23.0 | B 19/ 1/ 4 med  +9.0 | block+1385 corne+1485 excal+212 grafa+0 metam+721 model+34 n8n-5 playw+49 types-4078 xterm+101
+current, latent 0.25         | A 24/ 8/ 3 med +29.0 | B 18/ 1/ 5 med  +6.5 | block+940 corne+1128 excal+191 grafa+87 metam+527 model+31 n8n-4 playw+82 types-3677 xterm-144
+no depth, latent 0.25        | A 26/ 8/ 1 med +30.0 | B 19/ 1/ 4 med  +9.0 | block+1385 corne+1485 excal+212 grafa+98 metam+757 model+34 n8n-5 playw+90 types-4085 xterm+166
+current, latent 0.5          | A 24/ 8/ 3 med +30.0 | B 18/ 1/ 5 med  +6.5 | block+940 corne+1128 excal+191 grafa+176 metam+560 model+31 n8n-4 playw+119 types-3683 xterm-85
+no depth, latent 0.5         | A 26/ 8/ 1 med +30.0 | B 19/ 1/ 4 med  +9.0 | block+1385 corne+1485 excal+212 grafa+196 metam+793 model+34 n8n-5 playw+131 types-4092 xterm+232
+current, latent 1            | A 24/ 8/ 3 med +21.0 | B 18/ 1/ 5 med  +6.5 | block+940 corne+1128 excal+191 grafa+352 metam+625 model+31 n8n-4 playw+192 types-3696 xterm+33
+no depth, latent 1           | A 26/ 8/ 1 med +29.0 | B 19/ 1/ 4 med  +9.0 | block+1385 corne+1485 excal+212 grafa+392 metam+866 model+34 n8n-5 playw+214 types-4106 xterm+362
+-- leave one out (latent 0.5)
+without acyclicity           | A 13/16/ 6 med  +0.0 | B 19/ 1/ 4 med  +6.0 | block+35 corne-280 excal+134 grafa-89 metam-21 model-10 n8n-5 playw+290 types-1749 xterm-583
+without modularity           | A 24/ 8/ 3 med +26.0 | B 17/ 1/ 6 med  +3.5 | block+1126 corne+1409 excal+180 grafa+198 metam+551 model+42 n8n-1 playw+39 types-4178 xterm-96
+without coupling             | A 24/ 8/ 3 med +39.0 | B 19/ 1/ 4 med  +6.5 | block+828 corne+1398 excal+230 grafa+276 metam+749 model+38 n8n-4 playw-20 types-3265 xterm+64
+without fan_out              | A 24/ 8/ 3 med +36.0 | B 15/ 3/ 6 med  +3.0 | block+1120 corne+1339 excal+201 grafa+232 metam+657 model+35 n8n-3 playw+138 types-3947 xterm-98
+without depth                | A 26/ 8/ 1 med +30.0 | B 19/ 1/ 4 med  +9.0 | block+1385 corne+1485 excal+212 grafa+196 metam+793 model+34 n8n-5 playw+131 types-4092 xterm+232
+without main_sequence        | A 24/ 8/ 3 med +34.0 | B 16/ 2/ 6 med  +5.0 | block+1014 corne+1255 excal+183 grafa+213 metam+560 model+40 n8n-4 playw+138 types-4566 xterm-97
+-- no depth + one more out (latent 0.5)
+no depth, without acyclicity | A 20/13/ 2 med  +1.0 | B 19/ 1/ 4 med  +6.0 | block+511 corne-3 excal+154 grafa-100 metam+212 model-10 n8n-6 playw+334 types-2018 xterm-222
+no depth, without modularity | A 26/ 7/ 2 med +30.0 | B 18/ 1/ 5 med  +5.5 | block+1725 corne+1908 excal+206 grafa+227 metam+849 model+47 n8n-2 playw+45 types-4775 xterm+309
+no depth, without coupling   | A 24/10/ 1 med +30.0 | B 20/ 1/ 3 med +11.5 | block+1384 corne+1897 excal+263 grafa+318 metam+1076 model+44 n8n-5 playw-23 types-3731 xterm+492
+no depth, without fan_out    | A 26/ 8/ 1 med +37.0 | B 17/ 2/ 5 med  +5.5 | block+1677 corne+1795 excal+228 grafa+264 metam+950 model+40 n8n-4 playw+157 types-4473 xterm+281
+no depth, without main_sequence | A 25/ 9/ 1 med +38.0 | B 17/ 2/ 5 med  +6.0 | block+1524 corne+1673 excal+206 grafa+241 metam+822 model+45 n8n-4 playw+154 types-5136 xterm+258
