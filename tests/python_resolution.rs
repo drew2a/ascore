@@ -270,9 +270,49 @@ fn relative_import_with_two_dots_goes_to_the_parent_directory() {
 }
 
 #[test]
-fn relative_import_of_a_name_falls_back_to_the_init_file() {
+fn relative_import_of_a_name_that_is_no_module_is_missing() {
+    // `_speedups` is compiled or excluded: an edge to `__init__.py` would
+    // close a cycle with the package file that imports `a`.
+    let files = [("p/a.py", "from . import _speedups\n"), ("p/__init__.py", "from .a import f\n")];
+    assert_eq!(resolve(&files), (vec!["p/__init__.py -> p/a.py".to_string()], 0, 1));
+}
+
+#[test]
+fn relative_import_of_a_name_the_init_file_binds_is_an_edge_to_it() {
     let files = [("p/a.py", "from . import thing\n"), ("p/__init__.py", "thing = 1\n")];
     assert_eq!(edges(&files), ["p/a.py -> p/__init__.py"]);
+}
+
+#[test]
+fn type_checking_counts_under_any_name_of_typing() {
+    let file = read("import typing as t\nif t.TYPE_CHECKING:\n    from b import B\n");
+    assert!(file.imports.iter().any(|i| i.specifier == "b:B" && i.type_only));
+}
+
+#[test]
+fn a_package_json_does_not_make_a_source_root() {
+    let files = [("web/package.json", "{}"), ("web/config.py", ""), ("api/app.py", "import config\n")];
+    assert_eq!(resolve(&files), (vec![], 1, 0));
+}
+
+#[test]
+fn the_nearest_root_that_has_the_module_wins_over_a_submodule_elsewhere() {
+    let files = [
+        ("svc1/pyproject.toml", ""),
+        ("svc1/common.py", "helper = 1\n"),
+        ("svc1/x.py", "from common import helper\n"),
+        ("svc2/pyproject.toml", ""),
+        ("svc2/common/helper.py", ""),
+    ];
+    assert_eq!(edges(&files), ["svc1/x.py -> svc1/common.py"]);
+}
+
+#[test]
+fn private_names_are_not_exports_and_an_extended_all_is_not_trusted() {
+    let file = read("def _helper(): pass\ndef run(): pass\n");
+    assert_eq!(file.export_names, ["run"]);
+    let file = read("__all__ = ['A']\n__all__ += ['B']\nclass A: pass\nclass B: pass\n");
+    assert_eq!(file.export_names, ["A", "B"]);
 }
 
 #[test]

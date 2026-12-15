@@ -20,7 +20,7 @@ use crate::lang::language_of;
 use crate::resolve::ImportCounts;
 
 /// Bump when the formula changes: scores of different versions do not compare.
-pub const SCORE_VERSION: u32 = 4;
+pub const SCORE_VERSION: u32 = 5;
 
 pub const WEIGHT_ACYCLICITY: f64 = 0.22;
 pub const WEIGHT_MODULARITY: f64 = 0.17;

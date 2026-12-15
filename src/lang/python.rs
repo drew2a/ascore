@@ -45,12 +45,36 @@ impl Language for Python {
         reader.visit_body(parsed.suite());
         let mut file = SourceFile { imports: reader.imports, ..SourceFile::default() };
         read_exports(parsed.suite(), &mut file);
+        let mut bound = BTreeSet::new();
+        bound_names(parsed.suite(), &mut bound);
+        file.declares = bound.into_iter().map(str::to_string).collect();
         file
     }
 
     fn resolver<'a>(&'a self, project: &'a Project<'a>) -> Box<dyn Resolver + 'a> {
         let index = project.files.iter().enumerate().map(|(i, f)| (f.path.as_str(), i as u32)).collect();
-        Box::new(PythonResolver { index, roots: source_roots(project) })
+        let roots = source_roots(project);
+        let mut tops: HashMap<&str, Vec<usize>> = HashMap::new();
+        for file in project.files.iter().filter(|f| f.path.ends_with(".py") || f.path.ends_with(".pyi")) {
+            // Every directory above the file that is a root: the path part
+            // right below it is a top-level name of that root.
+            let path = file.path.as_str();
+            let starts = std::iter::once(0).chain(path.match_indices('/').map(|(slash, _)| slash + 1));
+            for start in starts {
+                let Ok(root) = roots.binary_search_by(|r| r.as_str().cmp(&path[..start.saturating_sub(1)])) else { continue };
+                let rest = &path[start..];
+                let top = rest.split('/').next().unwrap_or(rest);
+                let top = top.strip_suffix(".pyi").or_else(|| top.strip_suffix(".py")).unwrap_or(top);
+                let holders = tops.entry(top).or_default();
+                if !holders.contains(&root) {
+                    holders.push(root);
+                }
+            }
+        }
+        for holders in tops.values_mut() {
+            holders.sort_unstable();
+        }
+        Box::new(PythonResolver { files: project.files, index, roots, tops })
     }
 }
 
@@ -111,14 +135,18 @@ impl<'a> Visitor<'a> for Reader {
             _ => walk_stmt(self, stmt),
         }
     }
+
+    /// An import is a statement and no expression holds one. Not descending
+    /// keeps a deeply nested expression from overflowing the stack.
+    fn visit_expr(&mut self, _expr: &'a Expr) {}
 }
 
 fn is_type_checking(test: &Expr) -> bool {
     match test {
         Expr::Name(name) => name.id.as_str() == "TYPE_CHECKING",
+        // `typing.TYPE_CHECKING` under any name: `import typing as t` is common.
         Expr::Attribute(attribute) => {
-            attribute.attr.as_str() == "TYPE_CHECKING"
-                && matches!(&*attribute.value, Expr::Name(name) if name.id.as_str() == "typing")
+            attribute.attr.as_str() == "TYPE_CHECKING" && matches!(&*attribute.value, Expr::Name(_))
         }
         _ => false,
     }
@@ -144,6 +172,12 @@ fn read_exports(body: &[Stmt], file: &mut SourceFile) {
             })
             .collect::<Option<BTreeSet<_>>>()
     });
+    // `__all__ += [...]` makes the first list incomplete: read it as absent.
+    let extended = body.iter().any(|stmt| {
+        matches!(stmt, Stmt::AugAssign(assign)
+            if matches!(&*assign.target, Expr::Name(target) if target.id.as_str() == "__all__"))
+    });
+    let listed = listed.filter(|_| !extended);
     let mut declared: BTreeMap<&str, bool> = BTreeMap::new();
     for stmt in body {
         match stmt {
@@ -156,10 +190,66 @@ fn read_exports(body: &[Stmt], file: &mut SourceFile) {
             _ => {}
         }
     }
-    declared.retain(|name, _| listed.as_ref().is_none_or(|names| names.contains(*name)));
+    // Without `__all__`, a leading underscore marks a name as private.
+    declared.retain(|name, _| match &listed {
+        Some(names) => names.contains(*name),
+        None => !name.starts_with('_'),
+    });
     file.exports = declared.len() as u32;
     file.abstract_exports = declared.values().filter(|abstract_| **abstract_).count() as u32;
     file.export_names = declared.keys().map(|name| name.to_string()).collect();
+}
+
+/// The names a module binds when it is imported: assignments, functions,
+/// classes and imports at the top level, also under `if` and `try` there.
+fn bound_names<'a>(body: &'a [Stmt], names: &mut BTreeSet<&'a str>) {
+    for stmt in body {
+        match stmt {
+            Stmt::FunctionDef(function) => {
+                names.insert(function.name.as_str());
+            }
+            Stmt::ClassDef(class) => {
+                names.insert(class.name.as_str());
+            }
+            Stmt::Assign(assign) => {
+                names.extend(assign.targets.iter().filter_map(|target| match target {
+                    Expr::Name(name) => Some(name.id.as_str()),
+                    _ => None,
+                }));
+            }
+            Stmt::AnnAssign(assign) => {
+                if let Expr::Name(name) = &*assign.target {
+                    names.insert(name.id.as_str());
+                }
+            }
+            Stmt::Import(import) => {
+                names.extend(import.names.iter().map(|alias| match &alias.asname {
+                    Some(asname) => asname.as_str(),
+                    None => alias.name.as_str().split('.').next().unwrap_or_default(),
+                }));
+            }
+            Stmt::ImportFrom(import) => {
+                names.extend(
+                    import.names.iter().map(|alias| alias.asname.as_ref().unwrap_or(&alias.name).as_str()),
+                );
+            }
+            Stmt::If(branch) => {
+                bound_names(&branch.body, names);
+                for clause in &branch.elif_else_clauses {
+                    bound_names(&clause.body, names);
+                }
+            }
+            Stmt::Try(attempt) => {
+                bound_names(&attempt.body, names);
+                for handler in &attempt.handlers {
+                    let ruff_python_ast::ExceptHandler::ExceptHandler(handler) = handler;
+                    bound_names(&handler.body, names);
+                }
+                bound_names(&attempt.orelse, names);
+            }
+            _ => {}
+        }
+    }
 }
 
 fn is_abstract(class: &StmtClassDef) -> bool {
@@ -191,7 +281,9 @@ fn source_roots(project: &Project) -> Vec<String> {
     let mut roots: BTreeSet<String> = BTreeSet::new();
     roots.insert(String::new());
     roots.insert("src".to_string());
-    for manifest in project.manifests {
+    // The manifests of every language are pooled; only `pyproject.toml` counts.
+    let pyprojects = project.manifests.iter().filter(|m| m.rsplit('/').next() == Some("pyproject.toml"));
+    for manifest in pyprojects {
         let directory = manifest.rsplit_once('/').map_or("", |(directory, _)| directory);
         roots.insert(normalize(directory));
         roots.insert(normalize(&format!("{directory}/src")));
@@ -239,8 +331,12 @@ fn join(directory: &str, name: &str) -> String {
 }
 
 struct PythonResolver<'a> {
+    files: &'a [SourceFile],
     index: HashMap<&'a str, u32>,
     roots: Vec<String>,
+    /// Per top-level module or package name, the roots (by number, ascending)
+    /// that hold it. An import of a name no root holds is external at once.
+    tops: HashMap<&'a str, Vec<usize>>,
 }
 
 impl PythonResolver<'_> {
@@ -252,22 +348,17 @@ impl PythonResolver<'_> {
             .find_map(|candidate| self.index.get(candidate.as_str()).copied())
     }
 
-    fn package_file(&self, directory: &str) -> Option<u32> {
-        [join(directory, "__init__.py"), join(directory, "__init__.pyi")]
-            .iter()
-            .find_map(|candidate| self.index.get(candidate.as_str()).copied())
-    }
-
-    /// The module `a.b.c` as seen from the importing file: the roots that
+    /// The source roots that hold a module or package with this top-level
+    /// name, in the order the importing file sees them: the roots that
     /// contain the file, deepest first, then the others in sorted order.
-    fn absolute_module(&self, importer: &SourceFile, dotted: &str) -> Option<u32> {
-        let path = dotted.replace('.', "/");
-        let (mut inside, outside): (Vec<&String>, Vec<&String>) = self
-            .roots
-            .iter()
-            .partition(|root| root.is_empty() || importer.path.starts_with(&format!("{root}/")));
+    fn roots_of(&self, importer: &SourceFile, top: &str) -> Vec<&str> {
+        let Some(roots) = self.tops.get(top) else { return Vec::new() };
+        let (mut inside, outside): (Vec<&str>, Vec<&str>) = roots.iter().map(|root| self.roots[*root].as_str()).partition(
+            |root| root.is_empty() || importer.path.strip_prefix(root).is_some_and(|rest| rest.starts_with('/')),
+        );
         inside.sort_by_key(|root| std::cmp::Reverse(root.len()));
-        inside.into_iter().chain(outside).find_map(|root| self.module_file(&join(root, &path)))
+        inside.extend(outside);
+        inside
     }
 
     /// Where the import leads, and whether it takes a submodule (`from a
@@ -280,15 +371,22 @@ impl PythonResolver<'_> {
         let dots = module.bytes().take_while(|b| *b == b'.').count();
         let module = &module[dots..];
         if dots == 0 {
-            if let Some(name) = name
-                && let Some(file) = self.absolute_module(importer, &format!("{module}.{name}"))
-            {
-                return (Resolved::File(file), true);
+            let path = module.replace('.', "/");
+            let top = module.split('.').next().unwrap_or(module);
+            // The first root that has the module decides; the name is looked
+            // for as a submodule beside that module only.
+            for root in self.roots_of(importer, top) {
+                let at = join(root, &path);
+                if let Some(name) = name
+                    && let Some(file) = self.module_file(&join(&at, name))
+                {
+                    return (Resolved::File(file), true);
+                }
+                if let Some(file) = self.module_file(&at) {
+                    return (Resolved::File(file), false);
+                }
             }
-            return match self.absolute_module(importer, module) {
-                Some(file) => (Resolved::File(file), false),
-                None => (Resolved::External, false),
-            };
+            return (Resolved::External, false);
         }
         let mut base: Vec<&str> = importer.path.split('/').collect();
         base.pop();
@@ -302,8 +400,23 @@ impl PythonResolver<'_> {
         {
             return (Resolved::File(file), true);
         }
-        let file = if module.is_empty() { self.package_file(&at) } else { self.module_file(&at) };
-        match file {
+        if !module.is_empty() {
+            return match self.module_file(&at) {
+                Some(file) => (Resolved::File(file), false),
+                None => (Resolved::Missing, false),
+            };
+        }
+        // `from . import x` with no scanned module `x`: an edge to the
+        // package's `__init__.py` only when that file binds `x`. Otherwise
+        // `x` is most often a compiled or excluded submodule, and the edge
+        // would close a cycle that is not there.
+        let package = [join(&at, "__init__.py"), join(&at, "__init__.pyi")]
+            .iter()
+            .find_map(|candidate| self.index.get(candidate.as_str()).copied())
+            .filter(|file| {
+                name.is_some_and(|name| self.files[*file as usize].declares.binary_search_by(|d| d.as_str().cmp(name)).is_ok())
+            });
+        match package {
             Some(file) => (Resolved::File(file), false),
             None => (Resolved::Missing, false),
         }

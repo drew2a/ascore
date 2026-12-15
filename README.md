@@ -602,16 +602,25 @@ They are redrawn by hand when `score_version` changes.
 ascore reads TypeScript and JavaScript (`ts tsx mts cts js jsx mjs cjs`)
 and Python (`py pyi`).
 
+Reading Python raised `score_version` to 5. The formula is the same, and a
+tree without Python files scores as it did under version 4. A tree that
+holds Python files beside its TypeScript now counts them, so its number is
+not comparable with an older one.
+
 Python is read as follows. Every `import` and `from ... import ...`
 statement counts, also inside functions and `try` blocks. An import under
 `if TYPE_CHECKING:` is the compile-time-only import. Modules are looked up
 under source roots: the scanned directory, its `src`, and the directories
 that each `pyproject.toml` names (`tool.setuptools.packages.find.where` and
 `tool.poetry.packages`). A class is abstract when it derives from `ABC` or
-`Protocol` or has `metaclass=ABCMeta`. Dynamic imports
+`Protocol` or has `metaclass=ABCMeta`. A name with a leading underscore
+is private and not an export, unless `__all__` lists it. `from . import x`
+is an edge to the module `x`, or to the package's `__init__.py` when that
+file binds `x`; otherwise it counts as unresolved. Dynamic imports
 (`importlib.import_module`, `__import__`) are not edges. Changes to
 `sys.path` at run time are not followed. Cython sources (`pyx`, `pxd`) are
-not read, and an import of one counts as unresolved. Nothing is read from
+not read, and an import of one counts as unresolved. A file whose expressions nest
+tens of thousands deep stops the scan. Nothing is read from
 an installed environment. A virtual environment in a directory with another name than
 `venv` or a hidden one must be in `.gitignore` or in `exclude`.
 

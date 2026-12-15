@@ -47,6 +47,10 @@ pub struct SourceFile {
     /// The names the file exports, sorted and unique, `default` for the
     /// default export. `export * from` adds none.
     pub export_names: Vec<String>,
+    /// What the file provides besides its exports, for the resolver of its
+    /// own language to look up: in Python, every name bound at the top
+    /// level. Sorted and unique.
+    pub declares: Vec<String>,
 }
 
 /// Everything a resolver may look at: the scanned tree as a whole.
