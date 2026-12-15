@@ -94,8 +94,8 @@ fn assert_small(label: &str, base: &ascore::Report, head: &ascore::Report) {
 }
 
 fn assert_moves_at_most(label: &str, base: &ascore::Report, head: &ascore::Report, bound: i64) {
-    let delta = i64::from(head.score) - i64::from(base.score);
-    println!("STABILITY {label}: {} -> {} (delta {delta:+})", base.score, head.score);
+    let delta = i64::from(head.score.unwrap()) - i64::from(base.score.unwrap());
+    println!("STABILITY {label}: {:?} -> {:?} (delta {delta:+})", base.score, head.score);
     assert!(delta.abs() <= bound, "{label}: moved by {delta}");
     // An ordinary change passes the default margin, in both directions.
     let rule = Rule { margin: 25, allow_new_cycles: false, allow_new_violations: false };
@@ -104,12 +104,12 @@ fn assert_moves_at_most(label: &str, base: &ascore::Report, head: &ascore::Repor
 }
 
 fn assert_damage(label: &str, base: &ascore::Report, head: &ascore::Report) {
-    let delta = i64::from(head.score) - i64::from(base.score);
-    println!("STABILITY {label}: {} -> {} (delta {delta:+})", base.score, head.score);
+    let delta = i64::from(head.score.unwrap()) - i64::from(base.score.unwrap());
+    println!("STABILITY {label}: {:?} -> {:?} (delta {delta:+})", base.score, head.score);
     assert!(
-        i64::from(base.score) - i64::from(head.score) > 25,
+        i64::from(base.score.unwrap()) - i64::from(head.score.unwrap()) > 25,
         "{label}: dropped by only {}",
-        i64::from(base.score) - i64::from(head.score)
+        i64::from(base.score.unwrap()) - i64::from(head.score.unwrap())
     );
     let verdict = compare(base, head, Rule { margin: 25, allow_new_cycles: false, allow_new_violations: false });
     assert!(!verdict.passed(), "{label}: compare passed");
@@ -118,7 +118,7 @@ fn assert_damage(label: &str, base: &ascore::Report, head: &ascore::Report) {
 #[test]
 fn generated_base_is_a_realistic_acyclic_code_base() {
     let base = score_of(&generate());
-    println!("STABILITY base: score {} files {} edges {}", base.score, base.counts.files, base.counts.edges);
+    println!("STABILITY base: score {:?} files {} edges {}", base.score, base.counts.files, base.counts.edges);
     assert_eq!(base.counts.files, 300);
     assert_eq!(base.counts.cycles, 0);
     assert!(base.counts.edges > 600);

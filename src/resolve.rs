@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use rayon::prelude::*;
 
-use crate::graph::Graph;
+use crate::graph::{EdgeKind, Graph};
 use crate::lang::{Import, Project, Resolved, Resolver, SourceFile, language_of, languages};
 use crate::scan::Tree;
 
@@ -49,7 +49,7 @@ pub fn build_graph(
     let per_file: Vec<_> = files.par_iter().map(|file| resolve_file(&resolvers, file)).collect();
     let per_test: Vec<_> = tests.unwrap_or_default().par_iter().map(|file| resolve_file(&resolvers, file)).collect();
 
-    let mut edges: Vec<(u32, u32, bool)> = Vec::new();
+    let mut edges: Vec<(u32, u32, EdgeKind)> = Vec::new();
     let mut counts = ImportCounts::default();
     let mut usage = Usage { whole: vec![false; files.len()], names: vec![BTreeSet::new(); files.len()] };
     let mut take = |from: Option<usize>, to: u32, import: &Import| {
@@ -66,9 +66,9 @@ pub fn build_graph(
     for (from, (targets, file_counts)) in per_file.into_iter().enumerate() {
         counts.external += file_counts.external;
         counts.unresolved_relative += file_counts.unresolved_relative;
-        for (to, type_only, import) in targets {
+        for (to, kind, import) in targets {
             take(Some(from), to, import);
-            edges.push((from as u32, to, type_only));
+            edges.push((from as u32, to, kind));
         }
     }
     for (targets, _) in per_test {
@@ -91,7 +91,7 @@ type Resolvers<'a> = [(&'a str, Box<dyn Resolver + 'a>)];
 fn resolve_file<'f>(
     resolvers: &Resolvers,
     file: &'f SourceFile,
-) -> (Vec<(u32, bool, &'f Import)>, ImportCounts) {
+) -> (Vec<(u32, EdgeKind, &'f Import)>, ImportCounts) {
     let mut targets = Vec::new();
     let mut counts = ImportCounts::default();
     let resolver = language_of(file.path.as_ref()).and_then(|language| {
@@ -100,7 +100,7 @@ fn resolve_file<'f>(
     let Some(resolver) = resolver else { return (targets, counts) };
     for import in &file.imports {
         match resolver.resolve(file, import) {
-            Resolved::File(target) => targets.push((target, import.type_only, import)),
+            Resolved::File(target) => targets.push((target, resolver.edge_kind(file, import), import)),
             Resolved::External => counts.external += 1,
             Resolved::Missing => counts.unresolved_relative += 1,
         }

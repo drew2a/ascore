@@ -12,21 +12,24 @@ use serde::{Deserialize, Serialize};
 use crate::boundaries;
 use crate::dead_code::{self, DeadCode};
 use crate::graph::{
-    chain_lengths, components, condensation, log2_interpolated, transitive_dependencies, Graph,
+    chain_lengths, components, condensation, log2_interpolated, transitive_dependencies, EdgeKind,
+    Graph,
 };
 use crate::resolve::ImportCounts;
 
 /// Bump when the formula changes: scores of different versions do not compare.
-pub const SCORE_VERSION: u32 = 3;
+pub const SCORE_VERSION: u32 = 4;
 
-pub const WEIGHT_ACYCLICITY: f64 = 0.20;
-pub const WEIGHT_MODULARITY: f64 = 0.16;
-pub const WEIGHT_COUPLING: f64 = 0.16;
-pub const WEIGHT_FAN_OUT: f64 = 0.12;
-pub const WEIGHT_DEPTH: f64 = 0.08;
-pub const WEIGHT_MAIN_SEQUENCE: f64 = 0.08;
-pub const WEIGHT_BOUNDARIES: f64 = 0.10;
-pub const WEIGHT_DEAD_CODE: f64 = 0.10;
+pub const WEIGHT_ACYCLICITY: f64 = 0.22;
+pub const WEIGHT_MODULARITY: f64 = 0.17;
+pub const WEIGHT_COUPLING: f64 = 0.17;
+pub const WEIGHT_FAN_OUT: f64 = 0.13;
+/// Depth is reported for information and does not count: untangling a cycle
+/// group can make the longest chain longer.
+pub const WEIGHT_DEPTH: f64 = 0.0;
+pub const WEIGHT_MAIN_SEQUENCE: f64 = 0.09;
+pub const WEIGHT_BOUNDARIES: f64 = 0.11;
+pub const WEIGHT_DEAD_CODE: f64 = 0.11;
 
 /// Imports of other files a single file may have before the rest counts
 /// against the score.
@@ -45,8 +48,9 @@ pub struct Report {
     pub ascore: String,
     /// Version of the scoring formula.
     pub score_version: u32,
-    /// The one number, 0–10000, higher is better.
-    pub score: u32,
+    /// The one number, 0–10000, higher is better; `null` when fewer than half
+    /// of the files take part in an import between files.
+    pub score: Option<u32>,
     pub metrics: Metrics,
     pub counts: Counts,
     pub offenders: Offenders,
@@ -83,7 +87,12 @@ pub struct Counts {
     pub orphans: u64,
     pub directories: u64,
     pub edges: u64,
+    /// Edges written as `import type` or otherwise explicit, and unmarked
+    /// ones the compiler erases.
     pub type_only_edges: u64,
+    /// Edges the compiler erases because the file uses the name only as a
+    /// type, though the import is not written as `import type`.
+    pub unmarked_type_only_edges: u64,
     pub external_imports: u64,
     pub unresolved_relative_imports: u64,
     /// Independent dependency cycles: for every cycle group, its edges minus
@@ -93,6 +102,8 @@ pub struct Counts {
     /// Groups of files that all import each other, directly or not.
     pub cycle_groups: u64,
     pub files_in_cycles: u64,
+    /// Files in cycles when unmarked type-only edges count as well.
+    pub files_in_potential_cycles: u64,
     /// Steps on the longest dependency chain; a cycle group is one step.
     pub max_depth: u64,
     /// Files that import more than the fan-out budget.
@@ -199,8 +210,9 @@ pub fn score(graph: &Graph, imports: ImportCounts) -> Report {
 /// Scores a dependency graph together with its boundary and dead-code findings.
 pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> Report {
     let n = graph.len();
-    let all = graph.successors(false);
-    let runtime = graph.successors(true);
+    let all = graph.successors(EdgeKind::Marked);
+    let runtime = graph.successors(EdgeKind::Value);
+    let potential = graph.successors(EdgeKind::Unmarked);
 
     let mut fan_out = vec![0u32; n];
     let mut fan_in = vec![0u32; n];
@@ -216,14 +228,15 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
         connected_files: connected as u64,
         orphans: (n - connected) as u64,
         edges: edges as u64,
-        type_only_edges: graph.edges.iter().filter(|e| e.2).count() as u64,
+        type_only_edges: graph.edges.iter().filter(|e| e.2 != EdgeKind::Value).count() as u64,
+        unmarked_type_only_edges: graph.edges.iter().filter(|e| e.2 == EdgeKind::Unmarked).count() as u64,
         external_imports: imports.external,
         unresolved_relative_imports: imports.unresolved_relative,
         ..Counts::default()
     };
     let mut offenders = Offenders::default();
 
-    let acyclicity = acyclicity(graph, &runtime, connected, &mut counts, &mut offenders);
+    let acyclicity = acyclicity(graph, &runtime, &potential, connected, &mut counts, &mut offenders);
     let (coupling, depth) = layering(graph, &all, connected, &mut counts, &mut offenders);
     let fan_out_score = fan_out_metric(graph, &fan_out, &fan_in, &mut counts, &mut offenders);
     let modularity = modularity(graph, &mut counts);
@@ -244,7 +257,7 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
     Report {
         ascore: env!("CARGO_PKG_VERSION").to_string(),
         score_version: SCORE_VERSION,
-        score: total(&metrics),
+        score: (connected > 0 && connected * 2 >= n).then(|| total(&metrics)),
         metrics,
         counts,
         offenders,
@@ -252,8 +265,6 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
 }
 
 /// The weighted mean of the sub-metrics that could be measured, as 0–10000.
-/// A tree with nothing to measure (no imports between files) has no known
-/// flaw and scores 10000.
 pub fn total(metrics: &Metrics) -> u32 {
     let parts = [
         &metrics.acyclicity,
@@ -274,7 +285,7 @@ pub fn total(metrics: &Metrics) -> u32 {
         }
     }
     if weight == 0.0 {
-        return 10_000;
+        return 0;
     }
     (sum / weight * 10_000.0).round() as u32
 }
@@ -284,13 +295,18 @@ pub fn round6(value: f64) -> f64 {
     (value * 1e6).round() / 1e6
 }
 
-/// `1 − sqrt(files in cycles / connected files)`, over runtime imports.
+/// The mean of two scores `1 − sqrt(files in cycles / connected files)`: one
+/// over value imports, one over value imports plus unmarked type-only ones.
+/// A cycle that exists only through imports used as types does not exist at
+/// run time, but becomes real the day a name is used as a value; so an
+/// unmarked one costs half and one written `import type` costs nothing.
 ///
 /// The square root makes the first cycles cost the most: going from none to
 /// a few is the architectural event, a tangle growing by one more file less so.
 fn acyclicity(
     graph: &Graph,
     runtime: &[Vec<u32>],
+    potential: &[Vec<u32>],
     connected: usize,
     counts: &mut Counts,
     offenders: &mut Offenders,
@@ -323,7 +339,12 @@ fn acyclicity(
     groups.truncate(OFFENDERS);
     offenders.cycles = groups;
 
-    (connected > 0).then(|| 1.0 - (counts.files_in_cycles as f64 / connected as f64).sqrt())
+    counts.files_in_potential_cycles =
+        components(potential).members.iter().filter(|m| m.len() > 1).map(|m| m.len() as u64).sum();
+    (connected > 0).then(|| {
+        let share = |files: u64| (files as f64 / connected as f64).sqrt();
+        1.0 - (share(counts.files_in_cycles) + share(counts.files_in_potential_cycles)) / 2.0
+    })
 }
 
 /// Coupling and depth, both from how far dependencies travel.

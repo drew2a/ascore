@@ -163,7 +163,16 @@ fn score(dir: &Path, json: bool, scan: &ScanArgs) -> Result<ExitCode, String> {
     if json {
         println!("{}", to_json(&report)?);
     } else {
-        println!("{}", report.score);
+        match report.score {
+            Some(score) => println!("{score}"),
+            None => {
+                println!("not measured");
+                eprintln!(
+                    "ascore: not measured: fewer than half of the files import or are imported by another scanned file ({} of {})",
+                    report.counts.connected_files, report.counts.files
+                );
+            }
+        }
     }
     Ok(ExitCode::SUCCESS)
 }

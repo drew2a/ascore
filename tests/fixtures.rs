@@ -38,7 +38,7 @@ fn layered_fixture() {
     // Dead code (no `entries`) and boundaries (no rules) are not measured; their 0.10 each is shared.
     // Measured weights: 0.20 + 0.16 + 0.16 + 0.12 + 0.08 + 0.08 = 0.80.
     // score = (0.20 + 0.16*0.027778 + 0.16*0.452277 + 0.12 + 0.08 + 0.08*0.555556) / 0.80
-    //       = 0.521253 / 0.80 = 0.651566 -> 6516.
+    //       = 0.521253 / 0.80 = 0.651566 -> 6174.
     let r = scan(&fixture("layered"));
     assert_eq!(r.counts.files, 6);
     assert_eq!(r.counts.edges, 7);
@@ -52,7 +52,7 @@ fn layered_fixture() {
     assert_close(r.metrics.main_sequence.score, 0.555556, "main_sequence");
     assert!(r.metrics.dead_code.score.is_none());
     assert!(r.metrics.boundaries.score.is_none());
-    assert_eq!(r.score, 6516);
+    assert_eq!(r.score, Some(6174));
     assert!(r.offenders.cycles.is_empty());
 }
 
@@ -65,7 +65,7 @@ fn god_module_fixture() {
     // Main sequence: src D 0 (I 1), features D 1 (I 0): mean 17/18 -> 0.055556.
     // No `entries` and no rules: dead code and boundaries are not measured, the weights 0.80 are shared.
     // score = (0.20 + 0 + 0.16*0.764298 + 0.12*0.882353 + 0.08 + 0.08*0.055556) / 0.80
-    //       = 0.512614 / 0.80 = 0.640768 -> 6408.
+    //       = 0.512614 / 0.80 = 0.640768 -> 6021.
     let r = scan(&fixture("god-module"));
     assert_eq!(r.counts.files, 18);
     assert_eq!(r.counts.edges, 17);
@@ -77,13 +77,13 @@ fn god_module_fixture() {
     assert_close(r.metrics.modularity.score, 0.0, "modularity");
     assert_close(r.metrics.main_sequence.score, 0.055556, "main_sequence");
     assert!(r.metrics.dead_code.score.is_none());
-    assert_eq!(r.score, 6408);
+    assert_eq!(r.score, Some(6021));
 }
 
 #[test]
 fn a_layered_app_beats_a_cyclic_one() {
     let layered = scan(&fixture("layered"));
     let cyclic = scan(&fixture("cycle"));
-    assert!(layered.score > cyclic.score, "{} vs {}", layered.score, cyclic.score);
+    assert!(layered.score > cyclic.score, "{:?} vs {:?}", layered.score, cyclic.score);
     assert!(layered.metrics.acyclicity.score > cyclic.metrics.acyclicity.score);
 }

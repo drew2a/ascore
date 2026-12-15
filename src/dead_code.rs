@@ -34,7 +34,7 @@ pub fn analyze(
     let n = graph.len();
     let is_entry: Vec<bool> = graph.paths.iter().map(|path| entries.matches(path)).collect();
 
-    let successors = graph.successors(false);
+    let successors = graph.successors(crate::graph::EdgeKind::Marked);
     let mut reached = is_entry.clone();
     let mut stack: Vec<u32> = (0..n as u32).filter(|&f| is_entry[f as usize]).collect();
     while let Some(file) = stack.pop() {

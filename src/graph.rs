@@ -1,23 +1,36 @@
 //! The file dependency graph and the graph algorithms the metrics need.
 
+/// How an import reaches run time. The order is the order of strength: when
+/// several imports join the same two files, the strongest one is kept.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum EdgeKind {
+    /// The import exists at run time.
+    Value,
+    /// The compiler erases it because the file uses the name only as a type,
+    /// but the file does not say so with `import type`.
+    Unmarked,
+    /// Written as `import type` (or otherwise explicit).
+    Marked,
+}
+
 /// Files and the imports between them. Files are numbered in path order and
 /// every list is sorted, so two scans of one tree give identical graphs.
 #[derive(Debug, Clone)]
 pub struct Graph {
     pub paths: Vec<String>,
-    /// `(importer, imported, type_only)`, unique per pair, without self-imports.
-    pub edges: Vec<(u32, u32, bool)>,
+    /// `(importer, imported, kind)`, unique per pair, without self-imports.
+    pub edges: Vec<(u32, u32, EdgeKind)>,
     /// Per file: exported declarations, and how many of them are abstract.
     pub exports: Vec<(u32, u32)>,
 }
 
 impl Graph {
-    /// Builds a graph from raw import pairs: duplicates are merged (a pair is
-    /// type-only when every import between the two files is) and self-imports
+    /// Builds a graph from raw import pairs: duplicates are merged (the
+    /// strongest kind of import between two files wins) and self-imports
     /// dropped.
-    pub fn new(paths: Vec<String>, mut edges: Vec<(u32, u32, bool)>, exports: Vec<(u32, u32)>) -> Self {
+    pub fn new(paths: Vec<String>, mut edges: Vec<(u32, u32, EdgeKind)>, exports: Vec<(u32, u32)>) -> Self {
         edges.retain(|&(from, to, _)| from != to);
-        // `false` sorts first, so the value import of a pair survives the dedup.
+        // The strongest kind sorts first, so it survives the dedup.
         edges.sort_unstable();
         edges.dedup_by(|later, earlier| later.0 == earlier.0 && later.1 == earlier.1);
         Self { paths, edges, exports }
@@ -31,12 +44,11 @@ impl Graph {
         self.paths.is_empty()
     }
 
-    /// Outgoing neighbours per file. With `runtime_only`, `import type` edges
-    /// are left out.
-    pub fn successors(&self, runtime_only: bool) -> Vec<Vec<u32>> {
+    /// Outgoing neighbours per file, over the edges of a kind up to `weakest`.
+    pub fn successors(&self, weakest: EdgeKind) -> Vec<Vec<u32>> {
         let mut out = vec![Vec::new(); self.len()];
-        for &(from, to, type_only) in &self.edges {
-            if !(runtime_only && type_only) {
+        for &(from, to, kind) in &self.edges {
+            if kind <= weakest {
                 out[from as usize].push(to);
             }
         }

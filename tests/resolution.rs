@@ -16,23 +16,23 @@ const TARGET: &str = "export const b = 1;\n";
 
 #[test]
 fn relative_import_without_extension() {
-    assert_eq!(resolve(&[("a.ts", "import { b } from './b';\n"), ("b.ts", TARGET)]), (1, 0, 0, 0));
+    assert_eq!(resolve(&[("a.ts", "import { b } from './b';\nexport const c = b;\n"), ("b.ts", TARGET)]), (1, 0, 0, 0));
 }
 
 #[test]
 fn relative_import_with_extension() {
-    assert_eq!(resolve(&[("a.ts", "import { b } from './b.ts';\n"), ("b.ts", TARGET)]), (1, 0, 0, 0));
+    assert_eq!(resolve(&[("a.ts", "import { b } from './b.ts';\nexport const c = b;\n"), ("b.ts", TARGET)]), (1, 0, 0, 0));
 }
 
 #[test]
 fn js_extension_in_a_typescript_file_resolves_to_the_ts_source() {
-    assert_eq!(resolve(&[("a.ts", "import { b } from './b.js';\n"), ("b.ts", TARGET)]), (1, 0, 0, 0));
+    assert_eq!(resolve(&[("a.ts", "import { b } from './b.js';\nexport const c = b;\n"), ("b.ts", TARGET)]), (1, 0, 0, 0));
 }
 
 #[test]
 fn directory_import_resolves_to_index() {
     assert_eq!(
-        resolve(&[("a.ts", "import { b } from './lib';\n"), ("lib/index.ts", TARGET)]),
+        resolve(&[("a.ts", "import { b } from './lib';\nexport const c = b;\n"), ("lib/index.ts", TARGET)]),
         (1, 0, 0, 0)
     );
 }
@@ -43,7 +43,7 @@ fn tsconfig_paths_alias() {
     assert_eq!(
         resolve(&[
             ("tsconfig.json", tsconfig),
-            ("src/a.ts", "import { b } from '@/util/b';\n"),
+            ("src/a.ts", "import { b } from '@/util/b';\nexport const c = b;\n"),
             ("src/util/b.ts", TARGET),
         ]),
         (1, 0, 0, 0)
@@ -56,9 +56,21 @@ fn workspace_package_imported_by_its_package_json_name() {
         resolve(&[
             ("package.json", r#"{ "name": "root", "workspaces": ["packages/*"] }"#),
             ("packages/app/package.json", r#"{ "name": "@shop/app" }"#),
-            ("packages/app/src/a.ts", "import { b } from '@shop/core';\n"),
+            ("packages/app/src/a.ts", "import { b } from '@shop/core';\nexport const c = b;\n"),
             ("packages/core/package.json", r#"{ "name": "@shop/core", "main": "src/index.ts" }"#),
             ("packages/core/src/index.ts", TARGET),
+        ]),
+        (1, 0, 0, 0)
+    );
+}
+
+#[test]
+fn package_json_with_an_empty_name_does_not_capture_every_import() {
+    assert_eq!(
+        resolve(&[
+            ("tools/package.json", r#"{ "name": "" }"#),
+            ("src/a.ts", "import { b } from './b';\nexport const c = b;\n"),
+            ("src/b.ts", TARGET),
         ]),
         (1, 0, 0, 0)
     );
@@ -135,7 +147,7 @@ fn loop_tree(a_imports_b: &str) -> ascore::Report {
         dir.path(),
         &[
             ("a.ts", a_imports_b),
-            ("b.ts", "import { a } from './a';\nexport const b = 1;\nexport type B = typeof a;\n"),
+            ("b.ts", "import { a } from './a';\nexport const b = a;\nexport type B = typeof a;\n"),
         ],
     );
     scan(dir.path())
@@ -153,7 +165,7 @@ fn import_with_every_name_typed_is_type_only() {
 
 #[test]
 fn import_with_a_mixed_list_is_runtime() {
-    let r = loop_tree(&format!("import {{ type B, b }} from './b';\n{A_DECLS}"));
+    let r = loop_tree(&format!("import {{ type B, b }} from './b';\n{A_DECLS}export const c = b;\n"));
     assert_eq!(r.counts.type_only_edges, 0);
     assert_eq!(r.counts.cycles, 1);
 }
@@ -167,7 +179,7 @@ fn import_naming_nothing_is_runtime() {
 
 #[test]
 fn import_type_and_value_import_of_one_file_is_runtime() {
-    let r = loop_tree(&format!("import type {{ B }} from './b';\nimport {{ b }} from './b';\n{A_DECLS}"));
+    let r = loop_tree(&format!("import type {{ B }} from './b';\nimport {{ b }} from './b';\n{A_DECLS}export const c = b;\n"));
     assert_eq!(r.counts.edges, 2);
     assert_eq!(r.counts.type_only_edges, 0);
     assert_eq!(r.counts.cycles, 1);
