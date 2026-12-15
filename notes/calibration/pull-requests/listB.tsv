@@ -1,0 +1,27 @@
+B	iTwin/itwinjs-core	2833	Split up monolithic files
+B	kubb-labs/kubb	4777	refactor: split Studio and config-file god files, add a connect deadline, and pay down test debt
+B	vitest-dev/vitest	12165	refactor(runner): extract module runner helpers
+B	NVIDIA/NemoClaw	2495	refactor(onboard): extract modules from onboard.ts (Steps 1-3, rebased)
+B	RunMaestro/Maestro	200	refactor: src/main/process-manager.ts from monolithic file to modular scalable directory structure
+B	jtydhr88/ComfyTV	341	refactor: dissolve the v2 god files into single-responsibility modules
+B	indexnetwork/index	609	refactor(cli): extract command handlers and split monolithic files
+B	Curbob/LobsterBoard	22	feat: Split monolithic files into focused modules
+B	carbon-design-system/sveld	324	refactor(component-parser): split into smaller modules
+B	privateOmega/html-to-docx	312	refactor: split xml-builder into modules
+B	DialmasterOrg/Youtarr	1085	refactor: decompose jobModule into sub-modules
+B	DialmasterOrg/Youtarr	1084	refactor: decompose ChannelVideos into hooks
+B	ericmjl/canvas-chat	129	refactor: extract modules from app.js to reduce size
+B	ChisaAlter/Wisle	796	Enforce full-layer boundary policy with ratchet and break updater cycle
+B	omnimux-ai/omnimux-client	991	refactor(desktop): decompose main.ts into acyclic deep modules (#875)
+B	omnimux-ai/omnimux-client	990	refactor(omnimux-workflow): decompose resourcePickerPolicy into six acyclic modules (#875)
+B	pascalorg/editor	382	arch: enforce layer boundaries — ceiling dispatch, store relocation, shared helper
+B	caozhiyuan/copilot-api	599	refactor: extract @copilot-api/core workspace and enforce layer boundaries
+B	StarCitizenTools/mediawiki-skins-Citizen	1190	refactor(core): ♻️ extract modules from skin.js
+B	particle-iot/particle-cli	656	Extract modules from bundle
+B	Sofie-Automation/sofie-core	1010	chore: Refactor HTTP API to split into smaller modules
+B	nuphos/nuphos	6752	refactor(backend): decouple TurnRunner from the agent router
+B	kubestellar/console	25191	refactor: split complex dashboard components
+B	jasonkneen/tiny-world-builder	20	Refactor LandscapeEngine.js god file into focused mixin modules
+B	curvefi/curve-frontend	3736	refactor: split rewards queries
+B	aimpact-inc/repo-harness	3621	refactor(publication): split merge-readiness core and effects god files (#3605)
+B	Menci/Floway	842	refactor(translate): decouple protocol shims from cross-protocol translation
