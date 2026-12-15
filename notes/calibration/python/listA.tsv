@@ -1,0 +1,60 @@
+A	BerriAI/litellm	55316	fix(cli): avoid SDK import cycle in lite help	65078
+A	apache/airflow	9292	Fix cyclic imports	47939
+A	getsentry/sentry	90273	🔧 chore(aci): add new notification utils and clean up circular imports	45995
+A	PostHog/posthog	73327	fix(clickhouse): break circular import that darkened the dagster location	41578
+A	sgl-project/sglang	33371	Fix BCG circular import during server startup	39872
+A	jax-ml/jax	26520	Split NamedSharding into a separate file called named_sharding.py so that we can import it in core.py and break the cyclic dependency.	36785
+A	tinygrad/tinygrad	17903	fix circular imports	34230
+A	Lightning-AI/pytorch-lightning	5256	resolve cyclic import issues in utilities	31517
+A	deepset-ai/haystack	59	Fix cyclic import of Elasticsearch client	27242
+A	zulip/zulip	23040	zproject: Break cyclic imports of Django from settings modules	26450
+A	Skyvern-AI/skyvern	781	Fix cyclic import	23690
+A	saleor/saleor	17159	Fix circular imports	23665
+A	saleor/saleor	16621	Split dataloaders in checkout and webhooks to avoid circular imports	23665
+A	python/mypy	13809	Move an import to avoid cyclic imports	20767
+A	meta/prophet	2747	refactor: separate performance_metrics into metrics module to resolve circular import	20552
+A	NVIDIA/Megatron-LM	6324	avoid circular dependency usage between mcore and modelopt	18776
+A	Tracer-Cloud/opensre	4123	fix(cli): break wizard/llm_auth import cycles via leaf modules (CodeQL py/cyclic-import)	18398
+A	scipy/scipy	26210	MAINT: break a few circular imports	15308
+A	dask/dask	11472	Avoid cyclic import in dask.array	13972
+A	datahub-project/datahub	6719	fix(ingest/airflow): reorder imports to avoid cyclical dependencies	13122
+A	matrix-org/synapse	11180	Fix cyclic import in the module API	12085
+A	fivetran/great_expectations	4251	[MAINTENANCE] Resolve cyclic import issue with usage stats	11989
+A	fivetran/great_expectations	4256	[MAINTENANCE] Additional refactor to clean up cyclic imports in usage stats	11989
+A	statsmodels/statsmodels	7438	MAINT: Remove cyclic import risks	11810
+A	angr/angr	3804	Fix cyclic import from SwitchLowerer	9511
+A	pyro-ppl/pyro	2641	Fix cyclic import in DistributionMeta	9082
+A	patroni/patroni	1306	Solve the problem of cyclic imports	8887
+A	Neywa-Labs/mlx-audio	836	Fix circular import by moving wired_limit to stt/utils.py	8442
+A	openedx/openedx-platform	34051	fix: move BlockKey and derived_key to avoid cyclical import	8273
+A	Qiskit/qiskit	4245	Fix potential cyclic imports	8052
+A	adbar/trafilatura	458	fix: remove cyclic imports	7346
+A	flwrlabs/flower	6011	refactor(framework): Fix cyclic import issue caused by account auth plugins when `ee` is available	7244
+A	pytorch/torchtitan	5744	[config] Remove the CP import cycle	6086
+A	google/clusterfuzz	5247	Custom logger for Swarming & Removes circular dependency at logs.py	5647
+A	astropy/astropy	20485	Import from defining modules to break circular imports	5467
+A	googleapis/google-cloud-python	269	Resolving cyclic imports in storage package.	5431
+A	Kiln-AI/Kiln	1696	fix(core): break latent circular import between open_ai_types and datamodel	5341
+A	pytorch/executorch	24802	Break the exir backend_api <-> program import cycle	5227
+A	pytorch/executorch	24799	Break the exir capture <-> program/verifier import cycle	5227
+A	spack/spack	52627	config: remove circular dependency with env	5197
+A	quantumlib/Cirq	2060	Break cyclic dependence and remove remaining lazy imports from protocols	5118
+A	strawberry-graphql/strawberry	50	Fix broken circular imports	4733
+A	TransformerLensOrg/TransformerLens	1805	Fix circular import when the architecture adapter factory is imported first	4159
+A	datamodel-code-generator/datamodel-code-generator	7310	Break the import cycle between reference and the model base	4078
+A	aws-powertools/powertools-lambda-python	613	chore(shared): fix cyclic import & refactor data extraction fn	3303
+A	Lightning-AI/torchmetrics	296	fix cyclic import `_reduce_stat_scores`	2488
+A	meltano/meltano	7493	chore: Remove cyclic imports in `meltano.cli`	2699
+A	sagemath/sage	40891	Add script to record known cyclic imports, and fix cyclic imports	2673
+A	truenas/middleware	3839	Avoid cyclic imports	2634
+A	nautobot/nautobot	9579	Fix #9418: Prevent circular import during CircuitsConfig.ready by importing filter mixins	1661
+A	pylint-dev/astroid	1054	Create a file for the global manager to prevent cyclic import	591
+A	opsmill/infrahub	665	Move Schema Manager to get rid of cyclic imports	559
+A	stac-utils/pystac	1764	fix: circular imports for extensions	471
+A	Ouranosinc/xclim	454	Use local imports and fix most cyclic imports	412
+A	useblocks/sphinx-needs	1443	🐛 Fix cyclic imports	333
+A	rhinstaller/anaconda	2195	Fix payload module cyclic imports	650
+A	googleapis/google-auth-library-python	1942	fix: resolve circular imports	882
+A	lablup/backend.ai	2668	chore: Migrate rbac codes to models module to resolve cyclic import	686
+A	patrick-kidger/lineax	233	refactor: move Abstract/AutoLinearOperator to separate files to avoid circular imports	594
+A	rotki/rotki	3146	Fix packaging by removing etherscan cyclic import	4111

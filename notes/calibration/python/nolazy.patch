@@ -1,0 +1,10 @@
+--- a/src/lang/python.rs	2026-12-15 18:04:56
++++ src_nolazy/src/lang/python.rs	2026-12-15 18:04:56
+@@ -123,6 +123,7 @@
+                     }
+                 }
+             }
++            Stmt::FunctionDef(_) => {}
+             Stmt::If(branch) if is_type_checking(&branch.test) => {
+                 let outer = self.in_type_checking;
+                 self.in_type_checking = true;
