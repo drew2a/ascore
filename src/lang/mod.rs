@@ -11,6 +11,8 @@ pub mod ecmascript;
 use std::collections::HashMap;
 use std::path::Path;
 
+use crate::graph::EdgeKind;
+
 /// One import of a file, as written in the source.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Import {
@@ -21,7 +23,7 @@ pub struct Import {
     /// The compiler erases this import because no name it brings in is used
     /// as a value (inferred from the file alone). It counts as type-only
     /// unless the project's compiler settings keep unused imports, which
-    /// only the resolver can see: see [`Resolver::is_type_only`].
+    /// only the resolver can see: see [`Resolver::edge_kind`].
     pub unused_as_value: bool,
     /// The exports of the target this import names, sorted, `default` for
     /// the default export. Meaningless when `whole` is set.
@@ -93,10 +95,10 @@ pub enum Resolved {
 pub trait Resolver: Sync {
     fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved;
 
-    /// Whether the import is gone at run time, so that it cannot form a
-    /// runtime cycle.
-    fn is_type_only(&self, _importer: &SourceFile, import: &Import) -> bool {
-        import.type_only
+    /// Whether the import exists at run time, is erased though not marked
+    /// as type-only, or is marked.
+    fn edge_kind(&self, _importer: &SourceFile, import: &Import) -> EdgeKind {
+        if import.type_only { EdgeKind::Marked } else { EdgeKind::Value }
     }
 }
 

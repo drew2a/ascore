@@ -19,6 +19,7 @@ use oxc_resolver::{
 use oxc_span::{SourceType, Span};
 use rayon::prelude::*;
 
+use crate::graph::EdgeKind;
 use super::{Import, Language, Project, Resolved, Resolver, SourceFile};
 
 pub struct Ecmascript;
@@ -361,10 +362,16 @@ impl Resolver for EcmascriptResolver<'_> {
         }
     }
 
-    fn is_type_only(&self, importer: &SourceFile, import: &Import) -> bool {
-        import.type_only
-            || (import.unused_as_value
-                && !self.keeps_unused_imports(&self.project.root.join(&importer.path)))
+    fn edge_kind(&self, importer: &SourceFile, import: &Import) -> EdgeKind {
+        if import.type_only {
+            EdgeKind::Marked
+        } else if import.unused_as_value
+            && !self.keeps_unused_imports(&self.project.root.join(&importer.path))
+        {
+            EdgeKind::Unmarked
+        } else {
+            EdgeKind::Value
+        }
     }
 }
 

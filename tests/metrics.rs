@@ -3,25 +3,25 @@
 
 mod common;
 
-use ascore::graph::Graph;
+use ascore::graph::{EdgeKind, Graph};
 use ascore::metrics::score;
 use ascore::resolve::ImportCounts;
 use common::assert_close;
 
-fn graph(paths: &[&str], edges: &[(u32, u32, bool)]) -> Graph {
+fn graph(paths: &[&str], edges: &[(u32, u32, EdgeKind)]) -> Graph {
     let exports = vec![(0, 0); paths.len()];
     Graph::new(paths.iter().map(|p| p.to_string()).collect(), edges.to_vec(), exports)
 }
 
-fn report(paths: &[&str], edges: &[(u32, u32, bool)]) -> ascore::Report {
+fn report(paths: &[&str], edges: &[(u32, u32, EdgeKind)]) -> ascore::Report {
     score(&graph(paths, edges), ImportCounts::default())
 }
 
 #[test]
-fn tree_without_imports_scores_perfect() {
+fn tree_without_imports_is_not_measured() {
     // Nothing is measurable: no connected files, no edges, one directory.
     let r = report(&["a.ts", "b.ts", "c.ts"], &[]);
-    assert_eq!(r.score, 10_000);
+    assert_eq!(r.score, None);
     assert_eq!(r.counts.orphans, 3);
     assert_eq!(r.counts.connected_files, 0);
     for m in [
@@ -37,8 +37,8 @@ fn tree_without_imports_scores_perfect() {
 }
 
 #[test]
-fn empty_graph_scores_perfect() {
-    assert_eq!(report(&[], &[]).score, 10_000);
+fn empty_graph_is_not_measured() {
+    assert_eq!(report(&[], &[]).score, None);
 }
 
 #[test]
@@ -47,16 +47,16 @@ fn single_import_leaves_out_unmeasurable_metrics_and_reshares_weight() {
     // modularity and main_sequence need two directories: not measured.
     // acyclicity 1; coupling: reach a=1, b=0, mean 1/2, propagation (1/2)/(2-1) = 0.5,
     // 1 - sqrt(0.5) = 0.292893; fan_out 1; depth: chain 2, free 2*log2(3) = 3 -> 1.
-    // Weights left: 0.25 + 0.20 + 0.15 + 0.10 = 0.70.
-    // (0.25 + 0.2*0.292893 + 0.15 + 0.10) / 0.70 = 0.797969 -> 7980.
-    let r = report(&["a.ts", "b.ts", "c.ts"], &[(0, 1, false)]);
+    // Weights left: 0.22 + 0.17 + 0.13 = 0.52 (depth has none).
+    // (0.22 + 0.17*0.292893 + 0.13) / 0.52 = 0.768831 -> 7688.
+    let r = report(&["a.ts", "b.ts", "c.ts"], &[(0, 1, EdgeKind::Value)]);
     assert!(r.metrics.modularity.score.is_none());
     assert!(r.metrics.main_sequence.score.is_none());
     assert_close(r.metrics.acyclicity.score, 1.0, "acyclicity");
     assert_close(r.metrics.coupling.score, 0.292893, "coupling");
     assert_close(r.metrics.fan_out.score, 1.0, "fan_out");
     assert_close(r.metrics.depth.score, 1.0, "depth");
-    assert_eq!(r.score, 7980);
+    assert_eq!(r.score, Some(7688));
     // Orphans are counted but neither raise nor lower the score.
     assert_eq!(r.counts.files, 3);
     assert_eq!(r.counts.connected_files, 2);
@@ -74,15 +74,15 @@ fn two_file_cycle() {
     // modularity: m=2. One module per folder: inside 0, expected 0.25+0.25,
     //   Q = -0.5. One module around both: inside 2, expected 1, Q = 0 -> 0.
     // main sequence: each dir Ce=1, Ca=1, I=0.5, A=0, D=0.5 -> 0.5.
-    // score = 0.15 + 0.10 + 0.05 = 0.30 -> 3000. ccd = 1*2 + 2 = 4.
-    let r = report(&["a/x.ts", "b/y.ts"], &[(0, 1, false), (1, 0, false)]);
+    // score = (0.13 + 0.09*0.5) / (0.22 + 0.17 + 0.17 + 0.13 + 0.09) = 0.224359 -> 2244. ccd = 1*2 + 2 = 4.
+    let r = report(&["a/x.ts", "b/y.ts"], &[(0, 1, EdgeKind::Value), (1, 0, EdgeKind::Value)]);
     assert_close(r.metrics.acyclicity.score, 0.0, "acyclicity");
     assert_close(r.metrics.modularity.score, 0.0, "modularity");
     assert_close(r.metrics.coupling.score, 0.0, "coupling");
     assert_close(r.metrics.fan_out.score, 1.0, "fan_out");
     assert_close(r.metrics.depth.score, 1.0, "depth");
     assert_close(r.metrics.main_sequence.score, 0.5, "main_sequence");
-    assert_eq!(r.score, 3000);
+    assert_eq!(r.score, Some(2244));
     assert_eq!(r.counts.cycles, 1);
     assert_eq!(r.counts.cycle_groups, 1);
     assert_eq!(r.counts.files_in_cycles, 2);
@@ -97,8 +97,8 @@ fn three_file_ring() {
     // a -> b -> c -> a in one directory: 3 edges, 3 files, cycles = 3 - 3 + 1 = 1.
     // acyclicity 0; coupling: each reaches 2 others, propagation 2/2 = 1 -> 0.
     // depth: the ring is one step, free 2*log2(4) = 4 -> 1. fan_out 1. Two metrics not measured.
-    // score = (0.15 + 0.10) / 0.70 = 0.357143 -> 3571.
-    let r = report(&["a.ts", "b.ts", "c.ts"], &[(0, 1, false), (1, 2, false), (2, 0, false)]);
+    // score = 0.13 / (0.22 + 0.17 + 0.13) = 0.25 -> 2500.
+    let r = report(&["a.ts", "b.ts", "c.ts"], &[(0, 1, EdgeKind::Value), (1, 2, EdgeKind::Value), (2, 0, EdgeKind::Value)]);
     assert_eq!(r.counts.cycles, 1);
     assert_eq!(r.counts.cycle_groups, 1);
     assert_eq!(r.counts.files_in_cycles, 3);
@@ -106,14 +106,14 @@ fn three_file_ring() {
     assert_close(r.metrics.acyclicity.score, 0.0, "acyclicity");
     assert_close(r.metrics.coupling.score, 0.0, "coupling");
     assert_close(r.metrics.depth.score, 1.0, "depth");
-    assert_eq!(r.score, 3571);
+    assert_eq!(r.score, Some(2500));
 }
 
 #[test]
 fn two_cycles_sharing_a_file_count_as_independent_cycles() {
     // a <-> b and a <-> c: one strongly connected group {a, b, c} with 4 edges.
     // independent cycles = 4 - 3 + 1 = 2, but only one group.
-    let r = report(&["a.ts", "b.ts", "c.ts"], &[(0, 1, false), (1, 0, false), (0, 2, false), (2, 0, false)]);
+    let r = report(&["a.ts", "b.ts", "c.ts"], &[(0, 1, EdgeKind::Value), (1, 0, EdgeKind::Value), (0, 2, EdgeKind::Value), (2, 0, EdgeKind::Value)]);
     assert_eq!(r.counts.cycles, 2);
     assert_eq!(r.counts.cycle_groups, 1);
     assert_eq!(r.counts.files_in_cycles, 3);
@@ -126,7 +126,7 @@ fn separate_groups_add_up() {
     // {a, b} and {c, d, e}: independent cycles 1 + 1, groups 2, files in cycles 5.
     let r = report(
         &["a.ts", "b.ts", "c.ts", "d.ts", "e.ts", "f.ts"],
-        &[(0, 1, false), (1, 0, false), (2, 3, false), (3, 4, false), (4, 2, false), (0, 5, false)],
+        &[(0, 1, EdgeKind::Value), (1, 0, EdgeKind::Value), (2, 3, EdgeKind::Value), (3, 4, EdgeKind::Value), (4, 2, EdgeKind::Value), (0, 5, EdgeKind::Value)],
     );
     assert_eq!(r.counts.cycles, 2);
     assert_eq!(r.counts.cycle_groups, 2);
@@ -143,8 +143,8 @@ fn cycle_closed_only_by_a_type_import_is_not_a_cycle() {
     // No runtime cycle: cycles 0, acyclicity 1.
     // Coupling and depth use all edges: the pair reaches each other, propagation 1 -> 0;
     // chain: the pair counts as 2 files, free 3 -> 1. fan_out 1. One directory.
-    // score = (0.25 + 0 + 0.15 + 0.10) / 0.70 = 0.714286 -> 7143.
-    let r = report(&["a.ts", "b.ts"], &[(0, 1, false), (1, 0, true)]);
+    // score = (0.22 + 0 + 0.13) / 0.52 = 0.673077 -> 6731.
+    let r = report(&["a.ts", "b.ts"], &[(0, 1, EdgeKind::Value), (1, 0, EdgeKind::Marked)]);
     assert_eq!(r.counts.cycles, 0);
     assert_eq!(r.counts.cycle_groups, 0);
     assert_eq!(r.counts.files_in_cycles, 0);
@@ -152,7 +152,7 @@ fn cycle_closed_only_by_a_type_import_is_not_a_cycle() {
     assert_eq!(r.counts.type_only_edges, 1);
     assert_close(r.metrics.acyclicity.score, 1.0, "acyclicity");
     assert_close(r.metrics.coupling.score, 0.0, "coupling");
-    assert_eq!(r.score, 7143);
+    assert_eq!(r.score, Some(6731));
 }
 
 #[test]
@@ -160,7 +160,7 @@ fn duplicate_imports_merge_and_self_imports_vanish() {
     // A pair is type-only only when every import between the two files is.
     let r = report(
         &["a.ts", "b.ts", "c.ts"],
-        &[(0, 1, true), (0, 1, false), (0, 0, false), (1, 2, true), (1, 2, true)],
+        &[(0, 1, EdgeKind::Marked), (0, 1, EdgeKind::Value), (0, 0, EdgeKind::Value), (1, 2, EdgeKind::Marked), (1, 2, EdgeKind::Marked)],
     );
     assert_eq!(r.counts.edges, 2);
     assert_eq!(r.counts.type_only_edges, 1);
@@ -170,7 +170,7 @@ fn duplicate_imports_merge_and_self_imports_vanish() {
 fn coupling_of_a_star() {
     // a imports b and c: reach a=2, b=0, c=0; mean 2/3; propagation (2/3)/2 = 1/3;
     // coupling 1 - sqrt(1/3) = 0.42265. ccd = 2 + 3 = 5; acd = 5/3.
-    let r = report(&["a.ts", "b.ts", "c.ts"], &[(0, 1, false), (0, 2, false)]);
+    let r = report(&["a.ts", "b.ts", "c.ts"], &[(0, 1, EdgeKind::Value), (0, 2, EdgeKind::Value)]);
     assert_close(r.metrics.coupling.score, 0.42265, "coupling");
     assert_close(Some(r.counts.propagation_cost), 0.333333, "propagation_cost");
     assert_eq!(r.counts.ccd, 5);
@@ -187,10 +187,10 @@ fn modularity_main_sequence_and_all_metrics_of_a_chain_across_two_folders() {
     // depth: chain 4, free 2*log2(5) = 4.5 -> 1. fan_out 1. acyclicity 1.
     // main sequence: dir a: Ce = 1 (ay), Ca = 0 -> I = 1, A = 0, D = 0;
     //   dir b: Ce = 0, Ca = 1 -> I = 0, D = 1. Weighted mean (0*2 + 1*2)/4 = 0.5 -> 0.5.
-    // score = 0.25 + 0.2*0.4 + 0.2*0.292893 + 0.15 + 0.10 + 0.1*0.5 = 0.688579 -> 6886.
+    // score = (0.22 + 0.17*0.4 + 0.17*0.292893 + 0.13 + 0.09*0.5) / 0.78 = 0.657426 -> 6574.
     let r = report(
         &["a/x.ts", "a/y.ts", "b/x.ts", "b/y.ts"],
-        &[(0, 1, false), (1, 2, false), (2, 3, false)],
+        &[(0, 1, EdgeKind::Value), (1, 2, EdgeKind::Value), (2, 3, EdgeKind::Value)],
     );
     assert_close(r.metrics.modularity.score, 0.4, "modularity");
     assert_close(Some(r.counts.modularity_q), 0.222222, "modularity_q");
@@ -198,7 +198,7 @@ fn modularity_main_sequence_and_all_metrics_of_a_chain_across_two_folders() {
     assert_close(r.metrics.depth.score, 1.0, "depth");
     assert_close(r.metrics.main_sequence.score, 0.5, "main_sequence");
     assert_close(Some(r.counts.mean_distance), 0.5, "mean_distance");
-    assert_eq!(r.score, 6886);
+    assert_eq!(r.score, Some(6574));
     assert_eq!(r.counts.max_depth, 4);
     assert_eq!(r.counts.ccd, 10);
     assert_eq!(r.counts.directories, 2);
@@ -210,14 +210,14 @@ fn modularity_main_sequence_and_all_metrics_of_a_chain_across_two_folders() {
 fn modularity_is_one_when_every_import_stays_in_its_folder() {
     // a/x->a/y and b/x->b/y: m = 2, inside 2, out_a=in_a=1, out_b=in_b=1:
     // expected 0.25 + 0.25 = 0.5; Q = 1 - 0.5 = 0.5; best = 0.5; metric 1.
-    let r = report(&["a/x.ts", "a/y.ts", "b/x.ts", "b/y.ts"], &[(0, 1, false), (2, 3, false)]);
+    let r = report(&["a/x.ts", "a/y.ts", "b/x.ts", "b/y.ts"], &[(0, 1, EdgeKind::Value), (2, 3, EdgeKind::Value)]);
     assert_close(r.metrics.modularity.score, 1.0, "modularity");
 }
 
 #[test]
 fn modularity_not_measured_with_one_directory_having_edges() {
     // The second directory has files but no edges in or out.
-    let r = report(&["a/x.ts", "a/y.ts", "b/z.ts"], &[(0, 1, false)]);
+    let r = report(&["a/x.ts", "a/y.ts", "b/z.ts"], &[(0, 1, EdgeKind::Value)]);
     assert!(r.metrics.modularity.score.is_none());
     assert!(r.metrics.main_sequence.score.is_none());
 }
@@ -228,8 +228,8 @@ fn fan_out_beyond_the_budget_of_fifteen() {
     // Imports beyond 15: 5. fan_out = 1 - 5/21 = 0.761905. One god file.
     let names: Vec<String> = (0..21).map(|i| format!("f{i:02}.ts")).collect();
     let paths: Vec<&str> = names.iter().map(|s| s.as_str()).collect();
-    let mut edges: Vec<(u32, u32, bool)> = (1..=20).map(|i| (0, i, false)).collect();
-    edges.push((1, 2, false));
+    let mut edges: Vec<(u32, u32, EdgeKind)> = (1..=20).map(|i| (0, i, EdgeKind::Value)).collect();
+    edges.push((1, 2, EdgeKind::Value));
     let r = report(&paths, &edges);
     assert_close(r.metrics.fan_out.score, 0.761905, "fan_out");
     assert_eq!(r.counts.god_files, 1);
@@ -241,7 +241,7 @@ fn fan_out_beyond_the_budget_of_fifteen() {
 fn exactly_fifteen_imports_is_within_budget() {
     let names: Vec<String> = (0..16).map(|i| format!("f{i:02}.ts")).collect();
     let paths: Vec<&str> = names.iter().map(|s| s.as_str()).collect();
-    let edges: Vec<(u32, u32, bool)> = (1..=15).map(|i| (0, i, false)).collect();
+    let edges: Vec<(u32, u32, EdgeKind)> = (1..=15).map(|i| (0, i, EdgeKind::Value)).collect();
     let r = report(&paths, &edges);
     assert_close(r.metrics.fan_out.score, 1.0, "fan_out");
     assert_eq!(r.counts.god_files, 0);
@@ -253,7 +253,7 @@ fn depth_of_a_long_chain() {
     // depth = 6.25 / 8 = 0.78125.
     let names: Vec<String> = (0..8).map(|i| format!("f{i}.ts")).collect();
     let paths: Vec<&str> = names.iter().map(|s| s.as_str()).collect();
-    let edges: Vec<(u32, u32, bool)> = (0..7).map(|i| (i, i + 1, false)).collect();
+    let edges: Vec<(u32, u32, EdgeKind)> = (0..7).map(|i| (i, i + 1, EdgeKind::Value)).collect();
     let r = report(&paths, &edges);
     assert_close(r.metrics.depth.score, 0.78125, "depth");
     assert_eq!(r.counts.max_depth, 8);
@@ -266,7 +266,7 @@ fn depth_of_a_chain_into_a_cycle_group() {
     // depth = 1. (Score version 1 counted the ring's 3 files: 7 -> 0.857143.)
     let r = report(
         &["r0.ts", "r1.ts", "r2.ts", "x1.ts", "x2.ts", "x3.ts", "x4.ts"],
-        &[(0, 1, false), (1, 2, false), (2, 0, false), (3, 4, false), (4, 5, false), (5, 6, false), (6, 0, false)],
+        &[(0, 1, EdgeKind::Value), (1, 2, EdgeKind::Value), (2, 0, EdgeKind::Value), (3, 4, EdgeKind::Value), (4, 5, EdgeKind::Value), (5, 6, EdgeKind::Value), (6, 0, EdgeKind::Value)],
     );
     assert_eq!(r.counts.max_depth, 5);
     assert_close(r.metrics.depth.score, 1.0, "depth");
@@ -279,7 +279,7 @@ fn main_sequence_uses_abstractness() {
     // Mean (0*1 + 0.5*1)/2 = 0.25 -> 0.75.
     let g = Graph::new(
         vec!["a/x.ts".into(), "b/y.ts".into()],
-        vec![(0, 1, false)],
+        vec![(0, 1, EdgeKind::Value)],
         vec![(0, 0), (4, 2)],
     );
     let r = score(&g, ImportCounts::default());
@@ -289,7 +289,7 @@ fn main_sequence_uses_abstractness() {
     // Fully abstract and depended on: on the main sequence, distance 0 -> metric 1.
     let g = Graph::new(
         vec!["a/x.ts".into(), "b/y.ts".into()],
-        vec![(0, 1, false)],
+        vec![(0, 1, EdgeKind::Value)],
         vec![(0, 0), (2, 2)],
     );
     let r = score(&g, ImportCounts::default());
@@ -299,14 +299,14 @@ fn main_sequence_uses_abstractness() {
 #[test]
 fn weights_are_published() {
     let r = report(&["a.ts"], &[]);
-    assert_close(Some(r.metrics.acyclicity.weight), 0.20, "w acyclicity");
-    assert_close(Some(r.metrics.modularity.weight), 0.16, "w modularity");
-    assert_close(Some(r.metrics.coupling.weight), 0.16, "w coupling");
-    assert_close(Some(r.metrics.fan_out.weight), 0.12, "w fan_out");
-    assert_close(Some(r.metrics.depth.weight), 0.08, "w depth");
-    assert_close(Some(r.metrics.main_sequence.weight), 0.08, "w main_sequence");
-    assert_close(Some(r.metrics.boundaries.weight), 0.10, "w boundaries");
-    assert_close(Some(r.metrics.dead_code.weight), 0.10, "w dead_code");
+    assert_close(Some(r.metrics.acyclicity.weight), 0.22, "w acyclicity");
+    assert_close(Some(r.metrics.modularity.weight), 0.17, "w modularity");
+    assert_close(Some(r.metrics.coupling.weight), 0.17, "w coupling");
+    assert_close(Some(r.metrics.fan_out.weight), 0.13, "w fan_out");
+    assert_close(Some(r.metrics.depth.weight), 0.0, "w depth");
+    assert_close(Some(r.metrics.main_sequence.weight), 0.09, "w main_sequence");
+    assert_close(Some(r.metrics.boundaries.weight), 0.11, "w boundaries");
+    assert_close(Some(r.metrics.dead_code.weight), 0.11, "w dead_code");
 }
 
 #[test]
@@ -316,7 +316,7 @@ fn depth_counts_a_cycle_group_as_one_step() {
     // n = 5, free depth 2*log2(6) = 5 -> depth 1.
     let r = report(
         &["a.ts", "b.ts", "c.ts", "d.ts", "e.ts"],
-        &[(0, 1, false), (1, 2, false), (2, 0, false), (2, 3, false), (3, 4, false)],
+        &[(0, 1, EdgeKind::Value), (1, 2, EdgeKind::Value), (2, 0, EdgeKind::Value), (2, 3, EdgeKind::Value), (3, 4, EdgeKind::Value)],
     );
     assert_eq!(r.counts.max_depth, 3);
     assert_eq!(r.offenders.deepest_chain.len(), 3);
@@ -341,7 +341,7 @@ fn modularity_treats_a_folder_with_subfolders_as_one_module() {
             "f2/hooks/g.ts",
             "f2/index.ts",
         ],
-        &[(2, 0, false), (2, 1, false), (0, 1, false), (5, 3, false), (5, 4, false), (3, 4, false)],
+        &[(2, 0, EdgeKind::Value), (2, 1, EdgeKind::Value), (0, 1, EdgeKind::Value), (5, 3, EdgeKind::Value), (5, 4, EdgeKind::Value), (3, 4, EdgeKind::Value)],
     );
     assert_close(Some(r.counts.modularity_q), 0.5, "modularity_q");
     assert_close(r.metrics.modularity.score, 9.0 / 17.0, "modularity");
@@ -358,10 +358,10 @@ fn modularity_of_a_trivial_split_stays_low() {
     let mut edges = Vec::new();
     for a in 0..3 {
         for b in 3..6 {
-            edges.push((a, b, false));
+            edges.push((a, b, EdgeKind::Value));
         }
     }
-    edges.push((6, 7, false));
+    edges.push((6, 7, EdgeKind::Value));
     let r = report(
         &[
             "big/a/1.ts", "big/a/2.ts", "big/a/3.ts", "big/b/1.ts", "big/b/2.ts", "big/b/3.ts",
@@ -377,7 +377,7 @@ fn modularity_of_a_trivial_split_stays_low() {
 fn modularity_does_not_depend_on_how_folder_names_sort() {
     // "(shop)" and "+admin" sort before ".", the name of the root; the result
     // must be the same as for folders named f1 and f2.
-    let edges = [(2, 0, false), (2, 1, false), (0, 1, false), (5, 3, false), (5, 4, false), (3, 4, false)];
+    let edges = [(2, 0, EdgeKind::Value), (2, 1, EdgeKind::Value), (0, 1, EdgeKind::Value), (5, 3, EdgeKind::Value), (5, 4, EdgeKind::Value), (3, 4, EdgeKind::Value)];
     let r = report(
         &[
             "(shop)/components/a.ts",

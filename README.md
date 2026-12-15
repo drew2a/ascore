@@ -286,32 +286,45 @@ scanned file is an edge (`import`, `export … from`, `import()`,
 `require()`). Imports of npm packages and Node built-ins are counted, but
 they are not edges.
 
-The score is the weighted mean of eight sub-metrics. Each lies between 0 and
-1, and the mean is multiplied by 10000 and rounded. Sometimes a tree gives a
-sub-metric nothing to measure, as with modularity when all files sit in one
-directory. That sub-metric is left out and its weight is shared among the
-others. A tree with no imports between its files has no known flaw and
-scores 10000.
+The score is the weighted mean of seven sub-metrics. The report lists an
+eighth, `depth`, for information. It has no weight. Each sub-metric lies
+between 0 and 1, and the mean is multiplied by 10000 and rounded. Sometimes a
+tree gives a sub-metric nothing to measure, as with modularity when all
+files sit in one directory. That sub-metric is left out and its weight is
+shared among the others.
+
+A tree in which fewer than half of the files import or are imported by
+another scanned file is not measured. Its `score` is `null` in the JSON, and
+plain `ascore` prints `not measured` and says why on standard error. The
+sub-metrics and counts are still reported. A tree with no imports between its
+files is the extreme case. The reason is that the absence of imports is
+absence of information, not of flaws. TypeScript's own compiler, before it
+moved from namespaces to modules, had 20 connected files out of 658 and
+still got a high score for the whole compiler. `compare` skips the score
+rule when either side is not measured. The rules on cycles and boundaries
+still apply.
 
 | Sub-metric | Weight | Question | Formula |
 | --- | --- | --- | --- |
-| `acyclicity` | 20 % | How much of the code is caught in dependency cycles? | `1 − sqrt(files in cycles / connected files)` |
-| `modularity` | 16 % | Do imports stay inside modules more than chance would have it? | Newman's Q of the best cut of the folder tree into modules, divided by the best Q one module per directory allows |
-| `coupling` | 16 % | How much of the code base does an average file drag along? | `1 − sqrt(propagation cost)` |
-| `fan_out` | 12 % | Do a few files know too much? | `1 − (imports beyond 15 per file) / (all imports)` |
-| `depth` | 8 % | How long is the longest dependency chain? | `min(1, 2·log2(n + 1) / longest chain)` |
-| `main_sequence` | 8 % | Are the folders others depend on the abstract ones? | `1 − mean distance from the main sequence` |
-| `boundaries` | 10 % | Do imports respect the packages and layers you declared? | `1 − sqrt(violating edges / edges)` |
-| `dead_code` | 10 % | Is there code nothing uses? | `1 − (unused exports + unreachable files) / (exported names of non-entry files + files)` |
+| `acyclicity` | 22 % | How much of the code is caught in dependency cycles? | the mean of `1 − sqrt(files in cycles / connected files)` over value edges, and the same over value edges plus unmarked type edges |
+| `modularity` | 17 % | Do imports stay inside modules more than chance would have it? | Newman's Q of the best cut of the folder tree into modules, divided by the best Q one module per directory allows |
+| `coupling` | 17 % | How much of the code base does an average file drag along? | `1 − sqrt(propagation cost)` |
+| `fan_out` | 13 % | Do a few files know too much? | `1 − (imports beyond 15 per file) / (all imports)` |
+| `depth` | 0 % (reported only) | How long is the longest dependency chain? | `min(1, 2·log2(n + 1) / longest chain)` |
+| `main_sequence` | 9 % | Are the folders others depend on the abstract ones? | `1 − mean distance from the main sequence` |
+| `boundaries` | 11 % | Do imports respect the packages and layers you declared? | `1 − sqrt(violating edges / edges)` |
+| `dead_code` | 11 % | Is there code nothing uses? | `1 − (unused exports + unreachable files) / (exported names of non-entry files + files)` |
 
 Definitions:
 
 - There is one **edge** per ordered pair of files, however many import
-  statements connect them. It is *type-only* when every one of those imports
-  is an `import type` / `export type`, or an import whose every name carries
-  the modifier (`import { type A, type B } from`). In a TypeScript file it
-  is also type-only when no name it brings in is used as a value: the
-  compiler erases such an import. A name used only in type positions
+  statements connect them. An edge has one of three kinds. A *marked type
+  edge* is written as `import type` / `export type`, or as an import whose
+  every name carries the modifier (`import { type A, type B } from`). An
+  *unmarked type edge* is not written that way, but in a TypeScript file no
+  name it brings in is used as a value, so the compiler erases it. Every
+  other edge is a *value edge*. When several imports join the same two
+  files, the strongest kind wins: value over unmarked over marked. A name used only in type positions
   (annotations, generics, `implements`, `typeof X` inside a type) or not used
   at all is not used as a value. `new X`, a call, `extends`, a decorator, JSX
   and `export { X }` are. An import that names nothing (`import "./setup"`)
@@ -320,8 +333,20 @@ Definitions:
 - **Connected files** (`n`) are the files with at least one edge. Files with
   none are **orphans**: standalone scripts, framework entry points. The
   report counts them, and they neither raise nor lower the score.
-- **Cycles** are found on runtime edges only. The compiler erases a
-  type-only import, so it cannot make a cycle at run time. A **cycle group**
+- **Cycles** are found on value edges only. The compiler erases a
+  type-only import, so it cannot make a cycle at run time. The report
+  counts the files in such cycles as `files_in_cycles`, and `cycles`,
+  `cycle_groups` and the cycle offenders use value edges too. A cycle that
+  exists only through unmarked type edges does not exist at run time, but it
+  becomes a real cycle the day someone uses the name as a value.
+  Maintainers of large projects (Grafana, GCHQ Bailo) spend months removing
+  such cycles by writing `import type`. So acyclicity is the mean of two
+  scores of the form `1 − sqrt(files in cycles / connected files)`. The
+  first counts value edges only. The second counts value edges and unmarked
+  type edges, and its file count is `files_in_potential_cycles`. An
+  unmarked cycle costs half, and a marked one costs nothing. The count
+  `unmarked_type_only_edges` gives the unmarked edges, and `type_only_edges`
+  counts both kinds of type edge. A **cycle group**
   is a set of two or more files that all reach each other (a strongly
   connected component). The number of **cycles** that the report shows and
   `compare` guards is the number of *independent* cycles. For each group
@@ -352,19 +377,17 @@ Definitions:
   Lakos' cumulative component dependency (CCD) put on a 0–1 scale, and the
   report also gives CCD, ACD and NCCD. The square root spreads out the range
   that real code bases occupy, roughly 1 % to 30 %. Coupling and depth use
-  all edges, type-only ones included. They are not measured with fewer than
+  all edges of all three kinds. They are not measured with fewer than
   two connected files.
 - **Fan-out** is the number of scanned files a file imports. A file over the
   budget of 15 is listed as a **god file**. Only the imports over the budget
   count against the score.
 - **Longest chain** is counted in steps. A file is one step, and so is a
-  whole cycle group. Acyclicity and coupling already measure what a cycle
-  costs, and counting its files here too would charge the same tangle again.
-  The price is that a cycle closed along a long chain shortens the chain.
-  For the first cycle of a code base, acyclicity drops by more than depth
-  gains, and the score falls. A cycle that already exists and grows along
-  the chain can raise the score. That is why `compare` fails on more cycles
-  and on more files in cycles, whatever the score does. A chain of
+  whole cycle group. Depth has no weight in the score. It is reported for
+  information. In four of ten documented cycle clean-ups, untangling a cycle
+  group made the longest chain longer, and depth punished the clean-up: xterm.js
+  removed its last cycles and lost 203 points. `compare` fails on more
+  cycles and on more files in cycles, whatever the score does. A chain of
   `2·log2(n + 1)` steps is free. That is twice the height of a balanced tree
   of the same size. `log2` is interpolated linearly between powers of two
   (`log2(6) = 2.5`).
@@ -532,7 +555,7 @@ The metrics are borrowed ideas. None of the code is borrowed.
   single-file components.
 - A value may be imported and used only as a type. In a TypeScript file
   ascore sees this from the scopes of the file alone, with no type analysis,
-  and takes the import as type-only. It does not see a type that is
+  and takes the import as an unmarked type edge. It does not see a type that is
   re-exported (`export { X } from`) and then used as a type. It never does
   this in a JavaScript file. It stops when the `tsconfig.json` of the file
   keeps such imports (`verbatimModuleSyntax`, `preserveValueImports`, or

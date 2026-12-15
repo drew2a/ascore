@@ -111,12 +111,12 @@ fn a_gitignore_inside_the_tree_applies_without_a_git_repository() {
 }
 
 #[test]
-fn an_empty_scan_is_a_perfect_score_and_exits_zero() {
+fn an_empty_scan_is_not_measured_and_exits_zero() {
     let dir = tempfile::tempdir().unwrap();
     write_tree(dir.path(), &[("README.md", "x\n")]);
     let out = run(&[dir.path().to_str().unwrap()]);
     assert_eq!(code(&out), 0);
-    assert_eq!(stdout(&out), "10000\n");
+    assert_eq!(stdout(&out), "not measured\n");
 }
 
 #[test]

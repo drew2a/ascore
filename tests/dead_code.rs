@@ -275,7 +275,7 @@ fn the_metric_counts_unused_exports_and_unreachable_files_over_names_plus_files(
     assert_eq!(r["counts"]["unreachable_files"], 1);
     assert_eq!(unused(&r), [("orphan.ts".to_string(), "z".to_string())]);
     assert_close(r["metrics"]["dead_code"]["score"].as_f64(), 2.0 / 3.0, "dead_code");
-    assert_close(r["metrics"]["dead_code"]["weight"].as_f64(), 0.10, "weight");
+    assert_close(r["metrics"]["dead_code"]["weight"].as_f64(), 0.11, "weight");
 }
 
 #[test]

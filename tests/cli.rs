@@ -10,14 +10,14 @@ use common::{code, copy_dir, fixture, run, scan, stdout, write_tree};
 fn prints_one_line_with_the_integer() {
     let out = run(&[fixture("layered").to_str().unwrap()]);
     assert_eq!(code(&out), 0);
-    assert_eq!(stdout(&out), "6516\n");
+    assert_eq!(stdout(&out), "6174\n");
 }
 
 #[test]
 fn defaults_to_the_current_directory() {
     let out = common::run_in(&fixture("layered"), &[]);
     assert_eq!(code(&out), 0);
-    assert_eq!(stdout(&out), "6516\n");
+    assert_eq!(stdout(&out), "6174\n");
 }
 
 #[test]
@@ -72,7 +72,7 @@ fn degraded() -> tempfile::TempDir {
 }
 
 fn drop_between(base: &std::path::Path, head: &std::path::Path) -> i64 {
-    i64::from(scan(base).score) - i64::from(scan(head).score)
+    i64::from(scan(base).score.unwrap()) - i64::from(scan(head).score.unwrap())
 }
 
 fn compare_args<'a>(base: &'a str, head: &'a str, extra: &[&'a str]) -> Vec<&'a str> {
@@ -88,7 +88,7 @@ fn compare_equal_trees_passes() {
     let out = run(&compare_args(b, b, &[]));
     assert_eq!(code(&out), 0);
     let text = stdout(&out);
-    assert!(text.starts_with("score: 6516 → 6516 (+0, margin 25)\n"), "{text}");
+    assert!(text.starts_with("score: 6174 → 6174 (+0, margin 25)\n"), "{text}");
     assert!(text.contains("cycles: 0 → 0"));
     assert!(!text.contains("unused exports"), "no entries, no dead-code line: {text}");
     assert!(!text.contains("boundary violations"), "no rules, no boundary line: {text}");
@@ -153,7 +153,7 @@ fn compare_accepts_two_json_reports() {
     let (b, h) = (base_json.to_str().unwrap(), head_json.to_str().unwrap());
     let out = run(&compare_args(b, h, &[]));
     assert_eq!(code(&out), 1);
-    assert!(stdout(&out).starts_with("score: 6516 → "));
+    assert!(stdout(&out).starts_with("score: 6174 → "));
     let out = run(&compare_args(b, h, &["--margin", "10000"]));
     assert_eq!(code(&out), 0);
     let same = run(&compare_args(b, b, &[]));
@@ -187,4 +187,36 @@ fn compare_allow_new_cycles_comes_from_the_heads_ascore_toml() {
     let base = fixture("layered");
     let out = run(&compare_args(base.to_str().unwrap(), head.path().to_str().unwrap(), &[]));
     assert_eq!(code(&out), 0, "{}", stdout(&out));
+}
+
+/// Five files, one import between two of them: fewer than half are connected.
+fn mostly_unconnected() -> tempfile::TempDir {
+    common::tree(&[
+        ("a.ts", "import './b';\n"),
+        ("b.ts", "export const b = 1;\n"),
+        ("c.ts", "export const c = 1;\n"),
+        ("d.ts", "export const d = 1;\n"),
+        ("e.ts", "export const e = 1;\n"),
+    ])
+}
+
+#[test]
+fn a_mostly_unconnected_tree_is_not_measured() {
+    let dir = mostly_unconnected();
+    let out = run(&[dir.path().to_str().unwrap()]);
+    assert_eq!(code(&out), 0);
+    assert_eq!(stdout(&out), "not measured\n");
+    assert!(String::from_utf8_lossy(&out.stderr).contains("2 of 5"));
+    let json = common::report_json(dir.path());
+    assert!(json["score"].is_null());
+    assert_eq!(json["counts"]["connected_files"], 2);
+}
+
+#[test]
+fn compare_with_an_unmeasured_base_skips_the_score_rule() {
+    let base = mostly_unconnected();
+    let head = fixture("layered");
+    let out = run(&compare_args(base.path().to_str().unwrap(), head.to_str().unwrap(), &[]));
+    assert_eq!(code(&out), 0, "{}", stdout(&out));
+    assert!(stdout(&out).starts_with("score: not measured → 6174\n"), "{}", stdout(&out));
 }

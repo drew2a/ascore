@@ -77,3 +77,31 @@ fn a_setting_inherited_through_extends_turns_the_inference_off() {
     let tsconfig = ("tsconfig.json", r#"{"extends":"./base.json"}"#);
     assert_eq!(cycles(IMPORT_B, "export let x: A | undefined;", "ts", &[base, tsconfig]), 1);
 }
+
+/// Two files that import each other; each uses the other's class only as a type.
+fn pair(import: &str) -> ascore::Report {
+    let a = format!("{import} {{ B }} from './b';\nexport class A {{}}\nexport let b: B;\n");
+    let b = format!("{import} {{ A }} from './a';\nexport class B {{}}\nexport let a: A;\n");
+    scan(tree(&[("a.ts", a.as_str()), ("b.ts", b.as_str())]).path())
+}
+
+#[test]
+fn a_cycle_through_unmarked_type_imports_costs_half() {
+    let r = pair("import");
+    assert_eq!(r.counts.files_in_cycles, 0);
+    assert_eq!(r.counts.files_in_potential_cycles, 2);
+    assert_eq!(r.counts.unmarked_type_only_edges, 2);
+    assert_eq!(r.counts.type_only_edges, 2);
+    let acyclicity = r.metrics.acyclicity.score.unwrap();
+    assert!(0.0 < acyclicity && acyclicity < 1.0, "{acyclicity}");
+}
+
+#[test]
+fn a_cycle_through_import_type_costs_nothing() {
+    let r = pair("import type");
+    assert_eq!(r.counts.files_in_cycles, 0);
+    assert_eq!(r.counts.files_in_potential_cycles, 0);
+    assert_eq!(r.counts.unmarked_type_only_edges, 0);
+    assert_eq!(r.counts.type_only_edges, 2);
+    assert_eq!(r.metrics.acyclicity.score, Some(1.0));
+}

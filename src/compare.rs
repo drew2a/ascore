@@ -16,8 +16,8 @@ pub struct Rule {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Verdict {
-    pub base_score: u32,
-    pub head_score: u32,
+    pub base_score: Option<u32>,
+    pub head_score: Option<u32>,
     pub base_cycles: u64,
     pub head_cycles: u64,
     pub base_files_in_cycles: u64,
@@ -50,12 +50,15 @@ impl Verdict {
 
     /// The text `ascore compare` prints.
     pub fn render(&self, rule: Rule) -> String {
-        let delta = i64::from(self.head_score) - i64::from(self.base_score);
+        let shown = |score: Option<u32>| score.map_or("not measured".to_string(), |s| s.to_string());
+        let change = match (self.base_score, self.head_score) {
+            (Some(base), Some(head)) => format!(" ({:+}, margin {})", i64::from(head) - i64::from(base), rule.margin),
+            _ => String::new(),
+        };
         let mut text = format!(
-            "score: {} → {} ({delta:+}, margin {})\ncycles: {} → {}\nfiles in cycles: {} → {}\n",
-            self.base_score,
-            self.head_score,
-            rule.margin,
+            "score: {} → {}{change}\ncycles: {} → {}\nfiles in cycles: {} → {}\n",
+            shown(self.base_score),
+            shown(self.head_score),
             self.base_cycles,
             self.head_cycles,
             self.base_files_in_cycles,
@@ -110,12 +113,14 @@ pub fn compare(base: &Report, head: &Report, rule: Rule) -> Verdict {
             base.score_version, head.score_version
         ));
     }
-    let drop = i64::from(base.score) - i64::from(head.score);
-    if drop > rule.margin {
-        failures.push(format!(
-            "the score dropped by {drop} points, more than the margin of {}",
-            rule.margin
-        ));
+    if let (Some(base_score), Some(head_score)) = (base.score, head.score) {
+        let drop = i64::from(base_score) - i64::from(head_score);
+        if drop > rule.margin {
+            failures.push(format!(
+                "the score dropped by {drop} points, more than the margin of {}",
+                rule.margin
+            ));
+        }
     }
     if head.counts.cycles > base.counts.cycles && !rule.allow_new_cycles {
         failures.push(format!(
@@ -133,9 +138,8 @@ pub fn compare(base: &Report, head: &Report, rule: Rule) -> Verdict {
     }
 
     // A cycle can get worse without a new one appearing: redirecting one
-    // import can pull more files into an existing group. Because a group is
-    // one step of the longest chain, that can even raise the score, so the
-    // number of files caught in cycles is guarded on its own.
+    // import can pull more files into an existing group without adding a
+    // cycle, so the number of files caught in cycles is guarded on its own.
     if head.counts.files_in_cycles > base.counts.files_in_cycles && !rule.allow_new_cycles {
         failures.push(format!(
             "files in dependency cycles went up from {} to {} (--allow-new-cycles permits this)",

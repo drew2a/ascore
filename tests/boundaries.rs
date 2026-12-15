@@ -193,7 +193,7 @@ fn the_metric_is_one_minus_the_root_of_the_violating_share_of_edges() {
     assert_eq!(r["counts"]["edges"], 4);
     assert_eq!(r["counts"]["boundary_violations"], 1);
     assert_close(r["metrics"]["boundaries"]["score"].as_f64(), 0.5, "boundaries");
-    assert_close(r["metrics"]["boundaries"]["weight"].as_f64(), 0.10, "weight");
+    assert_close(r["metrics"]["boundaries"]["weight"].as_f64(), 0.11, "weight");
 }
 
 #[test]
