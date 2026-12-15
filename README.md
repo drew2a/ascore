@@ -11,6 +11,8 @@ works offline, and it gives the same answer every time. Today it reads
 TypeScript, JavaScript and Python. The metrics do not depend on the language, and
 [more languages can be added](#languages).
 
+What comes next is in the [roadmap](ROADMAP.md).
+
 ```console
 $ ascore .
 6412
