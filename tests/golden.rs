@@ -17,7 +17,7 @@ use common::{assert_close, fixture, scan};
 #[test]
 fn golden_fixture_is_pinned() {
     let r = scan(&fixture("golden"));
-    assert_eq!(r.score_version, 4);
+    assert_eq!(r.score_version, 5);
     assert_eq!(r.score, Some(5890));
     assert_eq!(r.counts.files, 22);
     assert_eq!(r.counts.connected_files, 21);
@@ -31,6 +31,7 @@ fn golden_fixture_is_pinned() {
     assert_eq!(r.counts.files_in_cycles, 2);
     assert_eq!(r.counts.max_depth, 8);
     assert_eq!(r.counts.god_files, 0);
+    assert_eq!(r.counts.languages["ecmascript"], r.counts.files);
     assert_eq!(r.counts.ccd, 134);
     assert_eq!(r.counts.unused_exports, 0);
     assert_eq!(r.counts.unreachable_files, 0);

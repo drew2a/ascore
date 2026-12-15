@@ -6,6 +6,7 @@
 //! in the README.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
@@ -15,10 +16,11 @@ use crate::graph::{
     chain_lengths, components, condensation, log2_interpolated, transitive_dependencies, EdgeKind,
     Graph,
 };
+use crate::lang::language_of;
 use crate::resolve::ImportCounts;
 
 /// Bump when the formula changes: scores of different versions do not compare.
-pub const SCORE_VERSION: u32 = 4;
+pub const SCORE_VERSION: u32 = 5;
 
 pub const WEIGHT_ACYCLICITY: f64 = 0.22;
 pub const WEIGHT_MODULARITY: f64 = 0.17;
@@ -135,6 +137,9 @@ pub struct Counts {
     pub exported_names: u64,
     #[serde(default)]
     pub entries: u64,
+    /// Scanned files per language, by the language's name.
+    #[serde(default)]
+    pub languages: BTreeMap<String, u64>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -234,6 +239,11 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
         unresolved_relative_imports: imports.unresolved_relative,
         ..Counts::default()
     };
+    for path in &graph.paths {
+        if let Some(language) = language_of(Path::new(path)) {
+            *counts.languages.entry(language.name().to_string()).or_default() += 1;
+        }
+    }
     let mut offenders = Offenders::default();
 
     let acyclicity = acyclicity(graph, &runtime, &potential, connected, &mut counts, &mut offenders);

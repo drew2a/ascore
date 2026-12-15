@@ -8,8 +8,10 @@
 
 ascore gives one number for the architecture of a code base. It is fast, it
 works offline, and it gives the same answer every time. Today it reads
-TypeScript and JavaScript. The metrics do not depend on the language, and
+TypeScript, JavaScript and Python. The metrics do not depend on the language, and
 [more languages can be added](#languages).
+
+What comes next is in the [roadmap](ROADMAP.md).
 
 ```console
 $ ascore .
@@ -218,7 +220,7 @@ the pull-request check honest through that:
 
 ## What is scanned
 
-ascore scans files with the extensions `ts tsx mts cts js jsx mjs cjs`.
+ascore scans files with the extensions `ts tsx mts cts js jsx mjs cjs py pyi`.
 
 It skips these by default:
 
@@ -226,10 +228,13 @@ It skips these by default:
   hidden files and directories (`.next`, `.turbo`, …);
 - dependencies, build output and generated code: `node_modules`,
   `bower_components`, `vendor`, `dist`, `build`, `out`, `coverage`,
-  `*.min.js`, `*.generated.*`, `*.gen.*`, `__generated__`;
+  `*.min.js`, `*.generated.*`, `*.gen.*`, `__generated__`, and for Python
+  `site-packages`, `__pycache__`, `venv`, `*_pb2.py`, `*_pb2_grpc.py`,
+  `*_pb2.pyi`;
 - tests: `*.test.*`, `*.spec.*`, `*.e2e.*`, `*.stories.*`, and the
   directories `__tests__`, `__mocks__`, `__fixtures__`, `__snapshots__`,
-  `test`, `tests`, `e2e`, `cypress`, `playwright`, `fixtures`. Tests import
+  `test`, `tests`, `e2e`, `cypress`, `playwright`, `fixtures`, and for
+  Python `test_*.py`, `*_test.py`, `conftest.py`. Tests import
   the application on purpose, and that says nothing about its architecture.
   They are still read for the names they import, so that an export only a
   test uses is not reported as unused. They are never counted or scored.
@@ -594,8 +599,30 @@ They are redrawn by hand when `score_version` changes.
 
 ## Languages
 
-ascore reads TypeScript and JavaScript today (`ts tsx mts cts js jsx mjs
-cjs`).
+ascore reads TypeScript and JavaScript (`ts tsx mts cts js jsx mjs cjs`)
+and Python (`py pyi`).
+
+Reading Python raised `score_version` to 5. The formula is the same, and a
+tree without Python files scores as it did under version 4. A tree that
+holds Python files beside its TypeScript now counts them, so its number is
+not comparable with an older one.
+
+Python is read as follows. Every `import` and `from ... import ...`
+statement counts, also inside functions and `try` blocks. An import under
+`if TYPE_CHECKING:` is the compile-time-only import. Modules are looked up
+under source roots: the scanned directory, its `src`, and the directories
+that each `pyproject.toml` names (`tool.setuptools.packages.find.where` and
+`tool.poetry.packages`). A class is abstract when it derives from `ABC` or
+`Protocol` or has `metaclass=ABCMeta`. A name with a leading underscore
+is private and not an export, unless `__all__` lists it. `from . import x`
+is an edge to the module `x`, or to the package's `__init__.py` when that
+file binds `x`; otherwise it counts as unresolved. Dynamic imports
+(`importlib.import_module`, `__import__`) are not edges. Changes to
+`sys.path` at run time are not followed. Cython sources (`pyx`, `pxd`) are
+not read, and an import of one counts as unresolved. A file whose expressions nest
+tens of thousands deep stops the scan. Nothing is read from
+an installed environment. A virtual environment in a directory with another name than
+`venv` or a hidden one must be in `.gitignore` or in `exclude`.
 
 Nothing else in ascore knows a programming language. The graph, the eight
 sub-metrics, the report and `compare` work on files, directories and
@@ -619,6 +646,7 @@ for. This is what was considered, as checked in December 2026:
 | --- | --- | --- |
 | [`oxc_parser`](https://oxc.rs) | parse JS/TS/JSX | Chosen. It is the fastest *established* JS/TS parser available as a Rust library. In the [benchmark its authors maintain](https://github.com/oxc-project/bench-javascript-parser-written-in-rust), SWC takes about 2.7 times as long. It hands back the module record (imports, re-exports, dynamic imports, `import type`) directly, so no syntax tree has to be walked for ES modules. |
 | [`oxc_resolver`](https://github.com/oxc-project/oxc-resolver) | specifier → file | Chosen. It is a Rust port of webpack's `enhanced-resolve` with the TypeScript parts built in: `tsconfig.json` `paths`, `extends` and project references, `package.json` `exports` / `imports`, index files, `.js` → `.ts` extension swaps. oxlint and Rolldown use it. |
+| [`ruff_python_parser`](https://github.com/astral-sh/ruff) | parse Python | Chosen. It parsed the 1,784 files of the Python 3.12 standard library in 162 ms on one thread. tree-sitter-python took 2,000 ms and rustpython-parser 583 ms, and rustpython-parser also rejected valid Python 3.12 f-strings. The cost is a git dependency, because ruff's crates are not on crates.io, and 1.3 MB of binary. |
 | [`ignore`](https://crates.io/crates/ignore) | walk the tree | Chosen. It is ripgrep's parallel directory walker, and it implements `.gitignore` semantics exactly. |
 | [`rayon`](https://crates.io/crates/rayon) | parallelism | Chosen. Parsing and resolving are independent per file, and an order-preserving parallel map keeps the result deterministic. |
 | [SWC Next](https://github.com/swc-project/swc-next) | parser | A rewrite of SWC that the same benchmark now shows ahead of oxc: oxc takes 1.2 to 1.55 times as long. It is not chosen yet. It is new and at version 0.x. Parsing is about 40 ms of ascore's run on a large repository, so the gain would be some 10 ms. The parser sits behind the language interface, and swapping it later touches one file. |
@@ -660,7 +688,7 @@ The metrics are borrowed ideas. None of the code is borrowed.
 
 ## Limits
 
-- ascore reads only JavaScript and TypeScript for now (see
+- ascore reads only JavaScript, TypeScript and Python for now (see
   [Languages](#languages)). It does not read Vue, Svelte and Astro
   single-file components.
 - A value may be imported and used only as a type. In a TypeScript file

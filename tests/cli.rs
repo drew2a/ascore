@@ -40,7 +40,7 @@ fn the_version_is_0_3_1_and_the_score_version_is_4() {
     assert_eq!(stdout(&out), "ascore 0.4.0\n");
     let report = common::report_json(&fixture("layered"));
     assert_eq!(report["ascore"], "0.4.0");
-    assert_eq!(report["score_version"], 4);
+    assert_eq!(report["score_version"], 5);
 }
 
 #[test]
