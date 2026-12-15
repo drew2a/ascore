@@ -6,7 +6,7 @@ use ascore::config::{FileConfig, DEFAULT_MARGIN};
 use ascore::{analyze_by_rules_of, analyze_timed, Options, Report, Timing};
 use clap::{Args, Parser, Subcommand};
 
-/// One number for the architecture quality of a JavaScript / TypeScript code base.
+/// One number for the architecture quality of a code base.
 ///
 /// Prints an integer from 0 to 10000 (higher is better), computed from the
 /// import graph. Runs offline: no network access, no telemetry.
