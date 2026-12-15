@@ -39,7 +39,7 @@ def utc(ts):
 
 
 def measure(repo, ascore, sha):
-    """Return the ascore report of one commit, or None if it has no code."""
+    """Return the ascore report of one commit, or None if ascore gives it no score."""
     tree = tempfile.mkdtemp(prefix="ascore-tree-")
     try:
         arc = subprocess.Popen(["git", "archive", sha], cwd=repo, stdout=subprocess.PIPE)
@@ -52,7 +52,8 @@ def measure(repo, ascore, sha):
         if not res.stdout.strip():
             raise RuntimeError(f"ascore printed no report for {sha}: {res.stderr.strip()}")
         report = json.loads(res.stdout)
-        return report if report["counts"]["files"] else None
+        # No files, or too few of them joined by imports: ascore prints no score.
+        return report if report["counts"]["files"] and report["score"] is not None else None
     finally:
         shutil.rmtree(tree, ignore_errors=True)
 
@@ -125,13 +126,20 @@ def short(text, n=50):
     return text if len(text) <= n else text[: n - 1].rstrip() + "…"
 
 
-def draw(rows, steps, name, version, score_version, step, out_files):
+def draw(rows, steps, name, version, score_version, step, out_files, mark=None):
     dates = [datetime.strptime(r["date"], "%Y-%m-%d") for r in rows]
     base = rows[0]["score"]
     fig, (top, bot) = plt.subplots(2, 1, figsize=(9, 7), sharex=True, facecolor="white",
                                    gridspec_kw={"height_ratios": [1.3, 1]})
     y = [r["score"] - base for r in rows]
     top.axhline(0, color="#888888", lw=0.6)
+    if mark:
+        start, end = (datetime.strptime(day, "%Y-%m-%d") for day in mark)
+        for panel in (top, bot):
+            if (end - start).days < 20:
+                panel.axvline(start, color="#D55E00", lw=1.2, alpha=0.6)
+            else:
+                panel.axvspan(start, end, color="#D55E00", alpha=0.12, lw=0)
     top.plot(dates, y, color="#222222", lw=1.8)
     top.set_ylabel("change in ascore, points")
     # Each step gets a number on the line and a text row above the chart. Long
@@ -180,6 +188,9 @@ def main():
     p.add_argument("--png", action="store_true")
     p.add_argument("--annotate", type=int, default=3)
     p.add_argument("--name")
+    p.add_argument("--since", metavar="YYYY-MM-DD")
+    p.add_argument("--until", metavar="YYYY-MM-DD")
+    p.add_argument("--mark", nargs=2, metavar=("START", "END"))
     a = p.parse_args()
 
     is_url = "://" in a.repo or a.repo.startswith("git@")
@@ -204,11 +215,13 @@ def main():
     repo = str(repo)
     try:
         rows, shas, version, score_version = [], [], None, None
-        commits = choose_commits(repo, a.step)
+        commits = [(sha, d) for sha, d in choose_commits(repo, a.step)
+                   if (not a.since or f"{d:%Y-%m-%d}" >= a.since)
+                   and (not a.until or f"{d:%Y-%m-%d}" <= a.until)]
         for n, (sha, d) in enumerate(commits, 1):
             rep = measure(repo, a.ascore, sha)
             if rep is None:
-                print(f"[{n}/{len(commits)}] {d:%Y-%m-%d} {sha[:7]} no code, skipped", file=sys.stderr)
+                print(f"[{n}/{len(commits)}] {d:%Y-%m-%d} {sha[:7]} not measured, skipped", file=sys.stderr)
                 continue
             version, score_version = rep["ascore"], rep["score_version"]
             rows.append(row(sha, d, rep))
@@ -238,7 +251,7 @@ def main():
             print(f"step: {rows[i]['date']} {delta:+d} {text}", file=sys.stderr)
             steps.append((i, delta, f"{delta:+d}  {text}"))
         files = [out / f"{short_name}.svg"] + ([out / f"{short_name}.png"] if a.png else [])
-        draw(rows, steps, title, version, score_version, a.step, files)
+        draw(rows, steps, title, version, score_version, a.step, files, a.mark)
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)

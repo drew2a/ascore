@@ -24,9 +24,11 @@ The script needs `uv`, `git` and `tar`. `uv` installs matplotlib. A URL is clone
 - `--png`: also write `<name>.png`.
 - `--annotate N`: how many of the biggest steps to label. Default: 3. Only steps of at least 100 points are labelled.
 - `--name TEXT`: the chart title. Default: `owner/repo` from the URL, or the directory name.
+- `--since YYYY-MM-DD`, `--until YYYY-MM-DD`: measure only the commits between these dates. Default: the whole history.
+- `--mark START END`: draw an orange line at a date, or a band between two dates more than 20 days apart. Use it to show where a known change happened.
 - `--work DIR`: where clones go, and where an existing clone is reused. Default: a temporary directory that is removed at the end.
 
-Commits where ascore finds no code are skipped. The first commit with code is the baseline.
+Commits that ascore gives no score are skipped: those with no code, and those where fewer than half of the files are joined by an import. The first commit with a score is the baseline.
 
 ## Output
 
