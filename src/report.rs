@@ -150,10 +150,14 @@ pub struct UnusedExport {
     pub name: String,
 }
 
-/// What the boundary rules and the dead-code analysis found, to be scored
-/// together with the graph.
+/// What is known of the files besides the graph, to be scored together with it.
 #[derive(Debug, Clone, Default)]
 pub struct Findings {
+    /// Files of the graph per language, by the language's name.
+    pub languages: BTreeMap<String, u64>,
+    /// Files of the graph whose language has no abstractness to measure
+    /// (see `Language::has_abstractness`).
+    pub files_without_abstractness: u64,
     /// Every violation, or `None` when no package or layer rule is configured.
     pub boundaries: Option<Vec<BoundaryViolation>>,
     pub dead_code: Option<DeadCode>,

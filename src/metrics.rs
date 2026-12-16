@@ -6,7 +6,6 @@
 //! in the README.
 
 use std::collections::BTreeMap;
-use std::path::Path;
 
 use crate::boundaries;
 use crate::dead_code;
@@ -14,7 +13,6 @@ use crate::graph::{
     chain_lengths, components, condensation, log2_interpolated, transitive_dependencies, EdgeKind,
     Graph,
 };
-use crate::lang::language_of;
 use crate::report::{CompleteLists, Counts, CycleGroup, FileCount, Findings, Metric, Metrics, Offenders, Package, Report};
 use crate::resolve::ImportCounts;
 
@@ -41,13 +39,13 @@ const OFFENDERS: usize = 10;
 /// How many files of one cycle group are listed.
 const CYCLE_FILES: usize = 50;
 
-/// Scores a dependency graph alone: nothing is known of boundary rules or
-/// dead code.
+/// Scores a dependency graph alone: nothing is known of languages, boundary
+/// rules or dead code.
 pub fn score(graph: &Graph, imports: ImportCounts) -> Report {
     score_with(graph, imports, &Findings::default())
 }
 
-/// Scores a dependency graph together with its boundary and dead-code findings.
+/// Scores a dependency graph together with what else is known of its files.
 pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> Report {
     let n = graph.len();
     let all = graph.successors(EdgeKind::Marked);
@@ -72,19 +70,11 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
         unmarked_type_only_edges: graph.edges.iter().filter(|e| e.2 == EdgeKind::Unmarked).count() as u64,
         external_imports: imports.external,
         unresolved_relative_imports: imports.unresolved_relative,
+        languages: findings.languages.clone(),
         ..Counts::default()
     };
-    for path in &graph.paths {
-        if let Some(language) = language_of(Path::new(path)) {
-            *counts.languages.entry(language.name().to_string()).or_default() += 1;
-        }
-    }
     // Main sequence counts by the share of the files it means something for.
-    let with_abstractness = graph
-        .paths
-        .iter()
-        .filter(|path| language_of(Path::new(path)).is_none_or(|language| language.has_abstractness()))
-        .count();
+    let with_abstractness = n as u64 - findings.files_without_abstractness;
     let weight_main_sequence = round6(WEIGHT_MAIN_SEQUENCE * with_abstractness as f64 / n.max(1) as f64);
     let mut offenders = Offenders::default();
     let mut complete = CompleteLists {
