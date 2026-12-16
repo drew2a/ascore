@@ -351,7 +351,8 @@ Definitions:
   first counts value edges only. The second counts value, lazy and unmarked
   type edges, and its file count is `files_in_potential_cycles`. An
   unmarked or lazy cycle costs half, and a marked one costs nothing. `compare`
-  does not fail on a new lazy cycle; only the score shows it. The count
+  does not count a new lazy cycle as a new cycle. It can still fail on the
+  score, which such a cycle lowers. The count
   `unmarked_type_only_edges` gives the unmarked edges, and `type_only_edges`
   counts both kinds of type edge. A **cycle group**
   is a set of two or more files that all reach each other (a strongly
@@ -410,7 +411,8 @@ Definitions:
   counts. Directories with no edge in or out are left out, and the metric is
   not measured when fewer than two directories remain. Python has few
   abstract classes, so there the metric is reported and does not count: its
-  weight is 9 % times the share of scanned files that are not Python.
+  weight is 9 % times the share of scanned files that are not Python. In a
+  mixed tree the mean still includes the Python directories.
 - A **boundary violation** is an edge that breaks a rule of `ascore.toml`.
   Type-only edges are included. A file belongs to the first `packages`
   pattern that matches it, and to the first layer one of whose `paths`
@@ -615,7 +617,8 @@ not comparable with an older one.
 
 Python is read as follows. Every `import` and `from ... import ...`
 statement counts, also inside `try` blocks. An import inside a function is a
-lazy edge. An `__init__.py` without code is not a file of the graph. An import under
+lazy edge. An `__init__.py` without code is not a file of the graph, and an
+import of it makes no edge. An import under
 `if TYPE_CHECKING:` is the compile-time-only import. Modules are looked up
 under source roots: the scanned directory, its `src`, and the directories
 that each `pyproject.toml` names (`tool.setuptools.packages.find.where` and

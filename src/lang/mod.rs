@@ -62,7 +62,8 @@ pub struct SourceFile {
 pub struct Project<'a> {
     /// Absolute, canonical path of the scanned directory.
     pub root: &'a Path,
-    /// Every scanned source file of every language, sorted by path.
+    /// Every scanned source file of every language, sorted by path, with the
+    /// files that only mark a package after all others.
     pub files: &'a [SourceFile],
     /// The manifest files found (see [`Language::manifests`]), sorted, as
     /// paths relative to the root.

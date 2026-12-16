@@ -125,7 +125,8 @@ fn is_manifest(entry: &ignore::DirEntry) -> bool {
 
 /// Has every source file read by its language, in parallel. The result
 /// keeps the order of `tree.sources`, so it does not depend on thread
-/// scheduling. Files that only mark a package are left out.
+/// scheduling, but files that only mark a package come last: resolution
+/// needs them, the graph leaves them out.
 pub fn parse_all(tree: &Tree) -> Vec<SourceFile> {
     parse_paths(&tree.root, &tree.sources)
 }
@@ -136,7 +137,7 @@ pub fn parse_tests(tree: &Tree) -> Vec<SourceFile> {
 }
 
 fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
-    paths
+    let mut files: Vec<SourceFile> = paths
         .par_iter()
         .map(|relative| {
             let absolute = root.join(relative);
@@ -148,6 +149,7 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
             file.path = relative.clone();
             file
         })
-        .filter(|file| !file.marker)
-        .collect()
+        .collect();
+    files.sort_by_key(|file| file.marker);
+    files
 }

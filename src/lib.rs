@@ -93,7 +93,7 @@ fn analyze_with(
     let start = Instant::now();
     let findings = metrics::Findings {
         boundaries: (!rules.is_empty()).then(|| boundaries::violations(&graph, &rules)),
-        dead_code: entries.as_ref().map(|entries| dead_code::analyze(&graph, &files, &usage, entries)),
+        dead_code: entries.as_ref().map(|entries| dead_code::analyze(&graph, &files[..graph.len()], &usage, entries)),
     };
     let report = metrics::score_with(&graph, imports, &findings);
     timing.score = start.elapsed();
