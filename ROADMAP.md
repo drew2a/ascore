@@ -66,8 +66,9 @@ Version 5 of the score was released in ascore 0.5.0 on 2026-12-16.
   well-known repository per language, pinned to a commit, and fails when
   the scan takes longer than that language's budget. Today the README
   promises speed and nothing checks it.
-- Move the report types out of `metrics.rs` ([issue 31](https://github.com/drew2a/ascore/issues/31)). This
-  removes two import cycles between ascore's own modules.
+- Move the report types out of `metrics.rs`: done. It removed two import
+  cycles between ascore's own modules
+  ([issue 31](https://github.com/drew2a/ascore/issues/31)).
 - Small clean-ups, in the same issue: count languages in the walk, remove a
   method without callers, hold the rule about default exclusions with a
   test.

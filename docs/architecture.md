@@ -109,7 +109,7 @@ and every resolution rule; `compare` depends on the report alone.
 
 Each is one small pull request. The mechanical ones come first.
 
-1. **Move the report types into `report.rs`.** `Report`, `Counts`,
+1. **Move the report types into `report.rs`**: done. `Report`, `Counts`,
    `Offenders`, `Findings` and their parts leave `metrics.rs`. `metrics`,
    `boundaries`, `dead_code` and `compare` import them from there. Both
    cycles go, and `metrics.rs` keeps the formula only. Mechanical; the JSON

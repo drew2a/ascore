@@ -3,8 +3,8 @@
 
 use crate::config::Layer;
 use crate::graph::Graph;
-use crate::metrics::{BoundaryViolation, Counts, Findings, Offenders, FINDINGS};
 use crate::patterns::Patterns;
+use crate::report::{BoundaryViolation, Counts, Findings, Offenders, FINDINGS};
 
 /// The `packages` and `layers` of `ascore.toml`, ready to match paths.
 pub struct Rules {
