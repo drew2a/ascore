@@ -116,7 +116,7 @@ Each is one small pull request. The mechanical ones come first.
    does not change, and the golden tests hold it. Making each metric return
    its own result, with one place that assembles the report, can follow and
    is not needed to remove the cycles.
-2. **Give `compare` the full findings.** When both sides are directories,
+2. **Give `compare` the full findings**: done. When both sides are directories,
    `compare` scans them itself, so it can subtract the complete lists of
    cycle files and violations and cut only what it prints. A side read from
    a `--json` file keeps today's limit, and the output says so. The complete

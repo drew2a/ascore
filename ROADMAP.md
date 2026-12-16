@@ -50,12 +50,9 @@ Version 5 of the score was released in ascore 0.5.0 on 2026-12-16.
 
 ## 2. Say what to fix
 
-- `compare` names every new cycle file and every new boundary violation.
-  Today it finds them in lists cut to 50 entries and can fail a pull request
-  without naming the cause ([issue 30](https://github.com/drew2a/ascore/issues/30)).
-  A cycle through a Python import inside a function, or through an unmarked
-  type import, lowers the score and is named nowhere. The same issue covers
-  it.
+- `compare` names every new cycle file and every new boundary violation, and
+  the files of a cycle that only lowers the score: done
+  ([issue 30](https://github.com/drew2a/ascore/issues/30)).
 - Findings in a form a person or an LLM can act on: each violation with its
   place and what can be done about it
   ([issue 15](https://github.com/drew2a/ascore/issues/15)).

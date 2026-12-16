@@ -19,6 +19,18 @@ pub struct Report {
     pub metrics: Metrics,
     pub counts: Counts,
     pub offenders: Offenders,
+    /// Never written to the JSON, so `None` in a report read from a file.
+    #[serde(skip)]
+    pub complete: Option<CompleteLists>,
+}
+
+/// The findings that `offenders` cuts for display, in full. `compare` needs
+/// them to name what is new.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct CompleteLists {
+    pub files_in_cycles: Vec<String>,
+    pub files_in_potential_cycles: Vec<String>,
+    pub boundary_violations: Vec<BoundaryViolation>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -125,7 +137,7 @@ pub struct Offenders {
     pub unreachable_files: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct BoundaryViolation {
     pub from: String,
     pub to: String,

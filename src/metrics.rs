@@ -15,7 +15,7 @@ use crate::graph::{
     Graph,
 };
 use crate::lang::language_of;
-use crate::report::{Counts, CycleGroup, FileCount, Findings, Metric, Metrics, Offenders, Package, Report};
+use crate::report::{CompleteLists, Counts, CycleGroup, FileCount, Findings, Metric, Metrics, Offenders, Package, Report};
 use crate::resolve::ImportCounts;
 
 /// Bump when the formula changes: scores of different versions do not compare.
@@ -87,8 +87,12 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
         .count();
     let weight_main_sequence = round6(WEIGHT_MAIN_SEQUENCE * with_abstractness as f64 / n.max(1) as f64);
     let mut offenders = Offenders::default();
+    let mut complete = CompleteLists {
+        boundary_violations: findings.boundaries.clone().unwrap_or_default(),
+        ..CompleteLists::default()
+    };
 
-    let acyclicity = acyclicity(graph, &runtime, &potential, connected, &mut counts, &mut offenders);
+    let acyclicity = acyclicity(graph, &runtime, &potential, connected, &mut counts, &mut offenders, &mut complete);
     let (coupling, depth) = layering(graph, &all, connected, &mut counts, &mut offenders);
     let fan_out_score = fan_out_metric(graph, &fan_out, &fan_in, &mut counts, &mut offenders);
     let modularity = modularity(graph, &mut counts);
@@ -113,6 +117,7 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
         metrics,
         counts,
         offenders,
+        complete: Some(complete),
     }
 }
 
@@ -163,7 +168,9 @@ fn acyclicity(
     connected: usize,
     counts: &mut Counts,
     offenders: &mut Offenders,
+    complete: &mut CompleteLists,
 ) -> Option<f64> {
+    let path = |&file: &u32| graph.paths[file as usize].clone();
     let sccs = components(runtime);
     let mut edges_inside = vec![0u64; sccs.members.len()];
     for (from, targets) in runtime.iter().enumerate() {
@@ -185,8 +192,9 @@ fn acyclicity(
         groups.push(CycleGroup {
             size: members.len() as u64,
             cycles,
-            files: members.iter().take(CYCLE_FILES).map(|&f| graph.paths[f as usize].clone()).collect(),
+            files: members.iter().take(CYCLE_FILES).map(path).collect(),
         });
+        complete.files_in_cycles.extend(members.iter().map(path));
     }
     groups.sort_by(|a, b| b.size.cmp(&a.size).then_with(|| a.files.cmp(&b.files)));
     groups.truncate(OFFENDERS);
@@ -195,6 +203,7 @@ fn acyclicity(
     let potential_cycles: Vec<Vec<u32>> =
         components(potential).members.into_iter().filter(|members| members.len() > 1).collect();
     counts.files_in_potential_cycles = potential_cycles.iter().map(|members| members.len() as u64).sum();
+    complete.files_in_potential_cycles = potential_cycles.iter().flatten().map(path).collect();
     // A package edge can put a file without any other edge on a cycle. Such a
     // file takes part in the graph here, or the share could pass 1.
     let mut has_edge = vec![false; graph.len()];
