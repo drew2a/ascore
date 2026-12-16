@@ -142,7 +142,7 @@ Add two steps to a GitHub Actions job that runs on `pull_request`, or copy the
 - uses: actions/checkout@v4
   with:
     fetch-depth: 2
-- uses: drew2a/ascore@v0.6.1
+- uses: drew2a/ascore@v0.7.0
 ```
 
 The check fails when a pull request does one of these:
