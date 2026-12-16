@@ -46,7 +46,7 @@ It also showed imports that ascore did not see, and now does:
 - a stub `b.pyi` beside `b.py` is not a file of the graph.
 
 Five known restructurings are on [monthly charts](docs/trends/python-clean-ups.md).
-What is left is the release that brings version 5 of the score.
+Version 5 of the score was released in ascore 0.5.0 on 2026-12-16.
 
 ## 2. Say what to fix
 

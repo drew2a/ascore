@@ -7,11 +7,20 @@
 [![license: MIT](https://img.shields.io/github/license/drew2a/ascore)](LICENSE)
 
 ascore gives one number for the architecture of a code base. It is fast, it
-works offline, and it gives the same answer every time. Today it reads
-TypeScript, JavaScript and Python. The metrics do not depend on the language, and
-[more languages can be added](#languages).
+works offline, and it gives the same answer every time.
 
-What comes next is in the [roadmap](ROADMAP.md).
+| Language | Files | Status | Checked on |
+| --- | --- | --- | --- |
+| **TypeScript**, **JavaScript** | `.ts` `.tsx` `.mts` `.cts` `.js` `.jsx` `.mjs` `.cjs` | ✅ Supported | 81 pull requests |
+| **Python** | `.py` `.pyi` | ✅ [Supported](docs/languages.md#python) | 84 pull requests |
+| **Rust** | `.rs` | 🚧 [Next](https://github.com/drew2a/ascore/issues/5) | |
+| **Vue**, **Svelte**, **Astro** | `.vue` `.svelte` `.astro` | 📋 [Planned](https://github.com/drew2a/ascore/issues/2) | |
+| **Go** | `.go` | 📋 [Planned](https://github.com/drew2a/ascore/issues/4) | |
+| **Java**, **Kotlin** | `.java` `.kt` | 📋 [Planned](https://github.com/drew2a/ascore/issues/6) | |
+| **C#** | `.cs` | 🔬 [Research](https://github.com/drew2a/ascore/issues/7) | |
+
+A language is supported when its rules were checked on merged pull requests of
+open-source projects. The order of the work is in the [roadmap](ROADMAP.md).
 
 ```console
 $ ascore .
@@ -64,7 +73,7 @@ the same static binary and nothing else:
 docker run --rm -v "$PWD:/src:ro" ghcr.io/drew2a/ascore /src
 ```
 
-Add a tag such as `:0.4.0` to pin a version.
+Add a tag such as `:0.5.0` to pin a version.
 
 ## Use
 
@@ -158,7 +167,7 @@ The check is one step after the checkout:
 - uses: actions/checkout@v4
   with:
     fetch-depth: 2
-- uses: drew2a/ascore@v0.4.0
+- uses: drew2a/ascore@v0.5.0
 ```
 
 [`examples/ascore-pr.yml`](examples/ascore-pr.yml) is the whole workflow.
@@ -194,7 +203,7 @@ Where a job runs containers more easily than it downloads binaries, the
 Docker image replaces the last line:
 
 ```sh
-docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/drew2a/ascore:0.4.0 compare /src/base /src/head
+docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/drew2a/ascore:0.5.0 compare /src/base /src/head
 ```
 
 The image is 3.9 MB for one architecture, so the job pays for one small pull
@@ -613,66 +622,15 @@ They are redrawn by hand when `score_version` changes.
 
 ## Languages
 
-ascore reads TypeScript and JavaScript (`ts tsx mts cts js jsx mjs cjs`)
-and Python (`py pyi`).
+The table at the top lists the languages.
+[How ascore reads each language](docs/languages.md) says what counts as an
+import, where modules are looked up, what ascore does not see, and how a
+language is added.
 
-Reading Python raised `score_version` to 5. A
-tree without Python files scores as it did under version 4. A tree that
-holds Python files beside its TypeScript now counts them, so its number is
-not comparable with an older one.
-
-Python is read as follows. Every `import` and `from ... import ...`
-statement counts, also inside `try` blocks. An import inside a function is a
-lazy edge. An `__init__.py` without code is not a file of the graph, and an
-import of it makes no edge. A stub `b.pyi` beside its module `b.py` is
-not a file of the graph either. A stub with no module beside it is a file like any other.
-An import of `a.b.c` also runs `a/__init__.py` and `a/b/__init__.py`. Such a
-*package edge* counts when ascore looks for cycles and for unreachable files,
-and nowhere else: nobody wrote it, so it is not in `edges`, fan-out, coupling
-or modularity. There is none when the importing file lies inside that package,
-because the package is running already. Stubs have none, because they do not
-run. An import of a compiled, excluded or missing module still has them, when
-the package belongs to the same project as the importing file. When a
-module calls `lazy_loader.attach_stub`, the imports of its stub are its own lazy
-imports. An import under
-`if TYPE_CHECKING:` is the compile-time-only import. Modules are looked up
-under source roots: the scanned directory, its `src`, and the directories
-that each `pyproject.toml` names (`tool.setuptools.packages.find.where` and
-`tool.poetry.packages`). When none of them has the module, a package that
-imports one of its own submodules by the full name (`import spack.config`
-inside `lib/spack/spack`) is also looked up from the directory above it, for
-its own files only. A package called like a standard library module is not,
-unless it is made of stubs. An import may lead through a symbolic link to a directory
-of the tree. A class is abstract when it derives from `ABC` or
-`Protocol` or has `metaclass=ABCMeta`. A name with a leading underscore
-is private and not an export, unless `__all__` lists it. `from . import x`
-is an edge to the module `x`, or to the package's `__init__.py` when that
-file binds `x`; otherwise it counts as unresolved. Dynamic imports
-(`importlib.import_module`, `__import__`) are not edges. Changes to
-`sys.path` at run time are not followed. Cython sources (`pyx`, `pxd`) are
-not read, and an import of one counts as unresolved. A file that
-is not UTF-8 is read in the encoding its first two lines declare; without a
-known one, its foreign characters are replaced. A file
-whose expressions nest about two hundred thousand deep stops the scan. Nothing is read from
-an installed environment. A virtual environment in a directory with another name than
-`venv` or a hidden one must be in `.gitignore` or in `exclude`.
-
-The Python rules were checked on 59 merged pull requests whose titles say
-they remove an import cycle and on 25 that change only documentation or
-tests. The score of the second set never moved.
-
-Nothing else in ascore knows a programming language. The graph, the eight
-sub-metrics, the report and `compare` work on files, directories and
-imports, and every language with modules has those. A language is one module
-behind one interface, in `src/lang/`. It names its file extensions and its
-default exclusions. It reads the imports and exported declarations of one
-file, and it resolves an import to a file of the tree. TypeScript's `import
-type` is the general notion of an import that exists only at compile time.
-A directory is the package in Go, Java and Python as well.
-
-So adding a language is a new file in `src/lang/` and one line in the list
-of languages. A mixed repository then gets one graph and one number. The
-scores of existing code bases do not change when a language is added.
+A mixed repository gets one graph and one number. When ascore learns a
+language, a tree without files of that language keeps its score. A tree that
+holds such files now counts them, so its number is not comparable with an
+older one. Python came with `score_version` 5.
 
 ## Why this tooling
 

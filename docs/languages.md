@@ -1,0 +1,66 @@
+# How ascore reads each language
+
+The table of languages is in the [README](../README.md). This page says what counts as an import in each, and how a new language is added.
+
+## TypeScript and JavaScript
+
+Files: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`.
+
+The README describes the rules, because its examples are TypeScript. They were checked on 81 merged pull requests.
+
+## Python
+
+Files: `.py`, `.pyi`.
+
+The rules were checked on 59 merged pull requests whose titles say they remove an import cycle and on 25 that change only documentation or tests. The score of the second set never moved.
+
+### Imports
+
+- Every `import` and `from ... import ...` statement counts, also inside `try` blocks.
+- An import inside a function is a lazy edge. A cycle that needs one costs half.
+- An import under `if TYPE_CHECKING:` exists only at compile time.
+- `from . import x` is an edge to the module `x`, or to the package's `__init__.py` when that file binds `x`. Otherwise it counts as unresolved.
+- When a module calls `lazy_loader.attach_stub`, the imports of its stub are its own lazy imports.
+
+### Packages
+
+An `__init__.py` without code is not a file of the graph, and an import of it makes no edge.
+
+An import of `a.b.c` also runs `a/__init__.py` and `a/b/__init__.py`. Such a *package edge* counts when ascore looks for cycles and for unreachable files, and nowhere else: nobody wrote it, so it is not in `edges`, fan-out, coupling or modularity.
+
+- There is none when the importing file lies inside that package, because the package is running already.
+- Stubs have none, because they do not run.
+- An import of a compiled, excluded or missing module still has them, when the package belongs to the same project as the importing file.
+
+### Stubs
+
+A stub `b.pyi` beside its module `b.py` is not a file of the graph. A stub with no module beside it is a file like any other.
+
+### Where modules are looked up
+
+Modules are looked up under source roots: the scanned directory, its `src`, and the directories that each `pyproject.toml` names (`tool.setuptools.packages.find.where` and `tool.poetry.packages`).
+
+When none of them has the module, a package that imports one of its own submodules by the full name (`import spack.config` inside `lib/spack/spack`) is also looked up from the directory above it, for its own files only. A package called like a standard library module is not, unless it is made of stubs.
+
+An import may lead through a symbolic link to a directory of the tree. Nothing is read from an installed environment.
+
+### Exports
+
+A class is abstract when it derives from `ABC` or `Protocol` or has `metaclass=ABCMeta`. A name with a leading underscore is private and not an export, unless `__all__` lists it.
+
+### What ascore does not see
+
+- Dynamic imports (`importlib.import_module`, `__import__`) are not edges.
+- Changes to `sys.path` at run time are not followed.
+- Cython sources (`.pyx`, `.pxd`) are not read, and an import of one counts as unresolved.
+- A file that is not UTF-8 is read in the encoding its first two lines declare. Without a known one, its foreign characters are replaced.
+- A file whose expressions nest about two hundred thousand deep stops the scan.
+- A virtual environment in a directory with another name than `venv` or a hidden one is scanned as code. Put it in `.gitignore` or in `exclude`.
+
+## Adding a language
+
+Only `src/lang/` knows a programming language. The graph, the eight sub-metrics, the report and `compare` work on files, directories and imports, and every language with modules has those.
+
+A language is one module behind one interface. It names its file extensions and its default exclusions. It reads the imports and exported declarations of one file, and it resolves an import to a file of the tree. TypeScript's `import type` is the general notion of an import that exists only at compile time. A directory is the package in Go, Java and Python as well.
+
+So adding a language is a new file in `src/lang/` and one line in the list of languages. Its rules are then checked on real pull requests before it is called supported.
