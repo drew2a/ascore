@@ -56,6 +56,7 @@ Download the binary. This one is for Linux on x86-64:
 ```sh
 curl -fsSL -o ascore https://github.com/drew2a/ascore/releases/latest/download/ascore-linux-x86_64
 chmod +x ascore
+sudo mkdir -p /usr/local/bin
 sudo mv ascore /usr/local/bin/
 ```
 
