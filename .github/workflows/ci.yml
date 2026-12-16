@@ -36,6 +36,8 @@ jobs:
   # over the budget in tools/speed/budgets.tsv.
   speed:
     runs-on: ubuntu-24.04
+    env:
+      CC_x86_64_unknown_linux_musl: musl-gcc
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Cache the cargo build
@@ -46,5 +48,9 @@ jobs:
             ~/.cargo/git
             target
           key: speed-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
-      - run: cargo build --release --locked
-      - run: python3 tools/speed/check.py target/release/ascore
+      # The static build that a release ships: its speed hangs on its own
+      # allocator, which a glibc build would not show.
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: rustup target add x86_64-unknown-linux-musl
+      - run: cargo build --release --locked --target x86_64-unknown-linux-musl
+      - run: python3 tools/speed/check.py target/x86_64-unknown-linux-musl/release/ascore

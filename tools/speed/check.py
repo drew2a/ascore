@@ -8,8 +8,11 @@ and the milliseconds a scan of it may take on a GitHub runner. The best of
 five runs counts. A budget is about three times the time measured on the
 runner, because the same run varies there by about half. So the check catches
 a threefold slowdown, and the printed phase times show the smaller drifts.
+A scan that finds fewer files than min_files fails too: it is fast because it
+is broken.
 """
 import csv
+import json
 import subprocess
 import sys
 import tempfile
@@ -37,9 +40,12 @@ def main():
             times = []
             for _ in range(RUNS):
                 start = time.perf_counter()
-                run = subprocess.run([binary, directory, "--timing"], check=True, capture_output=True, text=True)
+                run = subprocess.run([binary, directory, "--json", "--timing"], check=True, capture_output=True, text=True)
                 times.append((time.perf_counter() - start) * 1000)
                 print(f"{times[-1]:6.0f} ms  {run.stderr.strip().removeprefix(directory + ': ')}")
+        files = json.loads(run.stdout)["counts"]["files"]
+        if files < int(target["min_files"]):
+            sys.exit(f"{target['repository']}: only {files} files scanned, expected {target['min_files']}")
         best, budget = min(times), float(target["budget_ms"])
         verdict = "ok" if best <= budget else "TOO SLOW"
         print(f"{target['language']}, {target['repository']}: best {best:.0f} ms, budget {budget:.0f} ms: {verdict}", flush=True)
