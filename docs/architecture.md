@@ -123,7 +123,9 @@ Each is one small pull request. The mechanical ones come first.
    lists must include the cycles that exist only through lazy or unmarked
    type edges: they lower the score, and the report does not name their files
    today. This is issue 30, the first half of issue 15.
-3. **Small clean-ups in one pull request**: count the languages in the walk,
+3. **Small clean-ups**: done, the languages counted in `lib.rs` and the names
+   that clash (`build`, `playwright`) applied to one language only. The plan
+   was: count the languages in the walk,
    and with them the files whose language has abstractness, so that
    `metrics.rs` stops importing `lang`; delete
    `Options::exclude_patterns`; hold the exclusion rule with a test (every

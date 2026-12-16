@@ -181,7 +181,19 @@ pub trait Language: Sync {
     fn default_excludes(&self) -> &'static [&'static str];
 
     /// This language's conventions for test code, in `.gitignore` syntax.
+    /// Pooled like `default_excludes`, under the same rule.
     fn test_excludes(&self) -> &'static [&'static str];
+
+    /// Like `default_excludes`, for names that another language may give to a
+    /// package of real code (`build`). Applied to this language's files only.
+    fn own_excludes(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    /// Like `test_excludes`, applied to this language's files only.
+    fn own_test_excludes(&self) -> &'static [&'static str] {
+        &[]
+    }
 
     /// The module a file of this path would only describe (Python's stub
     /// `b.pyi` for `b.py`). When that module is in the tree, the describing

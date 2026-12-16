@@ -51,9 +51,15 @@ impl Language for Ecmascript {
             "__mocks__",
             "__fixtures__",
             "__snapshots__",
-            "cypress",
-            "playwright",
         ]
+    }
+
+    fn own_excludes(&self) -> &'static [&'static str] {
+        &["dist", "build", "out", "coverage"]
+    }
+
+    fn own_test_excludes(&self) -> &'static [&'static str] {
+        &["cypress", "playwright"]
     }
 
     fn parse(&self, path: &Path, text: &str) -> SourceFile {
