@@ -42,9 +42,10 @@ impl Language for Python {
         &["test_*.py", "*_test.py", "conftest.py"]
     }
 
-    /// What setuptools writes: copies of the sources.
+    /// What setuptools writes: copies of the sources. Directories only, since
+    /// `build/lib.py` is a module.
     fn own_excludes(&self) -> &'static [&'static str] {
-        &["**/build/lib", "**/build/lib.*", "**/build/bdist.*"]
+        &["**/build/lib/", "**/build/lib.*/", "**/build/bdist.*/"]
     }
 
     fn described_by(&self, path: &str) -> Option<String> {

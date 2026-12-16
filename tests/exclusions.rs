@@ -64,3 +64,17 @@ fn copies_that_setuptools_writes_are_not_scanned() {
     let dir = tree(&[("p/a.py", "x = 1\n"), ("sub/build/lib/p/a.py", "x = 1\n"), ("build/lib.linux-x86_64/p/a.py", "x = 1\n")]);
     assert_eq!(report_json(dir.path())["counts"]["files"], 1);
 }
+
+#[test]
+fn a_module_called_like_a_setuptools_directory_is_scanned() {
+    let dir = tree(&[("build/main.py", "from . import lib\n"), ("build/lib.py", "x = 1\n")]);
+    assert_eq!(report_json(dir.path())["counts"]["edges"], 1);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_in_build_output_does_not_lead_an_import() {
+    let dir = tree(&[("core/m.py", ""), ("main.py", "import build.lib.core.m\n"), ("build/lib/README", "")]);
+    std::os::unix::fs::symlink("../../core", dir.path().join("build/lib/core")).unwrap();
+    assert_eq!(report_json(dir.path())["counts"]["edges"], 0);
+}
