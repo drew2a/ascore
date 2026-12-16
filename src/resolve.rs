@@ -45,12 +45,7 @@ pub fn build_graph(
 ) -> (Graph, ImportCounts, Usage) {
     let nodes = files.partition_point(|file| !file.marker);
     let project = Project::new(&tree.root, files, &tree.manifests, &tree.links);
-    // One resolver per language, in the order of `languages()`; a file finds
-    // its own through its language's name.
-    let resolvers: Vec<(&str, Box<dyn Resolver + '_>)> = languages()
-        .iter()
-        .map(|language| (language.name(), language.resolver(&project)))
-        .collect();
+    let resolvers = resolvers(&project);
 
     let per_file: Vec<_> = files.par_iter().map(|file| resolve_file(&resolvers, file)).collect();
     let per_test: Vec<_> = tests.unwrap_or_default().par_iter().map(|file| resolve_file(&resolvers, file)).collect();
@@ -105,6 +100,59 @@ pub fn build_graph(
 
 type Resolvers<'a> = [(&'a str, Box<dyn Resolver + 'a>)];
 
+/// One resolver per language, in the order of `languages()`; a file finds its
+/// own through its language's name.
+fn resolvers<'a>(project: &'a Project<'a>) -> Vec<(&'a str, Box<dyn Resolver + 'a>)> {
+    languages().iter().map(|language| (language.name(), language.resolver(project))).collect()
+}
+
+fn resolver_of<'r>(resolvers: &'r Resolvers, file: &SourceFile) -> Option<&'r dyn Resolver> {
+    let language = language_of(file.path.as_ref())?;
+    resolvers.iter().find(|(name, _)| *name == language.name()).map(|(_, resolver)| &**resolver)
+}
+
+/// An import as it stands in a file, with the files of the graph it runs.
+#[derive(Debug, Clone)]
+pub struct WrittenImport {
+    pub from: u32,
+    /// The imported file, or `None` when it is not a file of the graph and
+    /// only its packages are.
+    pub to: Option<u32>,
+    pub kind: EdgeKind,
+    /// The packages it runs on the way (see [`Graph::package_edges`]).
+    pub passes: Vec<u32>,
+    pub specifier: String,
+    pub lines: Vec<u32>,
+}
+
+/// The imports behind the edges and package edges of the graph, in file order.
+/// The graph does not keep them, because only the findings need them.
+pub fn written_imports(tree: &Tree, files: &[SourceFile]) -> Vec<WrittenImport> {
+    let nodes = files.partition_point(|file| !file.marker);
+    let project = Project::new(&tree.root, files, &tree.manifests, &tree.links);
+    let resolvers = resolvers(&project);
+    let read = |(from, file): (usize, &SourceFile)| -> Vec<WrittenImport> {
+        let Some(resolver) = resolver_of(&resolvers, file) else { return Vec::new() };
+        let in_graph = |target: &u32| (*target as usize) < nodes && *target as usize != from;
+        file.imports
+            .iter()
+            .map(|import| WrittenImport {
+                from: from as u32,
+                to: match resolver.resolve(file, import) {
+                    Resolved::File(target) => Some(target).filter(in_graph),
+                    Resolved::External | Resolved::Missing => None,
+                },
+                kind: resolver.edge_kind(file, import),
+                passes: resolver.passes(file, import).into_iter().filter(in_graph).collect(),
+                specifier: import.specifier.clone(),
+                lines: import.lines.clone(),
+            })
+            .filter(|import| import.to.is_some() || !import.passes.is_empty())
+            .collect()
+    };
+    files[..nodes].par_iter().enumerate().flat_map_iter(read).collect()
+}
+
 /// What the resolver of its language says about one file.
 #[derive(Default)]
 struct ResolvedFile<'f> {
@@ -118,10 +166,7 @@ struct ResolvedFile<'f> {
 
 fn resolve_file<'f>(resolvers: &Resolvers, file: &'f SourceFile) -> ResolvedFile<'f> {
     let mut out = ResolvedFile::default();
-    let resolver = language_of(file.path.as_ref()).and_then(|language| {
-        resolvers.iter().find(|(name, _)| *name == language.name()).map(|(_, r)| r)
-    });
-    let Some(resolver) = resolver else { return out };
+    let Some(resolver) = resolver_of(resolvers, file) else { return out };
     out.enclosing = resolver.enclosing(file);
     for import in &file.imports {
         let kind = resolver.edge_kind(file, import);

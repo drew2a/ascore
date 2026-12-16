@@ -35,6 +35,15 @@ pub struct Import {
     /// The import uses every export of its target: a namespace import, an
     /// import without names, `export * from`, `import()` or `require()`.
     pub whole: bool,
+    /// The lines of the file that hold this import, from 1, ascending. Empty
+    /// when it is written in another file (a stub that describes the module).
+    pub lines: Vec<u32>,
+}
+
+/// The line, from 1, that holds the byte at `offset`.
+pub fn line_at(text: &str, offset: u32) -> u32 {
+    let before = &text.as_bytes()[..(offset as usize).min(text.len())];
+    before.iter().filter(|&&byte| byte == b'\n').count() as u32 + 1
 }
 
 /// What a language reads from one source file.

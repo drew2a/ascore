@@ -11,7 +11,7 @@ use ruff_python_ast::{Expr, ExprList, ExprTuple, PySourceType, Stmt, StmtClassDe
 use ruff_python_parser::parse_unchecked_source;
 use ruff_python_stdlib::sys::is_known_standard_library;
 
-use super::{Import, Language, Project, Resolved, Resolver, SourceFile};
+use super::{Import, Language, Project, Resolved, Resolver, SourceFile, line_at};
 
 pub struct Python;
 
@@ -71,7 +71,7 @@ impl Language for Python {
         };
         // A file with syntax errors still gives the tree of what was readable.
         let parsed = parse_unchecked_source(text, source_type);
-        let mut reader = Reader { imports: Vec::new(), in_type_checking: false, in_function: false };
+        let mut reader = Reader { text, imports: Vec::new(), in_type_checking: false, in_function: false };
         reader.visit_body(parsed.suite());
         let mut file = SourceFile { imports: reader.imports, ..SourceFile::default() };
         read_exports(parsed.suite(), &mut file);
@@ -154,14 +154,16 @@ fn is_library(name: &str) -> bool {
 }
 
 /// Collects every import statement, wherever it stands in the file.
-struct Reader {
+struct Reader<'t> {
+    text: &'t str,
     imports: Vec<Import>,
     in_type_checking: bool,
     in_function: bool,
 }
 
-impl Reader {
-    fn add(&mut self, specifier: String, name: Option<&str>) {
+impl Reader<'_> {
+    fn add(&mut self, specifier: String, name: Option<&str>, offset: u32) {
+        let line = line_at(self.text, offset);
         let type_only = self.in_type_checking;
         // Neither kind runs on load, so one name imported both under
         // `TYPE_CHECKING` and inside a function stays a lazy import.
@@ -171,6 +173,7 @@ impl Reader {
             Some(existing) => {
                 existing.type_only &= type_only;
                 existing.lazy &= lazy;
+                existing.lines.push(line);
             }
             None => self.imports.push(Import {
                 specifier,
@@ -179,17 +182,18 @@ impl Reader {
                 lazy,
                 names: name.map(|n| vec![n.to_string()]).unwrap_or_default(),
                 whole: name.is_none(),
+                lines: vec![line],
             }),
         }
     }
 }
 
-impl<'a> Visitor<'a> for Reader {
+impl<'a> Visitor<'a> for Reader<'_> {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         match stmt {
             Stmt::Import(import) => {
                 for alias in &import.names {
-                    self.add(alias.name.as_str().to_string(), None);
+                    self.add(alias.name.as_str().to_string(), None, alias.range.start().to_u32());
                 }
             }
             Stmt::ImportFrom(import) => {
@@ -200,9 +204,9 @@ impl<'a> Visitor<'a> for Reader {
                 );
                 for alias in &import.names {
                     if alias.name.as_str() == "*" {
-                        self.add(module.clone(), None);
+                        self.add(module.clone(), None, alias.range.start().to_u32());
                     } else {
-                        self.add(format!("{module}:{}", alias.name.as_str()), Some(alias.name.as_str()));
+                        self.add(format!("{module}:{}", alias.name.as_str()), Some(alias.name.as_str()), alias.range.start().to_u32());
                     }
                 }
             }

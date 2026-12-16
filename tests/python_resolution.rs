@@ -15,7 +15,7 @@ fn read(text: &str) -> SourceFile {
     Python.parse(Path::new("m.py"), text)
 }
 
-fn import(specifier: &str, names: &[&str], whole: bool, type_only: bool) -> Import {
+fn import(specifier: &str, names: &[&str], whole: bool, type_only: bool, lines: &[u32]) -> Import {
     Import {
         specifier: specifier.to_string(),
         type_only,
@@ -23,6 +23,7 @@ fn import(specifier: &str, names: &[&str], whole: bool, type_only: bool) -> Impo
         lazy: false,
         names: names.iter().map(|n| n.to_string()).collect(),
         whole,
+        lines: lines.to_vec(),
     }
 }
 
@@ -52,9 +53,9 @@ fn import_and_import_as_are_whole_module_imports() {
     assert_eq!(
         file.imports,
         [
-            import("a.b", &[], true, false),
-            import("os", &[], true, false),
-            import("sys", &[], true, false),
+            import("a.b", &[], true, false, &[1, 2]),
+            import("os", &[], true, false, &[3]),
+            import("sys", &[], true, false, &[3]),
         ]
     );
 }
@@ -62,12 +63,12 @@ fn import_and_import_as_are_whole_module_imports() {
 #[test]
 fn from_import_gives_one_import_per_name() {
     let file = read("from a.b import c, d as e\n");
-    assert_eq!(file.imports, [import("a.b:c", &["c"], false, false), import("a.b:d", &["d"], false, false)]);
+    assert_eq!(file.imports, [import("a.b:c", &["c"], false, false, &[1]), import("a.b:d", &["d"], false, false, &[1])]);
 }
 
 #[test]
 fn star_import_is_a_whole_module_import() {
-    assert_eq!(read("from a.b import *\n").imports, [import("a.b", &[], true, false)]);
+    assert_eq!(read("from a.b import *\n").imports, [import("a.b", &[], true, false, &[1])]);
 }
 
 #[test]
@@ -75,7 +76,7 @@ fn relative_imports_keep_their_dots() {
     let file = read("from . import x\nfrom ..pkg import y\nfrom .m import *\n");
     assert_eq!(
         file.imports,
-        [import(".:x", &["x"], false, false), import("..pkg:y", &["y"], false, false), import(".m", &[], true, false)]
+        [import(".:x", &["x"], false, false, &[1]), import("..pkg:y", &["y"], false, false, &[2]), import(".m", &[], true, false, &[3])]
     );
 }
 

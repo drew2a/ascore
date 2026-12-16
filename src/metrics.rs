@@ -111,9 +111,9 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
     }
 }
 
-/// The weighted mean of the sub-metrics that could be measured, as 0–10000.
-pub fn total(metrics: &Metrics) -> u32 {
-    let parts = [
+/// Every sub-metric.
+pub fn parts(metrics: &Metrics) -> [&Metric; 8] {
+    [
         &metrics.acyclicity,
         &metrics.modularity,
         &metrics.coupling,
@@ -122,19 +122,28 @@ pub fn total(metrics: &Metrics) -> u32 {
         &metrics.main_sequence,
         &metrics.boundaries,
         &metrics.dead_code,
-    ];
+    ]
+}
+
+/// The weighted mean of the sub-metrics that could be measured, as 0–10000.
+pub fn total(metrics: &Metrics) -> u32 {
+    exact_total(metrics).round() as u32
+}
+
+/// `total` before it is rounded to a whole number.
+pub fn exact_total(metrics: &Metrics) -> f64 {
     let mut sum = 0.0;
     let mut weight = 0.0;
-    for metric in parts {
+    for metric in parts(metrics) {
         if let Some(score) = metric.score {
             sum += score * metric.weight;
             weight += metric.weight;
         }
     }
     if weight == 0.0 {
-        return 0;
+        return 0.0;
     }
-    (sum / weight * 10_000.0).round() as u32
+    sum / weight * 10_000.0
 }
 
 /// Rounded to six decimals so the JSON is identical on every platform.
