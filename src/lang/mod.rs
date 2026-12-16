@@ -53,8 +53,9 @@ pub struct SourceFile {
     /// own language to look up: in Python, every name bound at the top
     /// level. Sorted and unique.
     pub declares: Vec<String>,
-    /// The file holds no code and only marks its directory as a package
-    /// (Python's empty `__init__.py`). It is not a file of the graph.
+    /// The file holds no code of its own: it marks its directory as a package
+    /// (Python's empty `__init__.py`) or describes a module beside it (see
+    /// [`Language::described_by`]). It is not a file of the graph.
     pub marker: bool,
 }
 
@@ -63,18 +64,25 @@ pub struct Project<'a> {
     /// Absolute, canonical path of the scanned directory.
     pub root: &'a Path,
     /// Every scanned source file of every language, sorted by path, with the
-    /// files that only mark a package after all others.
+    /// markers (see [`SourceFile::marker`]) after all others.
     pub files: &'a [SourceFile],
     /// The manifest files found (see [`Language::manifests`]), sorted, as
     /// paths relative to the root.
     pub manifests: &'a [String],
+    /// Symbolic links to directories of the tree: (link, directory), sorted.
+    pub links: &'a [(String, String)],
     index: HashMap<&'a str, u32>,
 }
 
 impl<'a> Project<'a> {
-    pub fn new(root: &'a Path, files: &'a [SourceFile], manifests: &'a [String]) -> Self {
+    pub fn new(
+        root: &'a Path,
+        files: &'a [SourceFile],
+        manifests: &'a [String],
+        links: &'a [(String, String)],
+    ) -> Self {
         let index = files.iter().enumerate().map(|(i, f)| (f.path.as_str(), i as u32)).collect();
-        Self { root, files, manifests, index }
+        Self { root, files, manifests, links, index }
     }
 
     /// The number of the scanned file at this absolute path, if it is one.
@@ -105,6 +113,18 @@ pub enum Resolved {
 /// many threads at once.
 pub trait Resolver: Sync {
     fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved;
+
+    /// The files this import runs on the way to its target without naming them
+    /// (see [`crate::graph::Graph::package_edges`]).
+    fn passes(&self, _importer: &SourceFile, _import: &Import) -> Vec<u32> {
+        Vec::new()
+    }
+
+    /// The files that run before this one whoever imports it
+    /// (see [`crate::graph::Graph::enclosing`]).
+    fn enclosing(&self, _file: &SourceFile) -> Vec<u32> {
+        Vec::new()
+    }
 
     /// Whether the import runs when the file is loaded, runs later, is erased
     /// though not marked as type-only, or is marked.
@@ -153,6 +173,13 @@ pub trait Language: Sync {
 
     /// This language's conventions for test code, in `.gitignore` syntax.
     fn test_excludes(&self) -> &'static [&'static str];
+
+    /// The module a file of this path would only describe (Python's stub
+    /// `b.pyi` for `b.py`). When that module is in the tree, the describing
+    /// file is not a file of the graph.
+    fn described_by(&self, _path: &str) -> Option<String> {
+        None
+    }
 
     /// Reads the imports and exports of one file. Called from many threads
     /// at once; `path` is only for telling dialects apart (`.ts` / `.tsx`).

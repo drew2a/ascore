@@ -22,7 +22,7 @@ pub struct DeadCode {
 
 /// The entries are the files matching one of the `entries` patterns of
 /// `ascore.toml`. A file is reachable when an entry reaches it along the
-/// edges of the graph; an export is unused when no import names it, in a
+/// edges of the graph, or when it runs because a reachable file does; an export is unused when no import names it, in a
 /// file that no import takes as a whole. Entries are the roots of the graph,
 /// so their exports are not judged.
 pub fn analyze(
@@ -34,11 +34,11 @@ pub fn analyze(
     let n = graph.len();
     let is_entry: Vec<bool> = graph.paths.iter().map(|path| entries.matches(path)).collect();
 
-    let successors = graph.successors(crate::graph::EdgeKind::Marked);
+    let successors = graph.loaded(crate::graph::EdgeKind::Marked);
     let mut reached = is_entry.clone();
     let mut stack: Vec<u32> = (0..n as u32).filter(|&f| is_entry[f as usize]).collect();
     while let Some(file) = stack.pop() {
-        for &next in &successors[file as usize] {
+        for &next in successors[file as usize].iter().chain(&graph.enclosing[file as usize]) {
             if !reached[next as usize] {
                 reached[next as usize] = true;
                 stack.push(next);

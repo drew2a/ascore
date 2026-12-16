@@ -98,7 +98,7 @@ pub struct Counts {
     pub external_imports: u64,
     pub unresolved_relative_imports: u64,
     /// Independent dependency cycles: for every cycle group, its edges minus
-    /// its files plus one. At most this many imports must go to make the
+    /// its files plus one, the edges to Python's parent packages included. At most this many imports must go to make the
     /// graph acyclic, and it is the count `compare` guards.
     pub cycles: u64,
     /// Groups of files that all import each other, directly or not.
@@ -216,8 +216,8 @@ pub fn score(graph: &Graph, imports: ImportCounts) -> Report {
 pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> Report {
     let n = graph.len();
     let all = graph.successors(EdgeKind::Marked);
-    let runtime = graph.successors(EdgeKind::Value);
-    let potential = graph.successors(EdgeKind::Unmarked);
+    let runtime = graph.loaded(EdgeKind::Value);
+    let potential = graph.loaded(EdgeKind::Unmarked);
 
     let mut fan_out = vec![0u32; n];
     let mut fan_in = vec![0u32; n];
@@ -360,7 +360,8 @@ fn acyclicity(
     counts.files_in_potential_cycles =
         components(potential).members.iter().filter(|m| m.len() > 1).map(|m| m.len() as u64).sum();
     (connected > 0).then(|| {
-        let share = |files: u64| (files as f64 / connected as f64).sqrt();
+        // A package edge can put a file without any other edge on a cycle.
+        let share = |files: u64| (files as f64 / connected as f64).min(1.0).sqrt();
         1.0 - (share(counts.files_in_cycles) + share(counts.files_in_potential_cycles)) / 2.0
     })
 }

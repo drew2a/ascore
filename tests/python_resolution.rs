@@ -348,3 +348,62 @@ fn a_submodule_import_uses_the_module_as_a_whole_for_dead_code() {
     let named = "from pkg.util import run\nrun()\n";
     assert_eq!(unused(&[config, ("main.py", named), ("pkg/util.py", util)]), 1);
 }
+
+#[test]
+fn an_import_closes_a_cycle_through_the_parent_package_it_runs() {
+    // `cli` runs `app/__init__.py` on the way to `app/db.py`, and that file imports `cli`.
+    let r = common::scan(tree(&[("app/__init__.py", "import cli\n"), ("app/db.py", ""), ("cli.py", "import app.db\n")]).path());
+    assert_eq!((r.counts.cycles, r.counts.files_in_cycles), (1, 2));
+    // The parent is no import anyone wrote: cli -> db and __init__ -> cli.
+    assert_eq!(r.counts.edges, 2);
+}
+
+#[test]
+fn an_import_from_inside_a_package_does_not_run_the_package_again() {
+    let dir = tree(&[
+        ("app/__init__.py", "from app.api import run\n"),
+        ("app/api.py", "import app.db\nfrom .db import f\n"),
+        ("app/db.py", "def f(): pass\n"),
+    ]);
+    assert_eq!(common::scan(dir.path()).counts.cycles, 0);
+}
+
+#[test]
+fn a_package_that_names_itself_is_found_without_a_pyproject() {
+    let package = [("lib/x/tool/__init__.py", ""), ("lib/x/tool/a.py", "import tool.b\n"), ("lib/x/tool/b.py", "")];
+    assert_eq!(edges(&package), ["lib/x/tool/a.py -> lib/x/tool/b.py"]);
+    // `logging` is the standard library here: no file shows that the package goes by that name.
+    let guess = [("lib/x/logging/__init__.py", "X = 1\n"), ("lib/x/logging/a.py", "import logging\n")];
+    assert_eq!(resolve(&guess), (vec![], 1, 0));
+}
+
+#[cfg(unix)]
+#[test]
+fn an_import_leads_through_linked_directories() {
+    let dir = tree(&[("core/in-ner/m.py", ""), ("main.py", "import pkg.core.inner.m\n"), ("src/pkg/README", "")]);
+    std::os::unix::fs::symlink("../../core", dir.path().join("src/pkg/core")).unwrap();
+    std::os::unix::fs::symlink("in-ner", dir.path().join("core/inner")).unwrap();
+    let tree = walk_tree(dir.path(), &Options::default()).unwrap();
+    let (graph, counts, _) = build_graph(&tree, &parse_all(&tree), None);
+    assert_eq!(graph.paths, ["core/in-ner/m.py", "main.py"]);
+    assert_eq!((graph.edges.len(), counts.external), (1, 0));
+}
+
+#[test]
+fn a_stub_is_a_file_of_the_graph_only_without_its_module() {
+    let dir = tree(&[("a.py", "import b, c\n"), ("b.py", ""), ("b.pyi", "import a\n"), ("c.pyi", "")]);
+    let r = common::scan(dir.path());
+    assert_eq!((r.counts.files, r.counts.edges, r.counts.orphans), (3, 2, 0));
+}
+
+#[test]
+fn the_packages_around_a_reachable_file_are_reachable() {
+    let dir = tree(&[
+        ("ascore.toml", "entries = [\"/app/main.py\"]\n"),
+        ("app/__init__.py", "X = 1\n"),
+        ("app/main.py", "import app.db\n"),
+        ("app/db.py", ""),
+        ("old/__init__.py", "X = 1\n"),
+    ]);
+    assert_eq!(report_json(dir.path())["offenders"]["unreachable_files"], serde_json::json!(["old/__init__.py"]));
+}

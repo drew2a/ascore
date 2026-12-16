@@ -23,6 +23,13 @@ pub struct Graph {
     pub paths: Vec<String>,
     /// `(importer, imported, kind)`, unique per pair, without self-imports.
     pub edges: Vec<(u32, u32, EdgeKind)>,
+    /// The files an import runs on the way to its target without naming them
+    /// (Python's `import a.b.c` runs `a/__init__.py`). They can close a cycle,
+    /// but nobody wrote them, so nothing else is measured on them.
+    pub package_edges: Vec<(u32, u32, EdgeKind)>,
+    /// Per file, the files that run before it whoever imports it: the
+    /// `__init__.py` of each Python package around it.
+    pub enclosing: Vec<Vec<u32>>,
     /// Per file: exported declarations, and how many of them are abstract.
     pub exports: Vec<(u32, u32)>,
 }
@@ -36,7 +43,8 @@ impl Graph {
         // The strongest kind sorts first, so it survives the dedup.
         edges.sort_unstable();
         edges.dedup_by(|later, earlier| later.0 == earlier.0 && later.1 == earlier.1);
-        Self { paths, edges, exports }
+        let enclosing = vec![Vec::new(); paths.len()];
+        Self { paths, edges, package_edges: Vec::new(), enclosing, exports }
     }
 
     pub fn len(&self) -> usize {
@@ -54,6 +62,22 @@ impl Graph {
             if kind <= weakest {
                 out[from as usize].push(to);
             }
+        }
+        out
+    }
+
+    /// Like `successors`, with the package edges: every file that runs because
+    /// of an import. Unique per file, as a cycle count needs them.
+    pub fn loaded(&self, weakest: EdgeKind) -> Vec<Vec<u32>> {
+        let mut out = self.successors(weakest);
+        for &(from, to, kind) in &self.package_edges {
+            if kind <= weakest && from != to {
+                out[from as usize].push(to);
+            }
+        }
+        for list in &mut out {
+            list.sort_unstable();
+            list.dedup();
         }
         out
     }

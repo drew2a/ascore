@@ -339,7 +339,8 @@ Definitions:
 - **Connected files** (`n`) are the files with at least one edge. Files with
   none are **orphans**: standalone scripts, framework entry points. The
   report counts them, and they neither raise nor lower the score.
-- **Cycles** are found on value edges only. The compiler erases a
+- **Cycles** are found on value edges only, in Python with the package edges
+  (see [Languages](#languages)). The compiler erases a
   type-only import, so it cannot make a cycle at run time. The report
   counts the files in such cycles as `files_in_cycles`, and `cycles`,
   `cycle_groups` and the cycle offenders use value edges too. A cycle that
@@ -429,7 +430,8 @@ Definitions:
   `entries` in `ascore.toml`. Without `entries` the metric is not measured,
   its weight goes to the other metrics, its counts stay 0, and the test
   files are not read. A file is **unreachable** when no entry reaches it
-  along the edges. An entry is reachable. An exported name is **unused**
+  along the edges. In Python the `__init__.py` files around a reachable file
+  are reachable too. An entry is reachable. An exported name is **unused**
   when it is in a file that is not an entry, no import uses that name, and
   no import uses the file as a whole. The names are these: `default` for a
   default export, `b` for `export { a as b }`, and none for
@@ -618,11 +620,21 @@ not comparable with an older one.
 Python is read as follows. Every `import` and `from ... import ...`
 statement counts, also inside `try` blocks. An import inside a function is a
 lazy edge. An `__init__.py` without code is not a file of the graph, and an
-import of it makes no edge. An import under
+import of it makes no edge. A stub `b.pyi` beside its module `b.py` is
+not a file of the graph either. A stub with no module beside it is a file like any other.
+An import of `a.b.c` also runs `a/__init__.py` and `a/b/__init__.py`. Such a
+*package edge* counts when ascore looks for cycles and for unreachable files,
+and nowhere else: nobody wrote it, so it is not in `edges`, fan-out, coupling
+or modularity. There is none when the importing file lies inside that package,
+because the package is running already. An import under
 `if TYPE_CHECKING:` is the compile-time-only import. Modules are looked up
 under source roots: the scanned directory, its `src`, and the directories
 that each `pyproject.toml` names (`tool.setuptools.packages.find.where` and
-`tool.poetry.packages`). A class is abstract when it derives from `ABC` or
+`tool.poetry.packages`). When none of them has the module, a package that
+imports one of its own submodules by the full name (`import spack.config`
+inside `lib/spack/spack`) is also looked up from the directory above it, for
+its own files only. An import may lead through a symbolic link to a directory
+of the tree. A class is abstract when it derives from `ABC` or
 `Protocol` or has `metaclass=ABCMeta`. A name with a leading underscore
 is private and not an export, unless `__all__` lists it. `from . import x`
 is an edge to the module `x`, or to the package's `__init__.py` when that

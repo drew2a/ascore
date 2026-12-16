@@ -17,6 +17,9 @@ pub struct Tree {
     pub root: PathBuf,
     pub sources: Vec<String>,
     pub manifests: Vec<String>,
+    /// Symbolic links to directories of the tree, as (link, directory). The
+    /// walk does not follow them; an import may lead through one.
+    pub links: Vec<(String, String)>,
     /// Sources that only the built-in test exclusions keep out of `sources`.
     /// They are not part of the scanned code; they are read for the names
     /// they import from it.
@@ -47,6 +50,7 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
     }
     let overrides = overrides.build().map_err(|e| e.to_string())?;
 
+    let links: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
     let found: Mutex<(Vec<String>, Vec<String>)> = Mutex::new((Vec::new(), Vec::new()));
     WalkBuilder::new(&root)
         .hidden(true)
@@ -60,8 +64,16 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
         .build_parallel()
         .run(|| {
             let mut batch = Batch { found: &found, sources: Vec::new(), manifests: Vec::new() };
-            let root = &root;
+            let (root, links) = (&root, &links);
             Box::new(move |entry: Result<ignore::DirEntry, ignore::Error>| {
+                if let Ok(entry) = &entry
+                    && entry.file_type().is_some_and(|t| t.is_symlink())
+                    && let Ok(target) = std::fs::canonicalize(entry.path())
+                    && target.is_dir()
+                    && let (Some(link), Some(directory)) = (relative(root, entry.path()), relative(root, &target))
+                {
+                    links.lock().unwrap().push((link, directory));
+                }
                 if let Ok(entry) = entry
                     && entry.file_type().is_some_and(|t| t.is_file())
                     && let Some(rel) = relative(root, entry.path())
@@ -87,7 +99,9 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
     sources.sort_unstable();
     tests_found.sort_unstable();
     manifests.sort_unstable();
-    Ok(Tree { root, sources, manifests, tests: tests_found })
+    let mut links = links.into_inner().unwrap();
+    links.sort_unstable();
+    Ok(Tree { root, sources, manifests, links, tests: tests_found })
 }
 
 /// What one walker thread has found and not yet handed over. Threads collect
@@ -125,8 +139,8 @@ fn is_manifest(entry: &ignore::DirEntry) -> bool {
 
 /// Has every source file read by its language, in parallel. The result
 /// keeps the order of `tree.sources`, so it does not depend on thread
-/// scheduling, but files that only mark a package come last: resolution
-/// needs them, the graph leaves them out.
+/// scheduling, but the markers (see [`SourceFile::marker`]) come last:
+/// resolution needs them, the graph leaves them out.
 pub fn parse_all(tree: &Tree) -> Vec<SourceFile> {
     parse_paths(&tree.root, &tree.sources)
 }
@@ -147,6 +161,9 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
                 _ => SourceFile::default(),
             };
             file.path = relative.clone();
+            file.marker |= language_of(&absolute)
+                .and_then(|language| language.described_by(relative))
+                .is_some_and(|module| paths.binary_search(&module).is_ok());
             file
         })
         .collect();
