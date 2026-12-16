@@ -586,3 +586,17 @@ fn a_stub_may_be_attached_under_try() {
     ];
     assert_eq!(edges(&files), ["pkg/__init__.py -> pkg/a.py"]);
 }
+
+#[cfg(unix)]
+#[test]
+fn links_in_test_directories_do_not_change_the_code_under_test() {
+    let dir = tree(&[
+        ("app/__init__.py", "import cmds.cli\n"),
+        ("app/db.py", ""),
+        ("app/tests/data.txt", ""),
+        ("cmds/cli.py", "import app.db\n"),
+    ]);
+    std::os::unix::fs::symlink("../../cmds", dir.path().join("app/tests/cmds")).unwrap();
+    std::os::unix::fs::symlink("../cmds", dir.path().join("app/test")).unwrap();
+    assert_eq!(common::scan(dir.path()).counts.cycles, 1);
+}

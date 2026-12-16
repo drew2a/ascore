@@ -91,15 +91,17 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
             }) as Box<dyn FnMut(_) -> WalkState + Send>
         });
     let (sources, mut manifests) = found.into_inner().unwrap();
-    // A test directory's own manifests must not influence resolution either.
+    let mut links = links.into_inner().unwrap();
+    // A test directory's own manifests and links must not influence resolution either.
     let tests = Patterns::new(&options.test_exclude_patterns(), "test exclude")?;
     manifests.retain(|path| !tests.matches(path));
+    // As a file below the link, so that a link called `tests` matches too.
+    links.retain(|(link, _)| !tests.matches(&format!("{link}/file")));
     let (mut tests_found, mut sources): (Vec<String>, Vec<String>) =
         sources.into_iter().partition(|path| tests.matches(path));
     sources.sort_unstable();
     tests_found.sort_unstable();
     manifests.sort_unstable();
-    let mut links = links.into_inner().unwrap();
     links.sort_unstable();
     Ok(Tree { root, sources, manifests, links, tests: tests_found })
 }
