@@ -6,7 +6,7 @@
 # action at tag v1.2.3 runs ascore 1.2.3. That commit is not on main. Here
 # the file names an earlier release, which this repository's own check runs,
 # until a pull request copies the newer version and sums in.
-version=0.6.1
-83ea1488a4e3a8ac740bb2a4f7fe298cabfedc84335cdce165773460979a2485  ascore-linux-x86_64
-9f7dbe5234c5855cf1fc4c967ce5dad08d061a7207aca6fc4047de97384ca8b5  ascore-linux-aarch64
-ef494d86bdc25cf1a2cea354612e92fcba26fdaf7921a2b570151335f65fcbff  ascore-macos-arm64
+version=0.7.0
+2cff721e843bba264fa62c05e325ed7163253e0ec86423605c47675451df0e47  ascore-linux-x86_64
+83690a3df3979ce18707d08b5393d7dd0d0b2768b1799cd6dddf6beacea913c4  ascore-linux-aarch64
+8dd4081988a544a803876b358ba974a97370be97671a3132bac08f1d3bb74b6a  ascore-macos-arm64
