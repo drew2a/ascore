@@ -3,7 +3,7 @@
 //! Every sub-metric is a value between 0 (worst) and 1 (best) that moves
 //! smoothly when a file or an import is added, so a small change to the code
 //! is a small change to the score. The formulas and the reasons for them are
-//! in the README.
+//! in docs/score.md.
 
 use std::collections::BTreeMap;
 
