@@ -89,7 +89,7 @@ The check is one step after the checkout:
 - uses: actions/checkout@v4
   with:
     fetch-depth: 2
-- uses: drew2a/ascore@v0.6.0
+- uses: drew2a/ascore@v0.6.1
 ```
 
 [`examples/ascore-pr.yml`](../examples/ascore-pr.yml) is the whole workflow.
@@ -125,7 +125,7 @@ Where a job runs containers more easily than it downloads binaries, the
 Docker image replaces the last line:
 
 ```sh
-docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/drew2a/ascore:0.6.0 compare /src/base /src/head
+docker run --rm --network none -v "$PWD:/src:ro" ghcr.io/drew2a/ascore:0.6.1 compare /src/base /src/head
 ```
 
 The image is 3.9 MB for one architecture, so the job pays for one small pull
