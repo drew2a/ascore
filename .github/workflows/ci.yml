@@ -31,3 +31,20 @@ jobs:
           diff <(versionless examples/ascore-pr.yml) <(versionless .github/workflows/ascore.yml)
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
+
+  # Scans one well-known repository per language and fails when the scan is
+  # over the budget in tools/speed/budgets.tsv.
+  speed:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache the cargo build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: speed-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: cargo build --release --locked
+      - run: python3 tools/speed/check.py target/release/ascore

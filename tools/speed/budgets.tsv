@@ -1,0 +1,3 @@
+language	repository	commit	budget_ms
+typescript	microsoft/vscode	eae627eb00e0f607974277dfbca2aabbcfddda1c	3000
+python	django/django	7045038d1c888baf7efa694770e04b04fbfbce6b	500
