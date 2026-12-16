@@ -57,27 +57,40 @@ pub fn analyze_by_rules_of(
     rules_root: &Path,
     options: &Options,
 ) -> Result<(Report, Timing), String> {
+    analyze_with(root, options, &config_by_rules_of(root, rules_root)?)
+}
+
+fn config_by_rules_of(root: &Path, rules_root: &Path) -> Result<config::FileConfig, String> {
     let mut file = config::FileConfig::load(root)?;
     let rules = config::FileConfig::load(rules_root)?;
     file.entries = rules.entries;
     file.packages = rules.packages;
     file.layers = rules.layers;
-    analyze_with(root, options, &file)
+    Ok(file)
 }
 
 /// Scans the directory and lists what lowers its score, the findings of the
 /// given kinds or of all when none is given.
 pub fn find(root: &Path, options: &Options, kinds: &[findings::Kind]) -> Result<findings::FindingsReport, String> {
     let measured = measure(root, options, &config::FileConfig::load(root)?)?;
-    let scan = findings::Scan {
-        graph: &measured.graph,
-        imports: measured.imports,
-        facts: &measured.facts,
-        report: &measured.report,
-        files: &measured.files,
-        written: resolve::written_imports(&measured.tree, &measured.files),
-    };
-    Ok(findings::find(&scan, kinds))
+    Ok(findings::find(&measured.scan(None), kinds))
+}
+
+/// Both sides of a comparison and the findings that only the head has.
+pub struct Added {
+    pub base: (Report, Timing),
+    pub head: (Report, Timing),
+    pub findings: findings::FindingsReport,
+}
+
+/// Scans a base and a head, the base by the head's rules, and lists what the
+/// head added.
+pub fn find_added(base: &Path, head: &Path, options: &Options) -> Result<Added, String> {
+    let base = measure(base, options, &config_by_rules_of(base, head)?)?;
+    let head = measure(head, options, &config::FileConfig::load(head)?)?;
+    let before = findings::Before::new(&base.graph, &base.facts);
+    let findings = findings::find(&head.scan(Some(before)), &[]);
+    Ok(Added { base: (base.report, base.timing), head: (head.report, head.timing), findings })
 }
 
 fn analyze_with(
@@ -97,6 +110,20 @@ struct Measured {
     facts: report::Findings,
     report: Report,
     timing: Timing,
+}
+
+impl Measured {
+    fn scan<'a>(&'a self, before: Option<findings::Before<'a>>) -> findings::Scan<'a> {
+        findings::Scan {
+            graph: &self.graph,
+            imports: self.imports,
+            facts: &self.facts,
+            report: &self.report,
+            files: &self.files,
+            written: resolve::written_imports(&self.tree, &self.files),
+            before,
+        }
+    }
 }
 
 fn measure(root: &Path, options: &Options, file: &config::FileConfig) -> Result<Measured, String> {

@@ -65,7 +65,8 @@ pub struct Finding {
     /// and the last imports the first.
     #[serde(rename = "loop", skip_serializing_if = "Vec::is_empty")]
     pub shortest_loop: Vec<String>,
-    /// The imports to change. For a cycle: without all of them it is gone.
+    /// The imports to change. For a cycle: without all of them it is gone, or
+    /// in a comparison what the head added to it.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub imports: Vec<ImportToChange>,
     /// For unused exports: the names.
@@ -92,6 +93,10 @@ pub struct ImportToChange {
     /// types.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub only_types: bool,
+    /// In a comparison: the base has this import too, but inside a function or
+    /// only for types. Going back to that is enough.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub weaker_in_base: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -110,6 +115,69 @@ pub struct Scan<'a> {
     /// The files of the graph, in its order, and the markers after them.
     pub files: &'a [SourceFile],
     pub written: Vec<WrittenImport>,
+    /// The base of a comparison. With it, only what it does not have is found.
+    pub before: Option<Before<'a>>,
+}
+
+/// What the base of a comparison has already.
+pub struct Before<'a> {
+    /// Every file that a file runs, and how strongly.
+    loads: BTreeMap<(&'a str, &'a str), EdgeKind>,
+    /// The files that each file imports.
+    imports: BTreeMap<&'a str, BTreeSet<&'a str>>,
+    violations: BTreeSet<&'a BoundaryViolation>,
+    unreachable_files: BTreeSet<&'a str>,
+    unused_exports: BTreeSet<(&'a str, &'a str)>,
+}
+
+impl<'a> Before<'a> {
+    pub fn new(graph: &'a Graph, facts: &'a Findings) -> Self {
+        let path = |file: u32| graph.paths[file as usize].as_str();
+        let mut loads = BTreeMap::new();
+        for &(from, to, kind) in graph.edges.iter().chain(&graph.package_edges) {
+            let strongest = loads.entry((path(from), path(to))).or_insert(kind);
+            *strongest = kind.min(*strongest);
+        }
+        let mut imports: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        for &(from, to, _) in &graph.edges {
+            imports.entry(path(from)).or_default().insert(path(to));
+        }
+        let dead = facts.dead_code.as_ref();
+        Self {
+            loads,
+            imports,
+            violations: facts.boundaries.iter().flatten().collect(),
+            unreachable_files: dead.iter().flat_map(|dead| &dead.unreachable_files).map(String::as_str).collect(),
+            unused_exports: dead
+                .iter()
+                .flat_map(|dead| &dead.unused_exports)
+                .map(|export| (export.file.as_str(), export.name.as_str()))
+                .collect(),
+        }
+    }
+}
+
+impl Scan<'_> {
+    /// Whether the base does not run `to` from `from`, or only more weakly
+    /// than `weakest`. Without a base everything is new.
+    fn is_new(&self, from: u32, to: u32, weakest: EdgeKind) -> bool {
+        let path = |file: u32| self.graph.paths[file as usize].as_str();
+        self.before
+            .as_ref()
+            .is_none_or(|before| before.loads.get(&(path(from), path(to))).is_none_or(|&kind| kind > weakest))
+    }
+
+    fn weaker_in_base(&self, link: &Link) -> Option<EdgeKind> {
+        let before = self.before.as_ref()?;
+        let path = |file: u32| self.graph.paths[file as usize].as_str();
+        if !before.imports.get(path(link.from))?.contains(path(link.to)) {
+            return None;
+        }
+        let base = *before.loads.get(&(path(link.from), path(link.to)))?;
+        // The weaker import may still run a package that the base did not have.
+        let old = link.loads().all(|(file, kind)| !self.is_new(link.from, file, kind.max(base)));
+        (base > link.kind() && old).then_some(base)
+    }
 }
 
 /// All imports of one file from another: what has to go to remove an edge.
@@ -117,6 +185,9 @@ struct Link<'a> {
     from: u32,
     to: u32,
     written: Vec<&'a WrittenImport>,
+    /// How the base of a comparison imports the same file, when it does so
+    /// more weakly. To undo the link is to go back to that import.
+    base: Option<EdgeKind>,
 }
 
 /// The files a file runs, and how strongly.
@@ -124,7 +195,10 @@ type Loads = Vec<BTreeMap<u32, EdgeKind>>;
 
 pub fn find(scan: &Scan, kinds: &[Kind]) -> FindingsReport {
     let wanted = |kind: Kind| kinds.is_empty() || kinds.contains(&kind);
-    let links = links(&scan.written);
+    let mut links = links(&scan.written);
+    for link in &mut links {
+        link.base = scan.weaker_in_base(link);
+    }
     let mut findings = Vec::new();
     if wanted(Kind::Cycle) || wanted(Kind::PotentialCycle) {
         findings.extend(cycles(scan, &links).into_iter().filter(|finding| wanted(finding.kind)));
@@ -168,7 +242,7 @@ fn links(written: &[WrittenImport]) -> Vec<Link<'_>> {
         let Some(to) = import.to.or_else(|| import.passes.last().copied()) else { continue };
         by_pair.entry((import.from, to)).or_default().push(import);
     }
-    by_pair.into_iter().map(|((from, to), written)| Link { from, to, written }).collect()
+    by_pair.into_iter().map(|((from, to), written)| Link { from, to, written, base: None }).collect()
 }
 
 impl Link<'_> {
@@ -179,13 +253,19 @@ impl Link<'_> {
             .flat_map(|import| import.to.iter().chain(&import.passes).map(|&file| (file, import.kind)))
     }
 
+    /// What is left of the link when it is undone: the import of the base.
+    fn loads_undone(&self) -> impl Iterator<Item = (u32, EdgeKind)> + '_ {
+        self.base.into_iter().flat_map(|base| self.loads().map(move |(file, kind)| (file, kind.max(base))))
+    }
+
     fn kind(&self) -> EdgeKind {
         self.written.iter().map(|import| import.kind).min().unwrap_or(EdgeKind::Marked)
     }
 
     fn describe(&self, graph: &Graph) -> ImportToChange {
         let mut places: Vec<Place> = Vec::new();
-        for import in &self.written {
+        let added = |import: &&&WrittenImport| self.base.is_none_or(|base| import.kind < base);
+        for import in self.written.iter().filter(added) {
             let place = |line| Place { line, specifier: import.specifier.clone() };
             if import.lines.is_empty() {
                 places.push(place(None));
@@ -200,6 +280,7 @@ impl Link<'_> {
             frees_files: None,
             points: None,
             only_types: false,
+            weaker_in_base: self.base.is_some(),
         }
     }
 }
@@ -208,12 +289,14 @@ impl Link<'_> {
 fn loads(n: usize, links: &[Link], cut: &BTreeSet<usize>) -> Loads {
     let mut loads: Loads = vec![BTreeMap::new(); n];
     for (i, link) in links.iter().enumerate() {
-        if cut.contains(&i) {
-            continue;
-        }
-        for (file, kind) in link.loads() {
+        let mut add = |(file, kind): (u32, EdgeKind)| {
             let strongest = loads[link.from as usize].entry(file).or_insert(kind);
             *strongest = kind.min(*strongest);
+        };
+        if cut.contains(&i) {
+            link.loads_undone().for_each(&mut add);
+        } else {
+            link.loads().for_each(&mut add);
         }
     }
     loads
@@ -236,25 +319,38 @@ struct Group<'a> {
     /// The links inside the group, by their number among all links, with the
     /// files of the group that each runs.
     links: Vec<(usize, u32, Vec<u32>)>,
+    /// The files that a link still runs when it is undone, where there are any.
+    undone: BTreeMap<usize, Vec<u32>>,
 }
 
 impl<'a> Group<'a> {
     fn new(files: &'a [u32], links: &[Link], by_file: &[Vec<usize>], gone: &BTreeSet<usize>, weakest: EdgeKind) -> Self {
         let local = |file: u32| files.binary_search(&file).ok().map(|i| i as u32);
-        let inside = files.iter().enumerate().flat_map(|(from, &file)| {
-            by_file[file as usize].iter().filter(|i| !gone.contains(i)).filter_map(move |&i| {
-                let mut runs: Vec<u32> = links[i]
-                    .loads()
-                    .filter(|&(_, kind)| kind <= weakest)
-                    .filter_map(|(to, _)| local(to))
-                    .filter(|&to| to != from as u32)
-                    .collect();
-                runs.sort_unstable();
-                runs.dedup();
-                (!runs.is_empty()).then_some((i, from as u32, runs))
-            })
-        });
-        Self { links: inside.collect(), files }
+        let runs = |from: usize, loads: &mut dyn Iterator<Item = (u32, EdgeKind)>| {
+            let mut runs: Vec<u32> = loads
+                .filter(|&(_, kind)| kind <= weakest)
+                .filter_map(|(to, _)| local(to))
+                .filter(|&to| to != from as u32)
+                .collect();
+            runs.sort_unstable();
+            runs.dedup();
+            runs
+        };
+        let mut inside = Vec::new();
+        let mut undone = BTreeMap::new();
+        for (from, &file) in files.iter().enumerate() {
+            for &i in &by_file[file as usize] {
+                let left = runs(from, &mut links[i].loads_undone());
+                let now = if gone.contains(&i) { left.clone() } else { runs(from, &mut links[i].loads()) };
+                if !now.is_empty() {
+                    inside.push((i, from as u32, now));
+                }
+                if !left.is_empty() {
+                    undone.insert(i, left);
+                }
+            }
+        }
+        Self { links: inside, undone, files }
     }
 
     /// The edges that are left without the links in `cut`.
@@ -262,6 +358,8 @@ impl<'a> Group<'a> {
         let mut out = vec![Vec::new(); self.files.len()];
         for (i, from, runs) in &self.links {
             if !cut.contains(i) {
+                out[*from as usize].extend(runs);
+            } else if let Some(runs) = self.undone.get(i) {
                 out[*from as usize].extend(runs);
             }
         }
@@ -311,6 +409,41 @@ impl<'a> Group<'a> {
                 list.extend(runs);
                 list.sort_unstable();
                 list.dedup();
+            }
+        }
+        cut
+    }
+
+    /// New links without which no new import lies on a cycle. The cycles that
+    /// the base has stay. `is_new` takes two files of the graph.
+    fn new_cuts(&self, links: &[Link], weakest: EdgeKind, is_new: &dyn Fn(u32, u32) -> bool) -> BTreeSet<usize> {
+        let written_now = |link: &Link| is_new(link.from, link.to);
+        let is_new = |from: u32, to: u32| is_new(self.files[from as usize], self.files[to as usize]);
+        let mut cut: BTreeSet<usize> = self
+            .links
+            .iter()
+            .filter(|(_, from, runs)| runs.iter().any(|&to| is_new(*from, to)))
+            .map(|(i, ..)| *i)
+            .collect();
+        if cut.is_empty() {
+            return cut;
+        }
+        // Put back what closes no new cycle. An old import that is new only
+        // through a package file it runs comes back first: the author did not
+        // write it. The links that would cut the whole group come back last,
+        // because few of them are enough.
+        let few = self.cuts(links, weakest);
+        let mut order: Vec<usize> = cut.iter().copied().collect();
+        order.sort_by_key(|i| (written_now(&links[*i]), few.contains(i), links[*i].kind() == EdgeKind::Unmarked));
+        for i in order {
+            cut.remove(&i);
+            let left = self.successors(&cut);
+            let group = components(&left).of;
+            let closes = left.iter().enumerate().any(|(from, targets)| {
+                targets.iter().any(|&to| group[from] == group[to as usize] && is_new(from as u32, to))
+            });
+            if closes {
+                cut.insert(i);
             }
         }
         cut
@@ -395,11 +528,23 @@ fn cycles(scan: &Scan, links: &[Link]) -> Vec<Finding> {
     for weakest in [EdgeKind::Value, EdgeKind::Unmarked] {
         let runs = successors(&loads(n, links, &gone), weakest);
         let mut cut_here = BTreeSet::new();
+        // A weaker import between files that a cycle joins at load changes
+        // nothing. Without a base no such cycle is left here.
+        let joined = (weakest != EdgeKind::Value)
+            .then(|| components(&successors(&loads(n, links, &gone), EdgeKind::Value)).of);
+        let is_new = |from: u32, to: u32| {
+            joined.as_ref().is_none_or(|of| of[from as usize] != of[to as usize]) && scan.is_new(from, to, weakest)
+        };
         for files in cycle_groups(&runs) {
             let group = Group::new(&files, links, &by_file, &gone, weakest);
-            let order = group.ordered(group.cuts(links, weakest));
+            let cuts =
+                if scan.before.is_some() { group.new_cuts(links, weakest, &is_new) } else { group.cuts(links, weakest) };
+            if cuts.is_empty() {
+                continue;
+            }
+            let order = group.ordered(cuts);
             cut_here.extend(order.iter().map(|(i, _)| *i));
-            findings.push(cycle(scan, links, &group, &order, &gone, weakest));
+            findings.push(cycle(scan, links, &group, &order, &gone, weakest, &is_new));
         }
         gone.append(&mut cut_here);
     }
@@ -413,6 +558,7 @@ fn cycle(
     order: &[(usize, u64)],
     gone: &BTreeSet<usize>,
     weakest: EdgeKind,
+    is_new: &dyn Fn(u32, u32) -> bool,
 ) -> Finding {
     let path = |&file: &u32| scan.graph.paths[file as usize].clone();
     let whole = group.successors(&BTreeSet::new());
@@ -422,6 +568,7 @@ fn cycle(
         .find(|(i, ..)| *i == order[0].0)
         .map(|(_, from, runs)| {
             runs.iter()
+                .filter(|&&to| is_new(group.files[*from as usize], group.files[to as usize]))
                 .map(|&to| shortest_path(&whole, to, *from))
                 .filter(|way| !way.is_empty())
                 .min_by_key(|way| way.len())
@@ -458,6 +605,15 @@ fn cycle(
                 "{size} files import each other, but only through imports that run inside a function or are used only as types. This costs half. The points count from the moment the cycles that exist when the files load are gone."
             ),
         )
+    };
+    let problem = match (&scan.before, kind) {
+        (None, _) => problem,
+        (Some(_), Kind::Cycle) => {
+            format!("The new imports below close a loop among {size} files that import each other when they load.")
+        }
+        (Some(_), _) => format!(
+            "The new imports below close a loop among {size} files. At least one import on the loop runs inside a function or is used only as a type, so it costs half. The points count from the moment the new cycles that exist when the files load are gone."
+        ),
     };
     let move_code = "Move the code that both sides need to a file that imports neither, or pass it in as an argument.";
     let types = imports.iter().filter(|import| import.only_types).count();
@@ -510,19 +666,27 @@ fn total_without(scan: &Scan, links: &[Link], cut: &BTreeSet<usize>, mark_types:
     let (marked, cut): (BTreeSet<usize>, BTreeSet<usize>) =
         cut.iter().partition(|&&i| mark_types && links[i].kind() == EdgeKind::Unmarked);
     let marked: BTreeSet<(u32, u32)> = marked.iter().map(|&i| (links[i].from, links[i].to)).collect();
+    // These stay too, as weak as in the base.
+    let undone: BTreeMap<(u32, u32), EdgeKind> =
+        cut.iter().filter_map(|&i| Some(((links[i].from, links[i].to), links[i].base?))).collect();
     for (from, to, kind) in &mut graph.edges {
         if marked.contains(&(*from, *to)) {
             *kind = EdgeKind::Marked;
+        } else if let Some(&base) = undone.get(&(*from, *to)) {
+            *kind = base;
         }
     }
     let cut_from: BTreeSet<u32> = cut.iter().map(|&i| links[i].from).collect();
-    let cut_pairs: BTreeSet<(u32, u32)> = cut.iter().map(|&i| (links[i].from, links[i].to)).collect();
+    let cut_pairs: BTreeSet<(u32, u32)> =
+        cut.iter().filter(|&&i| links[i].base.is_none()).map(|&i| (links[i].from, links[i].to)).collect();
     graph.edges.retain(|&(from, to, _)| !cut_pairs.contains(&(from, to)));
     graph.package_edges.retain(|&(from, ..)| !cut_from.contains(&from));
     for (i, link) in links.iter().enumerate() {
-        if cut_from.contains(&link.from) && !cut.contains(&i) {
+        let weakest = if cut.contains(&i) { link.base } else { Some(EdgeKind::Value) };
+        if let Some(weakest) = weakest.filter(|_| cut_from.contains(&link.from)) {
             for import in &link.written {
-                graph.package_edges.extend(import.passes.iter().map(|&to| (link.from, to, import.kind)));
+                let kind = import.kind.max(weakest);
+                graph.package_edges.extend(import.passes.iter().map(|&to| (link.from, to, kind)));
             }
         }
     }
@@ -544,6 +708,7 @@ fn boundary_violations(scan: &Scan, links: &[Link]) -> Vec<Finding> {
         .boundaries
         .iter()
         .flatten()
+        .filter(|violation| scan.before.as_ref().is_none_or(|before| !before.violations.contains(violation)))
         .filter_map(|violation| {
             let pair = (number(&violation.from)?, number(&violation.to)?);
             let i = links.binary_search_by_key(&pair, |link| (link.from, link.to)).ok()?;
@@ -584,8 +749,13 @@ fn god_files(scan: &Scan, links: &[Link]) -> Vec<Finding> {
         .edges
         .chunk_by(|a, b| a.0 == b.0)
         .filter(|edges| edges.len() > budget)
-        .map(|edges| {
+        .filter_map(|edges| {
             let file = graph.paths[edges[0].0 as usize].clone();
+            let before = scan.before.as_ref().and_then(|before| before.imports.get(file.as_str()));
+            let imported_before = before.map_or(0, BTreeSet::len);
+            if imported_before >= edges.len() {
+                return None;
+            }
             let mut directories: BTreeMap<&str, usize> = BTreeMap::new();
             for &(_, to, _) in edges {
                 *directories.entry(graph.directory(to as usize)).or_default() += 1;
@@ -595,14 +765,17 @@ fn god_files(scan: &Scan, links: &[Link]) -> Vec<Finding> {
             let most: Vec<String> =
                 directories.iter().take(5).map(|(directory, count)| format!("{count} from {directory}")).collect();
             let excess = edges.len() - budget;
-            let imports = edges.iter().filter_map(|&(from, to, _)| {
+            let added = edges.len() - imported_before.max(budget);
+            let was = if imported_before > 0 { format!(" The base imports {imported_before}.") } else { String::new() };
+            let is_new = |to: u32| before.is_none_or(|before| !before.contains(graph.paths[to as usize].as_str()));
+            let imports = edges.iter().filter(|&&(_, to, _)| is_new(to)).filter_map(|&(from, to, _)| {
                 let i = links.binary_search_by_key(&(from, to), |link| (link.from, link.to)).ok()?;
                 Some(links[i].describe(graph))
             });
-            Finding {
+            Some(Finding {
                 kind: Kind::GodFile,
-                points: Some(worth(scan, &scan.report.metrics.fan_out, excess as f64 / graph.edges.len() as f64)),
-                problem: format!("{file} imports {} files, {excess} over the budget of {budget}.", edges.len()),
+                points: Some(worth(scan, &scan.report.metrics.fan_out, added as f64 / graph.edges.len() as f64)),
+                problem: format!("{file} imports {} files, {excess} over the budget of {budget}.{was}", edges.len()),
                 fix: format!(
                     "Split the file by what it does, or let one file of a directory stand for the others. Most of the imports: {}.",
                     most.join(", ")
@@ -611,7 +784,7 @@ fn god_files(scan: &Scan, links: &[Link]) -> Vec<Finding> {
                 shortest_loop: Vec::new(),
                 imports: imports.collect(),
                 names: Vec::new(),
-            }
+            })
         })
         .collect()
 }
@@ -646,6 +819,9 @@ fn dead_code(scan: &Scan) -> Vec<Finding> {
     };
     let mut findings = Vec::new();
     for file in &dead.unreachable_files {
+        if scan.before.as_ref().is_some_and(|before| before.unreachable_files.contains(file.as_str())) {
+            continue;
+        }
         // Deleting the file deletes its exports too.
         let names = unused.remove(file.as_str()).unwrap_or_default();
         findings.push(finding(
@@ -657,7 +833,13 @@ fn dead_code(scan: &Scan) -> Vec<Finding> {
             "Delete the file, or add it to `entries` in ascore.toml when something outside the code base starts it.",
         ));
     }
-    for (file, names) in unused {
+    for (file, mut names) in unused {
+        if let Some(before) = &scan.before {
+            names.retain(|name| !before.unused_exports.contains(&(file, name.as_str())));
+        }
+        if names.is_empty() {
+            continue;
+        }
         findings.push(finding(
             Kind::UnusedExports,
             file,
@@ -670,6 +852,9 @@ fn dead_code(scan: &Scan) -> Vec<Finding> {
     findings
 }
 
+const POINTS: &str =
+    "The points say how much the score gains when that finding alone is fixed. They do not add up exactly.\n";
+
 impl FindingsReport {
     /// The text `ascore findings` prints, at most `limit` findings.
     pub fn render(&self, limit: usize) -> String {
@@ -679,27 +864,52 @@ impl FindingsReport {
         }
         let total = self.findings.len();
         let mut text = format!("The score is {score} of 10000. Findings: {total}, the one worth most first.\n");
-        text.push_str("The points say how much the score gains when that finding alone is fixed. They do not add up exactly.\n");
+        text.push_str(POINTS);
+        self.push_findings(&mut text, limit, false);
+        if total > limit {
+            text.push_str(&format!("\n{} more findings are not shown. --limit {total} shows them all.\n", total - limit));
+        }
+        text
+    }
+
+    /// The text `ascore compare --findings` prints after the verdict, for a
+    /// report that holds only what the head added.
+    pub fn render_added(&self) -> String {
+        if self.findings.is_empty() {
+            return "The head adds no findings. What else moved the score belongs to the whole tree: compare the `metrics` of both sides in `--json`.\n".to_string();
+        }
+        let total = self.findings.len();
+        let mut text = format!("Findings that the head adds: {total}, the one worth most first.\n");
+        text.push_str(POINTS);
+        self.push_findings(&mut text, total, true);
+        text
+    }
+
+    fn push_findings(&self, text: &mut String, limit: usize, god_file_imports: bool) {
         for (i, finding) in self.findings.iter().take(limit).enumerate() {
-            text.push_str(&format!("\n{}. {}{}\n", i + 1, finding.problem, shown(finding.points)));
+            text.push_str(&format!("\n{}. {}{}\n", i + 1, printable(&finding.problem), shown(finding.points)));
             if !finding.shortest_loop.is_empty() {
                 let mut way = finding.shortest_loop.clone();
                 way.push(way[0].clone());
-                text.push_str(&format!("   A shortest loop: {}\n", way.join(" → ")));
+                text.push_str(&format!("   A shortest loop: {}\n", printable(&way.join(" → "))));
             }
-            text.push_str(&format!("   Fix: {}\n", finding.fix));
-            if finding.kind == Kind::GodFile {
+            text.push_str(&format!("   Fix: {}\n", printable(&finding.fix)));
+            if finding.kind == Kind::GodFile && !god_file_imports {
                 continue;
             }
             for import in &finding.imports {
                 text.push_str(&import.render());
             }
         }
-        if total > limit {
-            text.push_str(&format!("\n{} more findings are not shown. --limit {total} shows them all.\n", total - limit));
-        }
-        text
     }
+}
+
+/// A path or a specifier can hold a line break, and a line of its own in a CI
+/// log can be a command.
+fn printable(text: &str) -> String {
+    text.chars()
+        .flat_map(|c| if c.is_control() { c.escape_default().collect() } else { vec![c] })
+        .collect()
 }
 
 fn shown(points: Option<f64>) -> String {
@@ -720,10 +930,14 @@ impl ImportToChange {
         if self.only_types {
             text.push_str(", `import type` is enough");
         }
+        if self.weaker_in_base {
+            text.push_str(", the base has it only inside a function or for types, and going back to that is enough");
+        }
         if let Some(files) = self.frees_files {
             text.push_str(&format!(", frees {files} {}", if files == 1 { "file" } else { "files" }));
         }
         text.push_str(&shown(self.points));
+        text = printable(&text);
         text.push('\n');
         text
     }

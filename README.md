@@ -129,6 +129,7 @@ an LLM can work from it as it is:
 ascore findings . --limit 5 | claude -p "Fix the first finding. Keep the behaviour."
 ```
 
+`ascore compare <base> <head> --findings` lists only what the head added.
 `--json` prints all of them for a program. [The details](docs/findings.md) say
 how the points are counted and what is not listed.
 
