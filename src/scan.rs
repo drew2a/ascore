@@ -203,7 +203,7 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
         });
         if let Some(description) = description {
             let imports = std::mem::take(&mut files[description].imports);
-            files[described].imports.extend(imports.into_iter().map(|import| Import { lazy: true, ..import }));
+            files[described].imports.extend(imports.into_iter().map(|import| Import { lazy: true, lines: Vec::new(), ..import }));
         }
     }
     files.sort_by_key(|file| file.marker);

@@ -3,6 +3,7 @@ use std::process::ExitCode;
 
 use ascore::compare::{compare, Rule};
 use ascore::config::{FileConfig, DEFAULT_MARGIN};
+use ascore::findings::Kind;
 use ascore::{analyze_by_rules_of, analyze_timed, Options, Report, Timing};
 use clap::{Args, Parser, Subcommand};
 
@@ -81,7 +82,32 @@ enum Command {
         #[command(flatten)]
         scan: ScanArgs,
     },
+    /// List what lowers the score: where it is, how to fix it and what the
+    /// fix is worth. The text can be given to an LLM as it is.
+    Findings {
+        /// The directory to scan.
+        #[arg(default_value = ".")]
+        dir: PathBuf,
+
+        /// Only findings of this kind. Repeatable.
+        #[arg(long, value_name = "KIND")]
+        kind: Vec<Kind>,
+
+        /// Print at most this many [default: 20, or all with --json].
+        #[arg(long, value_name = "N")]
+        limit: Option<usize>,
+
+        /// Print the findings as JSON.
+        #[arg(long)]
+        json: bool,
+
+        #[command(flatten)]
+        scan: ScanArgs,
+    },
 }
+
+/// How many findings the text shows unless asked for more.
+const SHOWN_FINDINGS: usize = 20;
 
 /// The system allocator of a static (musl) build is several times slower
 /// under threads; mimalloc is the same speed on every platform.
@@ -114,6 +140,7 @@ fn run(cli: Cli) -> ExitCode {
             json,
             scan,
         }) => run_compare(&base, &head, margin, allow_new_cycles, allow_new_violations, json, &scan),
+        Some(Command::Findings { dir, kind, limit, json, scan }) => run_findings(&dir, &kind, limit, json, &scan),
     };
     match result {
         Ok(code) => code,
@@ -253,6 +280,23 @@ fn run_compare(
         print!("{}", verdict.render(rule));
     }
     Ok(if verdict.passed() { ExitCode::SUCCESS } else { ExitCode::from(1) })
+}
+
+fn run_findings(
+    dir: &Path,
+    kinds: &[Kind],
+    limit: Option<usize>,
+    json: bool,
+    scan: &ScanArgs,
+) -> Result<ExitCode, String> {
+    let mut report = ascore::find(dir, &options(scan), kinds)?;
+    if json {
+        report.findings.truncate(limit.unwrap_or(usize::MAX));
+        println!("{}", to_json(&report)?);
+    } else {
+        print!("{}", report.render(limit.unwrap_or(SHOWN_FINDINGS)));
+    }
+    Ok(ExitCode::SUCCESS)
 }
 
 fn to_json<T: serde::Serialize>(value: &T) -> Result<String, String> {

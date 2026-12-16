@@ -20,7 +20,7 @@ use oxc_span::{SourceType, Span};
 use rayon::prelude::*;
 
 use crate::graph::EdgeKind;
-use super::{Import, Language, Project, Resolved, Resolver, SourceFile};
+use super::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
 
 pub struct Ecmascript;
 
@@ -86,7 +86,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
     let parsed = Parser::new(allocator, text, source_type).parse();
     let record = &parsed.module_record;
     let mut file = SourceFile::default();
-    let mut add = |specifier: &str, type_only: bool, unused: bool, names: Vec<String>, whole: bool| {
+    let mut add = |specifier: &str, type_only: bool, unused: bool, names: Vec<String>, whole: bool, offsets: &[u32]| {
         match file.imports.iter_mut().find(|i| i.specifier == specifier) {
             // A module imported both for types and for values is a value import.
             Some(existing) => {
@@ -94,6 +94,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
                 existing.unused_as_value &= unused;
                 existing.names.extend(names);
                 existing.whole |= whole;
+                existing.lines.extend(offsets);
             }
             None => file.imports.push(Import {
                 specifier: specifier.to_string(),
@@ -102,6 +103,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
                 lazy: false,
                 names,
                 whole,
+                lines: offsets.to_vec(),
             }),
         }
     };
@@ -134,18 +136,19 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
         // A request no statement above explains (`import x = require("y")`)
         // is taken as a whole.
         let (names, whole) = uses.remove(specifier.as_str()).unwrap_or((Vec::new(), true));
-        add(specifier.as_str(), type_only, unused, names, whole);
+        let offsets: Vec<u32> = requests.iter().map(|request| request.statement_span.start).collect();
+        add(specifier.as_str(), type_only, unused, names, whole, &offsets);
     }
     for dynamic in &record.dynamic_imports {
         if let Some(specifier) = string_literal(dynamic.module_request.source_text(text)) {
-            add(specifier, false, false, Vec::new(), true);
+            add(specifier, false, false, Vec::new(), true, &[dynamic.span.start]);
         }
     }
     if text.contains("require(") || text.contains("require (") {
         let mut requires = RequireCalls { specifiers: Vec::new() };
         requires.visit_program(&parsed.program);
-        for specifier in requires.specifiers {
-            add(&specifier, false, false, Vec::new(), true);
+        for (specifier, offset) in requires.specifiers {
+            add(&specifier, false, false, Vec::new(), true, &[offset]);
         }
     }
     file.imports.sort_unstable_by(|a, b| a.specifier.cmp(&b.specifier));
@@ -153,6 +156,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
         import.names.sort_unstable();
         import.names.dedup();
     }
+    offsets_to_lines(text, &mut file.imports);
 
     // The name sits in the source at the export name's span (an identifier,
     // or a quoted string for `export { a as "b c" }`).
@@ -296,7 +300,8 @@ fn string_literal(source: &str) -> Option<&str> {
 
 /// Collects `require("literal")` calls anywhere in a file.
 struct RequireCalls {
-    specifiers: Vec<String>,
+    /// Each with the offset of its call.
+    specifiers: Vec<(String, u32)>,
 }
 
 impl<'a> Visit<'a> for RequireCalls {
@@ -308,12 +313,12 @@ impl<'a> Visit<'a> for RequireCalls {
             match &call.arguments[0] {
                 Argument::StringLiteral(literal) => {
                     if let Some(value) = literal.value.as_str() {
-                        self.specifiers.push(value.to_string());
+                        self.specifiers.push((value.to_string(), call.span.start));
                     }
                 }
                 Argument::TemplateLiteral(template) if template.expressions.is_empty() => {
                     if let Some(quasi) = template.quasis.first() {
-                        self.specifiers.push(quasi.value.raw.to_string());
+                        self.specifiers.push((quasi.value.raw.to_string(), call.span.start));
                     }
                 }
                 _ => {}

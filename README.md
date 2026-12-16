@@ -106,6 +106,32 @@ names. An optional [`ascore.toml`](docs/configuration.md) changes that. It is
 also where you declare your layers and packages, so that ascore can tell you
 when an import crosses them.
 
+## Fix what ascore found
+
+`ascore findings` lists what lowers the number: where it is, how to fix it and
+how many points the fix is worth. The finding worth most comes first.
+
+```console
+$ ascore findings . --kind cycle
+The score is 6487 of 10000. Findings: 23, the one worth most first.
+
+2. 11 files import each other, directly or through one another, when they load. (+11.0 points)
+   A shortest loop: src/main.ts → src/blame.ts → src/emoji.ts → src/main.ts
+   Fix: Remove the imports below, in this order. [...]
+   - src/emoji.ts imports src/main.ts: line 8 `./main`, frees 9 files (+9.3 points)
+   - src/historyProvider.ts imports src/repository.ts: line 8 `./repository`, frees 2 files (+1.7 points)
+```
+
+This is the git extension of VS Code, shortened. The text is written so that
+an LLM can work from it as it is:
+
+```sh
+ascore findings . --limit 5 | claude -p "Fix the first finding. Keep the behaviour."
+```
+
+`--json` prints all of them for a program. [The details](docs/findings.md) say
+how the points are counted and what is not listed.
+
 ## Check pull requests
 
 Add two steps to a GitHub Actions job that runs on `pull_request`, or copy the

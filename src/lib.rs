@@ -12,6 +12,7 @@ pub mod boundaries;
 pub mod compare;
 pub mod config;
 pub mod dead_code;
+pub mod findings;
 pub mod graph;
 pub mod lang;
 pub mod metrics;
@@ -64,11 +65,41 @@ pub fn analyze_by_rules_of(
     analyze_with(root, options, &file)
 }
 
+/// Scans the directory and lists what lowers its score, the findings of the
+/// given kinds or of all when none is given.
+pub fn find(root: &Path, options: &Options, kinds: &[findings::Kind]) -> Result<findings::FindingsReport, String> {
+    let measured = measure(root, options, &config::FileConfig::load(root)?)?;
+    let scan = findings::Scan {
+        graph: &measured.graph,
+        imports: measured.imports,
+        facts: &measured.facts,
+        report: &measured.report,
+        files: &measured.files,
+        written: resolve::written_imports(&measured.tree, &measured.files),
+    };
+    Ok(findings::find(&scan, kinds))
+}
+
 fn analyze_with(
     root: &Path,
     options: &Options,
     file: &config::FileConfig,
 ) -> Result<(Report, Timing), String> {
+    measure(root, options, file).map(|measured| (measured.report, measured.timing))
+}
+
+/// A scored tree with everything the score was made from.
+struct Measured {
+    tree: scan::Tree,
+    files: Vec<lang::SourceFile>,
+    graph: graph::Graph,
+    imports: resolve::ImportCounts,
+    facts: report::Findings,
+    report: Report,
+    timing: Timing,
+}
+
+fn measure(root: &Path, options: &Options, file: &config::FileConfig) -> Result<Measured, String> {
     let options = options.clone().merged_with(file);
     // Bad patterns are reported before any file is read.
     let rules = boundaries::Rules::new(&options.packages, &options.layers)?;
@@ -99,14 +130,14 @@ fn analyze_with(
         *languages.entry(language.name().to_string()).or_default() += 1;
         files_without_abstractness += u64::from(!language.has_abstractness());
     }
-    let findings = report::Findings {
+    let facts = report::Findings {
         languages,
         files_without_abstractness,
         boundaries: (!rules.is_empty()).then(|| boundaries::violations(&graph, &rules)),
         dead_code: entries.as_ref().map(|entries| dead_code::analyze(&graph, &files[..graph.len()], &usage, entries)),
     };
-    let report = metrics::score_with(&graph, imports, &findings);
+    let report = metrics::score_with(&graph, imports, &facts);
     timing.score = start.elapsed();
 
-    Ok((report, timing))
+    Ok(Measured { tree, files, graph, imports, facts, report, timing })
 }

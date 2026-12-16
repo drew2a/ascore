@@ -11,7 +11,7 @@ use ruff_python_ast::{Expr, ExprList, ExprTuple, PySourceType, Stmt, StmtClassDe
 use ruff_python_parser::parse_unchecked_source;
 use ruff_python_stdlib::sys::is_known_standard_library;
 
-use super::{Import, Language, Project, Resolved, Resolver, SourceFile};
+use super::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
 
 pub struct Python;
 
@@ -63,6 +63,10 @@ impl Language for Python {
         })
     }
 
+    fn has_lazy_imports(&self) -> bool {
+        true
+    }
+
     fn parse(&self, path: &Path, text: &str) -> SourceFile {
         let source_type = if path.extension().is_some_and(|e| e == "pyi") {
             PySourceType::Stub
@@ -73,6 +77,7 @@ impl Language for Python {
         let parsed = parse_unchecked_source(text, source_type);
         let mut reader = Reader { imports: Vec::new(), in_type_checking: false, in_function: false };
         reader.visit_body(parsed.suite());
+        offsets_to_lines(text, &mut reader.imports);
         let mut file = SourceFile { imports: reader.imports, ..SourceFile::default() };
         read_exports(parsed.suite(), &mut file);
         let mut bound = BTreeSet::new();
@@ -161,7 +166,7 @@ struct Reader {
 }
 
 impl Reader {
-    fn add(&mut self, specifier: String, name: Option<&str>) {
+    fn add(&mut self, specifier: String, name: Option<&str>, offset: u32) {
         let type_only = self.in_type_checking;
         // Neither kind runs on load, so one name imported both under
         // `TYPE_CHECKING` and inside a function stays a lazy import.
@@ -171,6 +176,7 @@ impl Reader {
             Some(existing) => {
                 existing.type_only &= type_only;
                 existing.lazy &= lazy;
+                existing.lines.push(offset);
             }
             None => self.imports.push(Import {
                 specifier,
@@ -179,6 +185,7 @@ impl Reader {
                 lazy,
                 names: name.map(|n| vec![n.to_string()]).unwrap_or_default(),
                 whole: name.is_none(),
+                lines: vec![offset],
             }),
         }
     }
@@ -189,7 +196,7 @@ impl<'a> Visitor<'a> for Reader {
         match stmt {
             Stmt::Import(import) => {
                 for alias in &import.names {
-                    self.add(alias.name.as_str().to_string(), None);
+                    self.add(alias.name.as_str().to_string(), None, alias.range.start().to_u32());
                 }
             }
             Stmt::ImportFrom(import) => {
@@ -200,9 +207,9 @@ impl<'a> Visitor<'a> for Reader {
                 );
                 for alias in &import.names {
                     if alias.name.as_str() == "*" {
-                        self.add(module.clone(), None);
+                        self.add(module.clone(), None, alias.range.start().to_u32());
                     } else {
-                        self.add(format!("{module}:{}", alias.name.as_str()), Some(alias.name.as_str()));
+                        self.add(format!("{module}:{}", alias.name.as_str()), Some(alias.name.as_str()), alias.range.start().to_u32());
                     }
                 }
             }
