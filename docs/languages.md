@@ -63,4 +63,4 @@ Only `src/lang/` knows a programming language. The graph, the eight sub-metrics,
 
 A language is one module behind one interface. It names its file extensions and its default exclusions. It reads the imports and exported declarations of one file, and it resolves an import to a file of the tree. TypeScript's `import type` is the general notion of an import that exists only at compile time. A directory is the package in Go, Java and Python as well.
 
-So adding a language is a new file in `src/lang/` and one line in the list of languages. Its rules are then checked on real pull requests before it is called supported.
+So adding a language is a new file in `src/lang/` and one line in the list of languages. Its rules are then checked on real pull requests before it is called supported. It also gets a line in `tools/speed/budgets.tsv`: a well-known repository pinned to a commit, and the time a scan of it may take.

@@ -59,10 +59,10 @@ Version 5 of the score was released in ascore 0.5.0 on 2026-12-16.
 
 ## 3. Put our own house in order
 
-- Hold the speed promise with a test ([issue 32](https://github.com/drew2a/ascore/issues/32)). A CI job scans one
-  well-known repository per language, pinned to a commit, and fails when
-  the scan takes longer than that language's budget. Today the README
-  promises speed and nothing checks it.
+- Hold the speed promise with a test: done
+  ([issue 32](https://github.com/drew2a/ascore/issues/32)). A CI job scans one
+  well-known repository per language, pinned to a commit, and fails when the
+  scan takes longer than that language's budget.
 - Move the report types out of `metrics.rs`: done. It removed two import
   cycles between ascore's own modules
   ([issue 31](https://github.com/drew2a/ascore/issues/31)).
