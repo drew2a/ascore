@@ -75,6 +75,11 @@ enum Command {
         #[arg(long)]
         allow_new_violations: bool,
 
+        /// Also list every finding that the head adds, with its fix. Needs
+        /// two directories.
+        #[arg(long)]
+        findings: bool,
+
         /// Print both reports and the verdict as JSON.
         #[arg(long)]
         json: bool,
@@ -137,9 +142,10 @@ fn run(cli: Cli) -> ExitCode {
             margin,
             allow_new_cycles,
             allow_new_violations,
+            findings,
             json,
             scan,
-        }) => run_compare(&base, &head, margin, allow_new_cycles, allow_new_violations, json, &scan),
+        }) => run_compare(&base, &head, margin, allow_new_cycles, allow_new_violations, findings, json, &scan),
         Some(Command::Findings { dir, kind, limit, json, scan }) => run_findings(&dir, &kind, limit, json, &scan),
     };
     match result {
@@ -234,15 +240,20 @@ fn load_side(path: &Path, rules_root: Option<&Path>, scan: &ScanArgs) -> Result<
         .map_err(|e| format!("{} is not an ascore --json report: {e}", path.display()))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_compare(
     base: &Path,
     head: &Path,
     margin: Option<i64>,
     allow_new_cycles: bool,
     allow_new_violations: bool,
+    findings: bool,
     json: bool,
     scan: &ScanArgs,
 ) -> Result<ExitCode, String> {
+    if findings && !(base.is_dir() && head.is_dir()) {
+        return Err("--findings needs two directories: a --json report does not hold the imports".to_string());
+    }
     // The rule's defaults come from the head: a pull request may adjust the
     // rule, and the diff shows that it did.
     let file = if head.is_dir() { FileConfig::load(head)? } else { FileConfig::default() };
@@ -255,12 +266,16 @@ fn run_compare(
     // When both sides are directories, the base is measured by the head's
     // rules, so that a head which introduces rules is compared with a base
     // measured the same way.
-    let base_rules_root = (base.is_dir() && head.is_dir()).then_some(head);
-    let base_report = load_side(base, base_rules_root, scan)?;
-    let head_report = load_side(head, None, scan)?;
+    let (base_report, head_report, added) = if findings {
+        let added = ascore::find_added(base, head, &options(scan))?;
+        (report_scan(base, scan, added.base)?, report_scan(head, scan, added.head)?, Some(added.findings))
+    } else {
+        let base_rules_root = (base.is_dir() && head.is_dir()).then_some(head);
+        (load_side(base, base_rules_root, scan)?, load_side(head, None, scan)?, None)
+    };
     let verdict = compare(&base_report, &head_report, rule);
     if json {
-        let value = serde_json::json!({
+        let mut value = serde_json::json!({
             "passed": verdict.passed(),
             "margin": rule.margin,
             "allow_new_cycles": rule.allow_new_cycles,
@@ -275,9 +290,16 @@ fn run_compare(
             "base": base_report,
             "head": head_report,
         });
+        if let Some(added) = added {
+            value["findings_version"] = added.findings_version.into();
+            value["findings"] = serde_json::to_value(added.findings).map_err(|e| e.to_string())?;
+        }
         println!("{}", to_json(&value)?);
     } else {
         print!("{}", verdict.render(rule));
+        if let Some(added) = added {
+            print!("\n{}", added.render_added());
+        }
     }
     Ok(if verdict.passed() { ExitCode::SUCCESS } else { ExitCode::from(1) })
 }

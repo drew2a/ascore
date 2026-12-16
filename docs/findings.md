@@ -46,6 +46,29 @@ The potential cycles are listed as they are once the cycles are gone.
 
 The edit that removes the import may add others. Run ascore again after it.
 
+## What a pull request added
+
+`ascore compare <base> <head> --findings` lists only what the head has and the
+base does not. The points are those that the head gains back.
+
+- A cycle is listed when an import that the base does not have lies on a loop,
+  and such imports are named. Without them the new loops are gone and the
+  cycles of the base are as they were. An import that the base had inside a
+  function is new when the head runs it at load, and then the points are for
+  moving it back. All lines that import the file are listed, the old ones too. In Python a new `__init__.py` makes old imports run it. Such
+  an old import is named only when no import written in the head breaks the loop.
+- An import inside a function or for types is not listed when its two files
+  are already in one cycle at load. It costs nothing there.
+- A god file is listed when it is over the budget and imports more files than
+  in the base. Only the new imports are named.
+- A boundary violation, an unreachable file and an unused export are listed
+  when the base does not have them.
+
+Files are known by their path. When a pull request moves a file that was in a
+cycle, the cycle is listed as new.
+
+A score can drop without any finding. The next section says why.
+
 ## What is not listed
 
 Modularity, coupling and the distance from the main sequence belong to the

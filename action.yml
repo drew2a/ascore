@@ -1,6 +1,8 @@
 # The pull-request check as one step. It fails a pull request that lowers the
 # architecture score by more than the margin, adds a dependency cycle or adds
 # a boundary violation, and it writes the verdict to the summary of the run.
+# When the check fails, the summary also lists what the pull request added and
+# how to undo it.
 #
 # The job must check the pull request out with `fetch-depth: 2` before this
 # step. GitHub checks out a trial merge of the pull request into its base
@@ -66,17 +68,30 @@ runs:
         [ -z "$MARGIN" ] || flags+=(--margin "$MARGIN")
         [ "$ALLOW_NEW_CYCLES" != true ] || flags+=(--allow-new-cycles)
 
+        compare() {
+          "$RUNNER_TEMP/ascore" compare "${flags[@]}" "$@" "$base/$DIRECTORY" "$DIRECTORY"
+        }
         status=0
-        "$RUNNER_TEMP/ascore" compare "${flags[@]}" "$base/$DIRECTORY" "$DIRECTORY" \
-          > "$RUNNER_TEMP/ascore-verdict.txt" 2>&1 || status=$?
+        compare > "$RUNNER_TEMP/ascore-verdict.txt" 2>&1 || status=$?
+        # The author of a pull request that fails needs to know what to undo.
+        # A release older than 0.7.0 does not know the option and exits 2.
+        if [ "$status" -eq 1 ]; then
+          code=0
+          compare --findings > "$RUNNER_TEMP/ascore-findings.txt" 2>&1 || code=$?
+          [ "$code" -ne 1 ] || mv "$RUNNER_TEMP/ascore-findings.txt" "$RUNNER_TEMP/ascore-verdict.txt"
+        fi
+        # The text holds names from the pull request. The runner must not read
+        # a line of it as a command.
+        token=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+        echo "::stop-commands::$token"
         cat "$RUNNER_TEMP/ascore-verdict.txt"
+        echo "::$token::"
         {
           echo '### ascore'
           echo '```'
-          cat "$RUNNER_TEMP/ascore-verdict.txt"
+          # GitHub drops a summary of more than 1 MiB.
+          head -c 900000 "$RUNNER_TEMP/ascore-verdict.txt"
+          echo
           echo '```'
-          if [ "$status" -ne 0 ]; then
-            echo 'Run `ascore . --json` locally to see the cycles, the files with the most imports and the other worst offenders.'
-          fi
         } >> "$GITHUB_STEP_SUMMARY"
         exit "$status"

@@ -54,6 +54,12 @@ like with like. Everything else in the base's `ascore.toml` (`exclude`,
 `include_tests`, `default_excludes`) still comes from the base's own file. A
 side given as a `--json` report is used as it is.
 
+`compare --findings` adds what the head has to undo: every cycle, violation,
+god file and piece of dead code that the base does not have, with the imports
+to change and the points that the fix gives back. Nothing is cut. It needs two
+directories, because a `--json` report does not hold the imports.
+[The findings](findings.md#what-a-pull-request-added) say what counts as new.
+
 `compare` exits 1 when any of these is true, and 0 otherwise:
 
 - the head scores more than the margin below the base;
@@ -98,7 +104,8 @@ downloads the ascore release of its own version and verifies its SHA-256.
 The sums are written in the action's own commit, in `action.lock`. Then it
 measures the base branch and the pull request merged into it, and it fails
 the check when `compare` fails. The verdict appears in the summary of the
-run. The download is the only network call.
+run, and when the check fails, so does what the pull request added and how to
+undo it. The download is the only network call.
 
 The action takes three inputs, and none is required. `margin` and
 `allow-new-cycles` override the pull request's `ascore.toml`. `directory`
