@@ -34,16 +34,17 @@ pub struct Usage {
 /// resolved the same way, but only to find out what they use: they add no
 /// edge and no count.
 ///
-/// The files that only mark a package must be the last ones. An import of one
-/// is resolved, so that it is not taken for another module or a library, and
-/// then makes no edge. The graph holds the files before them.
+/// The markers (see [`SourceFile::marker`]) must be the last files. An import
+/// of one is resolved, so that it is not taken for another module or a library,
+/// and then makes no edge, and neither do its own imports. The graph holds the
+/// files before them.
 pub fn build_graph(
     tree: &Tree,
     files: &[SourceFile],
     tests: Option<&[SourceFile]>,
 ) -> (Graph, ImportCounts, Usage) {
     let nodes = files.partition_point(|file| !file.marker);
-    let project = Project::new(&tree.root, files, &tree.manifests);
+    let project = Project::new(&tree.root, files, &tree.manifests, &tree.links);
     // One resolver per language, in the order of `languages()`; a file finds
     // its own through its language's name.
     let resolvers: Vec<(&str, Box<dyn Resolver + '_>)> = languages()
@@ -55,6 +56,8 @@ pub fn build_graph(
     let per_test: Vec<_> = tests.unwrap_or_default().par_iter().map(|file| resolve_file(&resolvers, file)).collect();
 
     let mut edges: Vec<(u32, u32, EdgeKind)> = Vec::new();
+    let mut package_edges = Vec::new();
+    let mut enclosing = Vec::new();
     let mut counts = ImportCounts::default();
     let mut usage = Usage { whole: vec![false; files.len()], names: vec![BTreeSet::new(); files.len()] };
     let mut take = |from: Option<usize>, to: u32, whole: bool, import: &Import| {
@@ -68,49 +71,68 @@ pub fn build_graph(
             usage.names[to as usize].extend(import.names.iter().cloned());
         }
     };
-    for (from, (targets, file_counts)) in per_file.into_iter().enumerate() {
-        counts.external += file_counts.external;
-        counts.unresolved_relative += file_counts.unresolved_relative;
-        for (to, kind, whole, import) in targets {
+    let in_graph = |file: &u32| (*file as usize) < nodes;
+    for (from, file) in per_file.into_iter().enumerate() {
+        counts.external += file.counts.external;
+        counts.unresolved_relative += file.counts.unresolved_relative;
+        if from < nodes {
+            package_edges.extend(
+                file.passes.into_iter().filter(|(to, _)| in_graph(to)).map(|(to, kind)| (from as u32, to, kind)),
+            );
+            enclosing.push(file.enclosing.into_iter().filter(in_graph).collect());
+        }
+        for (to, kind, whole, import) in file.targets {
             take(Some(from), to, whole, import);
-            if (to as usize) < nodes {
+            if from < nodes && in_graph(&to) {
                 edges.push((from as u32, to, kind));
             }
         }
     }
-    for (targets, _) in per_test {
-        for (to, _, whole, import) in targets {
+    for file in per_test {
+        for (to, _, whole, import) in file.targets {
             take(None, to, whole, import);
         }
     }
-    let graph = Graph::new(
+    let mut graph = Graph::new(
         files[..nodes].iter().map(|f| f.path.clone()).collect(),
         edges,
         files[..nodes].iter().map(|f| (f.exports, f.abstract_exports)).collect(),
     );
+    graph.package_edges = package_edges;
+    graph.enclosing = enclosing;
     (graph, counts, usage)
 }
 
 type Resolvers<'a> = [(&'a str, Box<dyn Resolver + 'a>)];
 
-/// The scanned files one file imports, each with the import that leads to
-/// it, and what became of the imports that lead nowhere.
-fn resolve_file<'f>(
-    resolvers: &Resolvers,
-    file: &'f SourceFile,
-) -> (Vec<(u32, EdgeKind, bool, &'f Import)>, ImportCounts) {
-    let mut targets = Vec::new();
-    let mut counts = ImportCounts::default();
+/// What the resolver of its language says about one file.
+#[derive(Default)]
+struct ResolvedFile<'f> {
+    /// The scanned files it imports, each with the import that leads to it.
+    targets: Vec<(u32, EdgeKind, bool, &'f Import)>,
+    /// What became of the imports that lead nowhere.
+    counts: ImportCounts,
+    passes: Vec<(u32, EdgeKind)>,
+    enclosing: Vec<u32>,
+}
+
+fn resolve_file<'f>(resolvers: &Resolvers, file: &'f SourceFile) -> ResolvedFile<'f> {
+    let mut out = ResolvedFile::default();
     let resolver = language_of(file.path.as_ref()).and_then(|language| {
         resolvers.iter().find(|(name, _)| *name == language.name()).map(|(_, r)| r)
     });
-    let Some(resolver) = resolver else { return (targets, counts) };
+    let Some(resolver) = resolver else { return out };
+    out.enclosing = resolver.enclosing(file);
     for import in &file.imports {
+        let kind = resolver.edge_kind(file, import);
+        out.passes.extend(resolver.passes(file, import).into_iter().map(|passed| (passed, kind)));
         match resolver.resolve(file, import) {
-            Resolved::File(target) => targets.push((target, resolver.edge_kind(file, import), resolver.takes_whole(file, import, target), import)),
-            Resolved::External => counts.external += 1,
-            Resolved::Missing => counts.unresolved_relative += 1,
+            Resolved::File(target) => {
+                out.targets.push((target, kind, resolver.takes_whole(file, import, target), import));
+            }
+            Resolved::External => out.counts.external += 1,
+            Resolved::Missing => out.counts.unresolved_relative += 1,
         }
     }
-    (targets, counts)
+    out
 }

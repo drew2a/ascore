@@ -1,0 +1,428 @@
+diff -ru a/src/graph.rs b/src/graph.rs
+--- a/src/graph.rs	2026-12-16 11:58:01
++++ b/src/graph.rs	2026-12-16 11:58:01
+@@ -23,6 +23,7 @@
+     pub paths: Vec<String>,
+     /// `(importer, imported, kind)`, unique per pair, without self-imports.
+     pub edges: Vec<(u32, u32, EdgeKind)>,
++    pub implied: Vec<(u32, u32, EdgeKind)>,
+     /// Per file: exported declarations, and how many of them are abstract.
+     pub exports: Vec<(u32, u32)>,
+ }
+@@ -36,7 +37,7 @@
+         // The strongest kind sorts first, so it survives the dedup.
+         edges.sort_unstable();
+         edges.dedup_by(|later, earlier| later.0 == earlier.0 && later.1 == earlier.1);
+-        Self { paths, edges, exports }
++        Self { paths, edges, exports, implied: Vec::new() }
+     }
+ 
+     pub fn len(&self) -> usize {
+@@ -55,6 +56,16 @@
+                 out[from as usize].push(to);
+             }
+         }
++        out
++    }
++
++    /// Successors for the search of cycles: the implied edges count too.
++    pub fn cycle_successors(&self, weakest: EdgeKind) -> Vec<Vec<u32>> {
++        let mut out = self.successors(weakest);
++        for &(from, to, kind) in &self.implied {
++            if kind <= weakest { out[from as usize].push(to); }
++        }
++        for list in &mut out { list.sort_unstable(); list.dedup(); }
+         out
+     }
+ 
+diff -ru a/src/lang/mod.rs b/src/lang/mod.rs
+--- a/src/lang/mod.rs	2026-12-16 11:58:01
++++ b/src/lang/mod.rs	2026-12-16 11:58:01
+@@ -68,13 +68,14 @@
+     /// The manifest files found (see [`Language::manifests`]), sorted, as
+     /// paths relative to the root.
+     pub manifests: &'a [String],
++    pub links: &'a [(String, String)],
+     index: HashMap<&'a str, u32>,
+ }
+ 
+ impl<'a> Project<'a> {
+-    pub fn new(root: &'a Path, files: &'a [SourceFile], manifests: &'a [String]) -> Self {
++    pub fn new(root: &'a Path, files: &'a [SourceFile], manifests: &'a [String], links: &'a [(String, String)]) -> Self {
+         let index = files.iter().enumerate().map(|(i, f)| (f.path.as_str(), i as u32)).collect();
+-        Self { root, files, manifests, index }
++        Self { root, files, manifests, links, index }
+     }
+ 
+     /// The number of the scanned file at this absolute path, if it is one.
+@@ -105,6 +106,8 @@
+ /// many threads at once.
+ pub trait Resolver: Sync {
+     fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved;
++
++    fn parents(&self, _importer: &SourceFile, _import: &Import) -> Vec<u32> { Vec::new() }
+ 
+     /// Whether the import runs when the file is loaded, runs later, is erased
+     /// though not marked as type-only, or is marked.
+diff -ru a/src/lang/python.rs b/src/lang/python.rs
+--- a/src/lang/python.rs	2026-12-16 11:58:01
++++ b/src/lang/python.rs	2026-12-16 11:58:01
+@@ -81,7 +81,42 @@
+         for holders in tops.values_mut() {
+             holders.sort_unstable();
+         }
+-        Box::new(PythonResolver { files: project.files, index, roots, tops })
++        let own_names = Vec::new();
++        let mut r = PythonResolver { files: project.files, index, roots, tops, links: HashMap::new(), all_roots: own_names, confirmed: BTreeMap::new() };
++        if crate::opt("ASCORE_ROOTS", "links") {
++            for (from, to) in project.links {
++                r.links.insert(from.as_str(), to.as_str());
++                let starts = std::iter::once(0).chain(from.match_indices('/').map(|(s, _)| s + 1));
++                for start in starts {
++                    let Ok(root) = r.roots.binary_search_by(|x| x.as_str().cmp(&from[..start.saturating_sub(1)])) else { continue };
++                    let top = from[start..].split('/').next().unwrap();
++                    let h = r.tops.entry(top).or_default();
++                    if !h.contains(&root) { h.push(root); h.sort_unstable(); }
++                }
++            }
++        }
++        if crate::opt("ASCORE_ROOTS", "conf") || crate::opt("ASCORE_ROOTS", "confown") {
++            let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
++            for f in project.files {
++                if crate::opt("ASCORE_ROOTS", "pyonly") && f.path.ends_with(".pyi") { continue; }
++                let Some((root, top)) = r.own_root(&f.path) else { continue };
++                if found.get(&top).is_some_and(|s| s.contains(&root)) { continue; }
++                let hit = f.imports.iter().any(|i| {
++                    let (module, name) = i.specifier.split_once(':').map_or((i.specifier.as_str(), None), |(m, n)| (m, Some(n)));
++                    if module.split('.').next() != Some(top.as_str()) { return false; }
++                    let at = join(&root, &module.replace('.', "/"));
++                    name.is_some_and(|n| r.module_file(&join(&at, n)).is_some()) || (module.contains('.') && r.module_file(&at).is_some())
++                });
++                if hit { found.entry(top).or_default().insert(root); }
++            }
++            if let Ok(p) = std::env::var("ASCORE_CONF") { std::fs::write(p, format!("{found:#?}")).unwrap(); }
++            r.confirmed = found;
++        }
++        if crate::opt("ASCORE_ROOTS", "all") {
++            let set: BTreeSet<String> = project.files.iter().filter_map(|f| r.own_root(&f.path).map(|(root, _)| root)).collect();
++            r.all_roots = set.into_iter().collect();
++        }
++        Box::new(r)
+     }
+ }
+ 
+@@ -358,6 +393,9 @@
+     /// Per top-level module or package name, the roots (by number, ascending)
+     /// that hold it. An import of a name no root holds is external at once.
+     tops: HashMap<&'a str, Vec<usize>>,
++    links: HashMap<&'a str, &'a str>,
++    all_roots: Vec<String>,
++    confirmed: BTreeMap<String, BTreeSet<String>>,
+ }
+ 
+ impl PythonResolver<'_> {
+@@ -366,9 +404,55 @@
+     fn module_file(&self, path: &str) -> Option<u32> {
+         [format!("{path}.py"), format!("{path}/__init__.py"), format!("{path}.pyi"), format!("{path}/__init__.pyi")]
+             .iter()
+-            .find_map(|candidate| self.index.get(candidate.as_str()).copied())
++            .find_map(|candidate| self.look(candidate))
+     }
+ 
++    fn look(&self, path: &str) -> Option<u32> {
++        if let Some(f) = self.index.get(path) { return Some(*f); }
++        if self.links.is_empty() { return None; }
++        for (slash, _) in path.match_indices('/') {
++            if let Some(to) = self.links.get(&path[..slash]) {
++                return self.look(&join(to, &path[slash + 1..]));
++            }
++        }
++        None
++    }
++
++    fn package(&self, directory: &str) -> Option<u32> {
++        [join(directory, "__init__.py"), join(directory, "__init__.pyi")].iter().find_map(|c| self.look(c))
++    }
++
++    /// The directory above the topmost package that holds the file, and that package's name.
++    fn own_root(&self, path: &str) -> Option<(String, String)> {
++        let mut directory = path.rsplit_once('/')?.0;
++        let mut found = None;
++        loop {
++            if self.package(directory).is_none() { return found; }
++            let (up, name) = directory.rsplit_once('/').unwrap_or(("", directory));
++            found = Some((up.to_string(), name.to_string()));
++            if up.is_empty() { return found; }
++            directory = up;
++        }
++    }
++
++    fn inferred_roots(&self, importer: &SourceFile, top: &str) -> Vec<String> {
++        let own = self.own_root(&importer.path);
++        if crate::opt("ASCORE_ROOTS", "ownname") {
++            return own.filter(|(_, name)| name == top).map(|(r, _)| r).into_iter().collect();
++        }
++        if crate::opt("ASCORE_ROOTS", "ownany") {
++            return own.map(|(r, _)| r).into_iter().collect();
++        }
++        if let Some(set) = self.confirmed.get(top) {
++            if let Some((o, name)) = &own && name == top && set.contains(o) { return vec![o.clone()]; }
++            if set.len() == 1 && crate::opt("ASCORE_ROOTS", "conf") { return set.iter().cloned().collect(); }
++            return Vec::new();
++        }
++        let mut v = self.all_roots.clone();
++        if let Some((o, _)) = own && let Some(i) = v.iter().position(|r| *r == o) { let x = v.remove(i); v.insert(0, x); }
++        v
++    }
++
+     /// The source roots that hold a module or package with this top-level
+     /// name, in the order the importing file sees them: the roots that
+     /// contain the file, deepest first, then the others in sorted order.
+@@ -407,6 +491,15 @@
+                     return (Resolved::File(file), false);
+                 }
+             }
++            for root in self.inferred_roots(importer, top) {
++                let at = join(&root, &path);
++                if let Some(name) = name && let Some(file) = self.module_file(&join(&at, name)) {
++                    return (Resolved::File(file), true);
++                }
++                if let Some(file) = self.module_file(&at) {
++                    return (Resolved::File(file), false);
++                }
++            }
+             return (Resolved::External, false);
+         }
+         let mut base: Vec<&str> = importer.path.split('/').collect();
+@@ -444,7 +537,61 @@
+     }
+ }
+ 
++impl PythonResolver<'_> {
++    /// Directories Python passes on the way to the target, outermost first, the target's own last.
++    fn passed(&self, importer: &SourceFile, import: &Import) -> Vec<String> {
++        let (module, name) = match import.specifier.split_once(':') {
++            Some((module, name)) => (module, Some(name)),
++            None => (import.specifier.as_str(), None),
++        };
++        let dots = module.bytes().take_while(|b| *b == b'.').count();
++        let module = &module[dots..];
++        let parts: Vec<&str> = module.split('.').filter(|p| !p.is_empty()).collect();
++        let chain = |root: &str| {
++            let mut out = Vec::new();
++            let mut at = root.to_string();
++            for part in &parts { at = join(&at, part); out.push(at.clone()); }
++            if let Some(name) = name { out.push(join(&at, name)); }
++            out
++        };
++        if dots == 0 {
++            let path = module.replace('.', "/");
++            let top = module.split('.').next().unwrap_or(module);
++            let mut roots: Vec<String> = self.roots_of(importer, top).iter().map(|r| r.to_string()).collect();
++            roots.extend(self.inferred_roots(importer, top));
++            for root in roots {
++                let at = join(&root, &path);
++                if name.is_some_and(|name| self.module_file(&join(&at, name)).is_some()) || self.module_file(&at).is_some() {
++                    return chain(&root);
++                }
++            }
++            return Vec::new();
++        }
++        let mut base: Vec<&str> = importer.path.split('/').collect();
++        base.pop();
++        if dots - 1 > base.len() { return Vec::new(); }
++        base.truncate(base.len() - (dots - 1));
++        let mut out: Vec<String> = Vec::new();
++        for i in (1..=base.len()).rev() {
++            let d = base[..i].join("/");
++            if self.package(&d).is_none() { break; }
++            out.insert(0, d);
++        }
++        out.extend(chain(&base.join("/")));
++        out
++    }
++}
++
+ impl Resolver for PythonResolver<'_> {
++    fn parents(&self, importer: &SourceFile, import: &Import) -> Vec<u32> {
++        let (Resolved::File(target), _) = self.locate(importer, import) else { return Vec::new() };
++        let inside = crate::opt("ASCORE_INSIDE", "1");
++        self.passed(importer, import).iter().filter_map(|d| self.package(d)).filter(|&p| {
++            let d = self.files[p as usize].path.rsplit_once('/').map_or("", |(d, _)| d);
++            p != target && (inside || !(d.is_empty() || importer.path.strip_prefix(d).is_some_and(|r| r.starts_with('/'))))
++        }).collect()
++    }
++
+     fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved {
+         self.locate(importer, import).0
+     }
+diff -ru a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs	2026-12-16 11:58:01
++++ b/src/lib.rs	2026-12-16 11:58:01
+@@ -9,6 +9,7 @@
+ //! programming language.
+ 
+ pub mod boundaries;
++pub fn opt(k: &str, v: &str) -> bool { std::env::var(k).is_ok_and(|x| x.split(',').any(|p| p == v)) }
+ pub mod compare;
+ pub mod config;
+ pub mod dead_code;
+@@ -95,6 +96,14 @@
+         boundaries: (!rules.is_empty()).then(|| boundaries::violations(&graph, &rules)),
+         dead_code: entries.as_ref().map(|entries| dead_code::analyze(&graph, &files[..graph.len()], &usage, entries)),
+     };
++    if let Ok(path) = std::env::var("ASCORE_EDGES") {
++        use std::fmt::Write;
++        let mut out = String::new();
++        for p in &graph.paths { writeln!(out, "F\t{p}").unwrap(); }
++        for (a, b, k) in &graph.edges { writeln!(out, "E\t{}\t{}\t{k:?}", graph.paths[*a as usize], graph.paths[*b as usize]).unwrap(); }
++        for (a, b, k) in &graph.implied { writeln!(out, "P\t{}\t{}\t{k:?}", graph.paths[*a as usize], graph.paths[*b as usize]).unwrap(); }
++        std::fs::write(path, out).unwrap();
++    }
+     let report = metrics::score_with(&graph, imports, &findings);
+     timing.score = start.elapsed();
+ 
+diff -ru a/src/metrics.rs b/src/metrics.rs
+--- a/src/metrics.rs	2026-12-16 11:58:01
++++ b/src/metrics.rs	2026-12-16 11:58:01
+@@ -216,8 +216,8 @@
+ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> Report {
+     let n = graph.len();
+     let all = graph.successors(EdgeKind::Marked);
+-    let runtime = graph.successors(EdgeKind::Value);
+-    let potential = graph.successors(EdgeKind::Unmarked);
++    let runtime = graph.cycle_successors(EdgeKind::Value);
++    let potential = graph.cycle_successors(EdgeKind::Unmarked);
+ 
+     let mut fan_out = vec![0u32; n];
+     let mut fan_in = vec![0u32; n];
+diff -ru a/src/resolve.rs b/src/resolve.rs
+--- a/src/resolve.rs	2026-12-16 11:58:01
++++ b/src/resolve.rs	2026-12-16 11:58:01
+@@ -43,7 +43,7 @@
+     tests: Option<&[SourceFile]>,
+ ) -> (Graph, ImportCounts, Usage) {
+     let nodes = files.partition_point(|file| !file.marker);
+-    let project = Project::new(&tree.root, files, &tree.manifests);
++    let project = Project::new(&tree.root, files, &tree.manifests, &tree.links);
+     // One resolver per language, in the order of `languages()`; a file finds
+     // its own through its language's name.
+     let resolvers: Vec<(&str, Box<dyn Resolver + '_>)> = languages()
+@@ -73,7 +73,7 @@
+         counts.unresolved_relative += file_counts.unresolved_relative;
+         for (to, kind, whole, import) in targets {
+             take(Some(from), to, whole, import);
+-            if (to as usize) < nodes {
++            if (to as usize) < nodes && from < nodes {
+                 edges.push((from as u32, to, kind));
+             }
+         }
+@@ -83,11 +83,37 @@
+             take(None, to, whole, import);
+         }
+     }
+-    let graph = Graph::new(
++    if crate::opt("ASCORE_STUB", "edge") {
++        let at: std::collections::HashMap<&str, usize> = files[..nodes].iter().enumerate().map(|(i, f)| (f.path.as_str(), i)).collect();
++        for (i, f) in files[..nodes].iter().enumerate() {
++            if let Some(stem) = f.path.strip_suffix(".pyi") && let Some(&py) = at.get(format!("{stem}.py").as_str()) { edges.push((py as u32, i as u32, EdgeKind::Marked)); }
++        }
++    }
++    let mode = std::env::var("ASCORE_PARENT").unwrap_or_default();
++    let mut implied: Vec<(u32, u32, EdgeKind)> = Vec::new();
++    if !mode.is_empty() {
++        for (from, file) in files[..nodes].iter().enumerate() {
++            let Some(language) = language_of(file.path.as_ref()) else { continue };
++            let r = &resolvers.iter().find(|(name, _)| *name == language.name()).unwrap().1;
++            for import in &file.imports {
++                for to in r.parents(file, import) {
++                    if (to as usize) < nodes && to as usize != from {
++                        let mut kind = r.edge_kind(file, import);
++                        if mode == "half" { kind = kind.max(EdgeKind::Lazy); }
++                        if mode == "full" { edges.push((from as u32, to, kind)); } else { implied.push((from as u32, to, kind)); }
++                    }
++                }
++            }
++        }
++        implied.sort_unstable();
++        implied.dedup_by(|l, e| l.0 == e.0 && l.1 == e.1);
++    }
++    let mut graph = Graph::new(
+         files[..nodes].iter().map(|f| f.path.clone()).collect(),
+         edges,
+         files[..nodes].iter().map(|f| (f.exports, f.abstract_exports)).collect(),
+     );
++    graph.implied = implied;
+     (graph, counts, usage)
+ }
+ 
+diff -ru a/src/scan.rs b/src/scan.rs
+--- a/src/scan.rs	2026-12-16 11:58:01
++++ b/src/scan.rs	2026-12-16 11:58:01
+@@ -17,6 +17,7 @@
+     pub root: PathBuf,
+     pub sources: Vec<String>,
+     pub manifests: Vec<String>,
++    pub links: Vec<(String, String)>,
+     /// Sources that only the built-in test exclusions keep out of `sources`.
+     /// They are not part of the scanned code; they are read for the names
+     /// they import from it.
+@@ -47,6 +48,7 @@
+     }
+     let overrides = overrides.build().map_err(|e| e.to_string())?;
+ 
++    let links: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
+     let found: Mutex<(Vec<String>, Vec<String>)> = Mutex::new((Vec::new(), Vec::new()));
+     WalkBuilder::new(&root)
+         .hidden(true)
+@@ -61,8 +63,10 @@
+         .run(|| {
+             let mut batch = Batch { found: &found, sources: Vec::new(), manifests: Vec::new() };
+             let root = &root;
++            let links = &links;
+             Box::new(move |entry: Result<ignore::DirEntry, ignore::Error>| {
+-                if let Ok(entry) = entry
++                let entry_ref = &entry;
++                if let Ok(entry) = entry_ref
+                     && entry.file_type().is_some_and(|t| t.is_file())
+                     && let Some(rel) = relative(root, entry.path())
+                 {
+@@ -72,6 +76,14 @@
+                         batch.sources.push(rel);
+                     }
+                 }
++                if let Ok(entry) = entry_ref
++                    && entry.file_type().is_some_and(|t| t.is_symlink())
++                    && let Ok(target) = std::fs::canonicalize(entry.path())
++                    && target.is_dir()
++                    && let (Some(from), Some(to)) = (relative(root, entry.path()), relative(root, &target))
++                {
++                    links.lock().unwrap().push((from, to));
++                }
+                 if batch.sources.len() >= 256 {
+                     batch.flush();
+                 }
+@@ -87,7 +99,9 @@
+     sources.sort_unstable();
+     tests_found.sort_unstable();
+     manifests.sort_unstable();
+-    Ok(Tree { root, sources, manifests, tests: tests_found })
++    let mut links = links.into_inner().unwrap();
++    links.sort();
++    Ok(Tree { root, sources, manifests, links, tests: tests_found })
+ }
+ 
+ /// What one walker thread has found and not yet handed over. Threads collect
+@@ -150,6 +164,12 @@
+             file
+         })
+         .collect();
++    if crate::opt("ASCORE_STUB", "drop") {
++        let all: std::collections::HashSet<String> = paths.iter().cloned().collect();
++        for file in &mut files {
++            if let Some(stem) = file.path.strip_suffix(".pyi") && all.contains(&format!("{stem}.py")) { file.marker = true; }
++        }
++    }
+     files.sort_by_key(|file| file.marker);
+     files
+ }

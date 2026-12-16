@@ -348,3 +348,255 @@ fn a_submodule_import_uses_the_module_as_a_whole_for_dead_code() {
     let named = "from pkg.util import run\nrun()\n";
     assert_eq!(unused(&[config, ("main.py", named), ("pkg/util.py", util)]), 1);
 }
+
+#[test]
+fn an_import_closes_a_cycle_through_the_parent_package_it_runs() {
+    // `cli` runs `app/__init__.py` on the way to `app/db.py`, and that file imports `cli`.
+    let r = common::scan(tree(&[("app/__init__.py", "import cli\n"), ("app/db.py", ""), ("cli.py", "import app.db\n")]).path());
+    assert_eq!((r.counts.cycles, r.counts.files_in_cycles), (1, 2));
+    // The parent is no import anyone wrote: cli -> db and __init__ -> cli.
+    assert_eq!(r.counts.edges, 2);
+}
+
+#[test]
+fn an_import_from_inside_a_package_does_not_run_the_package_again() {
+    let dir = tree(&[
+        ("app/__init__.py", "from app.api import run\n"),
+        ("app/api.py", "import app.db\nfrom .db import f\n"),
+        ("app/db.py", "def f(): pass\n"),
+    ]);
+    assert_eq!(common::scan(dir.path()).counts.cycles, 0);
+}
+
+#[test]
+fn a_package_that_names_itself_is_found_without_a_pyproject() {
+    let package = [("lib/x/tool/__init__.py", ""), ("lib/x/tool/a.py", "import tool.b\n"), ("lib/x/tool/b.py", "")];
+    assert_eq!(edges(&package), ["lib/x/tool/a.py -> lib/x/tool/b.py"]);
+    // `logging` is the standard library here: no file shows that the package goes by that name.
+    let guess = [("lib/x/logging/__init__.py", "X = 1\n"), ("lib/x/logging/a.py", "import logging\n")];
+    assert_eq!(resolve(&guess), (vec![], 1, 0));
+}
+
+#[cfg(unix)]
+#[test]
+fn an_import_leads_through_linked_directories() {
+    let dir = tree(&[("core/in-ner/m.py", ""), ("main.py", "import pkg.core.inner.m\n"), ("src/pkg/README", "")]);
+    std::os::unix::fs::symlink("../../core", dir.path().join("src/pkg/core")).unwrap();
+    std::os::unix::fs::symlink("in-ner", dir.path().join("core/inner")).unwrap();
+    let tree = walk_tree(dir.path(), &Options::default()).unwrap();
+    let (graph, counts, _) = build_graph(&tree, &parse_all(&tree), None);
+    assert_eq!(graph.paths, ["core/in-ner/m.py", "main.py"]);
+    assert_eq!((graph.edges.len(), counts.external), (1, 0));
+}
+
+#[test]
+fn a_stub_is_a_file_of_the_graph_only_without_its_module() {
+    let dir = tree(&[("a.py", "import b, c\n"), ("b.py", ""), ("b.pyi", "import a\n"), ("c.pyi", "")]);
+    let r = common::scan(dir.path());
+    assert_eq!((r.counts.files, r.counts.edges, r.counts.orphans), (3, 2, 0));
+}
+
+#[test]
+fn the_packages_around_a_reachable_file_are_reachable() {
+    let dir = tree(&[
+        ("ascore.toml", "entries = [\"/app/main.py\"]\n"),
+        ("app/__init__.py", "X = 1\n"),
+        ("app/main.py", "import app.db\n"),
+        ("app/db.py", ""),
+        ("old/__init__.py", "X = 1\n"),
+    ]);
+    assert_eq!(report_json(dir.path())["offenders"]["unreachable_files"], serde_json::json!(["old/__init__.py"]));
+}
+
+/// The report of a tree whose only entry is `entry`.
+fn report_with_entry(entry: &str, files: &[(&str, &str)]) -> serde_json::Value {
+    let dir = tree(files);
+    std::fs::write(dir.path().join("ascore.toml"), format!("entries = [\"{entry}\"]\n")).unwrap();
+    report_json(dir.path())
+}
+
+#[test]
+fn a_package_called_like_a_library_module_does_not_name_itself() {
+    let files = [
+        ("lib/logging/__init__.py", "from .handlers import H\n"),
+        ("lib/logging/handlers.py", "import logging\nimport logging.handlers\nH = 1\n"),
+        ("lib/logging/format.py", "import logging.handlers\n"),
+        // Not a standard library name, and the only match is the importing file.
+        ("lib/openai/__init__.py", "X = 1\n"),
+        ("lib/openai/types.py", "import openai\nfrom openai.types import X\n"),
+    ];
+    assert_eq!(resolve(&files), (vec!["lib/logging/__init__.py -> lib/logging/handlers.py".to_string()], 5, 0));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_linked_into_a_package_lies_inside_it() {
+    let dir = tree(&[
+        ("core/a.py", "import pkg.core.b\n"),
+        ("core/b.py", ""),
+        ("src/pkg/__init__.py", "from pkg.core import a\n"),
+    ]);
+    std::os::unix::fs::symlink("../../core", dir.path().join("src/pkg/core")).unwrap();
+    let r = common::scan(dir.path());
+    assert_eq!((r.counts.edges, r.counts.cycles), (2, 0));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_source_root_may_be_a_link() {
+    let dir = tree(&[("main.py", "import foo.m\n"), ("python/foo/m.py", "")]);
+    std::os::unix::fs::symlink("python", dir.path().join("src")).unwrap();
+    assert_eq!(common::scan(dir.path()).counts.edges, 1);
+}
+
+#[test]
+fn stubs_run_no_packages() {
+    let dir = tree(&[
+        ("a/__init__.pyi", "from b.c import T\n"),
+        ("a/d.pyi", ""),
+        ("b/__init__.pyi", "from a.d import U\n"),
+        ("b/c.pyi", ""),
+    ]);
+    assert_eq!(common::scan(dir.path()).counts.cycles, 0);
+}
+
+#[test]
+fn an_import_of_an_unscanned_module_runs_its_packages() {
+    let dir = tree(&[("app/__init__.py", "import cli\n"), ("app/x_pb2.py", ""), ("cli.py", "import app.x_pb2\n")]);
+    let r = common::scan(dir.path());
+    assert_eq!((r.counts.cycles, r.counts.external_imports), (1, 1));
+}
+
+#[test]
+fn a_module_that_attaches_its_stub_has_the_imports_of_the_stub() {
+    let files = [
+        ("pkg/__init__.py", "import lazy_loader as lazy\n__getattr__, __dir__, __all__ = lazy.attach_stub(__name__, __file__)\n"),
+        ("pkg/__init__.pyi", "from .a import f\n"),
+        ("pkg/a.py", "import pkg\n"),
+    ];
+    assert_eq!(edges(&files), ["pkg/__init__.py -> pkg/a.py", "pkg/a.py -> pkg/__init__.py"]);
+    // They are read on first use, so the cycle is not there on load.
+    assert_eq!(common::scan(tree(&files).path()).counts.cycles, 0);
+}
+
+#[test]
+fn a_file_on_a_cycle_of_package_edges_counts_as_connected() {
+    let dir = tree(&[
+        ("m.py", "import n\n"),
+        ("n.py", ""),
+        ("x/__init__.py", "import y.sub\n"),
+        ("x/sub/__init__.py", ""),
+        ("y/__init__.py", "import x.sub\n"),
+        ("y/sub/__init__.py", ""),
+    ]);
+    // Two of four files are in the cycle: 1 - sqrt(2 / 4).
+    common::assert_close(common::scan(dir.path()).metrics.acyclicity.score, 0.292893, "acyclicity");
+}
+
+#[test]
+fn tests_inside_a_package_that_names_itself_use_its_exports() {
+    let files = [
+        ("lib/tool/__init__.py", ""),
+        ("lib/tool/a.py", "from tool.c import g\n"),
+        ("lib/tool/c.py", "def f(): pass\ndef g(): pass\n"),
+        ("lib/tool/tests/__init__.py", ""),
+        ("lib/tool/tests/test_c.py", "from tool.c import f\n"),
+    ];
+    assert_eq!(report_with_entry("a.py", &files)["counts"]["unused_exports"], 0);
+}
+
+#[test]
+fn a_package_is_reachable_past_a_directory_without_init_and_at_the_root() {
+    let gap = [("app/__init__.py", "X = 1\n"), ("app/cli/main.py", "import app.cli.util\n"), ("app/cli/util.py", "")];
+    assert_eq!(report_with_entry("/app/cli/main.py", &gap)["counts"]["unreachable_files"], 0);
+    let root = [("__init__.py", "X = 1\n"), ("db.py", ""), ("main.py", "from . import db\n")];
+    assert_eq!(report_with_entry("/main.py", &root)["counts"]["unreachable_files"], 0);
+}
+
+#[test]
+fn an_unresolved_import_runs_packages_of_its_own_project_only() {
+    let cycles = |files: &[(&str, &str)]| common::scan(tree(files).path()).counts.cycles;
+    let shared = "from email.mime.text import MIMEText\nfrom google.protobuf import message\n";
+    // Another project of the repository has packages called like two libraries.
+    assert_eq!(
+        cycles(&[
+            ("services/a/pyproject.toml", ""),
+            ("services/a/email/__init__.py", "import shared\n"),
+            ("services/a/google/__init__.py", "import shared\n"),
+            ("shared.py", shared),
+        ]),
+        0
+    );
+    // `ns` has no `__init__.py`; `ns/foo` below it has one.
+    assert_eq!(cycles(&[("cli.py", "import ns.foo.compiled\n"), ("src/ns/foo/__init__.py", "import cli\n")]), 1);
+    // Python fails on an import above the top package and runs nothing.
+    assert_eq!(cycles(&[("app/__init__.py", "import cli\n"), ("cli.py", "from ...app.x import y\n")]), 0);
+}
+
+#[test]
+fn a_package_does_not_name_itself_with_what_its_module_lacks_or_a_stub_says() {
+    let library = [
+        ("lib/openai/__init__.py", "from .client import C\n"),
+        ("lib/openai/client.py", "import openai\nfrom openai.types import Chat\nC = 1\n"),
+        ("lib/openai/types.py", "Other = 1\n"),
+    ];
+    assert_eq!(resolve(&library), (vec!["lib/openai/__init__.py -> lib/openai/client.py".to_string()], 2, 0));
+    let one_stub = [
+        ("lib/logging/__init__.py", "from .handlers import H\n"),
+        ("lib/logging/fast.pyi", "import logging.handlers\n"),
+        ("lib/logging/handlers.py", "import logging\nH = 1\n"),
+    ];
+    assert_eq!(resolve(&one_stub), (vec!["lib/logging/__init__.py -> lib/logging/handlers.py".to_string()], 2, 0));
+}
+
+#[cfg(unix)]
+#[test]
+fn links_do_not_hide_cycles_packages_or_modules() {
+    use std::os::unix::fs::symlink;
+    // A link back to the root does not put `cli.py` inside `pkg`.
+    let dir = tree(&[("cli.py", "import pkg.db\n"), ("pkg/__init__.py", "import cli\n"), ("pkg/db.py", "")]);
+    symlink("..", dir.path().join("pkg/up")).unwrap();
+    assert_eq!(common::scan(dir.path()).counts.cycles, 1);
+    // The source root is a link and the package in it is another.
+    let dir = tree(&[("core/m.py", ""), ("main.py", "import pkg.m\n"), ("python/other.py", "")]);
+    symlink("python", dir.path().join("src")).unwrap();
+    symlink("../core", dir.path().join("python/pkg")).unwrap();
+    assert_eq!(common::scan(dir.path()).counts.edges, 1);
+    // The package around a linked file runs before it.
+    let dir = tree(&[
+        ("ascore.toml", "entries = [\"/core/a.py\"]\n"),
+        ("core/a.py", "import pkg.core.b\n"),
+        ("core/b.py", ""),
+        ("src/pkg/__init__.py", "X = 1\n"),
+    ]);
+    symlink("../../core", dir.path().join("src/pkg/core")).unwrap();
+    assert_eq!(common::scan(dir.path()).counts.unreachable_files, 0);
+    // A file linked into a package that names itself finds it by that name.
+    let dir = tree(&[("core/a.py", "import pkg.y\n"), ("lib/pkg/__init__.py", ""), ("lib/pkg/y.py", ""), ("lib/pkg/z.py", "import pkg.y\n")]);
+    symlink("../../core", dir.path().join("lib/pkg/core")).unwrap();
+    assert_eq!(common::scan(dir.path()).counts.edges, 2);
+}
+
+#[test]
+fn a_stub_may_be_attached_under_try() {
+    let files = [
+        ("pkg/__init__.py", "try:\n    import lazy_loader\n    x = lazy_loader.attach_stub(__name__, __file__)\nexcept ImportError:\n    pass\n"),
+        ("pkg/__init__.pyi", "from .a import f\n"),
+        ("pkg/a.py", ""),
+    ];
+    assert_eq!(edges(&files), ["pkg/__init__.py -> pkg/a.py"]);
+}
+
+#[cfg(unix)]
+#[test]
+fn links_in_test_directories_do_not_change_the_code_under_test() {
+    let dir = tree(&[
+        ("app/__init__.py", "import cmds.cli\n"),
+        ("app/db.py", ""),
+        ("app/tests/data.txt", ""),
+        ("cmds/cli.py", "import app.db\n"),
+    ]);
+    std::os::unix::fs::symlink("../../cmds", dir.path().join("app/tests/cmds")).unwrap();
+    std::os::unix::fs::symlink("../cmds", dir.path().join("app/test")).unwrap();
+    assert_eq!(common::scan(dir.path()).counts.cycles, 1);
+}

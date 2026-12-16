@@ -98,7 +98,7 @@ pub struct Counts {
     pub external_imports: u64,
     pub unresolved_relative_imports: u64,
     /// Independent dependency cycles: for every cycle group, its edges minus
-    /// its files plus one. At most this many imports must go to make the
+    /// its files plus one, the edges to Python's parent packages included. At most this many imports must go to make the
     /// graph acyclic, and it is the count `compare` guards.
     pub cycles: u64,
     /// Groups of files that all import each other, directly or not.
@@ -216,8 +216,8 @@ pub fn score(graph: &Graph, imports: ImportCounts) -> Report {
 pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> Report {
     let n = graph.len();
     let all = graph.successors(EdgeKind::Marked);
-    let runtime = graph.successors(EdgeKind::Value);
-    let potential = graph.successors(EdgeKind::Unmarked);
+    let runtime = graph.loaded(EdgeKind::Value);
+    let potential = graph.loaded(EdgeKind::Unmarked);
 
     let mut fan_out = vec![0u32; n];
     let mut fan_in = vec![0u32; n];
@@ -357,8 +357,17 @@ fn acyclicity(
     groups.truncate(OFFENDERS);
     offenders.cycles = groups;
 
-    counts.files_in_potential_cycles =
-        components(potential).members.iter().filter(|m| m.len() > 1).map(|m| m.len() as u64).sum();
+    let potential_cycles: Vec<Vec<u32>> =
+        components(potential).members.into_iter().filter(|members| members.len() > 1).collect();
+    counts.files_in_potential_cycles = potential_cycles.iter().map(|members| members.len() as u64).sum();
+    // A package edge can put a file without any other edge on a cycle. Such a
+    // file takes part in the graph here, or the share could pass 1.
+    let mut has_edge = vec![false; graph.len()];
+    for &(from, to, _) in &graph.edges {
+        has_edge[from as usize] = true;
+        has_edge[to as usize] = true;
+    }
+    let connected = connected + potential_cycles.iter().flatten().filter(|&&file| !has_edge[file as usize]).count();
     (connected > 0).then(|| {
         let share = |files: u64| (files as f64 / connected as f64).sqrt();
         1.0 - (share(counts.files_in_cycles) + share(counts.files_in_potential_cycles)) / 2.0
