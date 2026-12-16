@@ -42,6 +42,11 @@ impl Language for Python {
         &["test_*.py", "*_test.py", "conftest.py"]
     }
 
+    /// What setuptools writes: copies of the sources.
+    fn own_excludes(&self) -> &'static [&'static str] {
+        &["**/build/lib", "**/build/lib.*", "**/build/bdist.*"]
+    }
+
     fn described_by(&self, path: &str) -> Option<String> {
         path.strip_suffix(".pyi").map(|stem| format!("{stem}.py"))
     }

@@ -8,7 +8,7 @@ use ignore::{WalkBuilder, WalkState};
 use rayon::prelude::*;
 
 use crate::config::Options;
-use crate::lang::{Import, SourceFile, language_of, languages};
+use crate::lang::{Import, Language, SourceFile, language_of, languages};
 use crate::patterns::Patterns;
 
 /// The files of a tree, sorted by path: the sources of every supported
@@ -78,7 +78,7 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
                     && entry.file_type().is_some_and(|t| t.is_file())
                     && let Some(rel) = relative(root, entry.path())
                 {
-                    if is_manifest(&entry) {
+                    if manifest_language(&rel).is_some() {
                         batch.manifests.push(rel);
                     } else if language_of(entry.path()).is_some() {
                         batch.sources.push(rel);
@@ -90,15 +90,29 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
                 WalkState::Continue
             }) as Box<dyn FnMut(_) -> WalkState + Send>
         });
-    let (sources, mut manifests) = found.into_inner().unwrap();
+    let (mut sources, mut manifests) = found.into_inner().unwrap();
     let mut links = links.into_inner().unwrap();
     // A test directory's own manifests and links must not influence resolution either.
     let tests = Patterns::new(&options.test_exclude_patterns(), "test exclude")?;
     manifests.retain(|path| !tests.matches(path));
+    let mut own_tests = Vec::new();
+    for language in languages() {
+        let excluded = Patterns::new(options.own_exclude_patterns(*language), "exclude")?;
+        let test = Patterns::new(options.own_test_exclude_patterns(*language), "test exclude")?;
+        sources.retain(|path| !is(language_of(path.as_ref()), *language) || !excluded.matches(path));
+        manifests.retain(|path| {
+            !is(manifest_language(path), *language) || !(excluded.matches(path) || test.matches(path))
+        });
+        own_tests.push(test);
+    }
+    let is_test = |path: &String| {
+        let own = languages().iter().position(|language| is(language_of(path.as_ref()), *language));
+        tests.matches(path) || own.is_some_and(|i| own_tests[i].matches(path))
+    };
     // As a file below the link, so that a link called `tests` matches too.
     links.retain(|(link, _)| !tests.matches(&format!("{link}/file")));
     let (mut tests_found, mut sources): (Vec<String>, Vec<String>) =
-        sources.into_iter().partition(|path| tests.matches(path));
+        sources.into_iter().partition(is_test);
     sources.sort_unstable();
     tests_found.sort_unstable();
     manifests.sort_unstable();
@@ -134,9 +148,13 @@ fn relative(root: &Path, path: &Path) -> Option<String> {
     Some(if std::path::MAIN_SEPARATOR == '/' { rel.to_string() } else { rel.replace('\\', "/") })
 }
 
-fn is_manifest(entry: &ignore::DirEntry) -> bool {
-    let name = entry.file_name();
-    languages().iter().any(|language| language.manifests().iter().any(|m| name == *m))
+fn manifest_language(path: &str) -> Option<&'static dyn Language> {
+    let name = path.rsplit('/').next()?;
+    languages().iter().copied().find(|language| language.manifests().contains(&name))
+}
+
+fn is(found: Option<&dyn Language>, language: &dyn Language) -> bool {
+    found.is_some_and(|found| found.name() == language.name())
 }
 
 /// Has every source file read by its language, in parallel. The result

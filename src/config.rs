@@ -4,17 +4,13 @@ use std::path::Path;
 
 use serde::Deserialize;
 
-use crate::lang::languages;
+use crate::lang::{languages, Language};
 
 /// Paths that are never architecture in any language: third-party code
-/// kept in the tree, build output and generated code. Patterns use
-/// `.gitignore` syntax. Each language adds its own (see `Language`).
+/// kept in the tree and generated code. Patterns use `.gitignore` syntax.
+/// Each language adds its own (see `Language`).
 pub const DEFAULT_EXCLUDES: &[&str] = &[
     "vendor",
-    "dist",
-    "build",
-    "out",
-    "coverage",
     "*.generated.*",
     "*.gen.*",
     "__generated__",
@@ -137,5 +133,15 @@ impl Options {
             }
         }
         patterns
+    }
+
+    /// The built-in exclusions for the files of one language only.
+    pub fn own_exclude_patterns(&self, language: &dyn Language) -> &'static [&'static str] {
+        if self.no_default_excludes { &[] } else { language.own_excludes() }
+    }
+
+    /// The built-in test exclusions for the files of one language only.
+    pub fn own_test_exclude_patterns(&self, language: &dyn Language) -> &'static [&'static str] {
+        if self.no_default_excludes || self.include_tests { &[] } else { language.own_test_excludes() }
     }
 }
