@@ -44,6 +44,11 @@ impl Language for Python {
         path.strip_suffix(".pyi").map(|stem| format!("{stem}.py"))
     }
 
+    // PEP 263. Import statements are ASCII in nearly every such file.
+    fn allows_other_encodings(&self) -> bool {
+        true
+    }
+
     fn parse(&self, path: &Path, text: &str) -> SourceFile {
         let source_type = if path.extension().is_some_and(|e| e == "pyi") {
             PySourceType::Stub

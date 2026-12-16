@@ -557,7 +557,9 @@ to it. In the others it is there, but the same two years hold bigger moves
 that nobody announced. The number sees a clean-up. It does not tell one
 from other events unless someone labels it.
 [All ten charts](docs/trends/clean-ups.md) are on one page, the flat ones
-too.
+too. These ten are TypeScript. [Five Python charts](docs/trends/python-clean-ups.md)
+say the same, less clearly: the three clean-ups that removed cycles went up,
+one of them by 4 points, and splitting one large module lost 91.
 
 These ten cases and 81 merged pull requests are also what the formula of
 `score_version` 4 was checked on. Depth lost its weight there: it punished
@@ -647,8 +649,9 @@ is an edge to the module `x`, or to the package's `__init__.py` when that
 file binds `x`; otherwise it counts as unresolved. Dynamic imports
 (`importlib.import_module`, `__import__`) are not edges. Changes to
 `sys.path` at run time are not followed. Cython sources (`pyx`, `pxd`) are
-not read, and an import of one counts as unresolved. A file whose expressions nest
-tens of thousands deep stops the scan. Nothing is read from
+not read, and an import of one counts as unresolved. A file in another
+encoding than UTF-8 is read with its foreign characters replaced. A file
+whose expressions nest about two hundred thousand deep stops the scan. Nothing is read from
 an installed environment. A virtual environment in a directory with another name than
 `venv` or a hidden one must be in `.gitignore` or in `exclude`.
 

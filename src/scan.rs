@@ -1,5 +1,6 @@
 //! Finds the source files of a tree and has each one's language read it.
 
+use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -157,9 +158,12 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
         .par_iter()
         .map(|relative| {
             let absolute = root.join(relative);
-            let mut file = match (language_of(&absolute), std::fs::read_to_string(&absolute)) {
-                (Some(language), Ok(text)) => language.parse(&absolute, &text),
-                // Unreadable or not UTF-8: the file exists but imports nothing.
+            let mut file = match (language_of(&absolute), std::fs::read(&absolute)) {
+                (Some(language), Ok(bytes)) => match String::from_utf8_lossy(&bytes) {
+                    Cow::Owned(_) if !language.allows_other_encodings() => SourceFile::default(),
+                    text => language.parse(&absolute, &text),
+                },
+                // Unreadable: the file exists but imports nothing.
                 _ => SourceFile::default(),
             };
             file.path = relative.clone();

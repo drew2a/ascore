@@ -600,3 +600,22 @@ fn links_in_test_directories_do_not_change_the_code_under_test() {
     std::os::unix::fs::symlink("../cmds", dir.path().join("app/test")).unwrap();
     assert_eq!(common::scan(dir.path()).counts.cycles, 1);
 }
+
+#[test]
+fn a_file_in_a_declared_encoding_keeps_its_imports() {
+    let dir = tree(&[("b.py", "")]);
+    std::fs::write(dir.path().join("a.py"), b"# -*- coding: latin-1 -*-\n# caf\xE9\nimport b\n").unwrap();
+    assert_eq!(common::scan(dir.path()).counts.edges, 1);
+}
+
+#[test]
+fn deeply_nested_expressions_do_not_stop_the_scan() {
+    let parentheses = format!("x = {}1{}\n", "(".repeat(50_000), ")".repeat(50_000));
+    let sum = format!("x = {}1\n", "1+".repeat(200_000));
+    // One file and several files are read on different threads.
+    for files in [&[("a.py", &*parentheses)][..], &[("a.py", &*parentheses), ("b.py", &*sum)]] {
+        let dir = tree(files);
+        let out = common::run(&[dir.path().to_str().unwrap()]);
+        assert_eq!(common::code(&out), 0, "{}", String::from_utf8_lossy(&out.stderr));
+    }
+}

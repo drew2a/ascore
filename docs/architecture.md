@@ -129,11 +129,10 @@ Each is one small pull request. The mechanical ones come first.
    `Options::exclude_patterns`; hold the exclusion rule with a test (every
    default pattern of a language names one of its extensions or is on a
    short list of directory names agreed to be safe).
-4. **Decide which Python imports the graph still misses**, with numbers from
-   the calibration set: the edge to the `__init__.py` of each parent package,
-   package roots that no `pyproject.toml` names, and a stub beside its
-   module. This is the rest of issue 29. Empty `__init__.py` files and the
-   main sequence are decided (point 5).
+4. **Decide which Python imports the graph still misses**: done. The graph
+   has the `__init__.py` of each parent package, for cycles and reachability
+   only; package roots that no `pyproject.toml` names are found; a stub beside
+   its module is left out.
 5. **Let a resolver answer once.** `resolve` returns the file and whether the
    import takes it whole, in one call; `takes_whole` goes. Do this together
    with the two open decisions of issue 1 (what a file declares, and what an

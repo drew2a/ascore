@@ -167,6 +167,12 @@ pub trait Language: Sync {
         true
     }
 
+    /// Whether a source may be in another encoding than UTF-8. Such a file is
+    /// read with its foreign characters replaced; otherwise it imports nothing.
+    fn allows_other_encodings(&self) -> bool {
+        false
+    }
+
     /// Paths that are never this language's architecture — installed
     /// dependencies, minified bundles — in `.gitignore` syntax. The lists of
     /// all languages are pooled and applied to every file, so a pattern may
