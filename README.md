@@ -186,7 +186,7 @@ number. [How ascore reads each language](docs/languages.md) has the details.
 
 ## More
 
-- [Roadmap](ROADMAP.md): what comes next, and why in that order
+- [Issues](https://github.com/drew2a/ascore/issues): what comes next
 - [Architecture](docs/architecture.md): how ascore is built
 - [Tooling](docs/tooling.md): the libraries it stands on, and the ones it passed over
 - [Releases](docs/releases.md): how versions are cut and what they promise
