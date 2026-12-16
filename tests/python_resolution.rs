@@ -20,6 +20,7 @@ fn import(specifier: &str, names: &[&str], whole: bool, type_only: bool) -> Impo
         specifier: specifier.to_string(),
         type_only,
         unused_as_value: false,
+        lazy: false,
         names: names.iter().map(|n| n.to_string()).collect(),
         whole,
     }
@@ -155,7 +156,7 @@ fn abstract_classes_by_each_rule() {
 fn absolute_import_resolves_to_a_module_file() {
     assert_eq!(edges(&[("a.py", "import b\n"), ("b.py", "")]), ["a.py -> b.py"]);
     assert_eq!(edges(&[("a.py", "import p.b as c\n"), ("p/b.py", "")]), ["a.py -> p/b.py"]);
-    assert_eq!(edges(&[("a.py", "from p import *\n"), ("p/__init__.py", "")]), ["a.py -> p/__init__.py"]);
+    assert_eq!(edges(&[("a.py", "from p import *\n"), ("p/__init__.py", "x = 1\n")]), ["a.py -> p/__init__.py"]);
 }
 
 #[test]

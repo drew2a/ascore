@@ -311,25 +311,26 @@ still apply.
 
 | Sub-metric | Weight | Question | Formula |
 | --- | --- | --- | --- |
-| `acyclicity` | 22 % | How much of the code is caught in dependency cycles? | the mean of `1 − sqrt(files in cycles / connected files)` over value edges, and the same over value edges plus unmarked type edges |
+| `acyclicity` | 22 % | How much of the code is caught in dependency cycles? | the mean of `1 − sqrt(files in cycles / connected files)` over value edges, and the same over value edges plus lazy and unmarked type edges |
 | `modularity` | 17 % | Do imports stay inside modules more than chance would have it? | Newman's Q of the best cut of the folder tree into modules, divided by the best Q one module per directory allows |
 | `coupling` | 17 % | How much of the code base does an average file drag along? | `1 − sqrt(propagation cost)` |
 | `fan_out` | 13 % | Do a few files know too much? | `1 − (imports beyond 15 per file) / (all imports)` |
 | `depth` | 0 % (reported only) | How long is the longest dependency chain? | `min(1, 2·log2(n + 1) / longest chain)` |
-| `main_sequence` | 9 % | Are the folders others depend on the abstract ones? | `1 − mean distance from the main sequence` |
+| `main_sequence` | 9 % (Python files: 0 %) | Are the folders others depend on the abstract ones? | `1 − mean distance from the main sequence` |
 | `boundaries` | 11 % | Do imports respect the packages and layers you declared? | `1 − sqrt(violating edges / edges)` |
 | `dead_code` | 11 % | Is there code nothing uses? | `1 − (unused exports + unreachable files) / (exported names of non-entry files + files)` |
 
 Definitions:
 
 - There is one **edge** per ordered pair of files, however many import
-  statements connect them. An edge has one of three kinds. A *marked type
+  statements connect them. An edge has one of four kinds. A *marked type
   edge* is written as `import type` / `export type`, or as an import whose
   every name carries the modifier (`import { type A, type B } from`). An
   *unmarked type edge* is not written that way, but in a TypeScript file no
-  name it brings in is used as a value, so the compiler erases it. Every
-  other edge is a *value edge*. When several imports join the same two
-  files, the strongest kind wins: value over unmarked over marked. A name used only in type positions
+  name it brings in is used as a value, so the compiler erases it. A *lazy
+  edge* is a Python import inside a function, which runs when the function is
+  called and not when the file is loaded. Every other edge is a *value edge*. When several imports join the same two
+  files, the strongest kind wins: value over lazy over unmarked over marked. A name used only in type positions
   (annotations, generics, `implements`, `typeof X` inside a type) or not used
   at all is not used as a value. `new X`, a call, `extends`, a decorator, JSX
   and `export { X }` are. An import that names nothing (`import "./setup"`)
@@ -347,18 +348,21 @@ Definitions:
   Maintainers of large projects (Grafana, GCHQ Bailo) spend months removing
   such cycles by writing `import type`. So acyclicity is the mean of two
   scores of the form `1 − sqrt(files in cycles / connected files)`. The
-  first counts value edges only. The second counts value edges and unmarked
+  first counts value edges only. The second counts value, lazy and unmarked
   type edges, and its file count is `files_in_potential_cycles`. An
-  unmarked cycle costs half, and a marked one costs nothing. The count
+  unmarked or lazy cycle costs half, and a marked one costs nothing. `compare`
+  does not fail on a new lazy cycle; only the score shows it. The count
   `unmarked_type_only_edges` gives the unmarked edges, and `type_only_edges`
   counts both kinds of type edge. A **cycle group**
   is a set of two or more files that all reach each other (a strongly
   connected component). The number of **cycles** that the report shows and
   `compare` guards is the number of *independent* cycles. For each group
-  that is its runtime edges minus its files plus one, and it is how many
-  imports have to go before the graph is acyclic. The number of groups
-  behaves differently. The number of cycles goes up with every import that
-  closes a new loop, and it never goes up when a tangle is partly untangled.
+  that is its runtime edges minus its files plus one, and at most that many
+  imports have to go before the graph is acyclic. One can be enough: a single
+  import in aiohttp closes all 52 of its cycles. The number of groups
+  behaves differently. The number of cycles goes up with every import added
+  inside a tangle, so a clean-up that replaces one import with several can
+  raise it.
 - **Modularity**: a **module** is a directory. It is taken either together
   with everything below it or with only the files directly in it, and in the
   second case its subdirectories are cut into modules of their own. So a
@@ -382,7 +386,7 @@ Definitions:
   Lakos' cumulative component dependency (CCD) put on a 0–1 scale, and the
   report also gives CCD, ACD and NCCD. The square root spreads out the range
   that real code bases occupy, roughly 1 % to 30 %. Coupling and depth use
-  all edges of all three kinds. They are not measured with fewer than
+  all edges of all four kinds. They are not measured with fewer than
   two connected files.
 - **Fan-out** is the number of scanned files a file imports. A file over the
   budget of 15 is listed as a **god file**. Only the imports over the budget
@@ -404,7 +408,9 @@ Definitions:
   abstract classes, and it is 0 when the directory exports nothing. Distance
   is `D = |A + I − 1|`. The mean is weighted by the directories' file
   counts. Directories with no edge in or out are left out, and the metric is
-  not measured when fewer than two directories remain.
+  not measured when fewer than two directories remain. Python has few
+  abstract classes, so there the metric is reported and does not count: its
+  weight is 9 % times the share of scanned files that are not Python.
 - A **boundary violation** is an edge that breaks a rule of `ascore.toml`.
   Type-only edges are included. A file belongs to the first `packages`
   pattern that matches it, and to the first layer one of whose `paths`
@@ -602,13 +608,14 @@ They are redrawn by hand when `score_version` changes.
 ascore reads TypeScript and JavaScript (`ts tsx mts cts js jsx mjs cjs`)
 and Python (`py pyi`).
 
-Reading Python raised `score_version` to 5. The formula is the same, and a
+Reading Python raised `score_version` to 5. A
 tree without Python files scores as it did under version 4. A tree that
 holds Python files beside its TypeScript now counts them, so its number is
 not comparable with an older one.
 
 Python is read as follows. Every `import` and `from ... import ...`
-statement counts, also inside functions and `try` blocks. An import under
+statement counts, also inside `try` blocks. An import inside a function is a
+lazy edge. An `__init__.py` without code is not a file of the graph. An import under
 `if TYPE_CHECKING:` is the compile-time-only import. Modules are looked up
 under source roots: the scanned directory, its `src`, and the directories
 that each `pyproject.toml` names (`tool.setuptools.packages.find.where` and
@@ -623,6 +630,10 @@ not read, and an import of one counts as unresolved. A file whose expressions ne
 tens of thousands deep stops the scan. Nothing is read from
 an installed environment. A virtual environment in a directory with another name than
 `venv` or a hidden one must be in `.gitignore` or in `exclude`.
+
+The Python rules were checked on 59 merged pull requests whose titles say
+they remove an import cycle and on 25 that change only documentation or
+tests. The score of the second set never moved.
 
 Nothing else in ascore knows a programming language. The graph, the eight
 sub-metrics, the report and `compare` work on files, directories and

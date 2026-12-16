@@ -6,6 +6,9 @@
 pub enum EdgeKind {
     /// The import exists at run time.
     Value,
+    /// The import runs only when a function is called, not when the file is
+    /// loaded (Python's import inside a function).
+    Lazy,
     /// The compiler erases it because the file uses the name only as a type,
     /// but the file does not say so with `import type`.
     Unmarked,

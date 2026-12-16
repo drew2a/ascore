@@ -125,7 +125,7 @@ fn is_manifest(entry: &ignore::DirEntry) -> bool {
 
 /// Has every source file read by its language, in parallel. The result
 /// keeps the order of `tree.sources`, so it does not depend on thread
-/// scheduling.
+/// scheduling. Files that only mark a package are left out.
 pub fn parse_all(tree: &Tree) -> Vec<SourceFile> {
     parse_paths(&tree.root, &tree.sources)
 }
@@ -148,5 +148,6 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
             file.path = relative.clone();
             file
         })
+        .filter(|file| !file.marker)
         .collect()
 }

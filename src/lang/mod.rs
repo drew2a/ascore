@@ -26,6 +26,8 @@ pub struct Import {
     /// unless the project's compiler settings keep unused imports, which
     /// only the resolver can see: see [`Resolver::edge_kind`].
     pub unused_as_value: bool,
+    /// Does not run when the file is loaded, only when a function is called.
+    pub lazy: bool,
     /// The exports of the target this import names, sorted, `default` for
     /// the default export. Meaningless when `whole` is set.
     pub names: Vec<String>,
@@ -51,6 +53,9 @@ pub struct SourceFile {
     /// own language to look up: in Python, every name bound at the top
     /// level. Sorted and unique.
     pub declares: Vec<String>,
+    /// The file holds no code and only marks its directory as a package
+    /// (Python's empty `__init__.py`). It is not a file of the graph.
+    pub marker: bool,
 }
 
 /// Everything a resolver may look at: the scanned tree as a whole.
@@ -100,10 +105,16 @@ pub enum Resolved {
 pub trait Resolver: Sync {
     fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved;
 
-    /// Whether the import exists at run time, is erased though not marked
-    /// as type-only, or is marked.
+    /// Whether the import runs when the file is loaded, runs later, is erased
+    /// though not marked as type-only, or is marked.
     fn edge_kind(&self, _importer: &SourceFile, import: &Import) -> EdgeKind {
-        if import.type_only { EdgeKind::Marked } else { EdgeKind::Value }
+        if import.type_only {
+            EdgeKind::Marked
+        } else if import.lazy {
+            EdgeKind::Lazy
+        } else {
+            EdgeKind::Value
+        }
     }
 
     /// Whether the import takes every export of its target. By default this
@@ -124,6 +135,12 @@ pub trait Language: Sync {
     /// `package.json`. The walk collects them into [`Project::manifests`].
     fn manifests(&self) -> &'static [&'static str] {
         &[]
+    }
+
+    /// Whether exported declarations tell contracts from implementations
+    /// often enough for Martin's abstractness to mean something.
+    fn has_abstractness(&self) -> bool {
+        true
     }
 
     /// Paths that are never this language's architecture — installed
