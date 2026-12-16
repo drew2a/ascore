@@ -20,6 +20,7 @@ pub mod report;
 pub mod resolve;
 pub mod scan;
 
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -92,7 +93,15 @@ fn analyze_with(
     timing.resolve = start.elapsed();
 
     let start = Instant::now();
+    let mut languages = BTreeMap::new();
+    let mut files_without_abstractness = 0;
+    for language in graph.paths.iter().filter_map(|path| lang::language_of(Path::new(path))) {
+        *languages.entry(language.name().to_string()).or_default() += 1;
+        files_without_abstractness += u64::from(!language.has_abstractness());
+    }
     let findings = report::Findings {
+        languages,
+        files_without_abstractness,
         boundaries: (!rules.is_empty()).then(|| boundaries::violations(&graph, &rules)),
         dead_code: entries.as_ref().map(|entries| dead_code::analyze(&graph, &files[..graph.len()], &usage, entries)),
     };

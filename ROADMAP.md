@@ -66,9 +66,10 @@ Version 5 of the score was released in ascore 0.5.0 on 2026-12-16.
 - Move the report types out of `metrics.rs`: done. It removed two import
   cycles between ascore's own modules
   ([issue 31](https://github.com/drew2a/ascore/issues/31)).
-- Small clean-ups, in the same issue: count languages in the walk, remove a
-  method without callers, hold the rule about default exclusions with a
-  test.
+- Small clean-ups, in the same issue: done. The languages are counted outside
+  `metrics.rs`, and a test holds the rule about default exclusions. Names such
+  as `build` and `playwright` now hide JavaScript files only, because Python
+  packages are called that too.
 
 ## 4. Read Rust, and check ascore with ascore
 

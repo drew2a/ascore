@@ -11,9 +11,10 @@ pub struct Patterns(Gitignore);
 
 impl Patterns {
     /// `what` names the setting in the error for a pattern that does not parse.
-    pub fn new(patterns: &[String], what: &str) -> Result<Self, String> {
+    pub fn new<S: AsRef<str>>(patterns: &[S], what: &str) -> Result<Self, String> {
         let mut builder = GitignoreBuilder::new("");
         for pattern in patterns {
+            let pattern = pattern.as_ref();
             builder
                 .add_line(None, pattern)
                 .map_err(|e| format!("bad {what} pattern {pattern:?}: {e}"))?;

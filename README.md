@@ -244,13 +244,16 @@ It skips these by default:
 - everything the `.gitignore` files inside the scanned directory ignore, and
   hidden files and directories (`.next`, `.turbo`, …);
 - dependencies, build output and generated code: `node_modules`,
-  `bower_components`, `vendor`, `dist`, `build`, `out`, `coverage`,
-  `*.min.js`, `*.generated.*`, `*.gen.*`, `__generated__`, and for Python
-  `site-packages`, `__pycache__`, `venv`, `*_pb2.py`, `*_pb2_grpc.py`,
-  `*_pb2.pyi`;
+  `bower_components`, `vendor`, `*.min.js`, `*.generated.*`, `*.gen.*`,
+  `__generated__`, `site-packages`, `__pycache__`, `venv`, `*_pb2.py`,
+  `*_pb2_grpc.py`, `*_pb2.pyi`. JavaScript and TypeScript files are also
+  skipped under `dist`, `build`, `out` and `coverage`, and Python files under
+  `build/lib`, `build/lib.*` and `build/bdist.*`. A Python package may be
+  called `build`, and it is scanned;
 - tests: `*.test.*`, `*.spec.*`, `*.e2e.*`, `*.stories.*`, and the
   directories `__tests__`, `__mocks__`, `__fixtures__`, `__snapshots__`,
-  `test`, `tests`, `e2e`, `cypress`, `playwright`, `fixtures`, and for
+  `test`, `tests`, `e2e`, `fixtures`, for JavaScript and TypeScript files
+  `cypress` and `playwright`, and for
   Python `test_*.py`, `*_test.py`, `conftest.py`. Tests import
   the application on purpose, and that says nothing about its architecture.
   They are still read for the names they import, so that an export only a
@@ -515,6 +518,11 @@ the weights to 20, 16, 16, 12, 8, 8, 10 and 10 %, in the order of the table.
 It changes the score of every tree. A report written by an older version
 still loads, but `compare` refuses it because the versions differ. Write the
 baseline again.
+
+Score version 6 scans Python files in directories that are build output or
+tests only in JavaScript: `build`, `dist`, `out`, `coverage`, `cypress` and
+`playwright`. The formula is the same, and a tree without such Python files
+keeps its number.
 
 ## Trends in the wild
 
