@@ -357,11 +357,19 @@ fn acyclicity(
     groups.truncate(OFFENDERS);
     offenders.cycles = groups;
 
-    counts.files_in_potential_cycles =
-        components(potential).members.iter().filter(|m| m.len() > 1).map(|m| m.len() as u64).sum();
+    let potential_cycles: Vec<Vec<u32>> =
+        components(potential).members.into_iter().filter(|members| members.len() > 1).collect();
+    counts.files_in_potential_cycles = potential_cycles.iter().map(|members| members.len() as u64).sum();
+    // A package edge can put a file without any other edge on a cycle. Such a
+    // file takes part in the graph here, or the share could pass 1.
+    let mut has_edge = vec![false; graph.len()];
+    for &(from, to, _) in &graph.edges {
+        has_edge[from as usize] = true;
+        has_edge[to as usize] = true;
+    }
+    let connected = connected + potential_cycles.iter().flatten().filter(|&&file| !has_edge[file as usize]).count();
     (connected > 0).then(|| {
-        // A package edge can put a file without any other edge on a cycle.
-        let share = |files: u64| (files as f64 / connected as f64).min(1.0).sqrt();
+        let share = |files: u64| (files as f64 / connected as f64).sqrt();
         1.0 - (share(counts.files_in_cycles) + share(counts.files_in_potential_cycles)) / 2.0
     })
 }

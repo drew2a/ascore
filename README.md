@@ -338,7 +338,8 @@ Definitions:
   edge.
 - **Connected files** (`n`) are the files with at least one edge. Files with
   none are **orphans**: standalone scripts, framework entry points. The
-  report counts them, and they neither raise nor lower the score.
+  report counts them, and they neither raise nor lower the score, unless
+  package edges alone put one on a cycle.
 - **Cycles** are found on value edges only, in Python with the package edges
   (see [Languages](#languages)). The compiler erases a
   type-only import, so it cannot make a cycle at run time. The report
@@ -626,14 +627,18 @@ An import of `a.b.c` also runs `a/__init__.py` and `a/b/__init__.py`. Such a
 *package edge* counts when ascore looks for cycles and for unreachable files,
 and nowhere else: nobody wrote it, so it is not in `edges`, fan-out, coupling
 or modularity. There is none when the importing file lies inside that package,
-because the package is running already. An import under
+because the package is running already. Stubs have none, because they do not
+run. An import of a compiled, excluded or missing module still has them. When a
+module calls `lazy_loader.attach_stub`, the imports of its stub are its own lazy
+imports. An import under
 `if TYPE_CHECKING:` is the compile-time-only import. Modules are looked up
 under source roots: the scanned directory, its `src`, and the directories
 that each `pyproject.toml` names (`tool.setuptools.packages.find.where` and
 `tool.poetry.packages`). When none of them has the module, a package that
 imports one of its own submodules by the full name (`import spack.config`
 inside `lib/spack/spack`) is also looked up from the directory above it, for
-its own files only. An import may lead through a symbolic link to a directory
+its own files only. A package called like a standard library module is not,
+unless it is made of stubs. An import may lead through a symbolic link to a directory
 of the tree. A class is abstract when it derives from `ABC` or
 `Protocol` or has `metaclass=ABCMeta`. A name with a leading underscore
 is private and not an export, unless `__all__` lists it. `from . import x`

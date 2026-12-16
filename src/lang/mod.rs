@@ -53,6 +53,9 @@ pub struct SourceFile {
     /// own language to look up: in Python, every name bound at the top
     /// level. Sorted and unique.
     pub declares: Vec<String>,
+    /// The module reads the file that describes it when it runs, and loads the
+    /// imports written there on first use (Python's `lazy_loader.attach_stub`).
+    pub runs_description: bool,
     /// The file holds no code of its own: it marks its directory as a package
     /// (Python's empty `__init__.py`) or describes a module beside it (see
     /// [`Language::described_by`]). It is not a file of the graph.

@@ -407,3 +407,108 @@ fn the_packages_around_a_reachable_file_are_reachable() {
     ]);
     assert_eq!(report_json(dir.path())["offenders"]["unreachable_files"], serde_json::json!(["old/__init__.py"]));
 }
+
+/// The report of a tree whose only entry is `entry`.
+fn report_with_entry(entry: &str, files: &[(&str, &str)]) -> serde_json::Value {
+    let dir = tree(files);
+    std::fs::write(dir.path().join("ascore.toml"), format!("entries = [\"{entry}\"]\n")).unwrap();
+    report_json(dir.path())
+}
+
+#[test]
+fn a_package_called_like_a_library_module_does_not_name_itself() {
+    let files = [
+        ("lib/logging/__init__.py", "from .handlers import H\n"),
+        ("lib/logging/handlers.py", "import logging\nimport logging.handlers\nH = 1\n"),
+        ("lib/logging/format.py", "import logging.handlers\n"),
+        // Not a standard library name, and the only match is the importing file.
+        ("lib/openai/__init__.py", "X = 1\n"),
+        ("lib/openai/types.py", "import openai\nfrom openai.types import X\n"),
+    ];
+    assert_eq!(resolve(&files), (vec!["lib/logging/__init__.py -> lib/logging/handlers.py".to_string()], 5, 0));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_linked_into_a_package_lies_inside_it() {
+    let dir = tree(&[
+        ("core/a.py", "import pkg.core.b\n"),
+        ("core/b.py", ""),
+        ("src/pkg/__init__.py", "from pkg.core import a\n"),
+    ]);
+    std::os::unix::fs::symlink("../../core", dir.path().join("src/pkg/core")).unwrap();
+    let r = common::scan(dir.path());
+    assert_eq!((r.counts.edges, r.counts.cycles), (2, 0));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_source_root_may_be_a_link() {
+    let dir = tree(&[("main.py", "import foo.m\n"), ("python/foo/m.py", "")]);
+    std::os::unix::fs::symlink("python", dir.path().join("src")).unwrap();
+    assert_eq!(common::scan(dir.path()).counts.edges, 1);
+}
+
+#[test]
+fn stubs_run_no_packages() {
+    let dir = tree(&[
+        ("a/__init__.pyi", "from b.c import T\n"),
+        ("a/d.pyi", ""),
+        ("b/__init__.pyi", "from a.d import U\n"),
+        ("b/c.pyi", ""),
+    ]);
+    assert_eq!(common::scan(dir.path()).counts.cycles, 0);
+}
+
+#[test]
+fn an_import_of_an_unscanned_module_runs_its_packages() {
+    let dir = tree(&[("app/__init__.py", "import cli\n"), ("app/x_pb2.py", ""), ("cli.py", "import app.x_pb2\n")]);
+    let r = common::scan(dir.path());
+    assert_eq!((r.counts.cycles, r.counts.external_imports), (1, 1));
+}
+
+#[test]
+fn a_module_that_attaches_its_stub_has_the_imports_of_the_stub() {
+    let files = [
+        ("pkg/__init__.py", "import lazy_loader as lazy\n__getattr__, __dir__, __all__ = lazy.attach_stub(__name__, __file__)\n"),
+        ("pkg/__init__.pyi", "from .a import f\n"),
+        ("pkg/a.py", "import pkg\n"),
+    ];
+    assert_eq!(edges(&files), ["pkg/__init__.py -> pkg/a.py", "pkg/a.py -> pkg/__init__.py"]);
+    // They are read on first use, so the cycle is not there on load.
+    assert_eq!(common::scan(tree(&files).path()).counts.cycles, 0);
+}
+
+#[test]
+fn a_file_on_a_cycle_of_package_edges_counts_as_connected() {
+    let dir = tree(&[
+        ("m.py", "import n\n"),
+        ("n.py", ""),
+        ("x/__init__.py", "import y.sub\n"),
+        ("x/sub/__init__.py", ""),
+        ("y/__init__.py", "import x.sub\n"),
+        ("y/sub/__init__.py", ""),
+    ]);
+    // Two of four files are in the cycle: 1 - sqrt(2 / 4).
+    common::assert_close(common::scan(dir.path()).metrics.acyclicity.score, 0.292893, "acyclicity");
+}
+
+#[test]
+fn tests_inside_a_package_that_names_itself_use_its_exports() {
+    let files = [
+        ("lib/tool/__init__.py", ""),
+        ("lib/tool/a.py", "from tool.c import g\n"),
+        ("lib/tool/c.py", "def f(): pass\ndef g(): pass\n"),
+        ("lib/tool/tests/__init__.py", ""),
+        ("lib/tool/tests/test_c.py", "from tool.c import f\n"),
+    ];
+    assert_eq!(report_with_entry("a.py", &files)["counts"]["unused_exports"], 0);
+}
+
+#[test]
+fn a_package_is_reachable_past_a_directory_without_init_and_at_the_root() {
+    let gap = [("app/__init__.py", "X = 1\n"), ("app/cli/main.py", "import app.cli.util\n"), ("app/cli/util.py", "")];
+    assert_eq!(report_with_entry("/app/cli/main.py", &gap)["counts"]["unreachable_files"], 0);
+    let root = [("__init__.py", "X = 1\n"), ("db.py", ""), ("main.py", "from . import db\n")];
+    assert_eq!(report_with_entry("/main.py", &root)["counts"]["unreachable_files"], 0);
+}

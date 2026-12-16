@@ -124,11 +124,11 @@ fn resolve_file<'f>(resolvers: &Resolvers, file: &'f SourceFile) -> ResolvedFile
     let Some(resolver) = resolver else { return out };
     out.enclosing = resolver.enclosing(file);
     for import in &file.imports {
+        let kind = resolver.edge_kind(file, import);
+        out.passes.extend(resolver.passes(file, import).into_iter().map(|passed| (passed, kind)));
         match resolver.resolve(file, import) {
             Resolved::File(target) => {
-                let kind = resolver.edge_kind(file, import);
                 out.targets.push((target, kind, resolver.takes_whole(file, import, target), import));
-                out.passes.extend(resolver.passes(file, import).into_iter().map(|passed| (passed, kind)));
             }
             Resolved::External => out.counts.external += 1,
             Resolved::Missing => out.counts.unresolved_relative += 1,

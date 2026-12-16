@@ -3,7 +3,7 @@ explicit edges and parent-package edges with the dump of the trial binary. Nothi
 import ast,os,sys,tomllib,warnings,collections
 from multiprocessing import Pool
 warnings.simplefilter("ignore");sys.setrecursionlimit(5000)
-LINKS=len(sys.argv)>2;S="/private/tmp/claude-501/s/239376084781/scratchpad/";LABEL=sys.argv[1]
+STD=set(sys.stdlib_module_names)|{"distutils","imp","asynchat","asyncore","smtpd","lib2to3"};LINKS=len(sys.argv)>2;S="/private/tmp/claude-501/s/239376084781/scratchpad/";LABEL=sys.argv[1]
 def tc(t): return isinstance(t,ast.Name) and t.id=="TYPE_CHECKING" or isinstance(t,ast.Attribute) and t.attr=="TYPE_CHECKING" and isinstance(t.value,ast.Name)
 def imports(tree):
     out=[]
@@ -74,6 +74,17 @@ def job(t):
         x=os.path.relpath(os.path.realpath(root+"/"+c),real);return x if x in known else None
     mod=lambda p:next((x for x in map(see,(p+".py",p+"/__init__.py",p+".pyi",p+"/__init__.pyi")) if x),None)
     ini=lambda d:next((x for x in map(see,(j(d,"__init__.py"),j(d,"__init__.pyi"))) if x),None)
+    links=[]
+    for d,ds,fs in os.walk(root):
+        q=os.path.relpath(d,root);q="" if q=="." else q
+        for x in list(ds):
+            if x.startswith("."):ds.remove(x);continue
+            if os.path.islink(d+"/"+x):
+                to=os.path.relpath(os.path.realpath(d+"/"+x),real)
+                if not to.startswith(".."):links.append((j(q,x),"" if to=="." else to))
+    under=lambda d,p:d=="" or p.startswith(d+"/")
+    def inside(d,p,seen=()):
+        return under(d,p) or any(under(d,l) and t not in seen and inside(t,p,(*seen,d,t)) for l,t in links)
     def own(f):
         d=os.path.dirname(f);o=None
         while d and ini(d):o=(os.path.dirname(d),os.path.basename(d));d=os.path.dirname(d)
@@ -83,9 +94,9 @@ def job(t):
         for f,L in ims.items():
             o=own(f)
             for lv,m,n,_,_ in L if o else ():
-                if lv==0 and m.split(".")[0]==o[1]:
+                if lv==0 and m.split(".")[0]==o[1] and (f.endswith(".pyi") or o[1] not in STD):
                     at=j(o[0],m.replace(".","/"))
-                    if (n and n!="*" and mod(j(at,n))) or ("." in m and mod(at)):proven.add(o)
+                    if (n and n!="*" and mod(j(at,n)) not in (None,f)) or ("." in m and mod(at) not in (None,f)):proven.add(o)
     K={"Value":0,"Lazy":1,"Marked":3};e2={};p2={}
     def put(D,f,to,k):
         if to and to!=f and to in nodes:D[f,to]=min(D.get((f,to),9),k)
@@ -100,10 +111,14 @@ def job(t):
         for (lv,m,n),(ty,lz) in G.items():
             k=3 if ty else 1 if lz else 0;path=m.replace(".","/");hit=None
             if lv==0:
-                o=own(f)
-                for r in order(f)+([o[0]] if o in proven and m.split(".")[0]==o[1] else []):
+                t0=m.split(".")[0];R=order(f)+sorted((a for a,b in proven if b==t0 and under(j(a,b),f)),key=lambda a:-len(a))
+                base=None
+                for r in R:
                     at=j(r,path);x=(n and mod(j(at,n))) or mod(at)
                     if x:hit=x;base=r;break
+                if not hit:
+                    base=next((r for r in R if ini(j(r,t0)) and (r in proven or r not in roots or any(x.startswith(j(r,t0)) for x in known) or 1)),None)
+                    if base is None:continue
             else:
                 b=d.split("/") if d else []
                 if lv-1>len(b):continue
@@ -112,11 +127,12 @@ def job(t):
                 elif m:hit=mod(at)
                 else:
                     i=ini(at);hit=i if i and n and (n in bnd.get(i,())) else None
-            if not hit:continue
-            put(e2,f,hit,k);at=base
+            if hit:put(e2,f,hit,k)
+            if f.endswith(".pyi"):continue
+            at=base
             for part in [p for p in path.split("/") if p]+([n] if n else []):
                 at=j(at,part);i=ini(at)
-                if i and i!=hit and not f.startswith(os.path.dirname(i)+"/"):put(p2,f,i,k)
+                if i and i.endswith(".py") and i!=hit and not inside(os.path.dirname(i),f):put(p2,f,i,k)
     N={v:k for k,v in K.items()}
     e2={(a,b,N[k]) for (a,b),k in e2.items()};p2={(a,b,N[k]) for (a,b),k in p2.items()}
     flt=lambda X:{x for x in X if x[0] not in bad and x[1] not in bad}

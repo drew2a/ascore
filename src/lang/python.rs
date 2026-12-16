@@ -1,12 +1,13 @@
 //! Python: parsed with `ruff_python_parser`, resolved against source roots
 //! found in the scanned tree and its `pyproject.toml` files.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 use ruff_python_ast::visitor::{Visitor, walk_stmt};
 use ruff_python_ast::{Expr, ExprList, ExprTuple, PySourceType, Stmt, StmtClassDef};
 use ruff_python_parser::parse_unchecked_source;
+use ruff_python_stdlib::sys::is_known_standard_library;
 
 use super::{Import, Language, Project, Resolved, Resolver, SourceFile};
 
@@ -58,6 +59,7 @@ impl Language for Python {
         let mut bound = BTreeSet::new();
         bound_names(parsed.suite(), &mut bound);
         file.marker = path.file_name().is_some_and(|name| name == "__init__.py") && parsed.suite().is_empty();
+        file.runs_description = parsed.suite().iter().any(attaches_stub);
         file.declares = bound.into_iter().map(str::to_string).collect();
         file
     }
@@ -73,28 +75,51 @@ impl Language for Python {
             let starts = std::iter::once(0).chain(path.match_indices('/').map(|(slash, _)| slash + 1));
             for start in starts {
                 let Ok(root) = roots.binary_search_by(|r| r.as_str().cmp(&path[..start.saturating_sub(1)])) else { continue };
-                let rest = &path[start..];
-                let top = rest.split('/').next().unwrap_or(rest);
-                let top = top.strip_suffix(".pyi").or_else(|| top.strip_suffix(".py")).unwrap_or(top);
-                let holders = tops.entry(top).or_default();
+                let holders = tops.entry(top_name(&path[start..])).or_default();
                 if !holders.contains(&root) {
                     holders.push(root);
                 }
             }
         }
-        for holders in tops.values_mut() {
-            holders.sort_unstable();
-        }
         let links = project.links.iter().map(|(link, directory)| (link.as_str(), directory.as_str())).collect();
         let mut resolver =
-            PythonResolver { files: project.files, index, roots, tops, links, self_named: HashSet::new() };
-        resolver.self_named = project
-            .files
-            .iter()
-            .filter_map(|file| resolver.top_package(&file.path).filter(|top| resolver.names_itself(file, *top)))
-            .collect();
+            PythonResolver { files: project.files, index, roots, tops, links, self_named: HashMap::new() };
+        // A root that is a link, or lies behind one, holds what is in the
+        // real directory.
+        for (root, path) in resolver.roots.iter().enumerate() {
+            let Some(real) = resolver.real_directory(path) else { continue };
+            for file in project.files.iter().filter(|file| holds(&real, &file.path)) {
+                let rest = file.path[real.len()..].trim_start_matches('/');
+                let holders = resolver.tops.entry(top_name(rest)).or_default();
+                if !holders.contains(&root) {
+                    holders.push(root);
+                }
+            }
+        }
+        for holders in resolver.tops.values_mut() {
+            holders.sort_unstable();
+        }
+        let mut self_named: HashMap<&str, BTreeSet<&str>> = HashMap::new();
+        for file in project.files {
+            if let Some((root, top)) = resolver.top_package(&file.path)
+                && resolver.names_itself(file, root, top)
+            {
+                self_named.entry(top).or_default().insert(root);
+            }
+        }
+        resolver.self_named = self_named;
         Box::new(resolver)
     }
+}
+
+/// `lazy_loader.attach_stub(...)` at the top level of a module.
+fn attaches_stub(stmt: &Stmt) -> bool {
+    let value = match stmt {
+        Stmt::Assign(assign) => &assign.value,
+        Stmt::Expr(expression) => &expression.value,
+        _ => return false,
+    };
+    matches!(&**value, Expr::Call(call) if last_name(&call.func) == Some("attach_stub"))
 }
 
 /// Collects every import statement, wherever it stands in the file.
@@ -363,6 +388,12 @@ fn join(directory: &str, name: &str) -> String {
     }
 }
 
+/// The name an import uses for the first part of a path below a root.
+fn top_name(path: &str) -> &str {
+    let top = path.split('/').next().unwrap_or(path);
+    top.strip_suffix(".pyi").or_else(|| top.strip_suffix(".py")).unwrap_or(top)
+}
+
 struct PythonResolver<'a> {
     files: &'a [SourceFile],
     index: HashMap<&'a str, u32>,
@@ -372,12 +403,12 @@ struct PythonResolver<'a> {
     tops: HashMap<&'a str, Vec<usize>>,
     /// Symbolic links to directories of the tree, by the path of the link.
     links: HashMap<&'a str, &'a str>,
-    /// Top-level packages, as (directory above, name), in which some file
-    /// imports a submodule of the package by its full name. The directory
+    /// Per name of a top-level package, the directories above it, when some file
+    /// of the package imports a submodule of the package by its full name. The directory
     /// above must then be a source root for the package's own files, even
     /// when no `pyproject.toml` says so. Without that proof it is a guess:
     /// `coreml/logging.py` is not what `import logging` means in `coreml`.
-    self_named: HashSet<(&'a str, &'a str)>,
+    self_named: HashMap<&'a str, BTreeSet<&'a str>>,
 }
 
 /// Where an import leads.
@@ -410,12 +441,47 @@ impl PythonResolver<'_> {
         if let Some(file) = self.index.get(path) {
             return Some(*file);
         }
+        self.follow(path).and_then(|real| self.file(&real))
+    }
+
+    /// The path with its first symbolic link replaced by the real directory,
+    /// `None` when no link is on it.
+    fn follow(&self, path: &str) -> Option<String> {
         if self.links.is_empty() {
             return None;
         }
-        path.match_indices('/')
-            .find_map(|(slash, _)| self.links.get(&path[..slash]).map(|to| join(to, &path[slash + 1..])))
-            .and_then(|real| self.file(&real))
+        let ends = path.match_indices('/').map(|(slash, _)| slash).chain([path.len()]);
+        ends.into_iter().find_map(|end| {
+            self.links.get(&path[..end]).map(|to| join(to, path[end..].trim_start_matches('/')))
+        })
+    }
+
+    /// The real directory behind a path with symbolic links on it.
+    fn real_directory(&self, path: &str) -> Option<String> {
+        let mut real = self.follow(path)?;
+        while let Some(next) = self.follow(&real) {
+            real = next;
+        }
+        Some(real)
+    }
+
+    /// Whether the directory holds the file, also through symbolic links
+    /// below the directory.
+    fn reaches(&self, directory: &str, path: &str) -> bool {
+        let mut directories = vec![directory];
+        let mut next = 0;
+        while let Some(&directory) = directories.get(next) {
+            if holds(directory, path) {
+                return true;
+            }
+            for (link, to) in &self.links {
+                if holds(directory, link) && !directories.contains(to) {
+                    directories.push(to);
+                }
+            }
+            next += 1;
+        }
+        false
     }
 
     /// The `__init__` file of the package in this directory.
@@ -423,30 +489,32 @@ impl PythonResolver<'_> {
         self.file(&join(directory, "__init__.py")).or_else(|| self.file(&join(directory, "__init__.pyi")))
     }
 
-    /// The packages around a file, innermost first: each directory with its
-    /// `__init__` file.
-    fn packages_around<'p>(&self, path: &'p str) -> Vec<(&'p str, u32)> {
-        path.rmatch_indices('/')
-            .map_while(|(slash, _)| self.package(&path[..slash]).map(|file| (&path[..slash], file)))
-            .collect()
-    }
-
     /// The directory above the outermost package around a file, and the name
     /// of that package.
     fn top_package<'p>(&self, path: &'p str) -> Option<(&'p str, &'p str)> {
-        let (directory, _) = *self.packages_around(path).last()?;
+        let directory = path
+            .rmatch_indices('/')
+            .map(|(slash, _)| &path[..slash])
+            .take_while(|directory| self.package(directory).is_some())
+            .last()?;
         Some(directory.rsplit_once('/').unwrap_or(("", directory)))
     }
 
-    /// Whether the file imports a submodule of its own top package by the
-    /// full name.
-    fn names_itself(&self, file: &SourceFile, (root, top): (&str, &str)) -> bool {
+    /// Whether the file imports another submodule of its own top package by the
+    /// full name. A package called like a standard library module proves
+    /// nothing: its `import logging.handlers` means the library. Only stubs
+    /// describe the library under its own names.
+    fn names_itself(&self, file: &SourceFile, root: &str, top: &str) -> bool {
+        // 3.8 still has the modules that later versions dropped.
+        if file.path.ends_with(".py") && [8, 14].iter().any(|minor| is_known_standard_library(*minor, top)) {
+            return false;
+        }
+        let another = |path: &str| self.module_file(path).is_some_and(|found| self.files[found as usize].path != file.path);
         file.imports.iter().any(|import| {
             let (module, name) = split_specifier(&import.specifier);
             let at = join(root, &module.replace('.', "/"));
             module.split('.').next() == Some(top)
-                && (name.is_some_and(|name| self.module_file(&join(&at, name)).is_some())
-                    || module.contains('.') && self.module_file(&at).is_some())
+                && (name.is_some_and(|name| another(&join(&at, name))) || module.contains('.') && another(&at))
         })
     }
 
@@ -461,15 +529,17 @@ impl PythonResolver<'_> {
     /// The source roots that hold a module or package with this top-level
     /// name, in the order the importing file sees them: the roots that
     /// contain the file, deepest first, then the others in sorted order, then
-    /// the directory above its own package when that one names itself.
+    /// the directories above a package around it that names itself.
     fn roots_of<'s>(&'s self, importer: &'s SourceFile, top: &str) -> Vec<&'s str> {
         let roots = self.tops.get(top).map_or(&[][..], Vec::as_slice);
         let (mut inside, outside): (Vec<&str>, Vec<&str>) =
             roots.iter().map(|root| self.roots[*root].as_str()).partition(|root| holds(root, &importer.path));
         inside.sort_by_key(|root| std::cmp::Reverse(root.len()));
         inside.extend(outside);
-        let own = self.top_package(&importer.path).filter(|own| own.1 == top && self.self_named.contains(own));
-        inside.extend(own.map(|(root, _)| root));
+        // The test files of a package lie in it too, though its `test`
+        // directories are not scanned.
+        let own = self.self_named.get(top).into_iter().flatten();
+        inside.extend(own.rev().filter(|root| holds(&join(root, top), &importer.path)));
         inside
     }
 
@@ -494,7 +564,10 @@ impl PythonResolver<'_> {
                     return located(Resolved::File(file), false, root);
                 }
             }
-            return located(Resolved::External, false, "");
+            // Python still runs the packages on the way to a module that is
+            // compiled, excluded or missing.
+            let entered = self.roots_of(importer, top).into_iter().find(|root| self.package(&join(root, top)).is_some());
+            return located(Resolved::External, false, entered.unwrap_or_default());
         }
         let mut base: Vec<&str> = importer.path.split('/').collect();
         base.pop();
@@ -520,8 +593,8 @@ impl PythonResolver<'_> {
         // `x` is most often a compiled or excluded submodule, and the edge
         // would close a cycle that is not there.
         let package = self.package(&at).filter(|file| {
-                name.is_some_and(|name| self.files[*file as usize].declares.binary_search_by(|d| d.as_str().cmp(name)).is_ok())
-            });
+            name.is_some_and(|name| self.files[*file as usize].declares.binary_search_by(|d| d.as_str().cmp(name)).is_ok())
+        });
         match package {
             Some(file) => located(Resolved::File(file), false, &base),
             None => located(Resolved::Missing, false, &base),
@@ -538,12 +611,14 @@ impl Resolver for PythonResolver<'_> {
         import.whole || self.locate(importer, import).submodule
     }
 
-    /// The `__init__` files of the packages the import enters. One that holds
-    /// the importer is already running, so the import does not start it.
+    /// The `__init__.py` files of the packages the import enters. One that holds
+    /// the importer is already running, so the import does not start it. Stubs
+    /// neither run nor are run.
     fn passes(&self, importer: &SourceFile, import: &Import) -> Vec<u32> {
-        let Located { resolved: Resolved::File(target), base, .. } = self.locate(importer, import) else {
+        if importer.path.ends_with(".pyi") {
             return Vec::new();
-        };
+        }
+        let Located { resolved, base, .. } = self.locate(importer, import);
         let mut at = base;
         import
             .specifier
@@ -554,13 +629,17 @@ impl Resolver for PythonResolver<'_> {
                 self.package(&at)
             })
             .filter(|&package| {
-                let directory = self.files[package as usize].path.rsplit_once('/').map_or("", |(directory, _)| directory);
-                package != target && !holds(directory, &importer.path)
+                let path = self.files[package as usize].path.as_str();
+                let directory = path.rsplit_once('/').map_or("", |(directory, _)| directory);
+                path.ends_with(".py")
+                    && resolved != Resolved::File(package)
+                    && !self.reaches(directory, &importer.path)
             })
             .collect()
     }
 
     fn enclosing(&self, file: &SourceFile) -> Vec<u32> {
-        self.packages_around(&file.path).into_iter().map(|(_, package)| package).collect()
+        let above = file.path.rmatch_indices('/').map(|(slash, _)| &file.path[..slash]);
+        above.chain([""]).filter_map(|directory| self.package(directory)).collect()
     }
 }

@@ -8,7 +8,7 @@ use ignore::{WalkBuilder, WalkState};
 use rayon::prelude::*;
 
 use crate::config::Options;
-use crate::lang::{SourceFile, language_of, languages};
+use crate::lang::{Import, SourceFile, language_of, languages};
 use crate::patterns::Patterns;
 
 /// The files of a tree, sorted by path: the sources of every supported
@@ -167,6 +167,20 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
             file
         })
         .collect();
+    for described in 0..files.len() {
+        if !files[described].runs_description {
+            continue;
+        }
+        let description = files.iter().position(|file| {
+            file.marker
+                && language_of(file.path.as_ref()).and_then(|language| language.described_by(&file.path)).as_ref()
+                    == Some(&files[described].path)
+        });
+        if let Some(description) = description {
+            let imports = std::mem::take(&mut files[description].imports);
+            files[described].imports.extend(imports.into_iter().map(|import| Import { lazy: true, ..import }));
+        }
+    }
     files.sort_by_key(|file| file.marker);
     files
 }
