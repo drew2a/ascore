@@ -239,8 +239,12 @@ fn run_compare(
             "allow_new_cycles": rule.allow_new_cycles,
             "allow_new_violations": rule.allow_new_violations,
             "failures": verdict.failures,
-            "files_new_in_cycles": verdict.files_new_in_cycles,
-            "new_boundary_violations": verdict.new_boundary_violations,
+            "files_new_in_cycles": verdict.files_new_in_cycles.items,
+            "files_new_in_potential_cycles": verdict.files_new_in_potential_cycles.items,
+            "new_boundary_violations": verdict.new_boundary_violations.items,
+            "lists_complete": verdict.files_new_in_cycles.complete
+                && verdict.files_new_in_potential_cycles.complete
+                && verdict.new_boundary_violations.complete,
             "base": base_report,
             "head": head_report,
         });

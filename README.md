@@ -115,7 +115,11 @@ ok
 The `boundary violations` line appears when either side has boundary rules
 (see [What the number means](#what-the-number-means)). When the number went
 up, the lines under `new boundary violations:` name each import that is in
-the head's list and not in the base's, as `  <from> → <to> (<rule>)`.
+the head's list and not in the base's, as `  <from> → <to> (<rule>)`. Files
+that are new in a cycle are named the same way. Each list stops at 50 lines,
+and `compare --json` has all of them. A side given as a `--json` report may
+name only a part of its findings, and the output then says that the list may
+be incomplete.
 
 The `unused exports` line appears when either side measures dead code, and
 that needs `entries`. The line only reports. Dead code never fails `compare`
@@ -363,7 +367,8 @@ Definitions:
   type edges, and its file count is `files_in_potential_cycles`. An
   unmarked or lazy cycle costs half, and a marked one costs nothing. `compare`
   does not count a new lazy cycle as a new cycle. It can still fail on the
-  score, which such a cycle lowers. The count
+  score, which such a cycle lowers, so it names the files that are new in
+  one. The count
   `unmarked_type_only_edges` gives the unmarked edges, and `type_only_edges`
   counts both kinds of type edge. A **cycle group**
   is a set of two or more files that all reach each other (a strongly
