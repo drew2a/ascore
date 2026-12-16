@@ -1,9 +1,11 @@
 //! Python: parsed with `ruff_python_parser`, resolved against source roots
 //! found in the scanned tree and its `pyproject.toml` files.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
+use encoding_rs::Encoding;
 use ruff_python_ast::visitor::{Visitor, walk_stmt};
 use ruff_python_ast::{Expr, ExprList, ExprTuple, PySourceType, Stmt, StmtClassDef};
 use ruff_python_parser::parse_unchecked_source;
@@ -42,6 +44,17 @@ impl Language for Python {
 
     fn described_by(&self, path: &str) -> Option<String> {
         path.strip_suffix(".pyi").map(|stem| format!("{stem}.py"))
+    }
+
+    /// A file that is not UTF-8 names its encoding in a comment (PEP 263).
+    /// Without a known name the foreign characters are replaced: the imports
+    /// are ASCII in nearly every file.
+    fn decode<'a>(&self, bytes: &'a [u8]) -> Option<Cow<'a, str>> {
+        Some(match (std::str::from_utf8(bytes), declared_encoding(bytes)) {
+            (Ok(text), _) => Cow::Borrowed(text),
+            (Err(_), Some(encoding)) => encoding.decode(bytes).0,
+            (Err(_), None) => String::from_utf8_lossy(bytes),
+        })
     }
 
     fn parse(&self, path: &Path, text: &str) -> SourceFile {
@@ -224,6 +237,26 @@ fn is_type_checking(test: &Expr) -> bool {
 
 /// The top-level classes and functions, limited to `__all__` when the file
 /// has a plain list of strings there.
+/// The encoding in the comment `# coding: name` on one of the first two lines.
+fn declared_encoding(bytes: &[u8]) -> Option<&'static Encoding> {
+    bytes.split(|byte| *byte == b'\n').take(2).find_map(|line| {
+        let line = String::from_utf8_lossy(line);
+        let (_, rest) = line.trim_start().strip_prefix('#')?.split_once("coding")?;
+        let name = rest.strip_prefix([':', '='])?.trim_start();
+        let end = name.find(|c: char| !c.is_ascii_alphanumeric() && !"-_.".contains(c)).unwrap_or(name.len());
+        let name = name[..end].to_ascii_lowercase().replace('_', "-");
+        // Names that Python knows and the web standard of `encoding_rs` does not.
+        Encoding::for_label(match name.as_str() {
+            "latin-1" | "iso-latin-1" => b"latin1",
+            "cp932" | "ms932" => b"shift_jis",
+            "cp936" => b"gbk",
+            "cp949" => b"euc-kr",
+            "mac-roman" => b"macintosh",
+            other => other.as_bytes(),
+        })
+    })
+}
+
 fn read_exports(body: &[Stmt], file: &mut SourceFile) {
     let listed = body.iter().find_map(|stmt| {
         let Stmt::Assign(assign) = stmt else { return None };
@@ -263,7 +296,8 @@ fn read_exports(body: &[Stmt], file: &mut SourceFile) {
     // Without `__all__`, a leading underscore marks a name as private.
     declared.retain(|name, _| match &listed {
         Some(names) => names.contains(*name),
-        None => !name.starts_with('_'),
+        // The parser gives a name it cannot read as an empty one.
+        None => !name.is_empty() && !name.starts_with('_'),
     });
     file.exports = declared.len() as u32;
     file.abstract_exports = declared.values().filter(|abstract_| **abstract_).count() as u32;

@@ -600,3 +600,29 @@ fn links_in_test_directories_do_not_change_the_code_under_test() {
     std::os::unix::fs::symlink("../cmds", dir.path().join("app/test")).unwrap();
     assert_eq!(common::scan(dir.path()).counts.cycles, 1);
 }
+
+#[test]
+fn a_file_in_another_encoding_keeps_its_imports_and_names() {
+    let scan = |source: &[u8]| {
+        let dir = tree(&[("ascore.toml", "entries = [\"main.py\"]\n"), ("b.py", ""), ("main.py", "from a import \u{e9}t\u{e9}\n")]);
+        std::fs::write(dir.path().join("a.py"), source).unwrap();
+        let counts = common::scan(dir.path()).counts;
+        (counts.edges, counts.unused_exports)
+    };
+    assert_eq!(scan(b"#!/usr/bin/python\n# -*- coding: latin-1 -*-\nimport b\ndef \xE9t\xE9(): pass\n"), (2, 0));
+    // The last byte of this character is a backslash in ASCII.
+    assert_eq!(scan(b"# coding: cp932\nX = \"\"\"\x95\x5C\"\"\"\nimport b\n"), (2, 0));
+    assert_eq!(scan(b"# caf\xE9\nimport b\ndef \xE9t\xE9(): pass\n"), (2, 0));
+}
+
+#[test]
+fn deeply_nested_expressions_do_not_stop_the_scan() {
+    let parentheses = format!("x = {}1{}\n", "(".repeat(50_000), ")".repeat(50_000));
+    let sum = format!("x = {}1\n", "1+".repeat(200_000));
+    // One file and several files are read on different threads.
+    for files in [&[("a.py", &*parentheses)][..], &[("a.py", &*parentheses), ("b.py", &*sum)]] {
+        let dir = tree(files);
+        let out = common::run(&[dir.path().to_str().unwrap()]);
+        assert_eq!(common::code(&out), 0, "{}", String::from_utf8_lossy(&out.stderr));
+    }
+}

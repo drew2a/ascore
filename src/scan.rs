@@ -157,9 +157,11 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
         .par_iter()
         .map(|relative| {
             let absolute = root.join(relative);
-            let mut file = match (language_of(&absolute), std::fs::read_to_string(&absolute)) {
-                (Some(language), Ok(text)) => language.parse(&absolute, &text),
-                // Unreadable or not UTF-8: the file exists but imports nothing.
+            let mut file = match (language_of(&absolute), std::fs::read(&absolute)) {
+                (Some(language), Ok(bytes)) => {
+                    language.decode(&bytes).map(|text| language.parse(&absolute, &text)).unwrap_or_default()
+                }
+                // Unreadable: the file exists but imports nothing.
                 _ => SourceFile::default(),
             };
             file.path = relative.clone();

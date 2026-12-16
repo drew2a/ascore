@@ -19,8 +19,8 @@ removed cycle is worth 18 points at the median, a refactoring for modularity
 6.5, and the monthly noise of an active project can reach a thousand.
 
 Python was measured the same way on 84 pull requests. The control set did not
-move. The signal is weaker: a removed cycle is worth 6 points at the median,
-and 5 of the 52 measured pull requests that removed one lost points.
+move. The signal is about as strong: a removed cycle is worth 18.5 points at
+the median, and 5 of the 56 measured pull requests that removed one lost points.
 
 So the strong part of ascore today is the pull-request rule: no new cycles,
 no new boundary violations. The number is a trend to watch. The roadmap
@@ -37,19 +37,16 @@ documentation or tests. It settled three things:
 - an empty `__init__.py` is not a file of the graph;
 - the main-sequence metric has no weight in Python.
 
-It also showed imports that ascore does not see. They come next, before a
-release, because they move Python scores and version 5 of the score is not
-released yet:
+It also showed imports that ascore did not see, and now does:
 
 - an import of `a.b.c` also runs `a/__init__.py` and `a/b/__init__.py`, and
-  the graph has no edge to them. This hid the cycle in 6 of the 59 pull
-  requests;
-- the package root is not found in executorch, spack and truenas, so most
-  of their imports count as external;
-- a stub `b.pyi` beside `b.py` is an orphan.
+  counts for cycles and reachability;
+- package roots without a `pyproject.toml`, as in executorch and truenas, are
+  found;
+- a stub `b.pyi` beside `b.py` is not a file of the graph.
 
-Done when each of the three is decided with numbers from the same pull
-requests.
+Five known restructurings are on [monthly charts](docs/trends/python-clean-ups.md).
+What is left is the release that brings version 5 of the score.
 
 ## 2. Say what to fix
 

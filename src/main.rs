@@ -88,8 +88,21 @@ enum Command {
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
+/// Parsers recurse into nested expressions, and an overflow aborts the run.
+/// The system gives a thread only the part of its stack that it touches.
+const STACK_BYTES: usize = 256 << 20;
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    match rayon::ThreadPoolBuilder::new().stack_size(STACK_BYTES).build() {
+        // All of it, because rayon reads a tree of one file on the calling thread.
+        Ok(pool) => pool.install(|| run(cli)),
+        // The machine limits address space: the usual stacks do for ordinary code.
+        Err(_) => run(cli),
+    }
+}
+
+fn run(cli: Cli) -> ExitCode {
     let result = match cli.command {
         None => score(&cli.dir, cli.json, &cli.scan),
         Some(Command::Compare {

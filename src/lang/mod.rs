@@ -9,6 +9,7 @@
 pub mod ecmascript;
 pub mod python;
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -165,6 +166,11 @@ pub trait Language: Sync {
     /// often enough for Martin's abstractness to mean something.
     fn has_abstractness(&self) -> bool {
         true
+    }
+
+    /// The text of a source file. A file without one exists but imports nothing.
+    fn decode<'a>(&self, bytes: &'a [u8]) -> Option<Cow<'a, str>> {
+        std::str::from_utf8(bytes).ok().map(Cow::Borrowed)
     }
 
     /// Paths that are never this language's architecture — installed
