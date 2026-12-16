@@ -6,8 +6,8 @@ well-known open-source repository moved over its history. They were drawn by
 month (or a week) from the default branch and scores each with the same
 ascore binary.
 
-To draw one for any repository, install ascore and
-[uv](https://docs.astral.sh/uv/) and run:
+To draw one for any repository, install [uv](https://docs.astral.sh/uv/) and
+run:
 
 ```sh
 uv run https://raw.githubusercontent.com/drew2a/ascore/main/tools/history/history.py https://github.com/pallets/flask

@@ -23,9 +23,9 @@ which reached the default branch two months after the line. MetaMask took
 [sixteen months](https://github.com/MetaMask/metamask-extension/issues/29736).
 There are [more charts](docs/trends/README.md), of Grafana, Vue and others.
 
-**Draw one for your repository.** [Install ascore](#install) and
-[uv](https://docs.astral.sh/uv/), and give the script a URL or the path of a
-local clone:
+**Draw one for your repository.** You need git and
+[uv](https://docs.astral.sh/uv/), which fetches ascore by itself. Give the
+script a URL or the path of a local clone:
 
 ```sh
 uv run https://raw.githubusercontent.com/drew2a/ascore/main/tools/history/history.py https://github.com/pallets/flask
@@ -51,28 +51,29 @@ pull request to ascore is timed this way, and it fails when a scan goes over
 
 ## Install
 
-Download the binary. This one is for Linux on x86-64:
+With [uv](https://docs.astral.sh/uv/), or with `pipx install ascore`:
 
 ```sh
-curl -fsSL -o ascore https://github.com/drew2a/ascore/releases/latest/download/ascore-linux-x86_64
-chmod +x ascore
-sudo mkdir -p /usr/local/bin
-sudo mv ascore /usr/local/bin/
+uv tool install ascore
 ```
 
-For other machines, put `ascore-linux-aarch64` or `ascore-macos-arm64` at the
-end of the URL. The Linux binaries are static and run on any distribution.
-Every [release](https://github.com/drew2a/ascore/releases) has a `SHA256SUMS`
-file, and `sha256sum --check --ignore-missing SHA256SUMS` checks the download
-under its original name.
+Or try it once and install nothing:
 
-With Docker there is nothing to install:
+```sh
+uvx ascore .
+```
+
+The package holds a ready-made program for Linux and macOS, on Intel and ARM.
+
+There is a Docker image:
 
 ```sh
 docker run --rm -v "$PWD:/src:ro" ghcr.io/drew2a/ascore /src
 ```
 
-With a recent Rust you can build it from source:
+The plain binaries and their SHA-256 sums are on the
+[releases page](https://github.com/drew2a/ascore/releases). With a recent Rust
+you can also build from source:
 
 ```sh
 cargo install --git https://github.com/drew2a/ascore

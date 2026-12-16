@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["matplotlib==3.10.8"]
+# dependencies = ["ascore", "matplotlib==3.10.8"]
 # ///
 """Draw how the ascore number of a git repository moved over its history.
 

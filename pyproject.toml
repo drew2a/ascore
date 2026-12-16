@@ -1,0 +1,15 @@
+# Packs the ascore binary into a Python wheel, so that `uv tool install ascore`
+# and `pipx install ascore` work without Rust. The version and the rest of the
+# metadata come from Cargo.toml.
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "ascore"
+dynamic = ["version", "description", "license", "urls"]
+# The README has pictures and links that work on GitHub only.
+readme = { text = "ascore reads the imports of a TypeScript, JavaScript or Python code base and gives its architecture one number. The documentation is at https://github.com/drew2a/ascore.", content-type = "text/plain" }
+
+[tool.maturin]
+bindings = "bin"

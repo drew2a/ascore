@@ -1,5 +1,6 @@
 # Builds the release binaries and publishes them with their SHA-256 sums,
-# and pushes the Docker image ghcr.io/drew2a/ascore built from them.
+# and pushes the Docker image ghcr.io/drew2a/ascore built from them. The same
+# program goes to PyPI, packed into Python wheels (pyproject.toml).
 #
 # A release is cut by merging a new `version` in Cargo.toml into main: when
 # no tag carries that version yet, this workflow builds it, creates the tag
@@ -72,14 +73,18 @@ jobs:
           - asset: ascore-linux-x86_64
             runner: ubuntu-24.04
             target: x86_64-unknown-linux-musl
+            wheel_tags: manylinux2014 musllinux_1_1
             image_arch: amd64
           - asset: ascore-linux-aarch64
             runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-musl
+            wheel_tags: manylinux2014 musllinux_1_1
             image_arch: arm64
           - asset: ascore-macos-arm64
             runner: macos-latest
             target: aarch64-apple-darwin
+            wheel_target: universal2-apple-darwin
+            wheel_tags: pypi
     runs-on: ${{ matrix.runner }}
     env:
       RELEASE_TAG: ${{ needs.plan.outputs.tag }}
@@ -134,6 +139,40 @@ jobs:
           docker run --rm --network none --volume "$PWD:/repository:ro" --workdir /repository \
             ascore-under-test tests/fixtures --json | cmp - ${{ matrix.asset }}.report.json
 
+      # The Linux binary is static, so one wheel serves glibc and musl. The
+      # macOS wheel holds both architectures: an Intel Python, which is common
+      # on Apple Silicon too, refuses a wheel that is only for arm64.
+      - name: Add the Intel target for the macOS wheel
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin
+      - name: Pack the Python wheel
+        run: |
+          pipx run maturin==1.16.0 build --release --locked \
+            --target ${{ matrix.wheel_target || matrix.target }} \
+            --compatibility ${{ matrix.wheel_tags }} --out dist
+          ls dist
+
+      - name: The installed wheel must give the same report as the binary
+        shell: bash
+        run: |
+          check='pip install --quiet --no-index dist/*.whl && ascore tests/fixtures --json'
+          if [ "$RUNNER_OS" = Linux ]; then
+            for image in python:3.13-slim python:3.13-alpine; do
+              docker run --rm --network none --volume "$PWD:/repository:ro" --workdir /repository \
+                "$image" sh -c "$check" | cmp - ${{ matrix.asset }}.report.json
+            done
+          else
+            python3 -m venv "$RUNNER_TEMP/venv"
+            . "$RUNNER_TEMP/venv/bin/activate"
+            sh -c "$check" | cmp - ${{ matrix.asset }}.report.json
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-${{ matrix.target }}
+          path: dist/*.whl
+          if-no-files-found: error
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.asset }}
@@ -154,6 +193,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          pattern: ascore-*
           merge-multiple: true
 
       - name: All platforms must give the same report
@@ -213,3 +253,23 @@ jobs:
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "ascore $RELEASE_TAG" --generate-notes \
             ascore-linux-x86_64 ascore-linux-aarch64 ascore-macos-arm64 SHA256SUMS
+
+  # PyPI trusts this workflow in the environment `pypi` (Trusted Publishing),
+  # so no token is stored. A version that is already there is skipped, so the
+  # job can be run again after a failure.
+  pypi:
+    needs: [plan, release]
+    if: needs.plan.outputs.tag != ''
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheel-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          skip-existing: true

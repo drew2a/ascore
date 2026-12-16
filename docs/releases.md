@@ -3,7 +3,8 @@
 A release is cut by a pull request that changes `version` in `Cargo.toml`.
 When it is merged into `main`, the release workflow builds the binaries,
 creates the tag and publishes them, and it pushes the Docker image
-`ghcr.io/drew2a/ascore`. A merge that leaves the version alone releases
+`ghcr.io/drew2a/ascore`. The same program goes to
+[PyPI](https://pypi.org/project/ascore/) as a Python wheel. A merge that leaves the version alone releases
 nothing.
 
 The tag sits on a commit that the workflow adds on top of the merged one. It
