@@ -9,16 +9,16 @@ The number is not a grade. Only its change inside one repository means something
 From a repository URL to a chart:
 
 ```
-uv run tools/history/history.py https://github.com/vuejs/core --ascore target/release/ascore --out docs/trends
+uv run tools/history/history.py https://github.com/vuejs/core --out docs/trends
 ```
 
 On a laptop, 45 monthly points of a 600-file repository take 4.4 seconds once it is cloned. Tracing four steps to their commits takes 17 seconds more, because every commit inside each step is scored.
 
-The script needs `uv`, `git` and `tar`. `uv` installs matplotlib. A URL is cloned with its full history. A local path is used as it is and is never modified.
+The script needs `uv`, `git` and `tar`. `uv` installs ascore and matplotlib. A URL is cloned with its full history. A local path is used as it is and is never modified.
 
 ## Options
 
-- `--ascore PATH`: the ascore binary. Default: `ascore` on `PATH`. Every point is measured by this one binary.
+- `--ascore PATH`: the ascore binary. Default: the one `uv` installed from PyPI. Every point is measured by this one binary.
 - `--step {week,month,tag}`: which commits to measure. Default: `month`. `week` and `month` take the last commit of each calendar week or month on the default branch, by committer date in UTC. `tag` takes every tag reachable from the default branch.
 - `--out DIR`: where to write `<name>.csv` and `<name>.svg`. Default: the current directory.
 - `--png`: also write `<name>.png`.

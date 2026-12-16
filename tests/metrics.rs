@@ -1,5 +1,5 @@
 //! Exact per-metric arithmetic on in-memory graphs. Every expected value is
-//! derived by hand from the formulas in the README.
+//! derived by hand from the formulas in docs/score.md.
 
 mod common;
 

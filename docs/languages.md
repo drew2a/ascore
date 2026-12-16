@@ -6,7 +6,7 @@ The table of languages is in the [README](../README.md). This page says what cou
 
 Files: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`.
 
-The README describes the rules, because its examples are TypeScript. They were checked on 81 merged pull requests.
+[What the number means](score.md#definitions) describes the rules, because its examples are TypeScript. They were checked on 81 merged pull requests.
 
 ## Python
 
