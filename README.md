@@ -36,6 +36,19 @@ years of Flask, one point a month, took 43 seconds on a laptop, and that
 includes the clone. The script can also
 [go by week or by tag, and mark a date](tools/history/README.md#options).
 
+## How fast it is
+
+One number takes less than a second, even for a code base the size of VS Code:
+
+| Repository | Files | Time |
+| --- | --- | --- |
+| microsoft/vscode | 10,409 | 540 to 900 ms |
+| django/django | 791 | 49 to 91 ms |
+
+These are ten runs on GitHub's own runners, each the best of five scans. Every
+pull request to ascore is timed this way, and it fails when a scan goes over
+[the budget](docs/tooling.md#the-speed-budget).
+
 ## Install
 
 Download the binary. This one is for Linux on x86-64:
@@ -147,9 +160,6 @@ come from.
 
 ## What you can rely on
 
-- **It is fast.** The 10,409 files of microsoft/vscode take 550 to 750 ms on a
-  GitHub runner, and every pull request to ascore is
-  [timed](docs/tooling.md#the-speed-budget).
 - **It is private.** ascore never opens a network connection. There is no
   telemetry and no update check.
 - **It is repeatable.** The same files give the same number on every run and

@@ -30,5 +30,5 @@ It is fast. A TypeScript monorepo of several thousand files is scored in
 well under a tenth of a second on a 4-core machine. Every pull request to
 ascore is timed on a GitHub runner, and it fails when a scan is over
 [its budget](../tools/speed/budgets.tsv): 2,250 ms for microsoft/vscode, which
-has 10,409 files and takes 550 to 750 ms there, and 220 ms for django/django,
-which takes 50 to 70 ms.
+has 10,409 files and takes 540 to 900 ms there, and 220 ms for django/django,
+which takes 49 to 91 ms.
