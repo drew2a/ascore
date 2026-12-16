@@ -628,7 +628,8 @@ An import of `a.b.c` also runs `a/__init__.py` and `a/b/__init__.py`. Such a
 and nowhere else: nobody wrote it, so it is not in `edges`, fan-out, coupling
 or modularity. There is none when the importing file lies inside that package,
 because the package is running already. Stubs have none, because they do not
-run. An import of a compiled, excluded or missing module still has them. When a
+run. An import of a compiled, excluded or missing module still has them, when
+the package belongs to the same project as the importing file. When a
 module calls `lazy_loader.attach_stub`, the imports of its stub are its own lazy
 imports. An import under
 `if TYPE_CHECKING:` is the compile-time-only import. Modules are looked up
