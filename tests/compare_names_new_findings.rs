@@ -98,3 +98,17 @@ fn files_of_a_cycle_through_a_lazy_import_are_named_and_do_not_fail_by_themselve
     assert!(text.contains("files in cycles, lazy and unmarked type imports included: 0 → 2\n"), "{text}");
     assert!(text.contains("(it lowers the score only):\n  p/x/a.py\n  p/y/b.py\n"), "{text}");
 }
+
+#[test]
+fn a_lazy_cycle_of_a_base_read_from_a_file_is_not_called_new_when_it_becomes_real() {
+    let base = tree(&[("c.py", "import d\n"), ("d.py", "def f():\n    import c\n")]);
+    let head = tree(&[("c.py", "import d\n"), ("d.py", "import c\n")]);
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("base.json");
+    fs::write(&file, report_json(base.path()).to_string()).unwrap();
+    let out = compare(file.to_str().unwrap(), path(&head), &["--json"]);
+    let json: serde_json::Value = serde_json::from_str(&stdout(&out)).unwrap();
+    assert_eq!(json["files_new_in_cycles"], serde_json::json!(["c.py", "d.py"]));
+    assert_eq!(json["files_new_in_potential_cycles"], serde_json::json!([]));
+    assert_eq!(json["lists_complete"], false);
+}

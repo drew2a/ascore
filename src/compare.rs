@@ -229,6 +229,11 @@ pub fn compare(base: &Report, head: &Report, rule: Rule) -> Verdict {
         let complete = report.complete.as_ref().map(|lists| &lists.files_in_potential_cycles);
         Named::new(complete, listed_in_cycles(report), report.counts.files_in_potential_cycles)
     };
+    let mut new_in_potential_cycles = in_potential_cycles(head).new_since(&in_potential_cycles(base));
+    if in_potential_cycles(base).all.is_none() {
+        // The base may have had any of these files in such a cycle already.
+        new_in_potential_cycles.items.clear();
+    }
     let violations = |report: &Report| {
         let complete = report.complete.as_ref().map(|lists| &lists.boundary_violations);
         let listed = report.offenders.boundary_violations.iter().cloned().collect();
@@ -255,7 +260,7 @@ pub fn compare(base: &Report, head: &Report, rule: Rule) -> Verdict {
         base_files_in_potential_cycles: base.counts.files_in_potential_cycles,
         head_files_in_potential_cycles: head.counts.files_in_potential_cycles,
         files_new_in_cycles: in_cycles(head).new_since(&in_cycles(base)),
-        files_new_in_potential_cycles: in_potential_cycles(head).new_since(&in_potential_cycles(base)),
+        files_new_in_potential_cycles: new_in_potential_cycles,
         new_boundary_violations: violations(head).new_since(&violations(base)),
     }
 }
