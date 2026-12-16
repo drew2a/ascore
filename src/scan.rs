@@ -157,6 +157,7 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
         .par_iter()
         .map(|relative| {
             let absolute = root.join(relative);
+            std::thread::sleep(std::time::Duration::from_millis(1));
             let mut file = match (language_of(&absolute), std::fs::read(&absolute)) {
                 (Some(language), Ok(bytes)) => {
                     language.decode(&bytes).map(|text| language.parse(&absolute, &text)).unwrap_or_default()
