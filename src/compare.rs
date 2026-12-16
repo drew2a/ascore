@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::metrics::{BoundaryViolation, Report};
+use crate::report::{BoundaryViolation, Report};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rule {

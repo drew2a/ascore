@@ -5,20 +5,9 @@ use std::collections::BTreeSet;
 
 use crate::graph::Graph;
 use crate::lang::SourceFile;
-use crate::metrics::{Counts, Findings, Offenders, UnusedExport, FINDINGS};
 use crate::patterns::Patterns;
+use crate::report::{Counts, DeadCode, Findings, Offenders, UnusedExport, FINDINGS};
 use crate::resolve::Usage;
-
-#[derive(Debug, Clone, Default)]
-pub struct DeadCode {
-    pub entries: u64,
-    /// Exported names of the files that are not entries.
-    pub exported_names: u64,
-    /// Sorted by file, then name.
-    pub unused_exports: Vec<UnusedExport>,
-    /// Sorted.
-    pub unreachable_files: Vec<String>,
-}
 
 /// The entries are the files matching one of the `entries` patterns of
 /// `ascore.toml`. A file is reachable when an entry reaches it along the

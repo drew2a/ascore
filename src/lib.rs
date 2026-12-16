@@ -5,7 +5,7 @@
 //! language (`lang`), `resolve` turns imports into the edges of a `graph`,
 //! `metrics` scores the graph together with the findings of `boundaries`
 //! (package and layer rules) and `dead_code` (unreachable files, unused
-//! exports); `compare` holds a head against its base. Only `lang` knows any
+//! exports) and fills the `report`; `compare` holds a head against its base. Only `lang` knows any
 //! programming language.
 
 pub mod boundaries;
@@ -16,6 +16,7 @@ pub mod graph;
 pub mod lang;
 pub mod metrics;
 pub mod patterns;
+pub mod report;
 pub mod resolve;
 pub mod scan;
 
@@ -23,7 +24,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 pub use config::Options;
-pub use metrics::Report;
+pub use report::Report;
 
 /// How long each phase of a scan took. Never part of the report: the report
 /// must be the same on every run.
@@ -91,7 +92,7 @@ fn analyze_with(
     timing.resolve = start.elapsed();
 
     let start = Instant::now();
-    let findings = metrics::Findings {
+    let findings = report::Findings {
         boundaries: (!rules.is_empty()).then(|| boundaries::violations(&graph, &rules)),
         dead_code: entries.as_ref().map(|entries| dead_code::analyze(&graph, &files[..graph.len()], &usage, entries)),
     };
