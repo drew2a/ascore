@@ -39,6 +39,9 @@ The potential cycles are listed as they are once the cycles are gone.
   removed import also counted for other parts of the score.
 - For god files and dead code the points come from the formula of that part
   alone.
+- Deleting an unreachable file can cost points. That happens when other
+  unreachable files use its exports, because dead code is measured as a share.
+  Delete those files together.
 - The points of two findings do not add up exactly.
 
 The edit that removes the import may add others. Run ascore again after it.

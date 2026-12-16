@@ -74,6 +74,7 @@ pub fn find(root: &Path, options: &Options, kinds: &[findings::Kind]) -> Result<
         imports: measured.imports,
         facts: &measured.facts,
         report: &measured.report,
+        files: &measured.files,
         written: resolve::written_imports(&measured.tree, &measured.files),
     };
     Ok(findings::find(&scan, kinds))

@@ -11,7 +11,7 @@ use ruff_python_ast::{Expr, ExprList, ExprTuple, PySourceType, Stmt, StmtClassDe
 use ruff_python_parser::parse_unchecked_source;
 use ruff_python_stdlib::sys::is_known_standard_library;
 
-use super::{Import, Language, Project, Resolved, Resolver, SourceFile, line_at};
+use super::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
 
 pub struct Python;
 
@@ -63,6 +63,10 @@ impl Language for Python {
         })
     }
 
+    fn has_lazy_imports(&self) -> bool {
+        true
+    }
+
     fn parse(&self, path: &Path, text: &str) -> SourceFile {
         let source_type = if path.extension().is_some_and(|e| e == "pyi") {
             PySourceType::Stub
@@ -71,8 +75,9 @@ impl Language for Python {
         };
         // A file with syntax errors still gives the tree of what was readable.
         let parsed = parse_unchecked_source(text, source_type);
-        let mut reader = Reader { text, imports: Vec::new(), in_type_checking: false, in_function: false };
+        let mut reader = Reader { imports: Vec::new(), in_type_checking: false, in_function: false };
         reader.visit_body(parsed.suite());
+        offsets_to_lines(text, &mut reader.imports);
         let mut file = SourceFile { imports: reader.imports, ..SourceFile::default() };
         read_exports(parsed.suite(), &mut file);
         let mut bound = BTreeSet::new();
@@ -154,16 +159,14 @@ fn is_library(name: &str) -> bool {
 }
 
 /// Collects every import statement, wherever it stands in the file.
-struct Reader<'t> {
-    text: &'t str,
+struct Reader {
     imports: Vec<Import>,
     in_type_checking: bool,
     in_function: bool,
 }
 
-impl Reader<'_> {
+impl Reader {
     fn add(&mut self, specifier: String, name: Option<&str>, offset: u32) {
-        let line = line_at(self.text, offset);
         let type_only = self.in_type_checking;
         // Neither kind runs on load, so one name imported both under
         // `TYPE_CHECKING` and inside a function stays a lazy import.
@@ -173,7 +176,7 @@ impl Reader<'_> {
             Some(existing) => {
                 existing.type_only &= type_only;
                 existing.lazy &= lazy;
-                existing.lines.push(line);
+                existing.lines.push(offset);
             }
             None => self.imports.push(Import {
                 specifier,
@@ -182,13 +185,13 @@ impl Reader<'_> {
                 lazy,
                 names: name.map(|n| vec![n.to_string()]).unwrap_or_default(),
                 whole: name.is_none(),
-                lines: vec![line],
+                lines: vec![offset],
             }),
         }
     }
 }
 
-impl<'a> Visitor<'a> for Reader<'_> {
+impl<'a> Visitor<'a> for Reader {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         match stmt {
             Stmt::Import(import) => {

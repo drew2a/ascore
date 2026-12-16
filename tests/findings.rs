@@ -141,3 +141,41 @@ fn the_text_is_cut_and_says_so() {
     let text = stdout(&run(&["findings", dir.path().to_str().unwrap()]));
     assert!(text.contains("1. 3 files import each other") && text.contains(", frees 3 files"), "{text}");
 }
+
+#[test]
+fn an_import_that_is_lazy_only_to_a_package_can_be_cut() {
+    let dir = tree(&[
+        ("src/__init__.py", "import main\n"),
+        ("main.py", "from pkg.mod import f\ndef g():\n    from src.pkg.mod import f\n"),
+        ("src/pkg/__init__.py", "x = 1\n"),
+        ("src/pkg/mod.py", "def f(): pass\n"),
+    ]);
+    let found = findings(&dir, &["--kind", "potential-cycle"]);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0]["imports"].as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn deleting_an_unreachable_file_takes_its_used_names_along() {
+    let names: String = (0..40).map(|i| format!("export type T{i} = {i};\n")).collect();
+    let dir = tree(&[
+        ("ascore.toml", "entries = [\"/main.ts\"]\n"),
+        ("main.ts", "import { used } from './lib.js';\nused();\n"),
+        ("lib.ts", "export const used = () => 1;\n"),
+        ("old.ts", &names),
+        ("old2.ts", "import * as old from './old.js';\nexport const o = old;\n"),
+    ]);
+    let found = findings(&dir, &["--kind", "unreachable-file"]);
+    let points = |file: &str| {
+        found.iter().find(|finding| finding["files"][0] == file).unwrap()["points"].as_f64().unwrap()
+    };
+    assert!(points("old.ts") < 0.0 && points("old2.ts") > 0.0, "{found:?}");
+}
+
+#[test]
+fn only_python_is_told_that_an_import_inside_a_function_costs_half() {
+    let hint = "into a function";
+    let python = tree(&[("a.py", "import b\n"), ("b.py", "import a\n")]);
+    assert!(findings(&python, &[])[0]["fix"].as_str().unwrap().contains(hint));
+    assert!(!findings(&two_loops(), &[])[0]["fix"].as_str().unwrap().contains(hint));
+}

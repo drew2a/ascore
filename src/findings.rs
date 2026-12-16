@@ -10,8 +10,9 @@ use rayon::prelude::*;
 use serde::Serialize;
 
 use crate::graph::{EdgeKind, Graph, components};
+use crate::lang::{SourceFile, language_of};
 use crate::metrics::{FAN_OUT_BUDGET, exact_total, parts, score_with};
-use crate::report::{Findings, Metric, Report};
+use crate::report::{BoundaryViolation, Findings, Metric, Report};
 use crate::resolve::{ImportCounts, WrittenImport};
 
 /// Bump when a field of the JSON changes its meaning or goes away.
@@ -106,6 +107,8 @@ pub struct Scan<'a> {
     pub imports: ImportCounts,
     pub facts: &'a Findings,
     pub report: &'a Report,
+    /// The files of the graph, in its order, and the markers after them.
+    pub files: &'a [SourceFile],
     pub written: Vec<WrittenImport>,
 }
 
@@ -291,7 +294,9 @@ impl<'a> Group<'a> {
         } else {
             // The cycles of value imports are already cut, so every cycle
             // that is left needs one of the weaker imports.
-            self.links.iter().map(|(i, ..)| *i).filter(|&i| links[i].kind() != EdgeKind::Value).collect()
+            // One link can be strong to its target and weak to a package.
+            let weak = |i: &usize| links[*i].loads().any(|(_, kind)| kind != EdgeKind::Value);
+            self.links.iter().map(|(i, ..)| *i).filter(weak).collect()
         };
         // Put back what closes no cycle. A lazy import comes back first: an
         // import used only for types costs least to change.
@@ -428,13 +433,10 @@ fn cycle(
         .collect();
 
     // A potential cycle is scored as if the value cycles were cut already.
-    let totals: Vec<f64> = (0..=order.len())
-        .into_par_iter()
-        .map(|steps| {
-            let cut = gone.iter().copied().chain(order[..steps].iter().map(|(i, _)| *i)).collect();
-            total_without(scan, links, &cut, true)
-        })
+    let steps: Vec<BTreeSet<usize>> = (0..=order.len())
+        .map(|steps| gone.iter().copied().chain(order[..steps].iter().map(|(i, _)| *i)).collect())
         .collect();
+    let totals = totals_without(scan, links, &steps, true);
     let imports: Vec<ImportToChange> = order
         .iter()
         .enumerate()
@@ -460,7 +462,11 @@ fn cycle(
     let move_code = "Move the code that both sides need to a file that imports neither, or pass it in as an argument.";
     let types = imports.iter().filter(|import| import.only_types).count();
     let fix = if kind == Kind::Cycle {
-        format!("Remove the imports below, in this order. {move_code} Moving an import into a function only halves the cost.")
+        let lazy = group.files.iter().all(|file| {
+            language_of(path(file).as_ref()).is_some_and(|language| language.has_lazy_imports())
+        });
+        let half = if lazy { " Moving an import into a function only halves the cost." } else { "" };
+        format!("Remove the imports below, in this order. {move_code}{half}")
     } else if types == imports.len() {
         "Write the imports below as `import type`.".to_string()
     } else if types == 0 {
@@ -478,6 +484,18 @@ fn cycle(
         imports,
         names: Vec::new(),
     }
+}
+
+/// `total_without` for each of the cuts. Each scoring holds a bit for every
+/// pair of files, so on a huge tree only a few run at once.
+fn totals_without(scan: &Scan, links: &[Link], cuts: &[BTreeSet<usize>], mark_types: bool) -> Vec<f64> {
+    const MEMORY: usize = 512 << 20;
+    let one = scan.graph.len().pow(2) / 8 + 1;
+    cuts.chunks((MEMORY / one).max(1))
+        .flat_map(|cuts| {
+            cuts.par_iter().map(|cut| total_without(scan, links, cut, mark_types)).collect::<Vec<_>>()
+        })
+        .collect()
 }
 
 /// The exact score of the tree without some of its links. With `mark_types`, a
@@ -521,25 +539,33 @@ fn total_without(scan: &Scan, links: &[Link], cut: &BTreeSet<usize>, mark_types:
 fn boundary_violations(scan: &Scan, links: &[Link]) -> Vec<Finding> {
     let now = exact_total(&scan.report.metrics);
     let number = |path: &String| scan.graph.paths.binary_search(path).ok().map(|i| i as u32);
-    scan.facts
+    let found: Vec<(&BoundaryViolation, usize)> = scan
+        .facts
         .boundaries
         .iter()
         .flatten()
-        .collect::<Vec<_>>()
-        .into_par_iter()
         .filter_map(|violation| {
             let pair = (number(&violation.from)?, number(&violation.to)?);
             let i = links.binary_search_by_key(&pair, |link| (link.from, link.to)).ok()?;
-            Some(Finding {
+            Some((violation, i))
+        })
+        .collect();
+    let cuts: Vec<BTreeSet<usize>> = found.iter().map(|&(_, i)| BTreeSet::from([i])).collect();
+    let totals = totals_without(scan, links, &cuts, false);
+    found
+        .into_iter()
+        .zip(totals)
+        .map(|((violation, i), total)| {
+            Finding {
                 kind: Kind::BoundaryViolation,
-                points: Some(total_without(scan, links, &BTreeSet::from([i]), false) - now),
+                points: Some(total - now),
                 problem: format!("{} imports {}: {}.", violation.from, violation.to, violation.rule),
                 fix: "Remove the import: move the code it needs to where both sides may import it, or pass it in from a higher layer.".to_string(),
                 files: vec![violation.from.clone(), violation.to.clone()],
                 shortest_loop: Vec::new(),
                 imports: vec![links[i].describe(scan.graph)],
                 names: Vec::new(),
-            })
+            }
         })
         .collect()
 }
@@ -594,24 +620,29 @@ fn dead_code(scan: &Scan) -> Vec<Finding> {
     let Some(dead) = &scan.facts.dead_code else { return Vec::new() };
     let whole = (dead.exported_names + scan.graph.len() as u64) as f64;
     let bad = (dead.unused_exports.len() + dead.unreachable_files.len()) as f64;
-    // What goes away leaves the bad ones and the whole alike.
-    let gain = |things: f64| {
-        let left = if whole > things { (bad - things) / (whole - things) } else { 0.0 };
+    // `fixed` unused names and files go away, and `all` names and files with
+    // them: an unreachable file takes its used names along.
+    let gain = |fixed: usize, all: usize| {
+        let (fixed, all) = (fixed as f64, all as f64);
+        let left = if whole > all { (bad - fixed) / (whole - all) } else { 0.0 };
         bad / whole - left
     };
     let mut unused: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     for export in &dead.unused_exports {
         unused.entry(&export.file).or_default().push(export.name.clone());
     }
-    let finding = |kind, file: &str, names: Vec<String>, things: usize, problem, fix: &str| Finding {
+    let finding = |kind, file: &str, names: Vec<String>, gain: f64, problem, fix: &str| Finding {
         kind,
-        points: Some(worth(scan, &scan.report.metrics.dead_code, gain(things as f64))),
+        points: Some(worth(scan, &scan.report.metrics.dead_code, gain)),
         problem,
         fix: fix.to_string(),
         files: vec![file.to_string()],
         shortest_loop: Vec::new(),
         imports: Vec::new(),
         names,
+    };
+    let exported = |path: &String| {
+        scan.graph.paths.binary_search(path).map_or(0, |file| scan.files[file].export_names.len())
     };
     let mut findings = Vec::new();
     for file in &dead.unreachable_files {
@@ -621,7 +652,7 @@ fn dead_code(scan: &Scan) -> Vec<Finding> {
             Kind::UnreachableFile,
             file,
             names.clone(),
-            names.len() + 1,
+            gain(names.len() + 1, exported(file) + 1),
             format!("No entry reaches {file}."),
             "Delete the file, or add it to `entries` in ascore.toml when something outside the code base starts it.",
         ));
@@ -631,7 +662,7 @@ fn dead_code(scan: &Scan) -> Vec<Finding> {
             Kind::UnusedExports,
             file,
             names.clone(),
-            names.len(),
+            gain(names.len(), names.len()),
             format!("Nothing imports {} of the names {file} exports: {}.", names.len(), names.join(", ")),
             "Delete each name that its own file does not use either, and stop exporting the rest.",
         ));

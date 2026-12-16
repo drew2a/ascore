@@ -20,7 +20,7 @@ use oxc_span::{SourceType, Span};
 use rayon::prelude::*;
 
 use crate::graph::EdgeKind;
-use super::{Import, Language, Project, Resolved, Resolver, SourceFile, line_at};
+use super::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
 
 pub struct Ecmascript;
 
@@ -87,7 +87,6 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
     let record = &parsed.module_record;
     let mut file = SourceFile::default();
     let mut add = |specifier: &str, type_only: bool, unused: bool, names: Vec<String>, whole: bool, offsets: &[u32]| {
-        let lines = offsets.iter().map(|&offset| line_at(text, offset));
         match file.imports.iter_mut().find(|i| i.specifier == specifier) {
             // A module imported both for types and for values is a value import.
             Some(existing) => {
@@ -95,7 +94,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
                 existing.unused_as_value &= unused;
                 existing.names.extend(names);
                 existing.whole |= whole;
-                existing.lines.extend(lines);
+                existing.lines.extend(offsets);
             }
             None => file.imports.push(Import {
                 specifier: specifier.to_string(),
@@ -104,7 +103,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
                 lazy: false,
                 names,
                 whole,
-                lines: lines.collect(),
+                lines: offsets.to_vec(),
             }),
         }
     };
@@ -156,9 +155,8 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
     for import in &mut file.imports {
         import.names.sort_unstable();
         import.names.dedup();
-        import.lines.sort_unstable();
-        import.lines.dedup();
     }
+    offsets_to_lines(text, &mut file.imports);
 
     // The name sits in the source at the export name's span (an identifier,
     // or a quoted string for `export { a as "b c" }`).

@@ -40,10 +40,23 @@ pub struct Import {
     pub lines: Vec<u32>,
 }
 
-/// The line, from 1, that holds the byte at `offset`.
-pub fn line_at(text: &str, offset: u32) -> u32 {
-    let before = &text.as_bytes()[..(offset as usize).min(text.len())];
-    before.iter().filter(|&&byte| byte == b'\n').count() as u32 + 1
+/// Turns the byte offsets that a parser has put into `lines` into line
+/// numbers. It reads the text once, however many imports there are: a bundle
+/// can hold thousands in megabytes.
+pub fn offsets_to_lines(text: &str, imports: &mut [Import]) {
+    let mut offsets: Vec<&mut u32> = imports.iter_mut().flat_map(|import| &mut import.lines).collect();
+    offsets.sort_unstable();
+    let (mut line, mut read) = (1, 0);
+    for offset in offsets {
+        let end = (*offset as usize).min(text.len());
+        line += text.as_bytes()[read..end].iter().filter(|&&byte| byte == b'\n').count() as u32;
+        read = end;
+        *offset = line;
+    }
+    for import in imports {
+        import.lines.sort_unstable();
+        import.lines.dedup();
+    }
 }
 
 /// What a language reads from one source file.
@@ -175,6 +188,11 @@ pub trait Language: Sync {
     /// often enough for Martin's abstractness to mean something.
     fn has_abstractness(&self) -> bool {
         true
+    }
+
+    /// Whether an import inside a function counts as lazy (see [`Import::lazy`]).
+    fn has_lazy_imports(&self) -> bool {
+        false
     }
 
     /// The text of a source file. A file without one exists but imports nothing.
