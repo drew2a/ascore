@@ -1,6 +1,7 @@
 # Roadmap
 
-Written 2026-12-15. ascore reads TypeScript, JavaScript and Python. The next
+Written 2026-12-15, updated 2026-12-16 after the Python calibration.
+ascore reads TypeScript, JavaScript and Python. The next
 work goes into trust in the number and into telling the user what to fix,
 before more languages. The order below is the order of work. There are no
 dates.
@@ -11,39 +12,53 @@ says what a full reading of the source showed, and
 
 ## Why this order
 
-The calibration on 81 pull requests showed two things. The cycle count is
-reliable: a change of documentation or tests never moved it, and no pull
+The calibration on 81 TypeScript pull requests showed two things. The
+cycle count is reliable: a change of documentation or tests never moved it, and no pull
 request that removed a cycle lost points for it. The one number is weaker: a
 removed cycle is worth 18 points at the median, a refactoring for modularity
-6.5, and the monthly noise of an active project can reach a thousand. All of
-that was measured on TypeScript. A Python score has no calibration behind it
-yet.
+6.5, and the monthly noise of an active project can reach a thousand.
+
+Python was measured the same way on 84 pull requests. The control set did not
+move. The signal is weaker: a removed cycle is worth 6 points at the median,
+and 5 of the 52 measured pull requests that removed one lost points.
 
 So the strong part of ascore today is the pull-request rule: no new cycles,
 no new boundary violations. The number is a trend to watch. The roadmap
 makes the rule more useful and the number better founded, and adds languages
 after that.
 
-## 1. Calibrate Python
+## 1. Finish Python
 
-[Issue 29](https://github.com/drew2a/ascore/issues/29). Measure Python pull requests the way the TypeScript ones were measured:
-a set where a cycle was removed, and a control set of documentation and test
-changes. Decide three things with the numbers:
+[Issue 29](https://github.com/drew2a/ascore/issues/29). The calibration is
+done, on 59 pull requests that removed a cycle and 25 that changed only
+documentation or tests. It settled three things:
 
-- whether an import inside a function is a runtime edge (Python code uses it
-  to break a cycle on purpose);
-- whether an empty `__init__.py` is a file of the graph;
-- whether the main-sequence metric means anything where few classes are
-  abstract.
+- a cycle that needs an import inside a function costs half;
+- an empty `__init__.py` is not a file of the graph;
+- the main-sequence metric has no weight in Python.
 
-Done when the journal has the table and the README says what a Python score
-was checked against.
+It also showed imports that ascore does not see. They come next, before a
+release, because they move Python scores and version 5 of the score is not
+released yet:
+
+- an import of `a.b.c` also runs `a/__init__.py` and `a/b/__init__.py`, and
+  the graph has no edge to them. This hid the cycle in 6 of the 59 pull
+  requests;
+- the package root is not found in executorch, spack and truenas, so most
+  of their imports count as external;
+- a stub `b.pyi` beside `b.py` is an orphan.
+
+Done when each of the three is decided with numbers from the same pull
+requests.
 
 ## 2. Say what to fix
 
 - `compare` names every new cycle file and every new boundary violation.
   Today it finds them in lists cut to 50 entries and can fail a pull request
   without naming the cause ([issue 30](https://github.com/drew2a/ascore/issues/30)).
+  A cycle through a Python import inside a function, or through an unmarked
+  type import, lowers the score and is named nowhere. The same issue covers
+  it.
 - Findings in a form a person or an LLM can act on: each violation with its
   place and what can be done about it
   ([issue 15](https://github.com/drew2a/ascore/issues/15)).
