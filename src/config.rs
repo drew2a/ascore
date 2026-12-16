@@ -105,14 +105,6 @@ impl Options {
         self
     }
 
-    /// Every exclusion pattern in force, in `.gitignore` syntax.
-    pub fn exclude_patterns(&self) -> Vec<String> {
-        let mut patterns = self.default_exclude_patterns();
-        patterns.extend(self.test_exclude_patterns());
-        patterns.extend(self.exclude.iter().cloned());
-        patterns
-    }
-
     /// Every exclusion in force except the built-in test ones: what the walk
     /// of the tree prunes.
     pub fn walk_exclude_patterns(&self) -> Vec<String> {
