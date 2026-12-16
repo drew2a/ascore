@@ -9,10 +9,10 @@ The five were chosen by the titles of their pull requests, and the expected dire
 | python/mypy | [Untangled most of a cycle of 47 modules](https://github.com/python/mypy/pull/7397) | up | +525 | +1314 | +246 |
 | PrefectHQ/prefect | Removed circular imports in [two](https://github.com/PrefectHQ/prefect/pull/17003) [pull requests](https://github.com/PrefectHQ/prefect/pull/17031) | up | +108 and −2 | +325 | +513 |
 | zulip/zulip | [Split one large module, `zerver/lib/actions.py`](https://github.com/zulip/zulip/pull/21770) | up | −91 | −87 | −532 |
-| home-assistant/core | [Fixed circular imports in the core integrations](https://github.com/home-assistant/core/pull/111875) | up a little | +4 | +11 | −205 |
+| home-assistant/core | [Fixed circular imports in the core integrations](https://github.com/home-assistant/core/pull/111875) | up a little | +4 | −205 | +67 |
 | langchain-ai/langchain | [Moved `langchain_core` into its own package](https://github.com/langchain-ai/langchain/pull/13577) | flat | +89 | +405 | −3186 |
 
-The three that removed cycles went up, and Home Assistant by so little that the chart does not show it. The two that moved code between files did not go as expected. Only in mypy is the marked month the largest move on the chart.
+The three that removed cycles went up by themselves. In Home Assistant the rise was 4 points, and another change of the same month took 151. The two that moved code between files did not go as expected. Only in mypy is the marked month the largest move on the chart for the expected reason.
 
 ## python/mypy
 
@@ -36,7 +36,7 @@ One module became 37 files more, and the cycles stayed at 821. The new files imp
 
 ![Architecture trend of home-assistant/core](python-clean-ups/core.svg)
 
-The pull request removed 7 of 73 cycles in a tree of 6,800 files. The fall after it has another cause. On 17 March 2024 `helpers/network.py` stopped reaching the cloud integration through `hass.components`, which ascore cannot see, and began to import it inside a function. The files in cycles that count half went from 307 to 426. The dependency was there before; it became visible.
+The pull request removed 7 of 73 cycles in a tree of 6,800 files. The fall in the same month has another cause. On 17 March 2024 `helpers/network.py` stopped reaching the cloud integration through `hass.components`, which ascore cannot see, and began to import it inside a function. The files in cycles that count half went from 307 to 426. The dependency was there before; it became visible.
 
 ## langchain-ai/langchain
 

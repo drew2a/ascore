@@ -94,9 +94,12 @@ const STACK_BYTES: usize = 256 << 20;
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let pool = rayon::ThreadPoolBuilder::new().stack_size(STACK_BYTES).build().expect("cannot start the worker threads");
-    // All of it, because rayon reads a tree of one file on the calling thread.
-    pool.install(|| run(cli))
+    match rayon::ThreadPoolBuilder::new().stack_size(STACK_BYTES).build() {
+        // All of it, because rayon reads a tree of one file on the calling thread.
+        Ok(pool) => pool.install(|| run(cli)),
+        // The machine limits address space: the usual stacks do for ordinary code.
+        Err(_) => run(cli),
+    }
 }
 
 fn run(cli: Cli) -> ExitCode {

@@ -602,10 +602,17 @@ fn links_in_test_directories_do_not_change_the_code_under_test() {
 }
 
 #[test]
-fn a_file_in_a_declared_encoding_keeps_its_imports() {
-    let dir = tree(&[("b.py", "")]);
-    std::fs::write(dir.path().join("a.py"), b"# -*- coding: latin-1 -*-\n# caf\xE9\nimport b\n").unwrap();
-    assert_eq!(common::scan(dir.path()).counts.edges, 1);
+fn a_file_in_another_encoding_keeps_its_imports_and_names() {
+    let scan = |source: &[u8]| {
+        let dir = tree(&[("ascore.toml", "entries = [\"main.py\"]\n"), ("b.py", ""), ("main.py", "from a import \u{e9}t\u{e9}\n")]);
+        std::fs::write(dir.path().join("a.py"), source).unwrap();
+        let counts = common::scan(dir.path()).counts;
+        (counts.edges, counts.unused_exports)
+    };
+    assert_eq!(scan(b"#!/usr/bin/python\n# -*- coding: latin-1 -*-\nimport b\ndef \xE9t\xE9(): pass\n"), (2, 0));
+    // The last byte of this character is a backslash in ASCII.
+    assert_eq!(scan(b"# coding: cp932\nX = \"\"\"\x95\x5C\"\"\"\nimport b\n"), (2, 0));
+    assert_eq!(scan(b"# caf\xE9\nimport b\ndef \xE9t\xE9(): pass\n"), (2, 0));
 }
 
 #[test]
