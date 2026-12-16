@@ -1,0 +1,18 @@
+--- a/src/scan.rs	2026-12-15 18:04:56
++++ src_noinit/src/scan.rs	2026-12-15 18:04:56
+@@ -78,7 +78,14 @@
+                 WalkState::Continue
+             }) as Box<dyn FnMut(_) -> WalkState + Send>
+         });
+-    let (sources, mut manifests) = found.into_inner().unwrap();
++    let (mut sources, mut manifests) = found.into_inner().unwrap();
++    sources.retain(|path| {
++        if path != "__init__.py" && !path.ends_with("/__init__.py") {
++            return true;
++        }
++        let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
++        text.lines().any(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
++    });
+     // A test directory's own manifests must not influence resolution either.
+     let tests = Patterns::new(&options.test_exclude_patterns(), "test exclude")?;
+     manifests.retain(|path| !tests.matches(path));

@@ -93,6 +93,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
                 specifier: specifier.to_string(),
                 type_only,
                 unused_as_value: unused,
+                lazy: false,
                 names,
                 whole,
             }),

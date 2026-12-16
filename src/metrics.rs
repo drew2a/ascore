@@ -98,13 +98,13 @@ pub struct Counts {
     pub external_imports: u64,
     pub unresolved_relative_imports: u64,
     /// Independent dependency cycles: for every cycle group, its edges minus
-    /// its files plus one. This is the number of imports that must go to
-    /// make the graph acyclic, and the count `compare` guards.
+    /// its files plus one. At most this many imports must go to make the
+    /// graph acyclic, and it is the count `compare` guards.
     pub cycles: u64,
     /// Groups of files that all import each other, directly or not.
     pub cycle_groups: u64,
     pub files_in_cycles: u64,
-    /// Files in cycles when unmarked type-only edges count as well.
+    /// Files in cycles when lazy and unmarked type-only edges count as well.
     pub files_in_potential_cycles: u64,
     /// Steps on the longest dependency chain; a cycle group is one step.
     pub max_depth: u64,
@@ -233,7 +233,7 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
         connected_files: connected as u64,
         orphans: (n - connected) as u64,
         edges: edges as u64,
-        type_only_edges: graph.edges.iter().filter(|e| e.2 != EdgeKind::Value).count() as u64,
+        type_only_edges: graph.edges.iter().filter(|e| e.2 >= EdgeKind::Unmarked).count() as u64,
         unmarked_type_only_edges: graph.edges.iter().filter(|e| e.2 == EdgeKind::Unmarked).count() as u64,
         external_imports: imports.external,
         unresolved_relative_imports: imports.unresolved_relative,
@@ -244,6 +244,13 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
             *counts.languages.entry(language.name().to_string()).or_default() += 1;
         }
     }
+    // Main sequence counts by the share of the files it means something for.
+    let with_abstractness = graph
+        .paths
+        .iter()
+        .filter(|path| language_of(Path::new(path)).is_none_or(|language| language.has_abstractness()))
+        .count();
+    let weight_main_sequence = round6(WEIGHT_MAIN_SEQUENCE * with_abstractness as f64 / n.max(1) as f64);
     let mut offenders = Offenders::default();
 
     let acyclicity = acyclicity(graph, &runtime, &potential, connected, &mut counts, &mut offenders);
@@ -260,7 +267,7 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
         coupling: Metric { score: coupling.map(round6), weight: WEIGHT_COUPLING },
         fan_out: Metric { score: fan_out_score.map(round6), weight: WEIGHT_FAN_OUT },
         depth: Metric { score: depth.map(round6), weight: WEIGHT_DEPTH },
-        main_sequence: Metric { score: main_sequence.map(round6), weight: WEIGHT_MAIN_SEQUENCE },
+        main_sequence: Metric { score: main_sequence.map(round6), weight: weight_main_sequence },
         boundaries: Metric { score: boundaries.map(round6), weight: WEIGHT_BOUNDARIES },
         dead_code: Metric { score: dead_code.map(round6), weight: WEIGHT_DEAD_CODE },
     };
@@ -306,10 +313,11 @@ pub fn round6(value: f64) -> f64 {
 }
 
 /// The mean of two scores `1 − sqrt(files in cycles / connected files)`: one
-/// over value imports, one over value imports plus unmarked type-only ones.
+/// over value imports, one over value imports plus lazy and unmarked type-only
+/// ones. A cycle through a lazy import does not exist while the files load.
 /// A cycle that exists only through imports used as types does not exist at
 /// run time, but becomes real the day a name is used as a value; so an
-/// unmarked one costs half and one written `import type` costs nothing.
+/// unmarked or lazy one costs half and one written `import type` costs nothing.
 ///
 /// The square root makes the first cycles cost the most: going from none to
 /// a few is the architectural event, a tangle growing by one more file less so.

@@ -33,11 +33,16 @@ pub struct Usage {
 /// does not depend on thread scheduling. The test files, when given, are
 /// resolved the same way, but only to find out what they use: they add no
 /// edge and no count.
+///
+/// The files that only mark a package must be the last ones. An import of one
+/// is resolved, so that it is not taken for another module or a library, and
+/// then makes no edge. The graph holds the files before them.
 pub fn build_graph(
     tree: &Tree,
     files: &[SourceFile],
     tests: Option<&[SourceFile]>,
 ) -> (Graph, ImportCounts, Usage) {
+    let nodes = files.partition_point(|file| !file.marker);
     let project = Project::new(&tree.root, files, &tree.manifests);
     // One resolver per language, in the order of `languages()`; a file finds
     // its own through its language's name.
@@ -68,7 +73,9 @@ pub fn build_graph(
         counts.unresolved_relative += file_counts.unresolved_relative;
         for (to, kind, whole, import) in targets {
             take(Some(from), to, whole, import);
-            edges.push((from as u32, to, kind));
+            if (to as usize) < nodes {
+                edges.push((from as u32, to, kind));
+            }
         }
     }
     for (targets, _) in per_test {
@@ -77,9 +84,9 @@ pub fn build_graph(
         }
     }
     let graph = Graph::new(
-        files.iter().map(|f| f.path.clone()).collect(),
+        files[..nodes].iter().map(|f| f.path.clone()).collect(),
         edges,
-        files.iter().map(|f| (f.exports, f.abstract_exports)).collect(),
+        files[..nodes].iter().map(|f| (f.exports, f.abstract_exports)).collect(),
     );
     (graph, counts, usage)
 }

@@ -1,6 +1,8 @@
 # Architecture overview — how ascore is built, where the structure costs us, and the steps to fix it
 
-Written 2026-12-15, after Python was added as the second language. The whole
+Written 2026-12-15, after Python was added as the second language. Point 5,
+point 7 and the steps were updated on 2026-12-16, after the Python
+calibration; the line counts are those of the first day. The whole
 source (14 files, 2,984 lines) was read in one sitting, together with which
 module imports which and how often each file changed. The facts can be
 checked in the code; the reading of them and the steps are a judgement.
@@ -78,19 +80,22 @@ The rules the whole design serves, and that every change must keep:
    contracts. TypeScript has interfaces and type aliases everywhere. Python
    has `ABC` and `Protocol` in few files, so abstractness is near zero in
    most directories and the metric reduces to "a directory that others
-   depend on is bad". It carries 9% of the weight. Empty `__init__.py`
-   files are a second Python effect: each is a file with no import, counted
-   as an orphan, and a tree where fewer than half the files are connected is
-   reported as not measured.
+   depend on is bad". The calibration confirmed it, and the metric now has no
+   weight in Python: a language says through `has_abstractness` whether the
+   metric means anything for it. Empty `__init__.py` files were a second
+   Python effect, each an orphan. They are no longer files of the graph. The
+   resolver still has to see them, or an import of an empty package lands in
+   another module; so `parse_all` puts them last and `build_graph` leaves
+   them out.
 
 6. **A rule held by a comment.** The default exclusions of all languages are
    pooled and applied to every file. A Python pattern such as `env` would
    hide `src/env/` in a TypeScript project and move its score. Today only a
    comment on the trait forbids such a pattern.
 
-7. **Small things.** `counts.languages` is computed in `metrics.rs` by
-   asking `lang` which language owns each path, the one place where scoring
-   reaches into the reading half. `Options::exclude_patterns` has no caller.
+7. **Small things.** `metrics.rs` asks `lang` which language owns each path,
+   once for `counts.languages` and once for the weight of the main sequence.
+   Scoring reaches into the reading half nowhere else. `Options::exclude_patterns` has no caller.
    `lang` imports `graph` for one enum (`EdgeKind`), and `resolve` imports
    `scan` for the `Tree` type. The comments of the neutral half (`EdgeKind`,
    `Counts`, the main sequence) speak of `import type` and interfaces.
@@ -114,18 +119,21 @@ Each is one small pull request. The mechanical ones come first.
 2. **Give `compare` the full findings.** When both sides are directories,
    `compare` scans them itself, so it can subtract the complete lists of
    cycle files and violations and cut only what it prints. A side read from
-   a `--json` file keeps today's limit, and the output says so. This is the
-   first half of issue 15.
-3. **Small clean-ups in one pull request**: count the languages in the walk
-   so that `metrics.rs` stops importing `lang`; delete
+   a `--json` file keeps today's limit, and the output says so. The complete
+   lists must include the cycles that exist only through lazy or unmarked
+   type edges: they lower the score, and the report does not name their files
+   today. This is issue 30, the first half of issue 15.
+3. **Small clean-ups in one pull request**: count the languages in the walk,
+   and with them the files whose language has abstractness, so that
+   `metrics.rs` stops importing `lang`; delete
    `Options::exclude_patterns`; hold the exclusion rule with a test (every
    default pattern of a language names one of its extensions or is on a
    short list of directory names agreed to be safe).
-4. **Decide what Python's `__init__.py` and abstractness mean for the
-   score**, with numbers: measure a set of Python repositories with and
-   without empty `__init__.py` files as nodes, and with the main-sequence
-   metric on and off. This belongs to the Python calibration, not to a
-   refactoring.
+4. **Decide which Python imports the graph still misses**, with numbers from
+   the calibration set: the edge to the `__init__.py` of each parent package,
+   package roots that no `pyproject.toml` names, and a stub beside its
+   module. This is the rest of issue 29. Empty `__init__.py` files and the
+   main sequence are decided (point 5).
 5. **Let a resolver answer once.** `resolve` returns the file and whether the
    import takes it whole, in one call; `takes_whole` goes. Do this together
    with the two open decisions of issue 1 (what a file declares, and what an

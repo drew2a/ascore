@@ -25,6 +25,12 @@ impl Language for Python {
         &["pyproject.toml"]
     }
 
+    /// `ABC` and `Protocol` are rare: 77 % of the directories measured in 56
+    /// repositories export no contract at all.
+    fn has_abstractness(&self) -> bool {
+        false
+    }
+
     fn default_excludes(&self) -> &'static [&'static str] {
         &["site-packages", "__pycache__", "venv", "*_pb2.py", "*_pb2_grpc.py", "*_pb2.pyi"]
     }
@@ -41,12 +47,13 @@ impl Language for Python {
         };
         // A file with syntax errors still gives the tree of what was readable.
         let parsed = parse_unchecked_source(text, source_type);
-        let mut reader = Reader { imports: Vec::new(), in_type_checking: false };
+        let mut reader = Reader { imports: Vec::new(), in_type_checking: false, in_function: false };
         reader.visit_body(parsed.suite());
         let mut file = SourceFile { imports: reader.imports, ..SourceFile::default() };
         read_exports(parsed.suite(), &mut file);
         let mut bound = BTreeSet::new();
         bound_names(parsed.suite(), &mut bound);
+        file.marker = path.file_name().is_some_and(|name| name == "__init__.py") && parsed.suite().is_empty();
         file.declares = bound.into_iter().map(str::to_string).collect();
         file
     }
@@ -82,18 +89,26 @@ impl Language for Python {
 struct Reader {
     imports: Vec<Import>,
     in_type_checking: bool,
+    in_function: bool,
 }
 
 impl Reader {
     fn add(&mut self, specifier: String, name: Option<&str>) {
         let type_only = self.in_type_checking;
+        // Neither kind runs on load, so one name imported both under
+        // `TYPE_CHECKING` and inside a function stays a lazy import.
+        let lazy = self.in_function || type_only;
         match self.imports.iter_mut().find(|i| i.specifier == specifier) {
             // A module imported both for types and for values is a value import.
-            Some(existing) => existing.type_only &= type_only,
+            Some(existing) => {
+                existing.type_only &= type_only;
+                existing.lazy &= lazy;
+            }
             None => self.imports.push(Import {
                 specifier,
                 type_only,
                 unused_as_value: false,
+                lazy,
                 names: name.map(|n| vec![n.to_string()]).unwrap_or_default(),
                 whole: name.is_none(),
             }),
@@ -122,6 +137,12 @@ impl<'a> Visitor<'a> for Reader {
                         self.add(format!("{module}:{}", alias.name.as_str()), Some(alias.name.as_str()));
                     }
                 }
+            }
+            Stmt::FunctionDef(_) => {
+                let outer = self.in_function;
+                self.in_function = true;
+                walk_stmt(self, stmt);
+                self.in_function = outer;
             }
             Stmt::If(branch) if is_type_checking(&branch.test) => {
                 let outer = self.in_type_checking;

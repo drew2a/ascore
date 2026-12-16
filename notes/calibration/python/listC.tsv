@@ -1,0 +1,26 @@
+C	googleapis/google-auth-library-python	1557	docs: Update argument for Credentials initialization	882
+C	zulip/zulip	40428	docs: Link self-signed certificate documentation	26450
+C	flwrlabs/flower	8320	docs(framework): Update `FleetAPI` references in documentation	7244
+C	Skyvern-AI/skyvern	10045	Docs: sync with production (2026-12-15)	23690
+C	Lightning-AI/pytorch-lightning	22288	docs: Add review guidance for Lightning PRs	31517
+C	Neywa-Labs/mlx-audio	1178	docs: fix the README documentation link	8442
+C	pyro-ppl/pyro	3396	Fix torch documentation link	9082
+C	sagemath/sage	43262	Bump Python version numbers in README.md	2673
+C	getsentry/sentry	129757	docs(issue-detection): Update performance issue lifecycle README	45995
+C	python/mypy	22548	[mypyc] Updates to native integer documentation	20767
+C	tinygrad/tinygrad	15691	add jitbeam to tinygpu docs	34230
+C	useblocks/sphinx-needs	2636	📚 sphinx-needs: a page-summary on every docs page but the changelog	333
+C	datahub-project/datahub	22243	docs(breaking-changes): remove duplicated entries	13122
+C	Tracer-Cloud/opensre	7030	docs: remove Simplified Chinese README	18398
+C	Lightning-AI/torchmetrics	3431	fix(docs): ignore NIST link causing intermittent linkcheck 504	2488
+C	TransformerLensOrg/TransformerLens	1948	docs(tutorials): index the 4.x demo notebooks	4159
+C	datamodel-code-generator/datamodel-code-generator	7773	Mention heki in the README and the docs overview	4078
+C	astropy/astropy	20510	DOC: Update extern readme file	5467
+C	apache/airflow	78792	Fix typo in Google tests	47939
+C	BerriAI/litellm	58717	test: remove unused tests/_live_test_helpers.py	65078
+C	dask/dask	12862	Free-threading: fix flaky tests that use `NodeCounter`	13972
+C	scipy/scipy	26364	TST: sparse: avoid xslow for memory tests when `maxval_limit` is enough	15308
+C	statsmodels/statsmodels	11782	TST: Make two tests independent of macOS rounding	11810
+C	jax-ml/jax	42660	[Tests] Speed up initializer and attention tests in `nn_test`.	36785
+C	Qiskit/qiskit	17262	Add tests for T-counts in MCX synthesis tests	8052
+C	quantumlib/Cirq	8323	Small clean ups in the tests	5118
