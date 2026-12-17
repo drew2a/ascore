@@ -1,0 +1,206 @@
+//! How Go imports are read and how they become edges.
+
+mod common;
+
+use std::path::Path;
+
+use ascore::lang::go::Go;
+use ascore::lang::{Language, SourceFile};
+use ascore::resolve::build_graph;
+use ascore::scan::{parse_all, walk_tree};
+use ascore::Options;
+use common::tree;
+
+fn read(text: &str) -> SourceFile {
+    Go.parse(Path::new("a.go"), text)
+}
+
+/// The edges as `"from -> to"` lines, then the external and the missing imports.
+fn resolve(files: &[(&str, &str)]) -> (Vec<String>, u64, u64) {
+    let dir = tree(files);
+    let tree = walk_tree(dir.path(), &Options::default()).unwrap();
+    let parsed = parse_all(&tree);
+    let (graph, counts, _) = build_graph(&tree, &parsed, None);
+    let path = |file: &u32| graph.paths[*file as usize].as_str();
+    let edges = graph.edges.iter().map(|(from, to, _)| format!("{} -> {}", path(from), path(to))).collect();
+    (edges, counts.external, counts.unresolved_relative)
+}
+
+fn edges(files: &[(&str, &str)]) -> Vec<String> {
+    resolve(files).0
+}
+
+#[test]
+fn every_form_of_import_is_read() {
+    let file = read(
+        "package a\n\nimport \"fmt\"\nimport (\n\t\"os\"\n\tb \"example.com/m/b\"\n\t. \"example.com/m/c\"\n\t_ \"example.com/m/d\"\n\t`example.com/m/e`\n)\n",
+    );
+    let specifiers: Vec<_> = file.imports.iter().map(|import| import.specifier.as_str()).collect();
+    assert_eq!(specifiers, ["fmt", "os", "example.com/m/b", "example.com/m/c", "example.com/m/d", "example.com/m/e"]);
+    assert!(file.imports.iter().all(|import| import.whole));
+    assert_eq!(file.imports[0].lines, [3]);
+    assert_eq!(file.imports[1].lines, [5]);
+    assert_eq!(file.declares, ["a"]);
+}
+
+#[test]
+fn a_single_module_resolves_its_own_prefix() {
+    let found = edges(&[
+        ("go.mod", "module example.com/m\n\ngo 1.22\n"),
+        ("main.go", "package main\nimport \"example.com/m/util\"\n"),
+        ("util/util.go", "package util\n"),
+    ]);
+    assert_eq!(found, ["main.go -> util/util.go"]);
+}
+
+#[test]
+fn an_import_of_the_module_itself_leads_to_its_root() {
+    let found = edges(&[
+        ("go.mod", "module example.com/m\n"),
+        ("cmd/main.go", "package main\nimport \"example.com/m\"\n"),
+        ("m.go", "package m\n"),
+    ]);
+    assert_eq!(found, ["cmd/main.go -> m.go"]);
+}
+
+#[test]
+fn a_package_of_three_files_gets_three_edges_from_one_import() {
+    let found = edges(&[
+        ("go.mod", "module m\n"),
+        ("main.go", "package main\nimport \"m/lib\"\n"),
+        ("lib/a.go", "package lib\n"),
+        ("lib/b.go", "package lib\n"),
+        ("lib/c.go", "package lib\n"),
+    ]);
+    assert_eq!(found, ["main.go -> lib/a.go", "main.go -> lib/b.go", "main.go -> lib/c.go"]);
+}
+
+#[test]
+fn nested_modules_resolve_by_the_longest_module_path() {
+    let found = edges(&[
+        ("go.mod", "module example.com/m\n"),
+        ("a.go", "package m\nimport \"example.com/m/sub/x\"\n"),
+        ("sub/go.mod", "module example.com/m/sub\n"),
+        ("sub/x/x.go", "package x\nimport \"example.com/m/sub/y\"\n"),
+        ("sub/y/y.go", "package y\n"),
+        ("x/x.go", "package x\n"),
+    ]);
+    assert_eq!(found, ["a.go -> sub/x/x.go", "sub/x/x.go -> sub/y/y.go"]);
+}
+
+#[test]
+fn modules_of_a_workspace_import_each_others_packages() {
+    let found = edges(&[
+        ("go.work", "go 1.22\nuse (\n\t./one\n\t./two\n)\n"),
+        ("one/go.mod", "module example.com/one\n"),
+        ("one/one.go", "package one\nimport \"example.com/two/b\"\n"),
+        ("two/go.mod", "module example.com/two\n"),
+        ("two/b/b.go", "package b\nimport \"example.com/one\"\n"),
+    ]);
+    assert_eq!(found, ["one/one.go -> two/b/b.go", "two/b/b.go -> one/one.go"]);
+}
+
+#[test]
+fn a_replace_to_a_directory_of_the_tree_is_followed() {
+    let found = edges(&[
+        (
+            "app/go.mod",
+            "module example.com/app\n\nrequire example.com/lib v1.0.0\n\nreplace example.com/lib v1.0.0 => ../lib // local\n",
+        ),
+        ("app/main.go", "package main\nimport \"example.com/lib/deep\"\n"),
+        ("lib/deep/d.go", "package deep\n"),
+    ]);
+    assert_eq!(found, ["app/main.go -> lib/deep/d.go"]);
+    let block = edges(&[
+        ("go.mod", "module m\nreplace (\n\texample.com/lib => ./third_party/lib\n\texample.com/far => github.com/x/far v1.0.0\n)\n"),
+        ("main.go", "package main\nimport (\n\t\"example.com/lib\"\n\t\"example.com/far\"\n)\n"),
+        ("third_party/lib/l.go", "package lib\n"),
+    ]);
+    assert_eq!(block, ["main.go -> third_party/lib/l.go"]);
+}
+
+#[test]
+fn an_import_of_a_directory_without_go_files_is_missing() {
+    let (found, external, missing) = resolve(&[
+        ("go.mod", "module m\n"),
+        ("main.go", "package main\nimport _ \"m/docs\"\nimport \"m/gone\"\n"),
+        ("docs/readme.md", "text\n"),
+    ]);
+    assert!(found.is_empty());
+    assert_eq!((external, missing), (1, 1));
+}
+
+#[test]
+fn the_standard_library_and_foreign_modules_are_external() {
+    let (found, external, missing) = resolve(&[
+        ("go.mod", "module m\n"),
+        ("main.go", "package main\nimport (\n\t\"fmt\"\n\t\"github.com/other/lib\"\n)\n"),
+    ]);
+    assert!(found.is_empty());
+    assert_eq!((external, missing), (2, 0));
+}
+
+#[test]
+fn without_a_go_mod_every_import_is_external() {
+    let (found, external, _) = resolve(&[
+        ("main.go", "package main\nimport \"m/util\"\n"),
+        ("util/util.go", "package util\n"),
+    ]);
+    assert!(found.is_empty());
+    assert_eq!(external, 1);
+}
+
+#[test]
+fn a_test_package_beside_the_real_one_is_not_the_target() {
+    let dir = tree(&[
+        ("go.mod", "module m\n"),
+        ("main.go", "package main\nimport \"m/lib\"\n"),
+        ("lib/a_test.go", "package lib_test\n"),
+        ("lib/a.go", "package lib\n"),
+        ("lib/b.go", "package lib\n"),
+    ]);
+    let options = Options { include_tests: true, ..Options::default() };
+    let tree = walk_tree(dir.path(), &options).unwrap();
+    let parsed = parse_all(&tree);
+    let (graph, _, _) = build_graph(&tree, &parsed, None);
+    let paths: Vec<_> = graph.edges.iter().map(|(_, to, _)| graph.paths[*to as usize].as_str()).collect();
+    assert_eq!(paths, ["lib/a.go", "lib/b.go"]);
+}
+
+#[test]
+fn import_c_is_external() {
+    let (found, external, _) = resolve(&[
+        ("go.mod", "module C\n"),
+        ("main.go", "package main\n\n// #include <stdio.h>\nimport \"C\"\n"),
+        ("c.go", "package c\n"),
+    ]);
+    assert!(found.is_empty());
+    assert_eq!(external, 1);
+}
+
+#[test]
+fn exports_and_abstract_exports_of_one_file() {
+    let file = read(
+        "package a\n\
+         type Reader interface{ Read() }\n\
+         type Alias = interface{}\n\
+         type Plain struct{}\n\
+         type hidden interface{}\n\
+         func Open() {}\n\
+         func (p Plain) Method() {}\n\
+         func local() {}\n\
+         const (\n\tMax = 1\n\tmin = 0\n)\n\
+         var A, b = 1, 2\n\
+         var (\n\tZ int\n)\n",
+    );
+    assert_eq!(file.export_names, ["A", "Alias", "Max", "Open", "Plain", "Reader", "Z"]);
+    assert_eq!(file.exports, 7);
+    assert_eq!(file.abstract_exports, 2);
+}
+
+#[test]
+fn a_file_with_a_syntax_error_still_gives_what_parsed() {
+    let file = read("package a\nimport \"fmt\"\nfunc Broken( {\ntype T struct{}\n");
+    assert_eq!(file.imports.len(), 1);
+    assert_eq!(file.declares, ["a"]);
+}

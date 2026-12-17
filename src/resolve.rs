@@ -174,7 +174,11 @@ fn resolve_file<'f>(resolvers: &Resolvers, file: &'f SourceFile) -> ResolvedFile
         out.passes.extend(resolver.passes(file, import).into_iter().map(|passed| (passed, kind)));
         match resolver.resolve(file, import) {
             Resolved::File(target) => {
-                out.targets.push((target, kind, resolver.takes_whole(file, import, target), import));
+                let whole = resolver.takes_whole(file, import, target);
+                out.targets.push((target, kind, whole, import));
+                for companion in resolver.companions(file, import, target) {
+                    out.targets.push((companion, kind, whole, import));
+                }
             }
             _ if import.test => {}
             Resolved::External => out.counts.external += 1,

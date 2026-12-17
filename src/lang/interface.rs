@@ -150,6 +150,12 @@ pub trait Resolver: Sync {
         Vec::new()
     }
 
+    /// The other files this import names as much as its target: the rest of
+    /// a Go package, which is imported as a whole.
+    fn companions(&self, _importer: &SourceFile, _import: &Import, _target: u32) -> Vec<u32> {
+        Vec::new()
+    }
+
     /// Whether the import runs when the file is loaded, runs later, is erased
     /// though not marked as type-only, or is marked.
     fn edge_kind(&self, _importer: &SourceFile, import: &Import) -> EdgeKind {

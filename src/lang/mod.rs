@@ -7,6 +7,7 @@
 //! [`languages`].
 
 pub mod ecmascript;
+pub mod go;
 mod interface;
 pub mod python;
 pub mod rust;
@@ -18,7 +19,7 @@ pub use interface::*;
 /// Every supported language. The order is fixed: it decides nothing but
 /// must not change between runs.
 pub fn languages() -> &'static [&'static dyn Language] {
-    &[&ecmascript::Ecmascript, &python::Python, &rust::Rust]
+    &[&ecmascript::Ecmascript, &python::Python, &rust::Rust, &go::Go]
 }
 
 /// The language that owns a file, by its extension.

@@ -1,0 +1,310 @@
+//! Go: parsed with `tree-sitter-go`, resolved through the module paths that the
+//! `go.mod` files of the tree declare.
+//!
+//! An import names a package, which is a directory, so it makes an edge to
+//! every scanned file of the package (see [`Resolver::companions`]).
+
+use std::cell::RefCell;
+use std::collections::{BTreeSet, HashMap};
+use std::path::Path;
+
+use tree_sitter::{Node, Parser};
+
+use super::interface::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
+
+pub struct Go;
+
+impl Language for Go {
+    fn name(&self) -> &'static str {
+        "go"
+    }
+
+    fn extensions(&self) -> &'static [&'static str] {
+        &["go"]
+    }
+
+    /// Only `go.mod` is read: every module of the tree is found through its own
+    /// `go.mod`, so a `go.work` that lists them would add nothing.
+    fn manifests(&self) -> &'static [&'static str] {
+        &["go.mod"]
+    }
+
+    fn default_excludes(&self) -> &'static [&'static str] {
+        &["*.pb.go", "*_gen.go", "*.gen.go", "zz_generated*.go", "*_generated.go", "testdata"]
+    }
+
+    fn test_excludes(&self) -> &'static [&'static str] {
+        &["*_test.go"]
+    }
+
+    fn follows_links(&self) -> bool {
+        false
+    }
+
+    fn parse(&self, _path: &Path, text: &str) -> SourceFile {
+        thread_local! {
+            static PARSER: RefCell<Parser> = RefCell::new({
+                let mut parser = Parser::new();
+                parser.set_language(&tree_sitter_go::LANGUAGE.into()).expect("the Go grammar matches the parser");
+                parser
+            });
+        }
+        let mut file = SourceFile::default();
+        // A tree with errors in it still holds the declarations that parsed.
+        let Some(tree) = PARSER.with_borrow_mut(|parser| parser.parse(text, None)) else { return file };
+        let mut exports = BTreeSet::new();
+        let mut abstract_exports = 0;
+        let mut cursor = tree.root_node().walk();
+        for item in tree.root_node().children(&mut cursor) {
+            match item.kind() {
+                "package_clause" => {
+                    if let Some(name) = item.named_child(0) {
+                        file.declares = vec![text[name.byte_range()].to_string()];
+                    }
+                }
+                "import_declaration" => read_imports(item, text, &mut file.imports),
+                "function_declaration" => {
+                    export(item, text, &mut exports);
+                }
+                "type_declaration" | "const_declaration" | "var_declaration" => {
+                    for spec in specs(item) {
+                        if export(spec, text, &mut exports) && spec.child_by_field_name("type").is_some_and(|t| t.kind() == "interface_type") {
+                            abstract_exports += 1;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        offsets_to_lines(text, &mut file.imports);
+        file.exports = exports.len() as u32;
+        file.abstract_exports = abstract_exports;
+        file.export_names = exports.into_iter().collect();
+        file
+    }
+
+    fn resolver<'a>(&'a self, project: &'a Project<'a>) -> Box<dyn Resolver + 'a> {
+        Box::new(GoResolver::build(project))
+    }
+}
+
+fn read_imports(declaration: Node, text: &str, imports: &mut Vec<Import>) {
+    let mut cursor = declaration.walk();
+    for child in declaration.named_children(&mut cursor) {
+        match child.kind() {
+            "import_spec" => {
+                let Some(path) = child.child_by_field_name("path") else { continue };
+                let written = &text[path.byte_range()];
+                imports.push(Import {
+                    specifier: written.trim_matches(['"', '`']).to_string(),
+                    type_only: false,
+                    unused_as_value: false,
+                    lazy: false,
+                    test: false,
+                    names: Vec::new(),
+                    whole: true,
+                    lines: vec![path.start_byte() as u32],
+                });
+            }
+            "import_spec_list" => read_imports(child, text, imports),
+            _ => {}
+        }
+    }
+}
+
+/// The declarations of a `type`, `const` or `var` block, or of a single one.
+fn specs(declaration: Node) -> Vec<Node> {
+    let mut found = Vec::new();
+    let mut cursor = declaration.walk();
+    for child in declaration.named_children(&mut cursor) {
+        match child.kind() {
+            "type_spec" | "type_alias" | "const_spec" | "var_spec" => found.push(child),
+            "var_spec_list" => found.extend(specs(child)),
+            _ => {}
+        }
+    }
+    found
+}
+
+/// Notes the exported names a declaration gives, and whether it gives one.
+fn export(declaration: Node, text: &str, exports: &mut BTreeSet<String>) -> bool {
+    let mut cursor = declaration.walk();
+    let mut any = false;
+    for name in declaration.children_by_field_name("name", &mut cursor) {
+        let name = &text[name.byte_range()];
+        if name.chars().next().is_some_and(char::is_uppercase) {
+            exports.insert(name.to_string());
+            any = true;
+        }
+    }
+    any
+}
+
+/// What a `go.mod` says besides its module path.
+struct Module {
+    /// `replace old => ./dir` for a directory of the tree: the module path, and
+    /// the directory.
+    replaces: HashMap<String, String>,
+}
+
+struct GoResolver<'a> {
+    project: &'a Project<'a>,
+    /// By the directory of the `go.mod`.
+    modules: HashMap<String, Module>,
+    /// The directory of the module, by module path.
+    by_path: HashMap<String, String>,
+    /// The files of the package of each directory, in path order.
+    packages: HashMap<String, Vec<u32>>,
+}
+
+impl<'a> GoResolver<'a> {
+    fn build(project: &'a Project<'a>) -> Self {
+        let mut resolver = Self {
+            project,
+            modules: HashMap::new(),
+            by_path: HashMap::new(),
+            packages: HashMap::new(),
+        };
+        for path in project.manifests.iter().filter(|path| path.rsplit('/').next() == Some("go.mod")) {
+            let Ok(text) = std::fs::read_to_string(project.root.join(path)) else { continue };
+            let directory = directory_of(path).to_string();
+            let (name, replaces) = read_go_mod(&text, &directory);
+            if !name.is_empty() {
+                resolver.by_path.entry(name).or_insert_with(|| directory.clone());
+            }
+            resolver.modules.insert(directory.clone(), Module { replaces });
+        }
+        let mut names: HashMap<&str, Vec<(u32, &str)>> = HashMap::new();
+        for (number, file) in project.files.iter().enumerate().filter(|(_, file)| file.path.ends_with(".go")) {
+            let package = file.declares.first().map_or("", String::as_str);
+            names.entry(directory_of(&file.path)).or_default().push((number as u32, package));
+        }
+        for (directory, files) in names {
+            // A directory may hold an external test package beside the real one.
+            let own = |(_, package): &&(u32, &str)| !package.ends_with("_test");
+            let mut counts: HashMap<&str, usize> = HashMap::new();
+            for (_, package) in files.iter().filter(own) {
+                *counts.entry(package).or_default() += 1;
+            }
+            let chosen = counts.into_iter().max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(a.0))).map(|(package, _)| package);
+            let members = files.iter().filter(|(_, package)| chosen.is_none_or(|chosen| *package == chosen));
+            resolver.packages.insert(directory.to_string(), members.map(|(number, _)| *number).collect());
+        }
+        resolver
+    }
+
+    /// The `go.mod` nearest above the file.
+    fn module_of(&self, file: &SourceFile) -> Option<&Module> {
+        let mut directory = directory_of(&file.path);
+        loop {
+            if let Some(module) = self.modules.get(directory) {
+                return Some(module);
+            }
+            if directory.is_empty() {
+                return None;
+            }
+            directory = directory_of(directory);
+        }
+    }
+
+    /// The directory of the tree an import path names: the longest `replace`
+    /// of the importer's module or module path of the tree that starts it.
+    fn directory_of_import(&self, module: &Module, path: &str) -> Option<String> {
+        let mut prefix = path;
+        loop {
+            let rest = path[prefix.len()..].trim_start_matches('/');
+            let base = module.replaces.get(prefix).or_else(|| self.by_path.get(prefix));
+            if let Some(base) = base {
+                return Some(match (base.as_str(), rest) {
+                    (base, "") => base.to_string(),
+                    ("", rest) => rest.to_string(),
+                    (base, rest) => format!("{base}/{rest}"),
+                });
+            }
+            prefix = prefix.rsplit_once('/')?.0;
+        }
+    }
+}
+
+impl Resolver for GoResolver<'_> {
+    fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved {
+        if import.specifier == "C" {
+            return Resolved::External;
+        }
+        let Some(module) = self.module_of(importer) else { return Resolved::External };
+        let Some(directory) = self.directory_of_import(module, &import.specifier) else { return Resolved::External };
+        match self.packages.get(&directory).and_then(|files| files.first()) {
+            Some(&first) => Resolved::File(first),
+            None if self.project.root.join(&directory).is_dir() => Resolved::Missing,
+            None => Resolved::External,
+        }
+    }
+
+    fn companions(&self, importer: &SourceFile, _import: &Import, target: u32) -> Vec<u32> {
+        let directory = directory_of(&self.project.files[target as usize].path);
+        let files = self.packages.get(directory).map_or(&[][..], Vec::as_slice);
+        files
+            .iter()
+            .copied()
+            .filter(|&file| file != target && self.project.files[file as usize].path != importer.path)
+            .collect()
+    }
+}
+
+fn directory_of(path: &str) -> &str {
+    path.rsplit_once('/').map_or("", |(directory, _)| directory)
+}
+
+/// The module path and the `replace` directives that point into the tree, from
+/// the text of a `go.mod` in `directory`. The file is read by hand: the
+/// grammar crate for it needs an older `tree-sitter` than the Go grammar does.
+fn read_go_mod(text: &str, directory: &str) -> (String, HashMap<String, String>) {
+    let mut name = String::new();
+    let mut replaces = HashMap::new();
+    let mut in_block = false;
+    for line in text.lines() {
+        let line = line.split("//").next().unwrap_or("");
+        let words: Vec<&str> = line.split_whitespace().map(|word| word.trim_matches(['"', '`'])).collect();
+        let directive = match (in_block, words.as_slice()) {
+            (_, []) => continue,
+            (true, [")"]) => {
+                in_block = false;
+                continue;
+            }
+            (true, words) => words,
+            (false, ["replace", "(", ..]) | (false, ["replace("]) => {
+                in_block = true;
+                continue;
+            }
+            (false, ["replace", rest @ ..]) => rest,
+            (false, ["module", path, ..]) => {
+                name = path.to_string();
+                continue;
+            }
+            _ => continue,
+        };
+        let Some(arrow) = directive.iter().position(|word| *word == "=>") else { continue };
+        let (Some(old), Some(new)) = (directive.first(), directive.get(arrow + 1)) else { continue };
+        let local = matches!(*new, "." | "..") || new.starts_with("./") || new.starts_with("../");
+        if local && let Some(target) = join(directory, new) {
+            replaces.insert(old.to_string(), target);
+        }
+    }
+    (name, replaces)
+}
+
+/// `relative` below `directory`, without `.` and `..`; `None` when it leaves
+/// the tree.
+fn join(directory: &str, relative: &str) -> Option<String> {
+    let mut parts: Vec<&str> = directory.split('/').filter(|part| !part.is_empty()).collect();
+    for part in relative.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => {
+                parts.pop()?;
+            }
+            part => parts.push(part),
+        }
+    }
+    Some(parts.join("/"))
+}
