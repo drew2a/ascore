@@ -3,7 +3,7 @@
 Conditions: `protocol.md`, written before the measurement. Parts 2 and 3 only; the comparison of the edges with
 `go list` (part 1) is not in this file.
 
-Measured with `ascore` built from commit `8413f589ae87d3a0817d098c071d6d7a5a107307` (score version 7).
+Measured with `ascore` built from commit `cbbc149bac0fba5ffb33766dd1e50f3897aea689` (score version 7).
 Lists: `listA.tsv` (117 pull requests), `listC.tsv` (45). How they were found: `queries.md`.
 To measure again, from the repository root:
 
@@ -29,7 +29,7 @@ needed: no pull request of C moved the score at all.
 
 ## The first run
 
-The first run used the commit `dc479a577026c35125d946fd87020c8e7876fb85`. Its files are kept beside these as
+The first run used the commit `b084d8f69d78e4a832e2871f399758c20438e873`. Its files are kept beside these as
 `reports-first-run.jsonl`, `results-first-run.csv` and `skipped-first-run.tsv`. Its table of conditions:
 
 | Condition | Needed | Got | |

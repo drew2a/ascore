@@ -11,7 +11,7 @@ use common::{assert_close, fixture, scan};
 #[test]
 fn go_golden_fixture_is_pinned() {
     let r = scan(&fixture("go-golden"));
-    assert_eq!(r.score_version, 7);
+    assert_eq!(r.score_version, 9);
     assert_eq!(r.score, Some(6111));
     assert_eq!(r.counts.languages["go"], 10);
     assert_eq!(r.counts.files, 10);

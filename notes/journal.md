@@ -1564,3 +1564,52 @@ have a score in both builds. One moved: rotki, by 32 points. The other 79 kept
 their number.
 
 `score_version` is 8.
+
+## 18 December 2026. Go (issue 4)
+
+ascore reads Go. A node is a file, and an import of a package is an edge to
+every scanned file of that package. Uses inside one package need no import and
+are not seen. Module paths come from the `go.mod` files of the tree. The parser
+is `tree-sitter-go`; the release binary grew from 5.5 MB to 6.2 MB. Kubernetes,
+8,079 files, is read in about a second.
+
+The Go compiler refuses import cycles, so the question asked of Python and
+Rust could not be asked. The conditions were written before the measurement:
+`notes/calibration/go/protocol.md`. Set A is 117 pull requests whose title says
+a dependency between packages is removed, 85 measured. Set C is 45 about
+documentation, 42 measured.
+
+| Condition | Needed | Got | |
+| --- | --- | --- | --- |
+| C, largest move of the score | at most 25 points | 0 points | met |
+| C, score stays the same | at least 9 of 10 | 42 of 42 | met |
+| A, score rises against falls | at least 2 to 1 | 51 to 17 | met |
+| A, score moves | at least half | 68 of 85, 80 % | met |
+| A, fan-out or coupling improves | at least half | 64 of 85, 75 % | met |
+
+The signal in A is weak beside Rust, where the score rose in 76 of 92. Most of
+these pull requests remove one import in a large graph. The pull requests
+where the score fell mostly make a new package or move a file, and the new
+node brings edges of its own. That is a reading, not a test.
+
+These are the numbers of the second run. In the first, sixteen trees got no
+score, twelve of them without one edge. Most were commits from 2014 to 2018,
+before Go modules, with no `go.mod`; moby and docker/cli keep their module in
+`vendor.mod`. A chart of a Go repository would have been empty before 2019.
+Now `vendor.mod` is read like a `go.mod`, and in a tree with neither the
+imports vote for the path of the root: the longest tail of an import that is a
+directory of the tree shows the prefix before it, and the prefix with most
+votes, at least three and at least half, wins. All sixteen have a score now.
+The first run gave 44 to 15 in A and 39 of 39 unmoved in C; its files are kept
+beside the second.
+
+Not done: the first part of the protocol. The edges were not compared with
+`go list`, because Go is not installed on the machine that ran this. Until then
+the reader is checked by its tests and by reading the imports of three
+repositories, and the README calls Go experimental. One rule carried over from
+the Rust script left out 17 pull requests of A that change many test files; it
+was not changed after the numbers were seen. One pull request of A could not
+be fetched in the second run.
+
+`score_version` is 9, because a tree with Go files beside other languages gets
+another number.
