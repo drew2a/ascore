@@ -8,6 +8,7 @@
 
 pub mod ecmascript;
 pub mod python;
+pub mod rust;
 
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -146,7 +147,8 @@ pub trait Resolver: Sync {
         Vec::new()
     }
 
-    /// The files that run before this one whoever imports it
+    /// The files that run before this one whoever imports it, or that the
+    /// compiler reads because of this one (Rust's `mod x;`)
     /// (see [`crate::graph::Graph::enclosing`]).
     fn enclosing(&self, _file: &SourceFile) -> Vec<u32> {
         Vec::new()
@@ -229,6 +231,12 @@ pub trait Language: Sync {
         None
     }
 
+    /// Whether an import may lead through a symbolic link to a directory
+    /// (see [`Project::links`]).
+    fn follows_links(&self) -> bool {
+        true
+    }
+
     /// Reads the imports and exports of one file. Called from many threads
     /// at once; `path` is only for telling dialects apart (`.ts` / `.tsx`).
     /// The caller fills in [`SourceFile::path`].
@@ -242,7 +250,7 @@ pub trait Language: Sync {
 /// Every supported language. The order is fixed: it decides nothing but
 /// must not change between runs.
 pub fn languages() -> &'static [&'static dyn Language] {
-    &[&ecmascript::Ecmascript, &python::Python]
+    &[&ecmascript::Ecmascript, &python::Python, &rust::Rust]
 }
 
 /// The language that owns a file, by its extension.

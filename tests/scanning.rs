@@ -186,7 +186,7 @@ fn files_of_other_languages_are_neither_counted_nor_scored() {
         &[
             ("tools/run.rb", "require 'os'\n"),
             ("cmd/main.go", "package main\nimport \"fmt\"\n"),
-            ("native/lib.rs", "use std::fs;\n"),
+            ("native/lib.zig", "const std = @import(\"std\");\n"),
             ("src/App.vue", "<script>import './b.js'</script>\n"),
             ("data.json", "{}\n"),
             ("src/style.css", "@import './x.css';\n"),

@@ -15,6 +15,8 @@ again.
 | Pull requests that should change nothing, TypeScript | `pull-requests/listC.tsv` | 24 on documentation and tests; commits in the same file | score versions 3 and 4 |
 | Pull requests that remove import cycles, Python | `python/listA.tsv` | 60, by title; commits in `python/results.csv` | the Python rules, score versions 5 and 6 |
 | Pull requests that should change nothing, Python | `python/listC.tsv` | 26; commits in the same file | the Python rules |
+| Pull requests that break cycles between modules, Rust | `rust/listA.tsv` | 111 by title, 92 measured; commits in `rust/results.csv` | the Rust rules |
+| Pull requests about documentation, Rust | `rust/listC.tsv` | 45, 33 measured; four of them changed imports too | the Rust rules |
 | Large clean-ups with a known date, TypeScript | `known-cleanups/cases.json`, `cases.md` | 10 repositories, with the expectation written before the measurement | score version 4, the charts in `docs/trends` |
 | Large clean-ups with a known date, Python | `python/cleanup-charts/` | 5 repositories by month; the pull requests are in the journal, 16 December | the Python charts |
 | Files that people split, with where each name went | `split-files/splits.jsonl` | 713 | issue 51 |

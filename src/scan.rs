@@ -95,7 +95,7 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
     // A test directory's own manifests and links must not influence resolution either.
     let tests = Patterns::new(&options.test_exclude_patterns(), "test exclude")?;
     manifests.retain(|path| !tests.matches(path));
-    let (mut own_excludes, mut own_tests) = (Vec::new(), Vec::new());
+    let (mut link_excludes, mut own_tests) = (Vec::new(), Vec::new());
     for language in languages() {
         let excluded = Patterns::new(options.own_exclude_patterns(*language), "exclude")?;
         let test = Patterns::new(options.own_test_exclude_patterns(*language), "test exclude")?;
@@ -103,11 +103,13 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
         manifests.retain(|path| {
             !is(manifest_language(path), *language) || !(excluded.matches(path) || test.matches(path))
         });
-        own_excludes.push(excluded);
+        if language.follows_links() {
+            link_excludes.push(excluded);
+        }
         own_tests.push(test);
     }
-    // A link belongs to no language, so it goes when every language excludes it.
-    links.retain(|(link, _)| !own_excludes.iter().all(|excluded| excluded.matches(&format!("{link}/file"))));
+    // A link belongs to no language, so it goes when every language that follows links excludes it.
+    links.retain(|(link, _)| !link_excludes.iter().all(|excluded| excluded.matches(&format!("{link}/file"))));
     let is_test = |path: &String| {
         let own = languages().iter().position(|language| is(language_of(path.as_ref()), *language));
         tests.matches(path) || own.is_some_and(|i| own_tests[i].matches(path))

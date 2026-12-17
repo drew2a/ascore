@@ -202,7 +202,7 @@ come from.
 | --- | --- | --- |
 | **TypeScript**, **JavaScript** | ✅ Supported | 81 pull requests |
 | **Python** | ✅ Supported | 84 pull requests |
-| **Rust** | 🚧 [Next](https://github.com/drew2a/ascore/issues/5) | |
+| **Rust** | ✅ Supported | 125 pull requests |
 | **Vue**, **Svelte**, **Astro** | 📋 [Planned](https://github.com/drew2a/ascore/issues/2) | |
 | **Go** | 📋 [Planned](https://github.com/drew2a/ascore/issues/4) | |
 | **Java**, **Kotlin** | 📋 [Planned](https://github.com/drew2a/ascore/issues/6) | |

@@ -1,0 +1,207 @@
+//! How Rust paths are read and how they become edges.
+
+mod common;
+
+use std::path::Path;
+
+use ascore::lang::rust::Rust;
+use ascore::lang::{Language, SourceFile};
+use ascore::resolve::build_graph;
+use ascore::scan::{parse_all, walk_tree};
+use ascore::Options;
+use common::{report_json, tree};
+
+fn read(text: &str) -> SourceFile {
+    Rust.parse(Path::new("src/m.rs"), text)
+}
+
+fn specifiers(text: &str) -> Vec<String> {
+    read(text).imports.into_iter().map(|import| import.specifier).collect()
+}
+
+/// The edges as `"from -> to"` lines, then the external and the missing imports.
+fn resolve(files: &[(&str, &str)]) -> (Vec<String>, u64, u64) {
+    let dir = tree(files);
+    let tree = walk_tree(dir.path(), &Options::default()).unwrap();
+    let parsed = parse_all(&tree);
+    let (graph, counts, _) = build_graph(&tree, &parsed, None);
+    let path = |file: &u32| graph.paths[*file as usize].as_str();
+    let edges = graph.edges.iter().map(|(from, to, _)| format!("{} -> {}", path(from), path(to))).collect();
+    (edges, counts.external, counts.unresolved_relative)
+}
+
+fn edges(files: &[(&str, &str)]) -> Vec<String> {
+    resolve(files).0
+}
+
+#[test]
+fn a_use_gives_one_import_per_name() {
+    assert_eq!(
+        specifiers("use crate::a::{self, b::C, d as e};\nuse super::x::*;\nuse ::log::info;\n"),
+        ["crate::a", "crate::a::b::C", "crate::a::d", "super::x", "::log::info"]
+    );
+    let file = read("\nuse crate::a::B;\nfn f() { crate::a::B; }\n");
+    assert_eq!(file.imports[0].lines, [2, 3]);
+}
+
+#[test]
+fn a_path_in_code_is_an_import_unless_it_starts_with_a_type() {
+    assert_eq!(specifiers("fn f() { a::g(); Vec::new(); u32::from(1); Self::h(); local(); }"), ["a::g"]);
+}
+
+#[test]
+fn paths_in_macro_arguments_are_imports_and_quoted_code_is_not() {
+    assert_eq!(specifiers("fn f() { println!(\"{}\", a::b(c::D)); quote! { x::y }; }"), ["a::b", "c::D"]);
+}
+
+#[test]
+fn test_code_is_not_read() {
+    let text = "#[cfg(test)] mod tests { use crate::a; }\n#[cfg(all(test, unix))] use crate::b;\n#[test] fn t() { c::d(); }\n\
+                #[cfg(not(test))] use crate::e;\n";
+    assert_eq!(specifiers(text), ["crate::e"]);
+}
+
+#[test]
+fn exports_are_the_visible_items_of_the_file() {
+    let file = read("pub trait T {}\npub(crate) struct S;\nfn private() {}\npub mod inner { pub fn f() {} }\n");
+    assert_eq!(file.export_names, ["S", "T"]);
+    assert_eq!((file.exports, file.abstract_exports), (2, 1));
+}
+
+#[test]
+fn a_mod_declaration_is_not_an_import() {
+    assert_eq!(edges(&[("src/lib.rs", "mod a;\npub fn f() {}\n"), ("src/a.rs", "pub fn g() { super::f(); }\n")]), [
+        "src/a.rs -> src/lib.rs"
+    ]);
+}
+
+#[test]
+fn modules_are_found_in_every_place_the_compiler_looks() {
+    let files = [
+        ("src/lib.rs", "mod a;\nmod c;\n#[path = \"odd/name.rs\"]\nmod p;\nfn f() { a::b::g(); c::d::g(); p::g(); }\n"),
+        ("src/a.rs", "pub mod b;\npub struct A;\n"),
+        ("src/a/b.rs", "use super::A;\npub fn g() {}\n"),
+        ("src/c/mod.rs", "pub mod d;\npub struct C;\n"),
+        ("src/c/d.rs", "pub fn g() {}\n"),
+        ("src/odd/name.rs", "pub fn g() {}\n"),
+        ("src/bin/tool.rs", "mod part;\nfn main() { part::g(); }\n"),
+        ("src/bin/part.rs", "pub fn g() {}\n"),
+    ];
+    assert_eq!(edges(&files), [
+        "src/a/b.rs -> src/a.rs",
+        "src/bin/tool.rs -> src/bin/part.rs",
+        "src/lib.rs -> src/a/b.rs",
+        "src/lib.rs -> src/c/d.rs",
+        "src/lib.rs -> src/odd/name.rs",
+    ]);
+}
+
+#[test]
+fn modules_declared_inside_a_macro_call_are_found() {
+    let files = [
+        ("src/lib.rs", "cfg_rt! { mod a; }\ncfg_if! { if #[cfg(unix)] { mod b; } }\nfn f() { a::g(); b::g(); }\n"),
+        ("src/a.rs", "pub fn g() {}\n"),
+        ("src/b.rs", "pub fn g() {}\n"),
+    ];
+    assert_eq!(edges(&files), ["src/lib.rs -> src/a.rs", "src/lib.rs -> src/b.rs"]);
+}
+
+#[test]
+fn a_path_through_a_reexport_ends_where_the_item_is_declared() {
+    let files = [
+        ("src/lib.rs", "mod a;\nmod b;\nmod c;\npub use a::A;\npub use b::*;\n"),
+        ("src/a.rs", "use crate::B;\npub struct A;\n"),
+        ("src/b.rs", "use crate::A;\npub struct B;\n"),
+        ("src/c.rs", "use crate::{A, B};\npub struct C;\n"),
+    ];
+    assert_eq!(edges(&files), [
+        "src/a.rs -> src/b.rs",
+        "src/b.rs -> src/a.rs",
+        "src/c.rs -> src/a.rs",
+        "src/c.rs -> src/b.rs",
+        "src/lib.rs -> src/a.rs",
+        "src/lib.rs -> src/b.rs",
+    ]);
+}
+
+#[test]
+fn a_private_use_is_not_seen_from_outside() {
+    // `a::*` brings `A` alone: `B` is a name that `a.rs` has for itself.
+    let files = [
+        ("src/lib.rs", "mod a;\nmod b;\nmod c;\npub use a::*;\npub use b::*;\n"),
+        ("src/a.rs", "use crate::c::B;\npub struct A;\n"),
+        ("src/b.rs", "pub struct B;\n"),
+        ("src/c.rs", "pub struct B;\n"),
+        ("examples/e.rs", "use pkg::B;\n"),
+        ("Cargo.toml", "[package]\nname = \"pkg\"\nedition = \"2024\"\n"),
+    ];
+    assert!(edges(&files).contains(&"examples/e.rs -> src/b.rs".to_string()));
+}
+
+#[test]
+fn a_module_that_passes_on_a_library_is_the_target() {
+    let files = [("src/lib.rs", "mod a;\nmod b;\n"), ("src/a.rs", "pub use std::sync::Mutex;\n"), ("src/b.rs", "use crate::a::Mutex;\n")];
+    assert_eq!(resolve(&files), (vec!["src/b.rs -> src/a.rs".to_string()], 1, 0));
+}
+
+#[test]
+fn inline_modules_have_their_own_scope() {
+    let files = [
+        ("src/lib.rs", "mod a;\nmod m { use super::a::A; pub mod n { use super::super::a::A; } }\n"),
+        ("src/a.rs", "pub struct A;\n"),
+    ];
+    assert_eq!(edges(&files), ["src/lib.rs -> src/a.rs"]);
+}
+
+#[test]
+fn crates_of_one_workspace_import_each_other_by_name() {
+    let files = [
+        ("one/Cargo.toml", "[package]\nname = \"crate-one\"\nedition = \"2024\"\n"),
+        ("one/src/lib.rs", "mod a;\npub use a::A;\n"),
+        ("one/src/a.rs", "pub struct A;\n"),
+        ("two/Cargo.toml", "[package]\nname = \"two\"\nedition = \"2024\"\n[lib]\npath = \"root.rs\"\n"),
+        ("two/root.rs", "use crate_one::A;\nuse serde::Serialize;\n"),
+    ];
+    assert_eq!(resolve(&files), (vec!["one/src/lib.rs -> one/src/a.rs".into(), "two/root.rs -> one/src/a.rs".into()], 1, 0));
+}
+
+#[test]
+fn a_use_starts_at_the_crate_root_in_the_2015_edition_only() {
+    let files = |edition| {
+        [
+            ("Cargo.toml", edition),
+            ("src/lib.rs", "mod a;\nmod log;\npub struct L;\n"),
+            ("src/a.rs", "use log::info;\npub struct A;\n"),
+            ("src/log.rs", "pub fn info() {}\n"),
+        ]
+    };
+    assert_eq!(edges(&files("[package]\nname = \"p\"\n")), ["src/a.rs -> src/log.rs"]);
+    assert_eq!(resolve(&files("[package]\nname = \"p\"\nedition = \"2021\"\n")), (vec![], 1, 0));
+}
+
+#[test]
+fn a_file_of_module_declarations_only_is_not_a_file_of_the_graph() {
+    let files = [
+        ("ascore.toml", "entries = [\"src/lib.rs\"]\n"),
+        ("src/lib.rs", "mod a;\nmod c;\n"),
+        ("src/a/mod.rs", "pub mod b;\n"),
+        ("src/a/b.rs", "use crate::c;\npub struct B;\n"),
+        ("src/c.rs", "pub struct C;\n"),
+        ("src/lost.rs", "use crate::c;\n"),
+    ];
+    let report = report_json(tree(&files).path());
+    assert_eq!(report["counts"]["files"], 4);
+    // `b.rs` is reached through the two `mod` declarations, `lost.rs` is not.
+    assert_eq!(report["offenders"]["unreachable_files"], serde_json::json!(["src/lost.rs"]));
+}
+
+#[test]
+fn reexports_in_a_circle_end() {
+    let files = [("src/lib.rs", "mod a;\nmod b;\n"), ("src/a.rs", "pub use crate::b::*;\npub use crate::b::X;\n"), ("src/b.rs", "pub use crate::a::*;\npub use crate::a::X;\n")];
+    assert_eq!(edges(&files), ["src/a.rs -> src/b.rs", "src/b.rs -> src/a.rs"]);
+}
+
+#[test]
+fn a_file_with_a_syntax_error_imports_nothing() {
+    assert_eq!(read("use crate::a;\nfn f( {\n").imports, []);
+}

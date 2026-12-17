@@ -229,7 +229,7 @@ older one. Python came with `score_version` 5.
 
 ## Limits
 
-- ascore reads only JavaScript, TypeScript and Python for now (see
+- ascore reads only JavaScript, TypeScript, Python and Rust for now (see
   [How ascore reads each language](languages.md)). It does not read Vue,
   Svelte and Astro single-file components.
 - A value may be imported and used only as a type. In a TypeScript file
