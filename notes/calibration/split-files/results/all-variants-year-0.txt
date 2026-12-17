@@ -1,0 +1,93 @@
+repositories 81, pairs 230, eligible files 11163, split 147
+
+The main rule
+all                                          named   1881 (16.9%)  found   27 of 147 (18.4%)  ratio  0.86 [0.48, 1.34]  cut  0.07 (n=27)
+TypeScript, JavaScript                       named    907 (16.1%)  found   21 of 123 (17.1%)  ratio  0.80 [0.38, 1.32]  cut  0.00 (n=21)
+Python                                       named    974 (17.6%)  found    6 of 24 (25.0%)  ratio  1.26 [0.16, 5.05]  cut  0.11 (n=6)
+
+Area under the curve, inside one tree
+  declarations                 0.675
+  lines                        0.685
+  importers                    0.617
+  groups                       0.527
+  lines of the second group    0.523
+
+main
+  two groups                                 named   1881 (16.9%)  found   27 of 147 (18.4%)  ratio  0.86 [0.48, 1.34]  cut  0.07 (n=27)
+  two groups of two importers                named    755 ( 6.8%)  found   17 of 147 (11.6%)  ratio  1.22 [0.57, 2.17]  cut  0.00 (n=17)
+  second group of 30 lines                   named    650 ( 5.8%)  found   10 of 147 ( 6.8%)  ratio  0.92 [0.29, 2.00]  cut  0.17 (n=10)
+  second group of a fifth of the lines       named    499 ( 4.5%)  found    5 of 147 ( 3.4%)  ratio  0.52 [0.00, 1.01]  cut  0.25 (n=5)
+  second group of 3 names                    named    455 ( 4.1%)  found    4 of 147 ( 2.7%)  ratio  0.26 [0.00, 0.68]  cut  0.10 (n=4)
+  two importers and 30 lines                 named    285 ( 2.6%)  found    7 of 147 ( 4.8%)  ratio  1.22 [0.19, 2.87]  cut  0.18 (n=7)
+
+tests import too
+  two groups                                 named   1789 (14.0%)  found   25 of 159 (15.7%)  ratio  0.78 [0.39, 1.26]  cut  0.07 (n=25)
+  two groups of two importers                named    768 ( 6.0%)  found   16 of 159 (10.1%)  ratio  1.13 [0.49, 1.82]  cut  0.03 (n=16)
+  second group of 30 lines                   named    539 ( 4.2%)  found   10 of 159 ( 6.3%)  ratio  1.07 [0.37, 2.34]  cut  0.12 (n=10)
+  second group of a fifth of the lines       named    435 ( 3.4%)  found    5 of 159 ( 3.1%)  ratio  0.59 [0.00, 1.18]  cut  0.25 (n=5)
+  second group of 3 names                    named    385 ( 3.0%)  found    4 of 159 ( 2.5%)  ratio  0.29 [0.00, 0.82]  cut  0.10 (n=4)
+  two importers and 30 lines                 named    242 ( 1.9%)  found    7 of 159 ( 4.4%)  ratio  1.50 [0.37, 2.86]  cut  0.16 (n=7)
+
+importers only
+  two groups                                 named   5650 (50.6%)  found   81 of 147 (55.1%)  ratio  1.00 [0.69, 1.40]  cut  0.00 (n=81)
+  two groups of two importers                named   1742 (15.6%)  found   37 of 147 (25.2%)  ratio  1.10 [0.75, 1.70]  cut  0.00 (n=37)
+  second group of 30 lines                   named   1774 (15.9%)  found   29 of 147 (19.7%)  ratio  1.18 [0.71, 1.78]  cut  0.00 (n=29)
+  second group of a fifth of the lines       named    932 ( 8.3%)  found   12 of 147 ( 8.2%)  ratio  0.83 [0.39, 1.46]  cut  0.00 (n=12)
+  second group of 3 names                    named    716 ( 6.4%)  found   15 of 147 (10.2%)  ratio  0.91 [0.51, 1.52]  cut  0.03 (n=15)
+  two importers and 30 lines                 named    627 ( 5.6%)  found   11 of 147 ( 7.5%)  ratio  0.88 [0.44, 1.56]  cut -0.00 (n=11)
+
+loose code joins nothing
+  two groups                                 named   1895 (17.0%)  found   28 of 147 (19.0%)  ratio  0.88 [0.48, 1.35]  cut  0.03 (n=28)
+  two groups of two importers                named    757 ( 6.8%)  found   18 of 147 (12.2%)  ratio  1.27 [0.58, 2.32]  cut -0.00 (n=18)
+  second group of 30 lines                   named    650 ( 5.8%)  found   10 of 147 ( 6.8%)  ratio  0.92 [0.29, 2.00]  cut  0.17 (n=10)
+  second group of a fifth of the lines       named    495 ( 4.4%)  found    5 of 147 ( 3.4%)  ratio  0.52 [0.00, 1.05]  cut  0.25 (n=5)
+  second group of 3 names                    named    462 ( 4.1%)  found    4 of 147 ( 2.7%)  ratio  0.26 [0.00, 0.66]  cut  0.10 (n=4)
+  two importers and 30 lines                 named    284 ( 2.5%)  found    7 of 147 ( 4.8%)  ratio  1.22 [0.19, 2.87]  cut  0.18 (n=7)
+
+constants join nothing
+  two groups                                 named   2589 (23.2%)  found   34 of 147 (23.1%)  ratio  0.87 [0.50, 1.32]  cut  0.02 (n=34)
+  two groups of two importers                named    912 ( 8.2%)  found   20 of 147 (13.6%)  ratio  1.24 [0.64, 2.18]  cut  0.00 (n=20)
+  second group of 30 lines                   named    801 ( 7.2%)  found   12 of 147 ( 8.2%)  ratio  0.99 [0.33, 1.81]  cut  0.15 (n=12)
+  second group of a fifth of the lines       named    621 ( 5.6%)  found    6 of 147 ( 4.1%)  ratio  0.56 [0.00, 1.06]  cut  0.22 (n=6)
+  second group of 3 names                    named    514 ( 4.6%)  found    5 of 147 ( 3.4%)  ratio  0.31 [0.00, 0.85]  cut  0.18 (n=5)
+  two importers and 30 lines                 named    340 ( 3.0%)  found    9 of 147 ( 6.1%)  ratio  1.46 [0.44, 2.93]  cut  0.16 (n=9)
+
+constants and types join nothing
+  two groups                                 named   3312 (29.7%)  found   55 of 147 (37.4%)  ratio  1.00 [0.59, 1.43]  cut  0.01 (n=55)
+  two groups of two importers                named   1145 (10.3%)  found   29 of 147 (19.7%)  ratio  1.36 [0.79, 2.20]  cut  0.09 (n=29)
+  second group of 30 lines                   named    892 ( 8.0%)  found   16 of 147 (10.9%)  ratio  1.16 [0.54, 1.96]  cut  0.14 (n=16)
+  second group of a fifth of the lines       named    723 ( 6.5%)  found    8 of 147 ( 5.4%)  ratio  0.70 [0.25, 1.28]  cut  0.08 (n=8)
+  second group of 3 names                    named    570 ( 5.1%)  found    9 of 147 ( 6.1%)  ratio  0.74 [0.27, 1.45]  cut  0.13 (n=9)
+  two importers and 30 lines                 named    382 ( 3.4%)  found   11 of 147 ( 7.5%)  ratio  1.51 [0.61, 2.83]  cut  0.16 (n=11)
+
+importers of over half join nothing
+  two groups                                 named   3141 (28.1%)  found   40 of 147 (27.2%)  ratio  0.70 [0.36, 1.16]  cut  0.01 (n=40)
+  two groups of two importers                named   1472 (13.2%)  found   21 of 147 (14.3%)  ratio  0.81 [0.30, 1.63]  cut  0.09 (n=21)
+  second group of 30 lines                   named   1036 ( 9.3%)  found   16 of 147 (10.9%)  ratio  0.95 [0.46, 1.65]  cut  0.17 (n=16)
+  second group of a fifth of the lines       named    827 ( 7.4%)  found    7 of 147 ( 4.8%)  ratio  0.50 [0.00, 0.89]  cut  0.25 (n=7)
+  second group of 3 names                    named    637 ( 5.7%)  found    8 of 147 ( 5.4%)  ratio  0.52 [0.11, 0.93]  cut  0.18 (n=8)
+  two importers and 30 lines                 named    513 ( 4.6%)  found    9 of 147 ( 6.1%)  ratio  1.03 [0.27, 2.05]  cut  0.26 (n=9)
+
+importers of over a third join nothing
+  two groups                                 named   3397 (30.4%)  found   47 of 147 (32.0%)  ratio  0.77 [0.39, 1.29]  cut  0.06 (n=47)
+  two groups of two importers                named   1723 (15.4%)  found   34 of 147 (23.1%)  ratio  1.09 [0.57, 1.87]  cut  0.06 (n=34)
+  second group of 30 lines                   named   1145 (10.3%)  found   22 of 147 (15.0%)  ratio  1.23 [0.57, 1.88]  cut  0.17 (n=22)
+  second group of a fifth of the lines       named    844 ( 7.6%)  found    9 of 147 ( 6.1%)  ratio  0.71 [0.15, 1.18]  cut  0.26 (n=9)
+  second group of 3 names                    named    670 ( 6.0%)  found   11 of 147 ( 7.5%)  ratio  0.73 [0.15, 1.23]  cut  0.25 (n=11)
+  two importers and 30 lines                 named    608 ( 5.4%)  found   17 of 147 (11.6%)  ratio  1.63 [0.59, 2.67]  cut  0.22 (n=17)
+
+over half, constants and types
+  two groups                                 named   5296 (47.4%)  found   95 of 147 (64.6%)  ratio  1.31 [0.66, 1.90]  cut  0.03 (n=95)
+  two groups of two importers                named   2296 (20.6%)  found   50 of 147 (34.0%)  ratio  1.29 [0.74, 2.08]  cut  0.09 (n=50)
+  second group of 30 lines                   named   1391 (12.5%)  found   23 of 147 (15.6%)  ratio  1.05 [0.42, 1.64]  cut  0.13 (n=23)
+  second group of a fifth of the lines       named   1086 ( 9.7%)  found   12 of 147 ( 8.2%)  ratio  0.84 [0.40, 1.21]  cut  0.02 (n=12)
+  second group of 3 names                    named    731 ( 6.5%)  found   13 of 147 ( 8.8%)  ratio  1.07 [0.52, 1.59]  cut  0.03 (n=13)
+  two importers and 30 lines                 named    680 ( 6.1%)  found   14 of 147 ( 9.5%)  ratio  1.09 [0.34, 1.85]  cut  0.17 (n=14)
+
+over a third, constants and types
+  two groups                                 named   5621 (50.4%)  found  106 of 147 (72.1%)  ratio  1.47 [0.75, 2.45]  cut  0.09 (n=106)
+  two groups of two importers                named   2677 (24.0%)  found   66 of 147 (44.9%)  ratio  1.48 [0.92, 2.53]  cut  0.09 (n=66)
+  second group of 30 lines                   named   1556 (13.9%)  found   32 of 147 (21.8%)  ratio  1.22 [0.50, 1.75]  cut  0.12 (n=32)
+  second group of a fifth of the lines       named   1117 (10.0%)  found   16 of 147 (10.9%)  ratio  1.04 [0.48, 1.42]  cut  0.07 (n=16)
+  second group of 3 names                    named    775 ( 6.9%)  found   22 of 147 (15.0%)  ratio  1.70 [0.81, 2.33]  cut  0.12 (n=22)
+  two importers and 30 lines                 named    824 ( 7.4%)  found   23 of 147 (15.6%)  ratio  1.31 [0.55, 2.02]  cut  0.13 (n=23)

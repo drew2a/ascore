@@ -1,0 +1,21 @@
+repositories 86, pairs 86, eligible files 2778, split 32
+
+The main rule
+all                                          named    427 (15.4%)  found    5 of 32 (15.6%)  ratio  0.85 [0.00, 4.01]  cut  0.12 (n=5)
+TypeScript, JavaScript                       named    127 (13.0%)  found    3 of 15 (20.0%)  ratio  1.15 [0.00, inf]  cut  0.12 (n=3)
+Python                                       named    300 (16.7%)  found    2 of 17 (11.8%)  ratio  0.74 [0.00, 8.18]  cut  0.07 (n=2)
+
+Area under the curve, inside one tree
+  declarations                 0.827
+  lines                        0.735
+  importers                    0.634
+  groups                       0.520
+  lines of the second group    0.522
+
+over a third, constants and types
+  two groups                                 named   1326 (47.7%)  found   21 of 32 (65.6%)  ratio  2.49 [0.75, inf]  cut  0.05 (n=21)
+  two groups of two importers                named    599 (21.6%)  found    9 of 32 (28.1%)  ratio  1.03 [0.23, 4.03]  cut  0.10 (n=9)
+  second group of 30 lines                   named    409 (14.7%)  found    7 of 32 (21.9%)  ratio  1.26 [0.20, 4.98]  cut  0.10 (n=7)
+  second group of a fifth of the lines       named    257 ( 9.3%)  found    1 of 32 ( 3.1%)  ratio  1.09 [0.00, 12.26]  cut  0.07 (n=1)
+  second group of 3 names                    named    213 ( 7.7%)  found    6 of 32 (18.8%)  ratio  1.86 [0.24, 36.79]  cut  0.10 (n=6)
+  two importers and 30 lines                 named    209 ( 7.5%)  found    4 of 32 (12.5%)  ratio  0.58 [0.00, 5.27]  cut  0.09 (n=4)

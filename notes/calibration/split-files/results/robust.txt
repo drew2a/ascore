@@ -1,0 +1,36 @@
+## half 0
+main  as measured                  0.89  [0.52, 1.34]
+main  finer by declarations        0.82  [0.50, 1.34]
+main  by declarations and lines    1.10  [0.60, 1.70]
+main  finer, repositories pooled   1.14  [0.63, 2.86]
+main  without one repository: from 0.77 (outline/outline) to 0.95 (hcengineering/platform)
+soft  as measured                  0.93  [0.33, 1.61]
+soft  finer by declarations        1.04  [0.29, 1.56]
+soft  by declarations and lines    0.98  [0.29, 1.71]
+soft  finer, repositories pooled   0.96  [0.33, 1.53]
+soft  without one repository: from 0.78 (scikit-learn/scikit-learn) to 1.00 (vuetifyjs/vuetify)
+splits by repository [('vuetifyjs/vuetify', 27), ('excalidraw/excalidraw', 21), ('hcengineering/platform', 15), ('immich-app/immich', 9), ('payloadcms/payload', 9), ('apify/crawlee', 7)]
+## half 1
+main  as measured                  1.43  [1.03, 1.92]
+main  finer by declarations        1.50  [1.06, 1.98]
+main  by declarations and lines    1.33  [0.89, 1.89]
+main  finer, repositories pooled   1.39  [0.81, 2.11]
+main  without one repository: from 1.36 (jax-ml/jax) to 1.50 (saleor/saleor)
+soft  as measured                  1.84  [1.22, 2.74]
+soft  finer by declarations        1.99  [1.33, 2.86]
+soft  by declarations and lines    1.58  [1.05, 2.28]
+soft  finer, repositories pooled   1.80  [1.18, 3.17]
+soft  without one repository: from 1.61 (Kong/insomnia) to 1.96 (reflex-dev/reflex)
+splits by repository [('Kong/insomnia', 33), ('toeverything/AFFiNE', 21), ('withastro/astro', 20), ('saleor/saleor', 10), ('dream-num/univer', 9), ('invoke-ai/InvokeAI', 9)]
+## half all
+main  as measured                  1.22  [0.92, 1.53]
+main  finer by declarations        1.23  [0.90, 1.63]
+main  by declarations and lines    1.25  [0.94, 1.62]
+main  finer, repositories pooled   1.26  [0.96, 1.94]
+main  without one repository: from 1.17 (withastro/astro) to 1.26 (hcengineering/platform)
+soft  as measured                  1.52  [1.07, 2.13]
+soft  finer by declarations        1.67  [1.15, 2.21]
+soft  by declarations and lines    1.40  [0.95, 1.90]
+soft  finer, repositories pooled   1.49  [1.03, 2.46]
+soft  without one repository: from 1.34 (Kong/insomnia) to 1.58 (hcengineering/platform)
+splits by repository [('Kong/insomnia', 33), ('vuetifyjs/vuetify', 27), ('excalidraw/excalidraw', 21), ('toeverything/AFFiNE', 21), ('withastro/astro', 20), ('hcengineering/platform', 15)]
