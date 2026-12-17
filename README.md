@@ -5,6 +5,7 @@
 [![semgrep](https://github.com/drew2a/ascore/actions/workflows/semgrep.yml/badge.svg)](https://github.com/drew2a/ascore/actions/workflows/semgrep.yml)
 [![release](https://img.shields.io/github/v/release/drew2a/ascore)](https://github.com/drew2a/ascore/releases/latest)
 [![pypi](https://img.shields.io/pypi/v/ascore)](https://pypi.org/project/ascore/)
+[![downloads](https://img.shields.io/pypi/dm/ascore)](https://pypistats.org/packages/ascore)
 [![license: MIT](https://img.shields.io/github/license/drew2a/ascore)](LICENSE)
 
 ascore reads the imports of a code base and gives its architecture one
