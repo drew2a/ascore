@@ -11,5 +11,5 @@ the conversation that led to the change was in another language.
 Before you commit, this command must print nothing:
 
 ```sh
-git grep --untracked -nIP '\p{Cyrillic}'
+LC_ALL=C.UTF-8 git grep --untracked -nIP '\p{Cyrillic}' -- ':/'
 ```

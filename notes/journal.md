@@ -331,11 +331,11 @@ repository.
 | playwright, 2020 | import rules between folders | 9 → 16 | +44 | matched |
 | modeling-app #8440 | removed cycles with their own tool | 26 → 23 | +31 | matched |
 | microsoft/TypeScript | namespaces into modules | 0 → 509 | −3,670 | matched the predicted fall |
-| n8n #9325 | moved the config into a package | 57 → 57 | −4 | exactly as expected |
-| grafana #117123 | removing cycles, work not finished | 867 → 889 | −1 | exactly |
+| n8n #9325 | moved the config into a package | 57 → 57 | −4 | flat, as expected |
+| grafana #117123 | removing cycles, work not finished | 867 → 889 | −1 | flat |
 | xterm.js #5969 | no-cycle rule, fixed src/common | 2 → 0 | −203 | did not match |
 
-Seven matched, one did not, two came out exact. We could not find opposite
+Seven matched, one did not, two came out flat. We could not find opposite
 cases in which the authors admit a worsening.
 
 Thrown out: vscode (the restructuring is five weeks old, no window after),
