@@ -1,0 +1,117 @@
+A	0xPolygon/heimdall	931	Remove unwanted import as it is creating cyclic dependency
+A	AlistGo/alist	2338	fix: resolve import cycle in alist v3 driver (#2337)
+A	Azure/azure-sdk-for-go	16813	Remove imports to azcore package
+A	Beaujr/emprometheus	80	Extract optimization types into internal/types to break import cycle
+A	DCFSpw/DCFS-backend	8	move seeder to another package to avoid import cycles
+A	DataDog/datadog-agent	45105	Remove import to pkgconfig in favor of components
+A	DataDog/datadog-agent	53996	Break import cycle around pkg/util/kubernetes/hostname.go
+A	DataDog/datadog-agent	57625	refactor(ebpf): break ebpftest test import cycle, gate fentry mode on runtime probe
+A	DataDog/dd-trace-go	2940	internal/civisibility: removes importing contrib packages from tests
+A	FuturFusion/operations-center	1228	Break dependency of client and cli packages on services
+A	Grzybol/MinecraftAIChatService	3	Fix import cycle between api and planner by extracting shared models
+A	J-T-McC/chloe	169	refactor(ui): break the ten import cycles
+A	LumeWeb/portal	614	refactor(cli): fix import cycle
+A	Mohamed-squared/lyceum-backend	6	refactor: Resolve import cycle by moving types to a separate package
+A	Onyx-Protocol/Chain-Core	799	protocol/validation: remove import of chain/protocol/vm
+A	SCE-Development/SCEvents	44	Fix import cycle and centralize models into pkg/models
+A	SiaFoundation/renterd	74	Remove Import Cycle Bus/Store
+A	TheThingsNetwork/lorawan-stack	5991	Break test import cycles
+A	TykTechnologies/tyk	7893	refactor: move error overrides types and methods to apidef to avoid import cycling
+A	adnsv/db-schema	2	compare command, decoupled package
+A	aleburrascano/altune	2040	refactor(go-api): break catalog-discovery import cycle (closes #2028)
+A	aquasecurity/trivy	6652	refactor: move artifact types under artifact package to avoid import cycles
+A	arbulu89/trento	2	break import cycle loop with a concrete function field
+A	availproject/op-evm	33	Move `verifier.Verifier` to `block` to avoid import cycle
+A	aws/eks-anywhere	1885	Move pkgs to avoid cyclic dependencies
+A	berachain/beacon-kit	921	feat(mod): Decouple packages from cosmossdk.io/log
+A	berachain/beacon-kit	2831	refactor(spec): remove import cycle and cleanup
+A	boxeai/boxe	62	Decouple boxectl from server-only enforcement packages
+A	bytecodealliance/go-modules	259	cm: remove dependency on package internal/tinyunsafe
+A	cedar-policy/cedar-go	114	internal/parser: remove dependency on sync package
+A	cilium/cilium	24337	Break import cycles and move the datapath cell to datapath/cell.go
+A	claquesous/radio-stream-manager	1	move types to single place to avoid import cycles
+A	cockroachdb/cockroach	2688	sql/driver: break dependency on cgo-compiled packages
+A	cockroachdb/cockroach	76354	tree: extract new packages to break dependency of execgen on tree
+A	cockroachdb/cockroach	79938	execinfra: extract out some packages to break dependencies
+A	containerd/containerd	1956	Small refactor of gc/scheduler to remove import of metadata
+A	coreos/go-etcd	201	client.go: break dependency on httptypes pkg
+A	databricks/cli	4708	Break import cycle between libs/env and internal/testutil
+A	debayansamal/port-mortem-picomatch-go	8	refactor(core): decouple Options package, break import cycle, and exp…
+A	determined-ai/determined	8238	chore: indirect import for jobs to avoid import cycle
+A	docker/cli	6239	cli/connhelper: remove dependency on pkg/process
+A	e2b-dev/runtime	2796	test(nbd): move path_direct tests into package nbd, break import cycle
+A	erigontech/erigon	7206	Break dependency of `ethcfg` package to `core`/`consensus`/etc...  move genesis struct to 'types' package
+A	erigontech/erigon	16986	break dependency from `datadir` package to `kv` package
+A	falcosecurity/plugins	204	chore(build/registry): introduce common package to avoid import cycles
+A	fission-codes/go-car-mirror	16	fix import cycles
+A	flant/shell-operator	828	[shell-operator] add default option funcs, break import cycle in app
+A	flatcar/mantle	285	kola/test/ignition/fs: break dependencies cycle
+A	fluxcd/flux	1027	Break dependencies among git, job, event packages
+A	fluxcd/pkg	928	[RFC-0010] Add provider audience to cache key and decouple packages
+A	getlantern/radiance	132	set socket path in common.init to break import cycle
+A	getporter/porter	930	feat(*): Decouple package lists from CLI
+A	getstackit/stackit	505	refactor: create tui/core package to resolve import cycles
+A	github/gh-aw	34584	Break logger↔timeutil import cycle causing CGO/fuzz workflow failures
+A	go-steer/core-agent	1697	refactor(hooks): decouple pkg/permissions from ADK and tighten CM-5 import rule
+A	goat-project/goat-one	8	Move readers to avoid import cycles
+A	grafana-community/tempo-operator	766	extract webhooks to seperate package to avoid import cycle
+A	gruntwork-io/terragrunt	5583	chore: Removing imports of `options` from `tf`
+A	gvallee/go_util	3	Move module package to go_module to avoid cyclic dependency
+A	hashicorp/boundary	1346	Remove importing internal/db into obs/event
+A	hashicorp/nomad	18652	vault: eliminate vaultclient test import cycle
+A	hashicorp/terraform	36944	Break dependency of stack migrate on command Meta to prevent import cycles
+A	hashicorp/vault	8999	Move resuable storage test to avoid creating an import cycle
+A	helm/helm	31970	refactor(cli): decouple EnvSettings from pkg/kube to avoid import cycles
+A	intentdriven/abcd	1215	fix(iss-2610151050403016): The embargo store's path moved into a leaf package, internal/core/embargo/storepath, to break an import cycle when the e…
+A	iotaledger/wasp	688	Moved function for generation of test values into separate package to avoid import cycles
+A	juju/juju	1103	Break dependency between state and apiserver/params package
+A	juju/juju	1202	state/backups: break dependency on state package
+A	kubernetes-sigs/kustomize	3427	Move plugin lister to avoid import cycle.
+A	kubernetes/kube-openapi	90	Copy apimachinery sets util to avoid import cycle
+A	kubernetes/kubernetes	34759	Remove imports of "pkg/client/unversioned" in "pkg/controller"
+A	kubernetes/kubernetes	82255	volume scheduling: move metrics to a separate package to avoid import cycle
+A	kubernetes/kubernetes	120422	cmd/kube-apiserver: remove import of cmd/kubeadm, add import-boss rules
+A	kubevirt/kubevirt	12937	pkg/network: Break cyclic dependency
+A	kyverno/kyverno	19204	chore(ivpol): remove dependency on the cosign CLI options package
+A	ledgerwatch/erigon-lib	958	Break dependency of ethcfg package to `txpool`. Create `txpoolcfg` package
+A	lf-edge/eve	1302	remove import of pillar/cmd/tpmmgr
+A	m-lab/etl	869	Reorganize factory code to avoid import cycle
+A	massalabs/station	959	refactor to fix import cycle
+A	mateconpizza/gm	267	refactor(terminal): decouple package from `application` package
+A	matrixorigin/matrixone	4599	remove import github.com/matrixorigin/matrixone/pkg/config in trace
+A	matrixorigin/matrixone	8275	Refactor metric pkg to fix import cycle issue
+A	matrixorigin/matrixone	21040	refactor some code to avoid import cycle
+A	mirpo/datamatic	27	decouple packages
+A	moby/moby	50337	daemon/pkg/plugin: remove dependency on legacy distribution package
+A	mozilla-ai/any-llm-go	7	Restructure package layout to eliminate import cycles
+A	ngocan-dev/mangahub_	48	Break import cycles between manga and history
+A	nsgo-dev/nsgo-game	4006	refactor(headless): decouple gameplay and 3D packages from NSGo
+A	onflow/flow-go	8303	[FVM] Resolve reusable runtime environment import cycle
+A	open-telemetry/opentelemetry-go-compile-instrumentation	1434	fix(tool): avoid import cycle for hook package dependencies
+A	openkruise/agents	463	refactor(sandbox-manager): move SecurityTokenOptions from config to infra to break import cycle
+A	openshift/origin	17335	break dependency on version cmd for non-cli pkgs
+A	operator-framework/operator-lifecycle-manager	2661	Remove import of operators.coreos.com lister package from resolver.
+A	osbuild/blueprint	26	blueprint: remove import of osbuild/images and converter
+A	pingcap/tidb	22538	store/tikv: refactor: remove import tidb.config.security in store/tikv
+A	pingcap/tidb	24776	util/stmtsummary: remove import package tikv
+A	pingcap/tidb	31134	topsql: move topsql variable to topsql/state for avoid import cycle
+A	projectluojia/AI-Luo-Man-ga	45	refactor(architecture)!: decouple packages from Core
+A	robinkb/cascade	142	Restructure testing package to remove import cycles
+A	s3rj1k/ninit	9	Refactor, decouple package dependencies.
+A	scttfrdmn/globus-go-sdk	1	Fix import cycle between pkg/core and pkg/core/transport
+A	shahin-bayat/lokl	8	refactor: decouple packages with interfaces
+A	siderolabs/talos	2427	refactor: rework `pkg/grpc/tls` to break dependency on `pkg/grpc/gen`
+A	sourcegraph/sourcegraph-public-snapshot	18906	Remove import of repo-updater in batches code
+A	sourcegraph/sourcegraph-public-snapshot	24485	remove import cycle and needless exports around eventLogger
+A	temporalio/temporal	5716	Move some code around to avoid import cycles
+A	ten-protocol/go-ten	46	Reorg to break dependency of `host` package on `enclave` package. Creation of two main methods.
+A	theopenlane/core	1333	remove import of internal in summarizer pkg
+A	threshold-network/keep-core	171	Reorgasborg: Restructure relay packages to avoid import cycles
+A	tiagofur/kakoclaw	61	fix(tools): resolve import cycle — move ChannelAction types into pkg/…
+A	tinygo-org/drivers	812	ssd1xxx: break dependency from machine package
+A	treeverse/lakeFS	9685	pkg httputil: remove dependency on apigen
+A	voedger/voedger	2096	#2095 avoid import cycle on using IFederation from `state` package
+A	weaviate/weaviate	8301	Fix import cycle between `usecases/replica` and `usecases/objects`
+A	yaklabco/dot	39	♻️ refactor(doctor): decouple checks and fix import cycles
+A	Azure/azure-sdk-for-go	24963	Remove import to v1 module
+A	PalmStoneGames/gb-gae	7	remove import path checking
