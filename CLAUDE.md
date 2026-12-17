@@ -8,9 +8,7 @@ comments, documentation, the journal in `notes/`, file and branch names,
 commit messages, pull requests, issues and review comments. This holds when
 the conversation that led to the change was in another language.
 
-Text in another language is allowed only as test data, where the test needs it.
-
-Before you commit, this command must print nothing except such test data:
+Before you commit, this command must print nothing:
 
 ```sh
 git grep --untracked -nIP '\p{Cyrillic}'
