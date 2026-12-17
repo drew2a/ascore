@@ -30,7 +30,13 @@ impl Language for Go {
     }
 
     fn default_excludes(&self) -> &'static [&'static str] {
-        &["*.pb.go", "*_gen.go", "*.gen.go", "zz_generated*.go", "*_generated.go", "testdata"]
+        &["*.pb.go", "*_gen.go", "*.gen.go", "zz_generated*.go", "*_generated.go"]
+    }
+
+    /// The directory the Go tool itself skips. Another language may keep real
+    /// code under that name.
+    fn own_excludes(&self) -> &'static [&'static str] {
+        &["testdata"]
     }
 
     fn test_excludes(&self) -> &'static [&'static str] {
