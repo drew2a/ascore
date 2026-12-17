@@ -1490,7 +1490,7 @@ documentation, 32 measured.
 | --- | --- | --- | --- |
 | A, acyclicity rises | at least 50 % | 79 of 92, 86 % | met |
 | A, acyclicity falls | at most 10 % | 4 of 92, 4 % | met |
-| A, score rises against falls | at least 3 to 1 | 75 to 6 | met |
+| A, score rises against falls | at least 3 to 1 | 76 to 6 | met |
 | C, largest move of the score | at most 25 points | 6 points | met |
 | C, score stays the same | at least 90 % | 28 of 32, 88 % | not met, by one |
 
@@ -1499,17 +1499,17 @@ four changed code or its imports: salvo added an example, iced changed what it
 re-exports, ctru-rs removed an example, and gpui-kit changed the configuration
 of its web site. The titles let them in; the score did what it should.
 
-In A the median is +37 points and the mean +122. In Python acyclicity rose in
+In A the median is +38 points and the mean +122. In Python acyclicity rose in
 32 of 59.
 
 A caution about set A. People who clean up after a tool that reports cycles
 remove just what ascore counts. One such tool, deslop-please, is named in the
 descriptions of 15 of the 92 pull requests. Without them 77 are left, from 61
-repositories: acyclicity rose in 65 and fell in 3, the score rose in 65 and
+repositories: acyclicity rose in 65 and fell in 3, the score rose in 66 and
 fell in 5. The result holds. Other tools were not searched for. Many of the
 repositories are small and recent, and all were chosen by title.
 
-These are the numbers of the second run. The first used the reader as it was
+These are the numbers of the third run. The first used the reader as it was
 before the code review, which found fifteen mistakes. The worst was an endless
 loop on a file that declares a missing module of its own name. Test modules in
 files of their own had counted as production code, and a macro called through
@@ -1517,7 +1517,15 @@ files of their own had counted as production code, and a macro called through
 gave nearly the same: acyclicity 79 up and 4 down of 92, the score 77 up and 7
 down, and 29 of 33 unmoved in C. One pull request of C dropped out, because
 without its test files it has fewer than 20. The edges of the four that moved
-were read after the first run. The same four moved in the second.
+were read after the first run. The same four moved in the later ones.
+
+A second review of the corrected reader found sixteen more. A file declared
+twice, once for tests and once not, had vanished from the graph. A package of
+the repository called `core` had taken every `use core::fmt` of the others,
+because nothing checked who depends on it. Fifteen were fixed and the numbers
+measured again: 76 up and 6 down where the second run had 75 and 6. The
+sixteenth is in `docs/languages.md` as a limit: when a module and a function
+share a name, the edge goes to the module.
 
 `score_version` is 7, because a tree with Rust files beside other languages
 gets another number.

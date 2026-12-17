@@ -83,16 +83,17 @@ impl Language for Rust {
 
     /// Files that only test code declares are no files of the graph, and a
     /// crate root always is one: the program starts there.
-    fn settle(&self, files: &mut [SourceFile]) {
+    fn settle(&self, files: &mut [SourceFile], tests: Option<&[String]>) {
         let tree = ModuleTree::link(files);
-        let production = tree.production();
+        let production = tests.map(|tests| tree.production(tests));
         let markers: Vec<(usize, bool)> = tree
             .files
             .values()
             .map(|&module| {
                 let file = tree.modules[module].file as usize;
                 let is_root = tree.modules[module].parent.is_none();
-                (file, !production.contains(&module) || files[file].marker && !is_root)
+                let is_test = production.as_ref().is_some_and(|production| !production.contains(&module));
+                (file, is_test || files[file].marker && !is_root)
             })
             .collect();
         for (file, marker) in markers {
@@ -112,15 +113,19 @@ const SCOPE: &str = " > ";
 ///
 /// `declares` holds one line per declaration, for [`ModuleTree`]. After the
 /// kind comes the inline module it stands in (`.` for the file itself):
-/// `mod . name test path-attribute` and `inline . name test path-attribute`,
-/// where `test` is `-` for a module that is not only for tests, `test . ` when
-/// the whole file is, `item . name`, `macro . name` for an exported macro,
-/// `use . name path` and `glob . path`. The last two are `reuse` and `reglob`
-/// when the `use` is not private.
+/// `mod . name marks path-attribute` and `inline . name marks path-attribute`,
+/// where the marks are `t` for a module of tests and `p` for a private one,
+/// `item . name marks`, `macro . name` for an exported macro, `use . name path`
+/// and `glob . path`, which are `reuse` and `reglob` when they are not private,
+/// `extern . name path`, and `test . ` when the whole file is for tests.
 #[derive(Default)]
 struct Reader {
     file: SourceFile,
     scope: Vec<String>,
+    /// Inside a module of tests.
+    test_module: bool,
+    /// Inside an item or a statement for tests, in any module.
+    test_code: bool,
     declares: BTreeSet<String>,
     exports: BTreeSet<String>,
     /// The position of each import in `file.imports`, by specifier.
@@ -133,15 +138,32 @@ impl Reader {
         self.declares.insert(format!("{kind} {scope} {rest}"));
     }
 
+    /// Reads what stands under these attributes.
+    fn under(&mut self, attributes: &[Attribute], read: impl FnOnce(&mut Self)) {
+        let outer = self.test_code;
+        self.test_code |= is_test(attributes);
+        read(self);
+        self.test_code = outer;
+    }
+
+    /// What test code declares in a module is not there for other code.
+    fn declare_name(&mut self, kind: &str, rest: &str) {
+        if !self.test_code {
+            self.declare(kind, rest);
+        }
+    }
+
     fn add(&mut self, path: &str, whole: bool, line: usize) {
         let specifier = match self.scope.as_slice() {
             [] => path.to_string(),
             scope => format!("{}{SCOPE}{path}", scope.join("::")),
         };
         let line = line as u32;
+        let test = self.test_code || self.test_module;
         if let Some(&known) = self.seen.get(&specifier) {
             let import = &mut self.file.imports[known];
             import.whole |= whole;
+            import.test &= test;
             import.lines.push(line);
             return;
         }
@@ -151,6 +173,7 @@ impl Reader {
             type_only: false,
             unused_as_value: false,
             lazy: false,
+            test,
             // Only the resolver knows which segment is the item.
             names: path.split("::").filter(|segment| !segment.is_empty()).map(str::to_string).collect(),
             whole,
@@ -177,14 +200,19 @@ impl Reader {
 
     fn read_item(&mut self, item: &Item) {
         match item {
-            Item::Mod(module) => self.read_module(module, is_test(&module.attrs)),
-            _ if is_test(attributes(item)) => {}
+            Item::Mod(module) => self.read_module(module),
+            _ => self.under(attributes(item), |reader| reader.read_other_item(item)),
+        }
+    }
+
+    fn read_other_item(&mut self, item: &Item) {
+        match item {
             Item::Macro(call) if call.mac.path.is_ident("macro_rules") => {
                 if let Some(name) = &call.ident {
                     let exported = call.attrs.iter().any(|attribute| attribute.path().is_ident("macro_export"));
-                    self.declare("item", &plain(name));
+                    self.declare_name("item", &format!("{} p", plain(name)));
                     if exported {
-                        self.declare("macro", &plain(name));
+                        self.declare_name("macro", &plain(name));
                     }
                 }
             }
@@ -195,9 +223,10 @@ impl Reader {
             }
             _ => {
                 if let Some((name, visibility)) = named(item) {
-                    let name = plain(name);
-                    self.declare("item", &name);
-                    if self.scope.is_empty() && !matches!(visibility, Visibility::Inherited) && self.exports.insert(name) {
+                    let (name, private) = (plain(name), matches!(visibility, Visibility::Inherited));
+                    self.declare_name("item", &format!("{name} {}", if private { "p" } else { "-" }));
+                    let is_export = !private && !self.test_code && self.scope.is_empty();
+                    if is_export && self.exports.insert(name) {
                         self.file.exports += 1;
                         self.file.abstract_exports += u32::from(matches!(item, Item::Trait(_)));
                     }
@@ -207,34 +236,32 @@ impl Reader {
         }
     }
 
-    /// Of a test module only the files it declares are read: they are to be
-    /// known as test files.
-    fn read_module(&mut self, module: &syn::ItemMod, test: bool) {
+    fn read_module(&mut self, module: &syn::ItemMod) {
         let name = plain(&module.ident);
-        let test_mark = if test { "test" } else { "-" };
-        let paths = path_attributes(&module.attrs);
+        let test = self.test_code || self.test_module || is_test(&module.attrs);
+        let private = if matches!(module.vis, Visibility::Inherited) { "p" } else { "-" };
+        let places = path_attributes(&module.attrs);
         let Some((_, items)) = &module.content else {
-            for path in paths {
-                self.declare("mod", &format!("{name} {test_mark} {path}"));
+            for (place, for_tests) in places {
+                let marks = if test || for_tests { "t" } else { "" };
+                self.declare("mod", &format!("{name} {marks}{private} {place}"));
             }
             return;
         };
-        self.declare("inline", &format!("{name} {test_mark} {}", paths[0]));
+        self.declare("inline", &format!("{name} {}{private} {}", if test { "t" } else { "" }, places[0].0));
+        let outer = (self.test_module, self.test_code);
+        (self.test_module, self.test_code) = (test, false);
         self.scope.push(name);
-        for item in items {
-            match item {
-                Item::Mod(inner) if test => self.read_module(inner, true),
-                _ if test => {}
-                _ => self.read_item(item),
-            }
-        }
+        self.read_items(items);
         self.scope.pop();
+        (self.test_module, self.test_code) = outer;
     }
 
     fn read_item_macro(&mut self, tokens: &TokenStream) {
         if let Ok(inside) = syn::parse2::<syn::File>(tokens.clone()) {
             return self.read_items(&inside.items);
         }
+        let mut arguments = Vec::new();
         for tree in tokens.clone() {
             if let TokenTree::Group(group) = &tree
                 && group.delimiter() == Delimiter::Brace
@@ -242,9 +269,10 @@ impl Reader {
             {
                 self.read_items(&inside.items);
             } else {
-                self.read_tokens(tree.into());
+                arguments.push(tree);
             }
         }
+        self.read_tokens(arguments.into_iter().collect());
     }
 
     /// The paths among the arguments of a macro call, whatever its syntax.
@@ -284,7 +312,7 @@ impl Reader {
         let mut bind = |local: String, name: &syn::Ident| {
             let path = join(name);
             if local != "_" {
-                self.declare(&format!("{again}use"), &format!("{local} {path}"));
+                self.declare_name(&format!("{again}use"), &format!("{local} {path}"));
             }
             self.add(&path, false, name.span().start().line);
         };
@@ -296,7 +324,7 @@ impl Reader {
             }
             UseTree::Rename(rename) => bind(plain(&rename.rename), &rename.ident),
             UseTree::Glob(glob) => {
-                self.declare(&format!("{again}glob"), prefix);
+                self.declare_name(&format!("{again}glob"), prefix);
                 self.add(prefix, true, glob.star_token.span.start().line);
             }
             UseTree::Group(group) => {
@@ -310,59 +338,62 @@ impl Reader {
 
 impl<'ast> Visit<'ast> for Reader {
     fn visit_item(&mut self, item: &'ast Item) {
-        // Items inside a function come here too.
-        if !is_test(attributes(item)) {
-            visit::visit_item(self, item);
+        match item {
+            // A module inside a function.
+            Item::Mod(module) => self.read_module(module),
+            _ => self.under(attributes(item), |reader| visit::visit_item(reader, item)),
         }
     }
 
-    fn visit_impl_item_fn(&mut self, function: &'ast syn::ImplItemFn) {
-        if !is_test(&function.attrs) {
-            visit::visit_impl_item_fn(self, function);
-        }
+    fn visit_impl_item(&mut self, item: &'ast syn::ImplItem) {
+        let attributes = match item {
+            syn::ImplItem::Const(item) => &item.attrs,
+            syn::ImplItem::Fn(item) => &item.attrs,
+            syn::ImplItem::Macro(item) => &item.attrs,
+            syn::ImplItem::Type(item) => &item.attrs,
+            _ => &Vec::new(),
+        };
+        self.under(attributes, |reader| visit::visit_impl_item(reader, item));
     }
 
-    fn visit_block(&mut self, block: &'ast syn::Block) {
-        for statement in &block.stmts {
-            let attributes = match statement {
-                syn::Stmt::Local(local) => &local.attrs,
-                syn::Stmt::Macro(call) => &call.attrs,
-                _ => &Vec::new(),
-            };
-            if !is_test(attributes) {
-                self.visit_stmt(statement);
-            }
-        }
+    fn visit_trait_item(&mut self, item: &'ast syn::TraitItem) {
+        let attributes = match item {
+            syn::TraitItem::Const(item) => &item.attrs,
+            syn::TraitItem::Fn(item) => &item.attrs,
+            syn::TraitItem::Macro(item) => &item.attrs,
+            syn::TraitItem::Type(item) => &item.attrs,
+            _ => &Vec::new(),
+        };
+        self.under(attributes, |reader| visit::visit_trait_item(reader, item));
+    }
+
+    fn visit_stmt(&mut self, statement: &'ast syn::Stmt) {
+        let attributes = match statement {
+            syn::Stmt::Local(local) => &local.attrs,
+            syn::Stmt::Macro(call) => &call.attrs,
+            _ => &Vec::new(),
+        };
+        self.under(attributes, |reader| visit::visit_stmt(reader, statement));
     }
 
     fn visit_expr(&mut self, expression: &'ast syn::Expr) {
-        if !is_test(expression_attributes(expression)) {
-            visit::visit_expr(self, expression);
-        }
+        self.under(expression_attributes(expression), |reader| visit::visit_expr(reader, expression));
     }
 
     fn visit_field(&mut self, field: &'ast syn::Field) {
-        if !is_test(&field.attrs) {
-            visit::visit_field(self, field);
-        }
+        self.under(&field.attrs, |reader| visit::visit_field(reader, field));
     }
 
     fn visit_field_value(&mut self, field: &'ast syn::FieldValue) {
-        if !is_test(&field.attrs) {
-            visit::visit_field_value(self, field);
-        }
+        self.under(&field.attrs, |reader| visit::visit_field_value(reader, field));
     }
 
     fn visit_variant(&mut self, variant: &'ast syn::Variant) {
-        if !is_test(&variant.attrs) {
-            visit::visit_variant(self, variant);
-        }
+        self.under(&variant.attrs, |reader| visit::visit_variant(reader, variant));
     }
 
     fn visit_arm(&mut self, arm: &'ast syn::Arm) {
-        if !is_test(&arm.attrs) {
-            visit::visit_arm(self, arm);
-        }
+        self.under(&arm.attrs, |reader| visit::visit_arm(reader, arm));
     }
 
     fn visit_item_use(&mut self, item: &'ast syn::ItemUse) {
@@ -373,7 +404,7 @@ impl<'ast> Visit<'ast> for Reader {
     fn visit_item_extern_crate(&mut self, item: &'ast syn::ItemExternCrate) {
         let name = plain(&item.ident);
         let local = item.rename.as_ref().map_or_else(|| name.clone(), |(_, local)| plain(local));
-        self.declare("use", &format!("{local} ::{name}"));
+        self.declare_name("extern", &format!("{local} ::{name}"));
         self.add(&format!("::{name}"), false, item.ident.span().start().line);
     }
 
@@ -491,29 +522,36 @@ fn needs_test(condition: TokenStream) -> bool {
         [TokenTree::Ident(name), TokenTree::Group(terms)] if name == "all" => {
             let terms: Vec<TokenTree> = terms.stream().into_iter().collect();
             terms
-                .split(|tree| matches!(tree, TokenTree::Punct(comma) if comma.as_char() == ','))
+                .split(is_comma)
                 .any(|term| needs_test(term.iter().cloned().collect()))
         }
         _ => false,
     }
 }
 
+fn is_comma(tree: &TokenTree) -> bool {
+    matches!(tree, TokenTree::Punct(punct) if punct.as_char() == ',')
+}
+
 /// Where a module may lie: the value of `#[path = "..."]`, or the empty string
-/// for the usual place. `#[cfg_attr(unix, path = "...")]` adds a place.
-fn path_attributes(attributes: &[Attribute]) -> Vec<String> {
-    let mut places = vec![String::new()];
+/// for the usual place. `#[cfg_attr(unix, path = "...")]` adds a place. Each
+/// comes with whether only tests look there.
+fn path_attributes(attributes: &[Attribute]) -> Vec<(String, bool)> {
+    let mut places = vec![(String::new(), false)];
     for attribute in attributes {
         match &attribute.meta {
             Meta::NameValue(syn::MetaNameValue {
                 path,
                 value: syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(value), .. }),
                 ..
-            }) if path.is_ident("path") => return vec![value.value()],
+            }) if path.is_ident("path") => return vec![(value.value(), false)],
             Meta::List(list) if list.path.is_ident("cfg_attr") => {
                 let trees: Vec<TokenTree> = list.tokens.clone().into_iter().collect();
+                let condition = trees.iter().take_while(|tree| !is_comma(tree)).cloned().collect();
+                let for_tests = needs_test(condition);
                 places.extend(trees.windows(3).filter_map(|trees| match trees {
                     [TokenTree::Ident(name), TokenTree::Punct(_), TokenTree::Literal(value)] if name == "path" => {
-                        syn::parse2::<syn::LitStr>(TokenTree::from(value.clone()).into()).ok().map(|value| value.value())
+                        syn::parse2::<syn::LitStr>(TokenTree::from(value.clone()).into()).ok().map(|value| (value.value(), for_tests))
                     }
                     _ => None,
                 }));
@@ -532,9 +570,15 @@ struct Module<'a> {
     /// The modules declared here, several under one name when each has its own
     /// `cfg`, and none when the file is not in the scan.
     children: HashMap<&'a str, Vec<usize>>,
-    /// Those of them that only tests have.
-    test_children: HashSet<usize>,
+    /// Those of them that are there without tests.
+    production_children: HashSet<usize>,
+    /// The names of the modules and items that only this module and those
+    /// below it see.
+    private: HashSet<&'a str>,
     items: HashSet<&'a str>,
+    /// The names that `extern crate` gives to crates, for the whole crate when
+    /// this is its root.
+    externs: HashMap<&'a str, &'a str>,
     /// In a crate root, the module of each macro under `#[macro_export]`.
     macros: HashMap<&'a str, usize>,
     /// What each `use` binds. One name can be bound twice under two `cfg`s.
@@ -564,18 +608,33 @@ struct Declaration<'a> {
     /// The directory that the inline modules around it stand for, below the
     /// directory of the file's own modules.
     inline: String,
+    /// That directory starts from the one of the file: the outermost inline
+    /// module has a `path` attribute.
+    from_file: bool,
     name: &'a str,
     attribute: &'a str,
     test: bool,
 }
 
-/// A library crate of the project.
-struct Library {
-    /// The directory of its package.
-    directory: String,
-    /// The name that code uses for it.
+/// A package of the project: a `Cargo.toml`.
+struct Package {
     name: String,
-    root: usize,
+    edition_2015: bool,
+    /// The root module of its library, and the name that code has for it.
+    library: Option<(usize, String)>,
+    dependencies: Vec<Dependency>,
+    /// The library of each name that its code can use.
+    libraries: HashMap<String, usize>,
+}
+
+struct Dependency {
+    /// The name before the `=`, as code writes it.
+    key: String,
+    package: String,
+    /// The key is another name than that of the package.
+    renamed: bool,
+    /// The directory of the package, when the manifest gives its path.
+    directory: Option<String>,
 }
 
 /// The names looked up for one path, by the module they were looked up in and
@@ -587,10 +646,8 @@ struct ModuleTree<'a> {
     modules: Vec<Module<'a>>,
     /// The module of each file, by path.
     files: HashMap<&'a str, usize>,
-    libraries: Vec<Library>,
-    /// Directories of packages of the 2015 edition, where a `use` starts at
-    /// the crate root.
-    edition_2015: Vec<String>,
+    /// By directory.
+    packages: HashMap<String, Package>,
     sources: &'a [SourceFile],
 }
 
@@ -606,8 +663,7 @@ impl<'a> ModuleTree<'a> {
         let mut tree = Self {
             modules: Vec::new(),
             files: HashMap::new(),
-            libraries: Vec::new(),
-            edition_2015: Vec::new(),
+            packages: HashMap::new(),
             sources: files,
         };
         let rust = || files.iter().enumerate().filter(|(_, file)| file.path.ends_with(".rs"));
@@ -660,51 +716,66 @@ impl<'a> ModuleTree<'a> {
             self.modules[child].parent = Some(module);
         }
         self.modules[module].children.entry(declaration.name).or_default().push(child);
-        if declaration.test {
-            self.modules[module].test_children.insert(child);
+        if !declaration.test {
+            self.modules[module].production_children.insert(child);
         }
     }
 
     fn read_declarations(&mut self, file: &'a SourceFile, declarations: &mut Vec<Declaration<'a>>) {
         let root = self.files[file.path.as_str()];
         // Each inline module with the directory it stands for.
-        let mut scopes: HashMap<String, (usize, String)> = HashMap::from([(".".to_string(), (root, String::new()))]);
+        let mut scopes = HashMap::from([(".".to_string(), (root, String::new(), false))]);
+        let mut visible: HashSet<(usize, &str)> = HashSet::new();
         // Sorted, so an outer inline module comes before those inside it.
         for line in file.declares.iter().filter_map(|line| line.strip_prefix("inline ")) {
             let fields: Vec<&str> = line.splitn(4, ' ').collect();
-            let [scope, name, test, attribute] = fields[..] else { continue };
-            let Some((parent, outer)) = scopes.get(scope) else { continue };
+            let [scope, name, marks, attribute] = fields[..] else { continue };
+            let Some((parent, outer, from_file)) = scopes.get(scope) else { continue };
             let (parent, directory) = (*parent, format!("{outer}/{}", if attribute.is_empty() { name } else { attribute }));
+            let from_file = *from_file || scope == "." && !attribute.is_empty();
             let module = self.modules.len();
             self.modules.push(Module { file: self.modules[root].file, parent: Some(parent), ..Module::default() });
             self.modules[parent].children.entry(name).or_default().push(module);
-            if test == "test" {
-                self.modules[parent].test_children.insert(module);
+            if !marks.contains('t') {
+                self.modules[parent].production_children.insert(module);
+            }
+            if !marks.contains('p') {
+                visible.insert((parent, name));
             }
             let inner = if scope == "." { name.to_string() } else { format!("{scope}::{name}") };
-            scopes.insert(inner, (module, directory));
+            scopes.insert(inner, (module, directory, from_file));
         }
         for line in &file.declares {
             let mut fields = line.splitn(4, ' ');
             let (Some(kind), Some(scope), Some(name)) = (fields.next(), fields.next(), fields.next()) else { continue };
-            let Some((module, inline)) = scopes.get(scope) else { continue };
+            let Some((module, inline, from_file)) = scopes.get(scope) else { continue };
             let module = *module;
             let rest = fields.next().unwrap_or_default();
             match kind {
                 "mod" => {
-                    let (test, attribute) = rest.split_once(' ').unwrap_or((rest, ""));
+                    let (marks, attribute) = rest.split_once(' ').unwrap_or((rest, ""));
+                    if !marks.contains('p') {
+                        visible.insert((module, name));
+                    }
                     self.modules[module].children.entry(name).or_default();
                     declarations.push(Declaration {
                         file: &file.path,
                         module,
                         inline: inline.clone(),
+                        from_file: *from_file,
                         name,
                         attribute,
-                        test: test == "test",
+                        test: marks.contains('t'),
                     });
                 }
                 "item" => {
                     self.modules[module].items.insert(name);
+                    if rest != "p" {
+                        visible.insert((module, name));
+                    }
+                }
+                "extern" => {
+                    self.modules[module].externs.insert(name, rest);
                 }
                 "use" | "reuse" => {
                     let found = Use { path: rest, private: kind == "use" };
@@ -714,20 +785,25 @@ impl<'a> ModuleTree<'a> {
                 _ => {}
             }
         }
+        for (module, ..) in scopes.into_values() {
+            let Module { children, items, private, .. } = &mut self.modules[module];
+            private.extend(children.keys().chain(items.iter()).filter(|name| !visible.contains(&(module, **name))));
+        }
     }
 
     /// The file of a `mod name;`. The modules of `a.rs` lie in `a/`, those of
     /// `lib.rs`, `main.rs`, `mod.rs` and of a file that is `beside` them in its
     /// own directory.
     fn child_file(&self, declaration: &Declaration, beside: bool) -> Option<usize> {
-        let Declaration { file, inline, name, attribute, .. } = declaration;
+        let Declaration { file, inline, from_file, name, attribute, .. } = declaration;
         let (directory, file_name) = file.rsplit_once('/').unwrap_or(("", file));
         let stem = file_name.trim_end_matches(".rs");
         let find = |path: String| {
             let found = self.files.get(normalize(&path).as_str()).copied();
             found.filter(|&child| child != self.files[*file])
         };
-        let base = if beside || matches!(stem, "lib" | "main" | "mod") || !attribute.is_empty() && inline.is_empty() {
+        let beside = beside || *from_file || matches!(stem, "lib" | "main" | "mod");
+        let base = if beside || !attribute.is_empty() && inline.is_empty() {
             format!("{directory}/{inline}")
         } else {
             format!("{directory}/{stem}/{inline}")
@@ -739,47 +815,112 @@ impl<'a> ModuleTree<'a> {
     }
 
     /// The modules that are there when the crates are built without tests.
-    fn production(&self) -> HashSet<usize> {
-        let is_test = |module: &usize| {
-            let file = &self.sources[self.modules[*module].file as usize];
+    /// `tests` are the test files that are not in the scan.
+    fn production(&self, tests: &[String]) -> HashSet<usize> {
+        let is_test = |module: usize| {
+            let file = &self.sources[self.modules[module].file as usize];
+            let is_below_test = || {
+                let mut directories = file.path.match_indices('/').map(|(slash, _)| format!("{}.rs", &file.path[..slash]));
+                directories.any(|test| tests.binary_search(&test).is_ok())
+            };
             file.declares.iter().any(|line| line.starts_with("test "))
+                || self.modules[module].parent.is_none() && is_below_test()
         };
         let mut open: Vec<usize> = self.files.values().copied().filter(|&file| self.modules[file].parent.is_none()).collect();
         let mut found = HashSet::new();
         while let Some(module) = open.pop() {
-            if is_test(&module) || !found.insert(module) {
-                continue;
+            if !is_test(module) && found.insert(module) {
+                open.extend(&self.modules[module].production_children);
             }
-            let Module { children, test_children, .. } = &self.modules[module];
-            open.extend(children.values().flatten().filter(|child| !test_children.contains(child)));
         }
         found
     }
 
     fn read_manifests(&mut self, project: &Project) {
-        for manifest in project.manifests.iter().filter(|path| path.rsplit('/').next() == Some("Cargo.toml")) {
-            let directory = manifest.rsplit_once('/').map_or("", |(directory, _)| directory);
-            let Ok(text) = std::fs::read_to_string(project.root.join(manifest)) else { continue };
-            let Ok(table) = text.parse::<toml::Table>() else { continue };
+        let manifests: Vec<(&str, toml::Table)> = project
+            .manifests
+            .iter()
+            .filter(|path| path.rsplit('/').next() == Some("Cargo.toml"))
+            .filter_map(|path| {
+                let directory = path.rsplit_once('/').map_or("", |(directory, _)| directory);
+                Some((directory, std::fs::read_to_string(project.root.join(path)).ok()?.parse().ok()?))
+            })
+            .collect();
+        for (directory, table) in &manifests {
             let Some(package) = table.get("package") else { continue };
+            let Some(name) = package.get("name").and_then(|name| name.as_str()) else { continue };
             let library = |key: &str| table.get("lib").and_then(|lib| lib.get(key)?.as_str());
-            let Some(name) = library("name").or_else(|| package.get("name")?.as_str()) else { continue };
             let root = normalize(&format!("{directory}/{}", library("path").unwrap_or("src/lib.rs")));
-            if let Some(&root) = self.files.get(root.as_str()) {
-                self.libraries.push(Library { directory: directory.to_string(), name: name.replace('-', "_"), root });
+            let code_name = library("name").unwrap_or(name).replace('-', "_");
+            // `dependencies.x = { workspace = true }` is written out in the
+            // manifest of the workspace around the package.
+            let around = manifests.iter().filter(|(outer, _)| is_below(directory, outer) || outer == directory);
+            let workspace = around
+                .filter_map(|(outer, table)| Some((*outer, table.get("workspace")?.get("dependencies")?.as_table()?)))
+                .max_by_key(|(outer, _)| outer.len());
+            let targets = table.get("target").and_then(|targets| targets.as_table());
+            let places = std::iter::once(table).chain(targets.into_iter().flat_map(|all| all.values()).filter_map(|one| one.as_table()));
+            let mut dependencies = Vec::new();
+            for place in places {
+                for kind in ["dependencies", "dev-dependencies", "build-dependencies"] {
+                    for (key, value) in place.get(kind).and_then(|list| list.as_table()).into_iter().flatten() {
+                        let shared = value.get("workspace").and(workspace).and_then(|(outer, list)| Some((outer, list.get(key)?)));
+                        let (from, value) = shared.unwrap_or((directory, value));
+                        let text = |field: &str| value.get(field).and_then(|value| value.as_str());
+                        dependencies.push(Dependency {
+                            key: key.replace('-', "_"),
+                            package: text("package").unwrap_or(key).to_string(),
+                            renamed: text("package").is_some(),
+                            directory: text("path").map(|path| normalize(&format!("{from}/{path}"))),
+                        });
+                    }
+                }
             }
-            if package.get("edition").is_none_or(|edition| edition.as_str() == Some("2015")) {
-                self.edition_2015.push(directory.to_string());
+            self.packages.insert(directory.to_string(), Package {
+                name: name.to_string(),
+                edition_2015: package.get("edition").is_none_or(|edition| edition.as_str() == Some("2015")),
+                library: self.files.get(root.as_str()).map(|&root| (root, code_name)),
+                dependencies,
+                libraries: HashMap::new(),
+            });
+        }
+        let mut by_name: HashMap<&str, Vec<&str>> = HashMap::new();
+        let mut directories: Vec<&String> = self.packages.keys().collect();
+        directories.sort_unstable();
+        for directory in directories {
+            by_name.entry(&self.packages[directory].name).or_default().push(directory);
+        }
+        let mut known = Vec::new();
+        for (directory, package) in &self.packages {
+            let mut libraries = HashMap::new();
+            for dependency in &package.dependencies {
+                let named = by_name.get(dependency.package.as_str()).into_iter().flatten();
+                let mut meant = named.filter(|other| dependency.directory.as_ref().is_none_or(|directory| directory == *other));
+                if let Some((root, name)) = meant.next().and_then(|other| self.packages[*other].library.as_ref()) {
+                    let name = if dependency.renamed { &dependency.key } else { name };
+                    libraries.insert(name.clone(), *root);
+                }
             }
+            if let Some((root, name)) = &package.library {
+                libraries.insert(name.clone(), *root);
+            }
+            known.push((directory.clone(), libraries));
+        }
+        for (directory, libraries) in known {
+            self.packages.entry(directory).and_modify(|package| package.libraries = libraries);
         }
     }
 
-    /// The library of that name: that of the nearest package around the file,
-    /// or else the first one.
+    /// The nearest package around the file.
+    fn package_of(&self, file: &str) -> Option<&Package> {
+        let directories = file.match_indices('/').rev().map(|(slash, _)| &file[..slash]).chain([""]);
+        directories.into_iter().find_map(|directory| self.packages.get(directory))
+    }
+
+    /// The library that code in the file knows by that name: the one of its own
+    /// package, or one that its package depends on.
     fn library(&self, name: &str, file: &str) -> Option<usize> {
-        let named = || self.libraries.iter().filter(|library| library.name == name);
-        let around = named().filter(|library| is_below(file, &library.directory));
-        around.max_by_key(|library| library.directory.len()).or_else(|| named().next()).map(|library| library.root)
+        self.package_of(file)?.libraries.get(name).copied()
     }
 
     /// The module above a test file that is not in the scan, going by its
@@ -824,14 +965,6 @@ impl<'a> ModuleTree<'a> {
         true
     }
 
-    /// Whether the nearest package around the file is of the 2015 edition.
-    fn is_2015(&self, module: usize) -> bool {
-        let path = &self.sources[self.modules[module].file as usize].path;
-        self.edition_2015.iter().any(|directory| {
-            is_below(path, directory) && path[directory.len()..].trim_start_matches('/').starts_with("src/")
-        })
-    }
-
     /// Follows a path from the module it is written in, in this file. `known` holds
     /// what each name looked up on the way has led to.
     fn follow(&self, from: Option<usize>, file: &str, path: &str, known: &mut Known) -> Found {
@@ -850,9 +983,17 @@ impl<'a> ModuleTree<'a> {
             _ => {
                 let local = from.filter(|_| !rooted).and_then(|from| self.look_up(from, first, true, known));
                 let in_crate = || self.library(first, file).map(Found::Module);
+                // `extern crate a as b` in the crate root names `b` everywhere,
+                // and in the 2015 edition a `use` starts at the root.
                 let from_root = || {
-                    let root = self.root_of(from.filter(|&from| self.is_2015(from))?);
-                    self.look_up(root, first, true, known)
+                    let root = self.root_of(from?);
+                    if let Some(path) = self.modules[root].externs.get(first) {
+                        let name = path.trim_start_matches("::");
+                        let found = if name == "self" { Some(root) } else { self.library(name, file) };
+                        return found.map(Found::Module);
+                    }
+                    let is_2015 = self.package_of(file).is_some_and(|package| package.edition_2015);
+                    is_2015.then(|| self.look_up(root, first, true, known))?
                 };
                 local.or_else(in_crate).or_else(from_root).unwrap_or(Found::External)
             }
@@ -874,11 +1015,15 @@ impl<'a> ModuleTree<'a> {
     /// outside: a private `use` is for the module and those below it.
     fn look_up(&self, module: usize, name: &str, inside: bool, known: &mut Known) -> Option<Found> {
         let here = &self.modules[module];
-        if let Some(child) = here.children.get(name) {
-            return Some(child.first().map_or(Found::Missing, |&child| Found::Module(child)));
-        }
-        if here.items.contains(name) {
-            return Some(Found::Item(module));
+        if inside || !here.private.contains(name) {
+            if let Some(children) = here.children.get(name) {
+                let production = children.iter().find(|child| here.production_children.contains(child));
+                let child = production.or(children.first());
+                return Some(child.map_or(Found::Missing, |&child| Found::Module(child)));
+            }
+            if here.items.contains(name) {
+                return Some(Found::Item(module));
+            }
         }
         if let Some(&module) = here.macros.get(name) {
             return Some(Found::Item(module));
@@ -915,10 +1060,10 @@ impl<'a> ModuleTree<'a> {
     }
 }
 
-impl Resolver for ModuleTree<'_> {
-    fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved {
+impl ModuleTree<'_> {
+    fn find(&self, importer: &SourceFile, import: &Import) -> Found {
         let (scope, path) = import.specifier.split_once(SCOPE).unwrap_or(("", &import.specifier));
-        let found = match self.files.get(importer.path.as_str()) {
+        match self.files.get(importer.path.as_str()) {
             Some(&file) => {
                 let inline = scope.split("::").filter(|name| !name.is_empty()).try_fold(file, |module, name| {
                     let children = self.modules[module].children.get(name)?;
@@ -927,12 +1072,22 @@ impl Resolver for ModuleTree<'_> {
                 self.follow(inline, &importer.path, path, &mut Known::new())
             }
             None => self.follow_from_test(&importer.path, scope, path),
-        };
-        match found {
+        }
+    }
+}
+
+impl Resolver for ModuleTree<'_> {
+    fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved {
+        match self.find(importer, import) {
             Found::Module(module) | Found::Item(module) => Resolved::File(self.modules[module].file),
             Found::External => Resolved::External,
             Found::Missing => Resolved::Missing,
         }
+    }
+
+    /// `use a::Enum::*` takes the variants of one item, not the whole file.
+    fn takes_whole(&self, importer: &SourceFile, import: &Import, _target: u32) -> bool {
+        import.whole && matches!(self.find(importer, import), Found::Module(_))
     }
 
     /// The files this one declares as its modules, and theirs when such a

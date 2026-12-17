@@ -78,7 +78,7 @@ pub fn build_graph(
         }
         for (to, kind, whole, import) in file.targets {
             take(Some(from), to, whole, import);
-            if from < nodes && in_graph(&to) {
+            if from < nodes && in_graph(&to) && !import.test {
                 edges.push((from as u32, to, kind));
             }
         }
@@ -136,6 +136,7 @@ pub fn written_imports(tree: &Tree, files: &[SourceFile]) -> Vec<WrittenImport> 
         let in_graph = |target: &u32| (*target as usize) < nodes && *target as usize != from;
         file.imports
             .iter()
+            .filter(|import| !import.test)
             .map(|import| WrittenImport {
                 from: from as u32,
                 to: match resolver.resolve(file, import) {
@@ -175,6 +176,7 @@ fn resolve_file<'f>(resolvers: &Resolvers, file: &'f SourceFile) -> ResolvedFile
             Resolved::File(target) => {
                 out.targets.push((target, kind, resolver.takes_whole(file, import, target), import));
             }
+            _ if import.test => {}
             Resolved::External => out.counts.external += 1,
             Resolved::Missing => out.counts.unresolved_relative += 1,
         }

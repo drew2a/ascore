@@ -68,11 +68,11 @@ The rules were checked on 92 merged pull requests whose titles say they break a 
 - A path is an import, in a `use` or in code (`orders::total()`), also among the arguments of a macro call. A path in code that starts with a type (`Order::new`) is not, because the type has a `use` of its own or stands in the same file.
 - `mod x;` is not an import. It places a file in the tree of modules, and it counts only when ascore looks for unreachable files.
 - A path that leads through `pub use` is an edge to the file that declares the item, not to the file that passes it on. When the item comes from a library, the edge goes to the last file of the project on the way.
-- Code for tests is not read: `#[test]`, `#[tokio::test]` and the like, `#[cfg(test)]`, and `#[cfg(all(...))]` with `test` in it. Other `cfg` conditions are ignored.
+- Code for tests makes no edges, but what it uses counts as used. It is the code under `#[test]`, `#[tokio::test]` and the like, `#[cfg(test)]`, and `#[cfg(all(...))]` with `test` in it. Other `cfg` conditions are ignored.
 
 ### Files
 
-- The files of a crate are found through its `mod` declarations, with `#[path]`, also inside a macro call such as `cfg_if!`. Crates of one repository find each other by the names in their `Cargo.toml`.
+- The files of a crate are found through its `mod` declarations, with `#[path]`, also inside a macro call such as `cfg_if!`. A crate finds another one of the repository when its `Cargo.toml` lists it as a dependency, also under another name.
 - A file that holds nothing but `mod x;` lines is not a file of the graph, unless it is the root of a crate.
 - A file that only test modules declare is a test.
 - `tests.rs`, `*_test.rs`, `*_tests.rs` and `benches` are tests.
@@ -86,8 +86,8 @@ Every item of the file with a `pub` of any kind is an export. A trait is an abst
 - Modules and paths that a macro generates, and the code in `quote!`.
 - A method call or a field access names no file, so a type that arrives only through one makes no edge.
 - When a module has several files, each under its own `cfg`, a path to it makes an edge to the first of them.
-- An export that only a test module inside another source file uses is reported as unused, when `entries` are set. A use in a test file of its own counts.
-- A dependency that `Cargo.toml` renames is taken for a library.
+- When a module and a function share a name, a path to it makes an edge to the module.
+- A dependency on a published library is taken for a crate of the repository when both have one name and `Cargo.toml` gives no path.
 - A file with a syntax error imports nothing.
 - When a derive macro and a trait share a name, the edge goes to one of them.
 

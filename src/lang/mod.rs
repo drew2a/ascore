@@ -30,6 +30,9 @@ pub struct Import {
     pub unused_as_value: bool,
     /// Does not run when the file is loaded, only when a function is called.
     pub lazy: bool,
+    /// Stands in test code of a file that is not a test: it uses what it names
+    /// and is no import of the file.
+    pub test: bool,
     /// The exports of the target this import names, sorted, `default` for
     /// the default export. Meaningless when `whole` is set.
     pub names: Vec<String>,
@@ -243,8 +246,9 @@ pub trait Language: Sync {
     fn parse(&self, path: &Path, text: &str) -> SourceFile;
 
     /// Corrects [`SourceFile::marker`] once every file is read, for a language
-    /// where other files decide it.
-    fn settle(&self, _files: &mut [SourceFile]) {}
+    /// where other files decide it. `tests` are the test files that the
+    /// scan leaves out, or `None` when they are scanned like any others.
+    fn settle(&self, _files: &mut [SourceFile], _tests: Option<&[String]>) {}
 
     /// Prepares import resolution for a project. Whatever index the language
     /// needs (packages by name, modules by path) is built here, once.

@@ -24,6 +24,8 @@ pub struct Tree {
     /// They are not part of the scanned code; they are read for the names
     /// they import from it.
     pub tests: Vec<String>,
+    /// Test files are scanned like any others.
+    pub with_tests: bool,
 }
 
 /// Walks `root`, honouring `.gitignore` files inside it and the exclusions.
@@ -122,7 +124,7 @@ pub fn walk_tree(root: &Path, options: &Options) -> Result<Tree, String> {
     tests_found.sort_unstable();
     manifests.sort_unstable();
     links.sort_unstable();
-    Ok(Tree { root, sources, manifests, links, tests: tests_found })
+    Ok(Tree { root, sources, manifests, links, tests: tests_found, with_tests: options.test_exclude_patterns().is_empty() })
 }
 
 /// What one walker thread has found and not yet handed over. Threads collect
@@ -167,15 +169,15 @@ fn is(found: Option<&dyn Language>, language: &dyn Language) -> bool {
 /// scheduling, but the markers (see [`SourceFile::marker`]) come last:
 /// resolution needs them, the graph leaves them out.
 pub fn parse_all(tree: &Tree) -> Vec<SourceFile> {
-    parse_paths(&tree.root, &tree.sources)
+    parse_paths(&tree.root, &tree.sources, (!tree.with_tests).then_some(&tree.tests))
 }
 
 /// Has the test files of the tree read the same way as its sources.
 pub fn parse_tests(tree: &Tree) -> Vec<SourceFile> {
-    parse_paths(&tree.root, &tree.tests)
+    parse_paths(&tree.root, &tree.tests, None)
 }
 
-fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
+fn parse_paths(root: &Path, paths: &[String], tests: Option<&[String]>) -> Vec<SourceFile> {
     let mut files: Vec<SourceFile> = paths
         .par_iter()
         .map(|relative| {
@@ -209,7 +211,7 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
         }
     }
     for language in languages() {
-        language.settle(&mut files);
+        language.settle(&mut files, tests);
     }
     files.sort_by_key(|file| file.marker);
     files
