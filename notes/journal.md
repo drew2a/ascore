@@ -1466,7 +1466,7 @@ crates are forbidden by Cargo. So the cycle count, the best-founded part of
 the score elsewhere, may say little about Rust. Whether it does must be shown
 on pull requests before Rust is called supported.
 
-## 17 December 2026. Rust is read, and 125 pull requests measured (task 5)
+## 17 December 2026. Rust is read, and 124 pull requests measured (task 5)
 
 The reader is `src/lang/rust.rs`. `mod` is not an import, and a path through
 `pub use` is followed to the file that declares the item.
@@ -1478,35 +1478,48 @@ the reader. A name met twice on one path was lost. Private imports were seen
 through `pub use a::*`. A module that only passes on a library's item got no
 edge. Paths in `quote!` were counted too, though they belong to the generated
 code. After the fixes the reader had 96 to 99.5 % of the prototype's edges. The
-remaining differences were sampled before the last fix, not read in full. An old test caught one more
-thing: the new language had changed how Python follows symbolic links.
+remaining differences were sampled before the last fix, not read in full. An old test caught
+one more thing: the new language had changed how Python follows symbolic links.
 
 The conditions were written before the measurement:
 `notes/calibration/rust/protocol.md`. Set A is 111 pull requests chosen by
 title, 92 of them measured, from 70 repositories. Set C is 45 about
-documentation, 33 measured.
+documentation, 32 measured.
 
 | Condition | Needed | Got | |
 | --- | --- | --- | --- |
 | A, acyclicity rises | at least 50 % | 79 of 92, 86 % | met |
 | A, acyclicity falls | at most 10 % | 4 of 92, 4 % | met |
-| A, score rises against falls | at least 3 to 1 | 77 to 7 | met |
-| C, largest move of the score | at most 25 points | 7 points | met |
-| C, score stays the same | at least 90 % | 29 of 33, 88 % | not met, by one |
+| A, score rises against falls | at least 3 to 1 | 75 to 6 | met |
+| C, largest move of the score | at most 25 points | 6 points | met |
+| C, score stays the same | at least 90 % | 28 of 32, 88 % | not met, by one |
 
 The last condition failed by the letter. The edges of the four were read. All
 four changed code or its imports: salvo added an example, iced changed what it
 re-exports, ctru-rs removed an example, and gpui-kit changed the configuration
 of its web site. The titles let them in; the score did what it should.
 
-In A the median is +35 points and the mean +123. In Python acyclicity rose in
+In A the median is +37 points and the mean +122. In Python acyclicity rose in
 32 of 59.
 
 A caution about set A. People who clean up after a tool that reports cycles
 remove just what ascore counts. One such tool, deslop-please, is named in the
 descriptions of 15 of the 92 pull requests. Without them 77 are left, from 61
-repositories: acyclicity rose in 65 and fell in 3, the score rose in 67 and
+repositories: acyclicity rose in 65 and fell in 3, the score rose in 65 and
 fell in 5. The result holds. Other tools were not searched for. Many of the
 repositories are small and recent, and all were chosen by title.
+
+These are the numbers of the second run. The first used the reader as it was
+before the code review, which found fifteen mistakes. The worst was an endless
+loop on a file that declares a missing module of its own name. Test modules in
+files of their own had counted as production code, and a macro called through
+`crate::` had led to `lib.rs` and not to the file that defines it. The first run
+gave nearly the same: acyclicity 79 up and 4 down of 92, the score 77 up and 7
+down, and 29 of 33 unmoved in C. One pull request of C dropped out, because
+without its test files it has fewer than 20. The edges of the four that moved
+were read after the first run. The same four moved in the second.
+
+`score_version` is 7, because a tree with Rust files beside other languages
+gets another number.
 
 Tools that do something like ascore are now listed in `similar-tools.md`.

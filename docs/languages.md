@@ -61,19 +61,20 @@ A class is abstract when it derives from `ABC` or `Protocol` or has `metaclass=A
 
 Files: `.rs`.
 
-The rules were checked on 92 merged pull requests whose titles say they break a cycle between modules, and on 33 about documentation.
+The rules were checked on 92 merged pull requests whose titles say they break a cycle between modules, and on 32 about documentation.
 
 ### Imports
 
 - A path is an import, in a `use` or in code (`orders::total()`), also among the arguments of a macro call. A path in code that starts with a type (`Order::new`) is not, because the type has a `use` of its own or stands in the same file.
 - `mod x;` is not an import. It places a file in the tree of modules, and it counts only when ascore looks for unreachable files.
 - A path that leads through `pub use` is an edge to the file that declares the item, not to the file that passes it on. When the item comes from a library, the edge goes to the last file of the project on the way.
-- Code under `#[cfg(test)]` and `#[test]` is not read. Other `cfg` conditions are ignored: every variant counts.
+- Code for tests is not read: `#[test]`, `#[tokio::test]` and the like, `#[cfg(test)]`, and `#[cfg(all(...))]` with `test` in it. Other `cfg` conditions are ignored.
 
 ### Files
 
 - The files of a crate are found through its `mod` declarations, with `#[path]`, also inside a macro call such as `cfg_if!`. Crates of one repository find each other by the names in their `Cargo.toml`.
-- A file that holds nothing but `mod x;` lines is not a file of the graph, unless it is `lib.rs` or `main.rs`.
+- A file that holds nothing but `mod x;` lines is not a file of the graph, unless it is the root of a crate.
+- A file that only test modules declare is a test.
 - `tests.rs`, `*_test.rs`, `*_tests.rs` and `benches` are tests.
 
 ### Exports
@@ -84,6 +85,8 @@ Every item of the file with a `pub` of any kind is an export. A trait is an abst
 
 - Modules and paths that a macro generates, and the code in `quote!`.
 - A method call or a field access names no file, so a type that arrives only through one makes no edge.
+- When a module has several files, each under its own `cfg`, a path to it makes an edge to the first of them.
+- An export that only a test module inside another source file uses is reported as unused, when `entries` are set. A use in a test file of its own counts.
 - A dependency that `Cargo.toml` renames is taken for a library.
 - A file with a syntax error imports nothing.
 - When a derive macro and a trait share a name, the edge goes to one of them.

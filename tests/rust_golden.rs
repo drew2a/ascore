@@ -13,7 +13,7 @@ use common::{assert_close, fixture, scan};
 #[test]
 fn rust_golden_fixture_is_pinned() {
     let r = scan(&fixture("rust-golden"));
-    assert_eq!(r.score_version, 6);
+    assert_eq!(r.score_version, 7);
     assert_eq!(r.score, Some(5303));
     assert_eq!(r.counts.languages["rust"], 9);
     assert_eq!(r.counts.files, 9);

@@ -34,13 +34,13 @@ fn json_output_is_valid_and_carries_the_same_score() {
 }
 
 #[test]
-fn the_version_is_0_7_0_and_the_score_version_is_6() {
+fn the_version_is_0_7_0_and_the_score_version_is_7() {
     let out = run(&["--version"]);
     assert_eq!(code(&out), 0);
     assert_eq!(stdout(&out), "ascore 0.7.0\n");
     let report = common::report_json(&fixture("layered"));
     assert_eq!(report["ascore"], "0.7.0");
-    assert_eq!(report["score_version"], 6);
+    assert_eq!(report["score_version"], 7);
 }
 
 #[test]

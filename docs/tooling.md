@@ -8,6 +8,7 @@ for. This is what was considered, as checked in December 2026:
 | [`oxc_parser`](https://oxc.rs) | parse JS/TS/JSX | Chosen. It is the fastest *established* JS/TS parser available as a Rust library. In the [benchmark its authors maintain](https://github.com/oxc-project/bench-javascript-parser-written-in-rust), SWC takes about 2.7 times as long. It hands back the module record (imports, re-exports, dynamic imports, `import type`) directly, so no syntax tree has to be walked for ES modules. |
 | [`oxc_resolver`](https://github.com/oxc-project/oxc-resolver) | specifier → file | Chosen. It is a Rust port of webpack's `enhanced-resolve` with the TypeScript parts built in: `tsconfig.json` `paths`, `extends` and project references, `package.json` `exports` / `imports`, index files, `.js` → `.ts` extension swaps. oxlint and Rolldown use it. |
 | [`ruff_python_parser`](https://github.com/astral-sh/ruff) | parse Python | Chosen. It parsed the 1,784 files of the Python 3.12 standard library in 162 ms on one thread. tree-sitter-python took 2,000 ms and rustpython-parser 583 ms, and rustpython-parser also rejected valid Python 3.12 f-strings. The cost is a git dependency, because ruff's crates are not on crates.io, and 1.3 MB of binary. |
+| [`syn`](https://github.com/dtolnay/syn) | parse Rust | Chosen. On ruff, rust-analyzer, tokio and bevy it took about two thirds of the time of tree-sitter-rust and added 0.46 MB to the binary against 1.21 MB. rust-analyzer's own parser, `ra_ap_syntax`, is slightly faster and reads on after a syntax error, but its interface changes with every release, and its newest version asks for a newer compiler than ascore is built with. |
 | [`ignore`](https://crates.io/crates/ignore) | walk the tree | Chosen. It is ripgrep's parallel directory walker, and it implements `.gitignore` semantics exactly. |
 | [`rayon`](https://crates.io/crates/rayon) | parallelism | Chosen. Parsing and resolving are independent per file, and an order-preserving parallel map keeps the result deterministic. |
 | [`petgraph`](https://crates.io/crates/petgraph) | the imports that close a cycle | Chosen, for `ascore findings` only. The smallest set of imports that breaks every cycle is too slow to find exactly, and `petgraph` has the known fast approximation of Eades, Lin and Smyth. |
@@ -32,4 +33,5 @@ well under a tenth of a second on a 4-core machine. Every pull request to
 ascore is timed on a GitHub runner, and it fails when a scan is over
 [its budget](../tools/speed/budgets.tsv): 2,250 ms for microsoft/vscode, which
 has 10,409 files and takes 540 to 900 ms there, and 220 ms for django/django,
-which takes 49 to 91 ms.
+which takes 49 to 91 ms, and 1,350 ms for rust-lang/rust-analyzer, which takes
+about 450 ms.

@@ -208,6 +208,9 @@ fn parse_paths(root: &Path, paths: &[String]) -> Vec<SourceFile> {
             files[described].imports.extend(imports.into_iter().map(|import| Import { lazy: true, lines: Vec::new(), ..import }));
         }
     }
+    for language in languages() {
+        language.settle(&mut files);
+    }
     files.sort_by_key(|file| file.marker);
     files
 }

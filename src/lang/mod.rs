@@ -242,6 +242,10 @@ pub trait Language: Sync {
     /// The caller fills in [`SourceFile::path`].
     fn parse(&self, path: &Path, text: &str) -> SourceFile;
 
+    /// Corrects [`SourceFile::marker`] once every file is read, for a language
+    /// where other files decide it.
+    fn settle(&self, _files: &mut [SourceFile]) {}
+
     /// Prepares import resolution for a project. Whatever index the language
     /// needs (packages by name, modules by path) is built here, once.
     fn resolver<'a>(&'a self, project: &'a Project<'a>) -> Box<dyn Resolver + 'a>;

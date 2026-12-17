@@ -205,3 +205,131 @@ fn reexports_in_a_circle_end() {
 fn a_file_with_a_syntax_error_imports_nothing() {
     assert_eq!(read("use crate::a;\nfn f( {\n").imports, []);
 }
+
+#[test]
+fn a_module_of_the_same_name_that_is_not_in_the_scan_is_missing() {
+    let files = [("src/lib.rs", "mod proto;\npub struct L;\n"), ("src/proto.rs", "mod proto;\nuse crate::L;\nuse self::proto::X;\n")];
+    assert_eq!(resolve(&files), (vec!["src/proto.rs -> src/lib.rs".into()], 0, 1));
+}
+
+#[test]
+fn a_missing_module_is_not_looked_for_beside_an_ordinary_file() {
+    let files = [
+        ("src/lib.rs", "mod a;\nmod util;\n"),
+        ("src/a.rs", "mod util;\npub fn f() { util::g(); }\n"),
+        ("src/util.rs", "use super::a::f;\npub fn g() {}\n"),
+    ];
+    assert_eq!(edges(&files), ["src/util.rs -> src/a.rs"]);
+}
+
+#[test]
+fn files_that_only_tests_declare_are_not_files_of_the_graph() {
+    let files = [
+        ("src/lib.rs", "#[cfg(test)] mod test;\nmod helpers;\n#[cfg(test)] mod inline { mod deep; }\npub struct L;\n"),
+        ("src/test.rs", "use crate::helpers::h;\nmod below;\n"),
+        ("src/test/below.rs", "use crate::L;\n"),
+        ("src/helpers.rs", "#![cfg(test)]\nuse crate::test::Q;\n"),
+        ("src/inline/deep.rs", "use crate::L;\n"),
+    ];
+    let report = report_json(tree(&files).path());
+    assert_eq!((&report["counts"]["files"], &report["counts"]["edges"]), (&1.into(), &0.into()));
+}
+
+#[test]
+fn every_condition_that_needs_test_marks_test_code() {
+    for code in [
+        "#[cfg(all(unix, test))] use crate::b::B;",
+        "#[cfg(all(unix, all(feature = \"x\", test)))] use crate::b::B;",
+        "#[tokio::test] async fn t() { crate::b::g(); }",
+        "fn f() { #[cfg(test)] { crate::b::g(); } }",
+        "fn f() { #[cfg(test)] let x = crate::b::g(); }",
+        "fn f() { #[cfg(test)] crate::b::g(); }",
+        "#[cfg(test)] extern \"C\" { fn q(x: crate::b::B); }",
+        "struct S { #[cfg(test)] b: crate::b::B }",
+    ] {
+        assert_eq!(specifiers(code), [""; 0], "{code}");
+    }
+    assert_eq!(specifiers("#[cfg(any(test, unix))] use crate::b::B;"), ["crate::b::B"]);
+}
+
+const ENTRY: (&str, &str) = ("ascore.toml", "entries = [\"src/lib.rs\"]\n");
+
+#[test]
+fn every_variant_of_a_module_is_reached() {
+    for declaration in [
+        "#[cfg(unix)] #[path = \"unix.rs\"] mod imp;\n#[cfg(windows)] #[path = \"windows.rs\"] mod imp;\n",
+        "#[cfg_attr(unix, path = \"unix.rs\")] #[cfg_attr(windows, path = \"windows.rs\")] mod imp;\n",
+    ] {
+        let lib = format!("{declaration}pub struct L;\nfn f() {{ imp::g(); }}\n");
+        let files = [ENTRY, ("src/lib.rs", &lib), ("src/unix.rs", "use super::L;\n"), ("src/windows.rs", "use super::L;\n")];
+        assert_eq!(edges(&files), ["src/lib.rs -> src/unix.rs", "src/unix.rs -> src/lib.rs", "src/windows.rs -> src/lib.rs"]);
+        assert_eq!(report_json(tree(&files).path())["offenders"]["unreachable_files"], serde_json::json!([]));
+    }
+}
+
+#[test]
+fn a_path_attribute_on_an_inline_module_names_its_directory() {
+    let files = [
+        ("src/lib.rs", "#[path = \"plat\"] mod imp { pub mod unix; }\nfn f() { imp::unix::g(); }\n"),
+        ("src/plat/unix.rs", "pub fn g() {}\n"),
+    ];
+    assert_eq!(edges(&files), ["src/lib.rs -> src/plat/unix.rs"]);
+}
+
+#[test]
+fn an_export_that_only_a_test_file_uses_is_used() {
+    let files = [
+        ENTRY,
+        ("src/lib.rs", "mod a;\nmod b;\n"),
+        ("src/a.rs", "pub fn f() {}\npub fn unused() {}\n"),
+        ("src/b.rs", "mod tests;\npub fn g() {}\n"),
+        ("src/tests.rs", "use crate::a::f;\n"),
+        ("src/b/tests.rs", "mod inner { use super::super::g; }\n"),
+    ];
+    let unused = &report_json(tree(&files).path())["offenders"]["unused_exports"];
+    assert_eq!(unused, &serde_json::json!([{ "file": "src/a.rs", "name": "unused" }]));
+}
+
+#[test]
+fn a_macro_is_found_by_its_path() {
+    let files = [
+        ("src/lib.rs", "mod m;\nmod b;\nmod c;\n"),
+        ("src/m.rs", "#[macro_export] macro_rules! mm { () => {} }\nmacro_rules! nn { () => {} }\npub(crate) use nn;\n"),
+        ("src/b.rs", "fn f() { crate::mm!(); }\n"),
+        ("src/c.rs", "crate::m::nn!();\n"),
+    ];
+    assert_eq!(edges(&files), ["src/b.rs -> src/m.rs", "src/c.rs -> src/m.rs"]);
+}
+
+#[test]
+fn a_crate_root_of_any_name_is_a_file_of_the_graph() {
+    let files = [
+        ("Cargo.toml", "[package]\nname = \"k\"\nedition = \"2024\"\n[lib]\npath = \"src/k.rs\"\n"),
+        ("ascore.toml", "entries = [\"src/k.rs\"]\n"),
+        ("src/k.rs", "pub mod a;\npub mod b;\n"),
+        ("src/a.rs", "use crate::b::B;\n"),
+        ("src/b.rs", "pub struct B;\n"),
+    ];
+    let report = report_json(tree(&files).path());
+    assert_eq!(report["counts"]["files"], 3);
+    assert_eq!(report["offenders"]["unreachable_files"], serde_json::json!([]));
+}
+
+#[test]
+fn a_package_finds_its_own_library_before_another_of_the_same_name() {
+    let manifest = "[package]\nname = \"dup\"\nedition = \"2024\"\n";
+    let files = [
+        ("x/Cargo.toml", manifest),
+        ("x/src/lib.rs", "pub struct X;\n"),
+        ("y/Cargo.toml", manifest),
+        ("y/src/lib.rs", "pub struct Y;\n"),
+        ("y/src/main.rs", "use dup::Y;\n"),
+    ];
+    assert_eq!(edges(&files), ["y/src/main.rs -> y/src/lib.rs"]);
+}
+
+#[test]
+fn build_output_for_another_target_is_not_scanned() {
+    let files = [("src/lib.rs", "pub struct L;\n"), ("target/x86_64-unknown-linux-musl/debug/build/z/out/gen.rs", "pub struct G;\n")];
+    assert_eq!(report_json(tree(&files).path())["counts"]["files"], 1);
+}

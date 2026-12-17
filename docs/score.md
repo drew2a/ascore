@@ -225,7 +225,7 @@ keeps its number.
 A mixed repository gets one graph and one number. When ascore learns a
 language, a tree without files of that language keeps its score. A tree that
 holds such files now counts them, so its number is not comparable with an
-older one. Python came with `score_version` 5.
+older one. Python came with `score_version` 5 and Rust with 7.
 
 ## Limits
 
