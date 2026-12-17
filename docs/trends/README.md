@@ -23,7 +23,7 @@ the first measured commit, and no chart prints a score. Each repository has
 its own chart and its own zero. The charts do not rank the repositories and
 they cannot be compared with one another. The lower panel shows which
 sub-metric moved. The numbered steps name the commit that caused most of
-each one.
+each one, or the date alone when no single commit did.
 
 Two things bend the pictures. The first measured commit is often a handful
 of files, and a tree that small scores high because it has little to get
