@@ -1,1028 +1,1416 @@
-# Журнал: как мы проверяли, что ascore не врёт
+# Journal: how we checked that ascore does not lie
 
-Рабочие записи для будущей статьи. Пишутся по ходу, в порядке событий.
-Цифры точные, выводы помечены как выводы. Ошибки оставлены: без них история
-выглядит глаже, чем была.
+Working notes for a future article. Written as things happen, in the order of
+events. The numbers are exact, and conclusions are marked as conclusions.
+Mistakes are left in: without them the story looks smoother than it was.
 
-Абсолютных баллов чужих репозиториев в журнале нет намеренно: только
-изменения. Исходные числа лежат рядом, в `calibration/`: без них формулу
-не пересчитать.
+The journal has no absolute scores of other people's repositories, on
+purpose: only changes. The source numbers sit alongside, in `calibration/`.
+Without them the formula cannot be recomputed.
 
-## 14 декабря 2026. Графики, которые нас поймали
+## 14 December 2026. The charts that caught us
 
-### С чего началось
+### How it started
 
-Задача была развлекательная, issue 21: нарисовать, как число ascore двигалось
-по истории известных открытых репозиториев. В духе git-of-theseus. Для README
-и для удовольствия.
+The task was a pastime, issue 21: draw how the ascore number moved over the
+history of well-known open-source repositories. In the spirit of
+git-of-theseus. For the README and for fun.
 
-Условия в задаче были строгие и, как потом выяснилось, спасительные. На оси
-не само число, а изменение от первой точки. Один график на репозиторий.
-Никаких таблиц «кто лучше».
+The conditions in the task were strict and, as it turned out, they saved us.
+The axis shows not the number itself but the change from the first point. One
+chart per repository. No "who is better" tables.
 
-### Инструмент
+### The tool
 
-`tools/history/history.py`, 229 строк, Python и matplotlib. Берёт последний
-коммит каждого месяца (или недели, или каждый тег), достаёт дерево через
-`git archive`, считает одним и тем же бинарником, рисует SVG. Три самых
-крупных скачка разбирает по коммитам и подписывает виновника.
+`tools/history/history.py`, 229 lines, Python and matplotlib. It takes the
+last commit of each month (or week, or every tag), pulls the tree out through
+`git archive`, scores it with one and the same binary, and draws an SVG. It
+takes the three biggest jumps, goes through the commits, and labels the
+culprit.
 
-Первая версия поиска виновника шла по первой родительской линии и называла
-причиной merge-коммит: «Merge pull request #220». Формально верно, по
-существу бесполезно. Вторая версия заходит во влитую ветку.
+The first version of the culprit search followed the first-parent line and
+named a merge commit as the cause: "Merge pull request #220". Formally right,
+useless in substance. The second version steps into the merged branch.
 
-Скорость: 45 точек за четыре года истории считаются и рисуются за
-4,4 секунды на Apple M3. Поиск виновников четырёх скачков добавляет
-17 секунд. Помощник-модель докладывал «одна-две минуты». Замер этого не
-подтвердил: он мерил первый запуск, когда ставился matplotlib.
+Speed: 45 points over four years of history are scored and drawn in 4.4
+seconds on an Apple M3. The culprit search for four jumps adds 17 seconds. The
+helper model reported "a minute or two". The measurement did not confirm
+that: it had timed the first launch, when matplotlib was being installed.
 
-Воспроизводимость проверена: два прогона дают SVG, совпадающие до байта.
+Reproducibility is checked: two runs give SVGs that match to the byte.
 
-### Что показали графики
+### What the charts showed
 
-Четыре репозитория: `anthropics/anthropic-sdk-typescript`,
+Four repositories: `anthropics/anthropic-sdk-typescript`,
 `openai/openai-node`, `openai/openai-agents-js`, `vuejs/core`.
 
-Первое чтение было такое:
+The first reading went like this:
 
-- Anthropic SDK: минус 1669 пунктов от первой точки. Ацикличность упала
-  на 0,66. В циклах 240 файлов из 600.
-- OpenAI SDK: минус 1775. Обвал на слиянии четвёртой версии, минус 2676 за
-  один шаг.
-- `openai-agents-js`: минус 198 при росте с 255 до 805 файлов.
-- `vuejs/core`: плюс 138 за восемь лет.
+- Anthropic SDK: minus 1,669 points from the first point. Acyclicity fell by
+  0.66. 240 files out of 600 sit in cycles.
+- OpenAI SDK: minus 1,775. A collapse at the merge of the fourth version,
+  minus 2,676 in a single step.
+- `openai-agents-js`: minus 198 while growing from 255 to 805 files.
+- `vuejs/core`: plus 138 over eight years.
 
-Напрашивался вывод: у сгенерированных SDK структура портится, у рукописных
-держится. Вывод был красивый. Владелец предложил позвать в pull request
-людей из этих компаний: вдруг возьмут на работу.
+A conclusion suggested itself: the structure of generated SDKs rots, and that
+of hand-written ones holds. It was a handsome conclusion. The owner proposed
+calling people from those companies into the pull request: maybe they would
+offer a job.
 
-### Вопрос, который всё изменил
+### The question that changed everything
 
-Владелец спросил: можем ли мы по этим графикам сказать, что метрика
-корректна?
+The owner asked: can we say from these charts that the metric is correct?
 
-Честный ответ был «нет». Графики показывают чувствительность (скачки
-совпадают с настоящими перестройками) и устойчивость (линия лежит ровно,
-когда структуру не трогают). Правоты они не показывают: внешней правды,
-с которой сверяться, у нас не было.
+The honest answer was "no". The charts show sensitivity (the jumps match real
+restructurings) and stability (the line lies flat when the structure is left
+alone). They do not show correctness: we had no outside truth to check
+against.
 
-Тут же вспомнилась строчка из собственного раздела Limits: импорт,
-использованный только как тип, считается настоящим, если не написан через
-`import type`. В SDK типов много. Сколько из 240 файлов связаны одними
-типами, никто не проверял.
+Right then a line from our own Limits section came back to mind: an import
+used only as a type counts as a real one unless it is written with
+`import type`. SDKs have a lot of types. How many of the 240 files are tied
+together by types alone, nobody had checked.
 
-Теги отложили. Решили сначала проверить.
+Tagging those people was put off. We decided to check first.
 
-### Проверка: 240 файлов превращаются в 18
+### The check: 240 files turn into 18
 
-Самодельный анализатор писать не стали. Взяли готовое правило
-`@typescript-eslint/consistent-type-imports` с автоисправлением. Оно
-переписывает в `import type` те импорты, что нужны только как типы. Больше
-в коде не менялось ничего.
+We did not write an analyzer of our own. We took a ready-made rule,
+`@typescript-eslint/consistent-type-imports`, with autofix. It rewrites into
+`import type` those imports that are needed only as types. Nothing else in
+the code was changed.
 
-| | Anthropic до | после | OpenAI до | после |
+| | Anthropic before | after | OpenAI before | after |
 | --- | --- | --- | --- | --- |
-| файлов в циклах | 240 | 18 | 86 | 18 |
-| групп циклов | 4 | 1 | 20 | 1 |
-| ацикличность | 0,336 | 0,818 | 0,618 | 0,825 |
-| число ascore | | +1206 | | +519 |
+| files in cycles | 240 | 18 | 86 | 18 |
+| cycle groups | 4 | 1 | 20 | 1 |
+| acyclicity | 0.336 | 0.818 | 0.618 | 0.825 |
+| ascore score | | +1,206 | | +519 |
 
-Типичная строка: `import { BaseAnthropic } from '../client'` в
-`src/core/resource.ts`. `BaseAnthropic` там стоит в описании поля и в
-параметре конструктора. Компилятор такой импорт стирает. При запуске этого
-цикла нет.
+A typical line: `import { BaseAnthropic } from '../client'` in
+`src/core/resource.ts`. `BaseAnthropic` stands there in a field description
+and in a constructor parameter. The compiler erases such an import. When the
+program runs, this cycle does not exist.
 
-График Anthropic упал на 1669 пунктов. 1206 из них вернула расстановка
-слова `type`. Почти три четверти «деградации» были близорукостью инструмента.
+The Anthropic chart fell by 1,669 points. 1,206 of them came back from
+placing the word `type`. Almost three quarters of the "degradation" was the
+tool's short sight.
 
-У OpenAI настоящий цикл один: 18 файлов вложенной чужой библиотеки
-`zod-to-json-schema`, рекурсивной по устройству.
+OpenAI has one real cycle: 18 files of a nested third-party library,
+`zod-to-json-schema`, recursive by design.
 
-Мораль для статьи: мы чуть не отправили незнакомым инженерам график с
-обвинением, на три четверти ложным. Остановил не инструмент, а вопрос
-«а почему мы этому верим».
+The moral for the article: we nearly sent engineers we did not know a chart with
+an accusation that was three quarters false. What stopped us was not a tool.
+It was the question "why do we believe this".
 
-### Исправление
+### The fix
 
-В разделе Limits было написано, что отличить импорт-тип от настоящего можно
-только анализом типов, а он дороже всего сканирования. Это оказалось
-неправдой: правило eslint обходится разбором областей видимости.
+The Limits section said that an import of a type can be told from a real one
+only by type analysis, and that costs more than the whole scan. That proved
+untrue: the eslint rule gets by with scope analysis.
 
-Сделали то же в ascore через готовый `oxc_semantic` (pull request 25).
-В файле TypeScript импорт считается стёртым, если ни одно его имя не
-используется как значение.
+We did the same in ascore with the ready-made `oxc_semantic` (pull request
+25). In a TypeScript file an import counts as erased if none of its names is
+used as a value.
 
-Проверка исправления: новый бинарник на нетронутых исходниках SDK дал ровно
-те же числа, что старый на исходниках после eslint. 18 файлов, 1 группа,
-11 циклов у Anthropic; 18, 1 и 19 у OpenAI. Два независимых метода сошлись
-на каждом импорте.
+Checking the fix: the new binary on the untouched SDK sources gave exactly
+the same numbers as the old one on the sources after eslint. 18 files, 1
+group, 11 cycles for Anthropic; 18, 1 and 19 for OpenAI. Two independent
+methods agreed on every import.
 
-Цена: разбор 600 файлов 6,1 мс до и 6,6 мс после.
+The price: parsing 600 files took 6.1 ms before and 6.6 ms after.
 
-Ловушки, которые пришлось учесть:
+Traps we had to account for:
 
-- `verbatimModuleSyntax` и его старые формы: компилятор импорт не стирает.
-  Там догадка выключена.
-- `emitDecoratorMetadata`: компилятор выводит типы параметров декорированного
-  класса в рабочий код. Так внедряют зависимости Angular и NestJS, и циклы у
-  них настоящие. Первая версия исправления этого не учитывала и стёрла бы
-  настоящие циклы в таких проектах. Замечено на чтении диффа.
-- Тестовые заготовки, где имя импортировали и не использовали, пришлось
-  дополнить: такой импорт теперь стирается, как и у компилятора.
+- `verbatimModuleSyntax` and its older forms: the compiler does not erase the
+  import. The guess is switched off there.
+- `emitDecoratorMetadata`: the compiler writes the parameter types of a
+  decorated class into the running code. This is how Angular and NestJS
+  inject dependencies, and their cycles are real. The first version of the
+  fix did not account for this and would have erased real cycles in such
+  projects. Noticed while reading the diff.
+- Test stubs in which a name was imported and not used had to be extended:
+  such an import is now erased, as the compiler erases it.
 
-`score_version` вырос с 3 до 4: то же дерево может получить другое число.
+`score_version` went up from 3 to 4: the same tree can now get a different
+number.
 
-### Те же графики после исправления
+### The same charts after the fix
 
-| Репозиторий | Итог до | Итог после | Файлов в циклах: было | стало |
+| Repository | Total before | Total after | Files in cycles: was | now |
 | --- | --- | --- | --- | --- |
-| anthropic-sdk-typescript | −1669 | −463 | 240 | 18 |
-| openai-node | −1775 | −1256 | 86 | 18 |
+| anthropic-sdk-typescript | −1,669 | −463 | 240 | 18 |
+| openai-node | −1,775 | −1,256 | 86 | 18 |
 | openai-agents-js | −198 | +117 | 123 | 19 |
 | vuejs/core | +138 | −439 | 93 | 93 |
 
-Наблюдения:
+Observations:
 
-- Скачки 2023 года у обоих SDK не сдвинулись ни на пункт (−933, −1003,
-  +1391; −2676). Те циклы были настоящими. Мнимым было позднее сползание.
-- `openai-agents-js` сменил знак: вырос втрое и стал чище.
-- `vuejs/core` ушёл в минус. В конце те же 93 файла в настоящих циклах, но
-  в первой точке часть циклов оказалась мнимой, старт поднялся. Исправление
-  никому не льстит, и это довод в его пользу.
+- The 2023 jumps of both SDKs did not move by a single point (−933, −1,003,
+  +1,391; −2,676). Those cycles were real. What was imaginary was the later
+  slide.
+- `openai-agents-js` changed sign: it tripled in size and got cleaner.
+- `vuejs/core` went into the red. At the end the same 93 files sit in real
+  cycles, but at the first point some of the cycles turned out to be
+  imaginary, and the start rose. The fix flatters no one, and that is an
+  argument in its favour.
 
-Вторая слабость, которую обнажили графики и которая пока не тронута: дерево
-из трёх-пяти файлов получает высокий балл за малость. Первая точка у обоих
-SDK именно такая. Значит, число зависит от размера.
+The second weakness the charts exposed, and which has not been touched yet: a
+tree of three to five files gets a high score for being small. The first
+point of both SDKs is exactly that. So the number depends on size.
 
-### Что говорит литература
+### What the literature says
 
-Обзор сделан помощником, часть статей видна только по аннотациям.
+The survey was done by a helper, and some of the papers are visible only
+through their abstracts.
 
-- Размеченных наборов с оценкой архитектуры для JS/TS нет.
-- Единственная разметка, сделанная людьми: восстановленные архитектуры Bash,
-  ITK, Chromium, Hadoop (Гарсия, Тан). C, C++, Java.
-- За циклы: Ойетоян (Eclipse, ActiveMQ), Мо и Казман (19 проектов). Файлы в
-  циклах чаще ломаются и чаще меняются.
-- Против графовых метрик вообще: повторение работы Циммермана на трёх
-  Java-проектах. При предсказании следующего релиза они не лучше обычных.
-- Метрики Мартина: результат смешанный. У нас их вес мал, 8 процентов.
-- Стоимость распространения: на дефектах не проверял никто. У нас её вес
-  16 процентов. Это самое слабо обоснованное место формулы.
+- There are no labelled sets with architecture ratings for JS/TS.
+- The only labelling made by people: the recovered architectures of Bash,
+  ITK, Chromium, Hadoop (Garcia, Tan). C, C++, Java.
+- For cycles: Oyetoyan (Eclipse, ActiveMQ), Mo and Kazman (19 projects). Files
+  in cycles break more often and change more often.
+- Against graph metrics in general: a replication of Zimmermann's work on
+  three Java projects. In predicting the next release they are no better than
+  ordinary ones.
+- Martin's metrics: a mixed result. In our formula their weight is small, 8
+  percent.
+- Propagation cost: nobody has tested it against defects. In our formula its
+  weight is 16 percent. It is the worst-founded place in the formula.
 
-Вывод владельца: эталоны живут на Java, значит, потом можно прикрутить Java.
-Шов для языка в коде есть. Подвох: классы одного пакета в Java видят друг
-друга без `import`, граф по одним импортам потеряет связи внутри пакета.
+The owner's conclusion: the benchmarks live in Java, so Java can be bolted on
+later. The seam for a language is there in the code. The catch: classes of
+one package in Java see each other without `import`, so a graph built from
+imports alone will lose the links inside a package.
 
-### Калибровка: что запущено
+### Calibration: what is running
 
-1. Набор слитых pull request'ов из открытых репозиториев. Три группы: авторы
-   пишут «убрали циклическую зависимость» (до 25), заявлена перестройка ради
-   модульности (10), контроль из правок документации и тестов (15), где
-   число обязано не шевельнуться.
-2. Идея владельца: известные истории «было плохо, пришли и перестроили».
-   Инструмент для трендов обязан увидеть там ступень вверх. Условия:
-   перестройка заявлена самими авторами и именно про структуру; ожидание
-   записывается до замера и фиксируется контрольной суммой файла.
+1. A set of merged pull requests from open-source repositories. Three groups:
+   the authors write "removed a circular dependency" (up to 25), a
+   restructuring for modularity is declared (10), and a control made of
+   documentation and test edits (15), where the score must not move.
+2. The owner's idea: known stories of "it was bad, they came and
+   restructured". A tool for trends is bound to see a step up there. The
+   conditions: the restructuring is declared by the authors themselves and is
+   specifically about structure; the expectation is written down before the
+   measurement and fixed with a file checksum.
 
-Результатов на момент записи нет.
+No results at the time of writing.
 
-### Ошибки и накладки этого дня
+### Mistakes and mishaps of this day
 
-- Первый помощник бросил работу на полпути и честно об этом доложил.
-  Пришлось возвращать.
-- Я запустил `cargo fmt` в проекте, который им не форматируется. 29 файлов
-  изменились. Откатил.
-- Доклад «проверка заняла 60 секунд и 6 вызовов» про установку eslint и
-  прогон двух репозиториев выглядел слишком гладко. Пересчитал сам: сошлось.
-  Проверять всё равно стоило.
+- The first helper dropped the work halfway and said so honestly. It had to
+  be brought back.
+- I ran `cargo fmt` in a project that is not formatted with it. 29 files
+  changed. I rolled it back.
+- The report "the check took 60 seconds and 6 calls", about installing eslint
+  and running two repositories, looked too smooth. I recounted it myself: it
+  held. It was still right to check.
 
-### Состояние на конец записи
+### State at the end of the entry
 
-- Pull request 24: инструмент и четыре графика. Текст под графиками уже
-  говорит, какая часть падения SDK мнимая.
-- Pull request 25, черновик: исправление слепоты к типам.
-- Графики в README надо перерисовать после выпуска версии с
-  `score_version` 4.
+- Pull request 24: the tool and four charts. The text under the charts
+  already says which part of the SDK's fall is imaginary.
+- Pull request 25, draft: the fix for the blindness to types.
+- The charts in the README must be redrawn after the release of the version
+  with `score_version` 4.
 
-## Ночь на 15 декабря 2026. Первая калибровка: 81 pull request
+## The night into 15 December 2026. First calibration: 81 pull requests
 
-### Набор
+### The set
 
-Помощник собрал через поиск GitHub слитые pull request'ы из открытых
-репозиториев и измерил дерево до слияния и после. Не больше трёх на
-репозиторий. Шесть штук отброшено: меньше 20 файлов или сбой запроса.
+A helper used GitHub search to collect merged pull requests from open-source
+repositories and measured the tree before the merge and after it. No more
+than three per repository. Six were thrown out: fewer than 20 files, or a
+failed request.
 
-- Набор A, 35 штук из 32 репозиториев: в заголовке сказано, что убрана
-  циклическая зависимость между файлами.
-- Набор B, 24 штуки: в заголовке заявлена перестройка ради модульности.
-- Набор C, 22 штуки: правки только документации или тестов. Контроль.
+- Set A, 35 pull requests from 32 repositories: the title says a circular
+  dependency between files was removed.
+- Set B, 24 pull requests: the title declares a restructuring for
+  modularity.
+- Set C, 22 pull requests: documentation-only or test-only edits. The
+  control.
 
-Оговорка о качестве набора: звёздных репозиториев с такими заголовками
-оказалось мало, планку «несколько сотен звёзд» пришлось опустить до 30-300.
-Часть проектов маленькие, часть написана моделями.
+A caveat about the quality of the set: starred repositories with such titles
+turned out to be few, and the bar of "a few hundred stars" had to be lowered
+to 30-300. Some projects are small, some were written by models.
 
-### Результаты, старый бинарник (score_version 3)
+### Results, old binary (score_version 3)
 
-| Набор | Число выросло | не изменилось | упало | медиана |
+| Set | Score rose | unchanged | fell | median |
 | --- | --- | --- | --- | --- |
-| A, убрали цикл | 24 | 8 | 3 | +21 |
-| B, перестройка | 18 | 1 | 5 | +6,5 |
-| C, контроль | 0 | 22 | 0 | 0 |
+| A, removed a cycle | 24 | 8 | 3 | +21 |
+| B, restructuring | 18 | 1 | 5 | +6.5 |
+| C, control | 0 | 22 | 0 | 0 |
 
-Счётчик циклов в наборе A: уменьшился в 22 случаях, не изменился в 13,
-не вырос ни разу.
+The cycle count in set A: it decreased in 22 cases, did not change in 13, and
+never grew.
 
-### Что это значит
+### What it means
 
-Контроль чистый: 22 из 22. Правка документации или тестов число не трогает.
+The control is clean: 22 out of 22. An edit to documentation or tests does
+not touch the score.
 
-Главное наблюдение: нет ни одного случая, где циклов стало меньше, а число
-упало. Этого случая мы боялись больше всего. В README прямо написано, что
-он возможен (цикл, замкнутый вдоль длинной цепочки, её укорачивает). На 35
-настоящих исправлениях он не встретился.
+The main observation: there is not one case where the cycles became fewer and
+the score fell. That was the case we feared most. The README says plainly
+that it is possible (a cycle closed along a long chain shortens that chain).
+In 35 real fixes it did not turn up.
 
-Три падения в наборе A (−33, −3, −10) все при неизменном счётчике циклов.
+The three falls in set A (−33, −3, −10) all came with the cycle count
+unchanged.
 
-### Почему в 13 случаях циклы «не убрали»
+### Why in 13 cases the cycles were "not removed"
 
-Разобрано семь, причины разные и поучительные:
+Seven were examined. The causes differ and are instructive:
 
-- исправление в файлах `.gts`, которые ascore не читает;
-- «цикл» был между кусками сборки rollup, а не между исходниками;
-- цикл обойдён ленивым `require` внутри функции: ребро в графе осталось
-  (два случая);
-- импорт переставлен, чтобы не падало при загрузке, цикл остался;
-- скрипт на Python;
-- один случай не понят.
+- the fix was in `.gts` files, which ascore does not read;
+- the "cycle" was between pieces of a rollup build, not between sources;
+- the cycle was bypassed with a lazy `require` inside a function: the edge
+  stayed in the graph (two cases);
+- an import was moved so that loading would not crash, and the cycle stayed;
+- a Python script;
+- one case was not understood.
 
-Вывод: люди словами «починил циклическую зависимость» часто называют
-«перестало падать при запуске». Цикл в графе при этом живёт. Инструмент
-тут прав, заголовок неточен.
+The conclusion: when people say "fixed a circular dependency" they often mean
+"stopped crashing at startup". The cycle in the graph lives on. The tool is
+right here, and the title is imprecise.
 
-### Тот же набор новым бинарником (score_version 4)
+### The same set with the new binary (score_version 4)
 
-Вердикт сменился ровно у одного pull request'а из 81: gchq/Bailo#4507,
-«Circular Dependency Changes». Старый бинарник: минус 278 циклов и
-плюс 361 пункт. Новый: ноль и ноль.
+The verdict changed for exactly one pull request out of 81: gchq/Bailo#4507,
+"Circular Dependency Changes". Old binary: minus 278 cycles and plus 361
+points. New: zero and zero.
 
-Описание у авторов: «Use type imports». 506 файлов, 3787 строк добавлено.
-Люди руками расставили `import type`, чтобы избавиться от циклов. Новый
-ascore считает, что этих циклов и не было. Авторы, по сути, чинили то же,
-что мы: только у себя в коде, а не в инструменте.
+The authors' description: "Use type imports". 506 files, 3,787 lines added.
+People placed `import type` by hand to get rid of the cycles. The new ascore
+considers that those cycles were never there. The authors, in essence, fixed
+the same thing we did: only in their own code, and not in the tool.
 
-Итог по новому бинарнику: A — 23 вверх, 9 без изменений, 3 вниз, медиана +18.
-B и C без изменений.
+The total by the new binary: A is 23 up, 9 unchanged, 3 down, median +18. B
+and C are unchanged.
 
-### Набор B слабее
+### Set B is weaker
 
-Подбор по заголовку ненадёжен: под словом «refactor» лежит что угодно.
-Изменения малы (от −107 до +270). Самое крупное несогласие:
-pascalorg/editor#382, «arch: enforce layer boundaries». Циклов стало 51
-вместо 34, число упало на 107. Либо перестройка добавила циклы, либо мы
-чего-то не видим. Не разобрано.
+Picking by title is unreliable: under the word "refactor" lies anything. The
+changes are small (from −107 to +270). The biggest disagreement:
+pascalorg/editor#382, "arch: enforce layer boundaries". The cycles became 51
+instead of 34, and the score fell by 107. Either the restructuring added
+cycles, or we do not see something. Not examined.
 
-Для проверки «перестройку видно» нужен другой материал: известные крупные
-истории, а не заголовки. Это следующая запись.
+To check that "a restructuring is visible" we need other material: known
+large stories, not titles. That is the next entry.
 
-## Ночь на 15 декабря 2026. Вторая калибровка: известные перестройки
+## The night into 15 December 2026. Second calibration: known restructurings
 
-### Идея владельца
+### The owner's idea
 
-Инструмент смотрит тренды. Значит, его надо проверять на известных историях:
-был клубок, пришли люди и перестроили. На графике в этом месте должна быть
-ступень вверх.
+The tool looks at trends. So it must be tested on known stories: there was a
+tangle, people came and restructured. On the chart there must be a step up at
+that spot.
 
-Два условия, поставленные до начала. Перестройка заявлена самими авторами и
-именно про структуру (не «переписали на TypeScript», не «ускорили»).
-Ожидание записывается до замера. Файл с ожиданиями `cases.md` закрыт
-контрольной суммой SHA-256 `68be0ddaecb65b9a…` раньше, чем посчитана первая
-точка. Иначе к любому графику сочиняется история задним числом.
+Two conditions, set before the start. The restructuring is declared by the
+authors themselves and is specifically about structure (not "rewrote in
+TypeScript", not "made it faster"). The expectation is written down before the
+measurement. The file with the expectations, `cases.md`, was closed with the
+SHA-256 checksum `68be0ddaecb65b9a…` before the first point was computed.
+Otherwise a story gets composed for any chart after the fact.
 
-### Десять случаев
+### Ten cases
 
-Каждый подтверждён ссылкой на слова авторов. Замер: коммит до, коммит
-после, плюс по точке в месяц на полгода в обе стороны. Новый бинарник
-(score_version 4), всё дерево репозитория.
+Each is confirmed by a link to the authors' words. The measurement: the commit
+before, the commit after, plus one point a month for half a year in both
+directions. The new binary (score_version 4), the whole tree of the
+repository.
 
-| Проект | Что сделали | Файлов в циклах | Изменение числа | Вердикт |
+| Project | What they did | Files in cycles | Score change | Verdict |
 | --- | --- | --- | --- | --- |
-| cornerstone3D #1433 | убрали все циклы | 369 → 0 | +1128 | сошлось |
-| blocksuite #2689, #4214 | убрали циклы в packages/blocks | 92 → 7 | +940 | сошлось |
-| metamask-extension, эпик #29736 | 16 месяцев убирали циклы | 210 → 32 | +495 | сошлось |
-| excalidraw #9285 | разрезали на пакеты | 157 → 141 | +191 | сошлось |
-| playwright, 2020 | правила импорта между папками | 9 → 16 | +44 | сошлось |
-| modeling-app #8440 | убрали циклы по своему инструменту | 26 → 23 | +31 | сошлось |
-| microsoft/TypeScript | пространства имён в модули | 0 → 509 | −3670 | сошлось с предсказанным падением |
-| n8n #9325 | вынесли конфиг в пакет | 57 → 57 | −4 | ровно, как и ждали |
-| grafana #117123 | убирают циклы, работа не закончена | 867 → 889 | −1 | ровно |
-| xterm.js #5969 | правило no-cycle, починили src/common | 2 → 0 | −203 | не сошлось |
+| cornerstone3D #1433 | removed all cycles | 369 → 0 | +1,128 | matched |
+| blocksuite #2689, #4214 | removed cycles in packages/blocks | 92 → 7 | +940 | matched |
+| metamask-extension, epic #29736 | 16 months of removing cycles | 210 → 32 | +495 | matched |
+| excalidraw #9285 | cut into packages | 157 → 141 | +191 | matched |
+| playwright, 2020 | import rules between folders | 9 → 16 | +44 | matched |
+| modeling-app #8440 | removed cycles with their own tool | 26 → 23 | +31 | matched |
+| microsoft/TypeScript | namespaces into modules | 0 → 509 | −3,670 | matched the predicted fall |
+| n8n #9325 | moved the config into a package | 57 → 57 | −4 | flat, as expected |
+| grafana #117123 | removing cycles, work not finished | 867 → 889 | −1 | flat |
+| xterm.js #5969 | no-cycle rule, fixed src/common | 2 → 0 | −203 | did not match |
 
-Семь сошлось, одно нет, два ровно. Обратных случаев, где авторы признают
-ухудшение, найти не удалось.
+Seven matched, one did not, two came out flat. We could not find opposite
+cases in which the authors admit a worsening.
 
-Отброшены: vscode (перестройке пять недель, нет окна после), Gutenberg и
-Kibana (нет ясных границ), мелкие репозитории.
+Thrown out: vscode (the restructuring is five weeks old, no window after),
+Gutenberg and Kibana (no clear boundaries), small repositories.
 
-### Что видно как ступень
+### What shows as a step
 
-Изменение больше любого месячного колебания за полгода до и после: TypeScript,
-excalidraw, metamask, cornerstone3D (едва: 1128 против 1093). У blocksuite
-месячный шум доходит до 1059, ступень в нём тонет. Фон у активных проектов
-шумнее, чем я думал.
+A change bigger than any monthly swing in the half-year before and after:
+TypeScript, excalidraw, metamask, cornerstone3D (barely: 1,128 against
+1,093). In blocksuite the monthly noise reaches 1,059, and the step drowns in
+it. The background in active projects is noisier than I thought.
 
-### Находка первая: TypeScript и слепое пятно
+### Finding one: TypeScript and the blind spot
 
-Самая знаменитая перестройка из списка дала минус 3670. До неё компилятор
-был написан пространствами имён: файлы видят друг друга без импортов. ascore
-читает только импорты. Он увидел дерево без связей и поставил за `src/compiler`
-10000. После перехода на модули связи стали видны: 509 файлов в циклах.
+The most famous restructuring on the list gave minus 3,670. Before it the
+compiler was written with namespaces: files see each other without imports.
+ascore reads only imports. It saw a tree without links and gave
+`src/compiler` 10,000. After the move to modules the links became visible:
+509 files in cycles.
 
-Помощник предсказал это падение заранее и записал как контрольный случай.
-Число тут ничего не говорит о TypeScript. Оно говорит о правиле «дерево без
-импортов не имеет известных пороков и получает 10000». Отсутствие сведений
-засчитано как отсутствие проблем.
+The helper predicted this fall in advance and recorded it as a control case.
+The number says nothing about TypeScript here. It says something about the
+rule "a tree without imports has no known flaws and gets 10,000". The absence
+of information was counted as the absence of problems.
 
-### Находка вторая: глубина штрафует за разрыв циклов
+### Finding two: depth penalises the breaking of cycles
 
-В четырёх из шести чисток циклов подметрика глубины упала на 0,15–0,31.
-Цепочка зависимостей после чистки стала длиннее: 14 → 27 у blocksuite,
-18 → 26 у cornerstone3D, 43 → 65 у metamask, 14 → 22 у xterm.
+In four of six cycle clean-ups the depth sub-metric fell by 0.15–0.31. After
+the clean-up the dependency chain got longer: 14 → 27 in blocksuite, 18 → 26
+in cornerstone3D, 43 → 65 in metamask, 14 → 22 in xterm.
 
-Причина в правиле версии 2: группа циклов считается одним шагом цепочки.
-Клубок из ста файлов сжимается в точку и цепочку укорачивает. Распутали
-клубок — цепочка выросла, глубина упала. Причём группы для глубины
-считаются по всем рёбрам, включая типовые, так что сжимаются и клубки,
-которые новый бинарник циклами уже не считает.
+The cause is the version 2 rule: a cycle group counts as one step of the
+chain. A tangle of a hundred files shrinks to a point and shortens the chain.
+The tangle was unravelled, the chain grew, the depth fell. Besides, the groups
+for depth are counted over all edges, type-only ones included, so tangles that
+the new binary no longer counts as cycles are shrunk too.
 
-У xterm.js это перевесило всё остальное: убрали последние циклы, число
-упало на 203. `ascore compare` с запасом 25 пунктов такой pull request
-завалил бы. Инструмент, который не пускает чистку циклов, работает против
-собственной цели.
+In xterm.js this outweighed everything else: the last cycles were removed, and
+the score fell by 203. `ascore compare` with a margin of 25 points would have
+failed such a pull request. A tool that does not let a cycle clean-up through
+works against its own purpose.
 
-README об этой цене знал и писал, что ацикличность теряет больше, чем глубина
-выигрывает. На первом цикле в проекте так и есть. На последнем — наоборот.
+The README knew of this price and said that acyclicity loses more than depth
+gains. On the first cycle in a project that is so. On the last it is the
+other way round.
 
-### Опыт: три правила глубины
+### Experiment: three depth rules
 
-Собран опытный бинарник с переключателем. Правило «один шаг» (сейчас),
-«группа = число её файлов» (так было в версии 1), «группа = высота
-сбалансированного дерева её файлов». Перемеряны 81 pull request и 10
-перестроек.
+An experimental binary was built with a switch. The "one step" rule (the
+current one), "group = the number of its files" (as it was in version 1),
+"group = the height of a balanced tree of its files". 81 pull requests and 10
+restructurings were remeasured.
 
-| Правило | xterm | cornerstone3D | blocksuite | metamask |
+| Rule | xterm | cornerstone3D | blocksuite | metamask |
 | --- | --- | --- | --- | --- |
-| один шаг | −203 | +1128 | +940 | +495 |
-| высота дерева | −174 | +1216 | +941 | +602 |
-| число файлов | −21 | +1337 | +1237 | +634 |
+| one step | −203 | +1,128 | +940 | +495 |
+| tree height | −174 | +1,216 | +941 | +602 |
+| number of files | −21 | +1,337 | +1,237 | +634 |
 
-«Число файлов» лечит почти всё, но ценой, из-за которой от него ушли в
-версии 2: цепочки выходят по 300–1700 шагов при бесплатных двадцати,
-подметрика лежит на нуле у всех и ничего не различает. Ни одно правило
-xterm в плюс не вывело.
+"Number of files" cures almost everything, but at the price that made us
+abandon it in version 2: the chains come out at 300–1,700 steps against a free
+twenty, and the sub-metric lies at zero for everyone and tells nothing
+apart. No rule brought xterm into the plus.
 
-На наборе из 81 pull request'а все три правила дают почти одно и то же:
-там, где циклов стало меньше, число не упало ни разу ни при одном.
+On the set of 81 pull requests all three rules give almost the same: where
+the cycles became fewer, the score did not fall once under any of them.
 
-### Опыт: формула без глубины
+### Experiment: the formula without depth
 
-Пересчёт по тем же подметрикам, глубина выкинута, её вес роздан остальным:
+A recount over the same sub-metrics, depth thrown out, its weight handed to
+the others:
 
-| Проект | С глубиной | Без глубины |
+| Project | With depth | Without depth |
 | --- | --- | --- |
 | xterm.js | −203 | +101 |
-| cornerstone3D | +1128 | +1485 |
-| blocksuite | +940 | +1385 |
+| cornerstone3D | +1,128 | +1,485 |
+| blocksuite | +940 | +1,385 |
 | metamask | +495 | +721 |
 | excalidraw | +191 | +212 |
 | grafana | −1 | 0 |
 
-Без глубины несогласий на десяти случаях не остаётся. Все чистки циклов
-видны сильнее.
+Without depth no disagreements remain on the ten cases. All the cycle
+clean-ups show more strongly.
 
-Вывод (мой, не факт): глубина — единственная подметрика, которая на
-известных улучшениях систематически шла против них. Литература за неё тоже
-ничего не дала. Случаев десять, это мало, но все в одну сторону.
+The conclusion (mine, not a fact): depth is the only sub-metric that, on the
+known improvements, went systematically against them. The literature gave
+nothing for it either. Ten cases is few, but all of them lean one way.
 
-### Находка третья, неудобная для вчерашнего исправления
+### Finding three, awkward for yesterday's fix
 
-Grafana и Bailo убирают циклы, расставляя `import type`. Их инструмент madge
-типовые импорты циклами считает, и люди тратят на это месяцы. Старый ascore
-видел их работу: плюс 352 у Grafana. Новый не видит: минус 1.
+Grafana and Bailo remove cycles by placing `import type`. Their tool, madge,
+counts type imports as cycles, and people spend months on this. The old
+ascore saw their work: plus 352 for Grafana. The new one does not: minus 1.
 
-То есть вчерашнее исправление верно про запуск программы и спорно про
-понимание кода. Два модуля, которые знают типы друг друга, при запуске не
-связаны, а в голове читателя связаны. Сопровождающие, судя по делам, считают
-это проблемой. Возможно, типовой цикл должен стоить меньше настоящего, но
-не ноль. Pull request 25 оставлен черновиком.
+That is, yesterday's fix is right about running the program and debatable
+about understanding the code. Two modules that know each other's types are not
+connected at run time, and are connected in the reader's head. The
+maintainers, judging by what they do, consider it a problem. Perhaps a
+type-only cycle should cost less than a real one, but not zero. Pull request
+25 is left as a draft.
 
-### Что осталось решить владельцу
+### What the owner still has to decide
 
-1. Глубина: убрать из формулы, оставить в отчёте как справку.
-2. Типовые циклы: ноль, как в черновике 25, или частичный вес.
-3. Дерево без рёбер: 10000 или «не измерено».
+1. Depth: remove it from the formula, keep it in the report for reference.
+2. Type-only cycles: zero, as in draft 25, or a partial weight.
+3. A tree without edges: 10,000 or "not measured".
 
-## 15 декабря 2026. Владелец разрешил менять формулу
+## 15 December 2026. The owner allowed changing the formula
 
-### Что он сказал
+### What they said
 
-«Калибруйся свободно. Нам надо отражать реальность». Три вопроса, которые
-я оставил ему ночью, он вернул мне.
+"Calibrate freely. We need to reflect reality." The three questions I had
+left them overnight, they handed back to me.
 
-### Как выбирал
+### How I chose
 
-Формулу я не подбирал под ответ. Девяносто два размеченных случая слишком
-мало, чтобы подгонять веса: подгонишь и получишь формулу, которая знает эти
-девяносто два случая наизусть. Я задал другой вопрос: какая из подметрик
-идёт против размеченных улучшений.
+I did not fit the formula to an answer. Ninety-two labelled cases are too few
+to fit weights to. Fit them and you get a formula that knows those ninety-two
+cases by heart. I asked a different question: which of the sub-metrics goes
+against the labelled improvements.
 
-Для этого оба набора перемерены заново, старым и новым бинарником, с полным
-отчётом по каждому дереву: 184 дерева, файл
-`notes/calibration/formula/reports.jsonl`. Дальше любая формула считается
-из таблицы без повторных запусков.
+For that, both sets were measured again, with the old binary and the new one,
+with a full report for every tree: 184 trees, the file
+`notes/calibration/formula/reports.jsonl`. From now on any formula is
+computed from the table, with no further runs.
 
-### Проверка «убери одну»
+### The "remove one" check
 
-Из формулы по очереди убиралась одна подметрика. Смотрел три вещи: сколько
-pull request'ов из набора A (убрали цикл) пошло вверх и вниз, то же для
-набора B (перестроили), и знак на десяти известных перестройках.
+From the formula, one sub-metric was removed at a time. I looked at three
+things: how many pull requests from set A (a cycle removed) went up and down,
+the same for set B (restructured), and the sign on the ten known
+restructurings.
 
-| Что убрано | A вверх/ровно/вниз | B вверх/ровно/вниз | Что сломалось на десяти случаях |
+| Removed | A up/flat/down | B up/flat/down | What broke on the ten cases |
 | --- | --- | --- | --- |
-| ничего | 24/8/3 | 18/1/5 | xterm.js в минусе |
-| ацикличность | 13/16/6 | 19/1/4 | четыре чистки циклов в минусе |
-| модульность | 24/8/3 | 17/1/6 | ничего нового |
-| связанность | 24/8/3 | 19/1/4 | playwright в минусе |
-| ширина (fan_out) | 24/8/3 | 15/3/6 | ничего нового |
-| глубина | 26/8/1 | 19/1/4 | ничего, xterm.js выходит в плюс |
-| главная последовательность | 24/8/3 | 16/2/6 | ничего нового |
+| nothing | 24/8/3 | 18/1/5 | xterm.js negative |
+| acyclicity | 13/16/6 | 19/1/4 | four cycle clean-ups negative |
+| modularity | 24/8/3 | 17/1/6 | nothing new |
+| coupling | 24/8/3 | 19/1/4 | playwright negative |
+| width (fan_out) | 24/8/3 | 15/3/6 | nothing new |
+| depth | 26/8/1 | 19/1/4 | nothing, xterm.js turns positive |
+| main sequence | 24/8/3 | 16/2/6 | nothing new |
 
-Глубина — единственная подметрика, без которой лучше становится всё сразу.
-Каждая из остальных что-то зарабатывает: без неё какой-нибудь набор
-проседает. Поэтому уходит только глубина. В отчёте она остаётся справкой
-с весом ноль. Её восемь процентов розданы остальным пропорционально:
-22, 17, 17, 13, 9 и по 11 на границы и мёртвый код.
+Depth is the only sub-metric without which everything gets better at once.
+Each of the others earns something: without it some set sags. So only depth
+goes. In the report it stays as a reference with weight zero. Its eight
+percent is handed to the others in proportion: 22, 17, 17, 13, 9, and 11
+each for boundaries and dead code.
 
-Оговорка: в наборе B глубина сама по себе чаще росла, чем падала (12 против
-1). Она не бессмысленна. Она ломается в одном месте: когда распутывают
-большой клубок, а клубок считался одним шагом цепочки.
+A caveat: in set B depth on its own rose more often than it fell (12 against
+1). It is not meaningless. It breaks in one place: when a big tangle is
+untangled, and the tangle counted as one step of the chain.
 
-### Типовые циклы: половина
+### Type-only cycles: half
 
-Импорты теперь трёх видов: настоящий, типовой размеченный (`import type`)
-и типовой неразмеченный (имя используется только как тип, но написано
-обычным импортом). Цикл через размеченные не стоит ничего. Цикл через
-неразмеченные стоит половину настоящего.
+Imports now come in three kinds: real, type-only marked (`import type`), and
+type-only unmarked (the name is used only as a type, but written as an
+ordinary import). A cycle through marked ones costs nothing. A cycle through
+unmarked ones costs half of a real one.
 
-Довод не из головы. Неразмеченный типовой цикл при запуске не существует,
-но становится настоящим в день, когда кто-нибудь вызовет импортированное
-имя. Grafana и Bailo тратят месяцы, чтобы таких не было. Формула с нулевым
-весом их работу не видела, с любым весом от четверти до единицы видит:
+The argument is not out of thin air. An unmarked type-only cycle does not
+exist at run time, but it becomes real on the day someone calls the imported
+name. Grafana and Bailo spend months so that there are none. A formula with
+weight zero did not see their work. With any weight from a quarter to one it
+does:
 
-| Вес неразмеченного цикла | Grafana | xterm.js (без глубины) | A вверх/ровно/вниз |
+| Weight of an unmarked cycle | Grafana | xterm.js (without depth) | A up/flat/down |
 | --- | --- | --- | --- |
 | 0 | 0 | +101 | 25/9/1 |
-| 0,25 | +98 | +166 | 26/8/1 |
-| 0,5 | +196 | +232 | 26/8/1 |
+| 0.25 | +98 | +166 | 26/8/1 |
+| 0.5 | +196 | +232 | 26/8/1 |
 | 1 | +392 | +362 | 26/8/1 |
 
-Между четвертью и единицей данные не выбирают: знаки одинаковые. Половина
-взята как середина. Это решение, а не измерение, и так его и надо называть
-в статье.
+Between a quarter and one the data do not choose: the signs are the same.
+Half was taken as the middle. That is a decision, not a measurement, and the
+article should call it that.
 
-### Дерево, о котором ничего не известно
+### A tree about which nothing is known
 
-TypeScript до перехода на модули: 658 файлов, из них связаны импортами 20.
-Формула оценила эти двадцать и выдала высокое число за весь компилятор.
-Правило «нет рёбер — 10000» тут даже не сработало: рёбер было шестнадцать.
+TypeScript before the move to modules: 658 files, of which 20 are connected
+by imports. The formula scored those twenty and gave a high number for the
+whole compiler. The rule "no edges, 10,000" did not even fire here: there
+were sixteen edges.
 
-Новое правило: если импортами связано меньше половины файлов, числа нет.
-В отчёте стоит `null`, на экране «not measured». Порог взят по данным: из
-184 деревьев ниже половины оказались два, TypeScript и один маленький
-контрольный репозиторий. Следующее снизу значение — 52 процента.
+The new rule: if fewer than half the files are connected by imports, there is
+no number. The report holds `null`, the screen says "not measured". The
+threshold comes from the data: of 184 trees, two fell below half, TypeScript
+and one small control repository. The next value up is 52 percent.
 
-Чего я не сделал: нижнюю границу по числу файлов. Первые коммиты из трёх
-файлов по-прежнему получают высокое число. Запретить мерить маленькие
-деревья значило бы выгнать всякого, кто пробует инструмент на игрушечном
-проекте.
+What I did not do: a lower bound on the number of files. First commits of
+three files still get a high number. To forbid measuring small trees would
+mean driving away anyone who tries the tool on a toy project.
 
-### Что получилось после всех трёх правок (расчёт по таблице)
+### What came out after all three changes (computed from the table)
 
-Десять известных перестроек: восемь в плюсе, n8n ровно (как и ожидалось),
-TypeScript «не измерено» до перестройки. Несогласий нет. Набор A: 26 вверх,
-8 ровно, 1 вниз. Набор B: 19, 1, 4. Контрольный: все нули.
+Ten known restructurings: eight positive, n8n flat (as expected), TypeScript
+"not measured" before the restructuring. No disagreements. Set A: 26 up, 8
+flat, 1 down. Set B: 19, 1, 4. Control: all zeros.
 
-Код пишет помощник, после него сверю бинарник с этим расчётом.
+The helper writes the code. After it I will check the binary against this
+calculation.
 
-### Сверка: бинарник против расчёта
+### Check: the binary against the calculation
 
-Помощник внёс три правки в ветку черновика 25. Я пересобрал бинарник и
-перемерил им все 184 дерева. Число совпало с расчётом по таблице в каждом
-дереве: расхождений ноль.
+The helper made three changes in the branch of draft 25. I rebuilt the
+binary and measured all 184 trees with it. The number matched the table
+calculation in every tree: zero discrepancies.
 
-Итог новым бинарником. Набор A: 26 вверх, 8 ровно, 1 вниз, медиана +28.
-Набор B: 19, 1, 4, медиана +9. Контрольный: 22 ровно, одно дерево не
-измерено. Десять перестроек: cornerstone3D +1508, blocksuite +1395,
-metamask +804, xterm.js +240, excalidraw +214, grafana +201, playwright
-+125, modeling-app +35, n8n −4, TypeScript не измерен до перестройки.
+The result with the new binary. Set A: 26 up, 8 flat, 1 down, median +28.
+Set B: 19, 1, 4, median +9. Control: 22 flat, one tree not measured. Ten
+restructurings: cornerstone3D +1,508, blocksuite +1,395, metamask +804,
+xterm.js +240, excalidraw +214, grafana +201, playwright +125, modeling-app
++35, n8n −4, TypeScript not measured before the restructuring.
 
-Работа Grafana теперь видна не только числом. Файлов в настоящих циклах
-у них стало больше, 867 против 889: проект вырос. А файлов в циклах с
-учётом неразмеченных типовых импортов стало почти вдвое меньше: 1610
-против 889. Именно это они и делали одиннадцать месяцев.
+Grafana's work is now visible by more than the number. Files in real cycles
+went up for them, 867 against 889: the project grew. But files in cycles
+counting unmarked type-only imports fell by almost half: 1,610 against 889.
+That is exactly what they did for eleven months.
 
-Что осталось против шерсти: пять pull request'ов из A и B в минусе, самый
-крупный по-прежнему pascalorg/editor#382 (−150), «enforce layer
-boundaries» с ростом числа циклов. Не разобран.
+What is left against the grain: five pull requests from A and B are
+negative, the largest still pascalorg/editor#382 (−150), "enforce layer
+boundaries" with a rise in the number of cycles. Not looked into.
 
-Тесты: закреплённые числа в восьми фикстурах сменились, все в меньшую
-сторону, потому что глубина у маленьких деревьев была единицей и тянула
-число вверх. Тест «цикл растёт вдоль цепочки, а число растёт» потерял
-посылку: без глубины число в этом случае падает. Сторож по файлам в циклах
-оставлен.
+Tests: the pinned numbers in eight fixtures changed, all downward, because
+depth on small trees was one and pulled the number up. The test "the cycle
+grows along the chain, and the number grows" lost its premise: without
+depth the number in that case falls. The guard on files in cycles is kept.
 
-### Графики десяти перестроек
+### Charts of the ten restructurings
 
-Владелец попросил картинки: на репозиториях, по которым калибровались,
-ступень должна быть видна глазом. Для каждого построен график по месяцам:
-год до перестройки, она сама, год после. Момент перестройки помечен
-оранжевой чертой или полосой. Данные и SVG лежат в
-`notes/calibration/cleanup-charts/`.
+The owner asked for pictures: on the repositories used for calibration, the
+step should be visible to the eye. For each one a chart by month was built: a
+year before the restructuring, the restructuring itself, a year after. The
+moment of the restructuring is marked with an orange line or band. The data
+and SVG are in `notes/calibration/cleanup-charts/`.
 
-Ступень на месте перестройки против самого крупного месячного движения
-в остальное время:
+The step at the restructuring against the largest monthly movement at any
+other time:
 
-| Проект | Ступень | Крупнейшее другое движение за месяц |
+| Project | Step | Largest other movement in a month |
 | --- | --- | --- |
-| cornerstone3D | +1445 | меньше 300 |
-| blocksuite | +1370 за три месяца | 1198 |
-| metamask-extension | +806 за 16 месяцев | 426 |
+| cornerstone3D | +1,445 | under 300 |
+| blocksuite | +1,370 over three months | 1,198 |
+| metamask-extension | +806 over 16 months | 426 |
 | xterm.js | +237 | 370 |
-| grafana | +223 за 11 месяцев | 163 |
+| grafana | +223 over 11 months | 163 |
 | excalidraw | +210 | 322 |
 | modeling-app | +98 | 827 |
 | n8n | +12 | 132 |
 
-У cornerstone3D ступень стоит на два месяца позже черты. Коммит с чисткой
-сделан 21 августа 2024 в ветке второй версии, в главную ветку он попал
-в октябре. График идёт по главной ветке и прав.
+For cornerstone3D the step stands two months later than the line. The commit
+with the clean-up was made on 21 August 2024 in the branch of the second
+version, and reached the main branch in October. The chart follows the main
+branch and is right.
 
-Честно: глазом ступень видна у четырёх, cornerstone3D, blocksuite,
-metamask и grafana. У xterm.js, excalidraw и modeling-app она есть, но в
-те же два года случались движения крупнее. Число видит перестройку, но не
-отличает её от прочих событий без подписи.
+To be honest: to the eye the step is visible in four, cornerstone3D,
+blocksuite, metamask and grafana. For xterm.js, excalidraw and modeling-app
+it is there, but in the same two years there were larger movements. The
+number sees a restructuring, but cannot tell it from other events without a
+caption.
 
-### Ошибка, которую нашёл график
+### The error the chart found
 
-График playwright обрывался в октябре 2020: дальше «не измерено».
-Оказалось, в ноябре 2020 в репозиторий добавили
-`utils/flakiness-dashboard/package.json` с пустым именем пакета. ascore
-превращает имя каждого пакета дерева в псевдоним, чтобы пакеты находили
-друг друга. Пустое имя стало псевдонимом, под который подходит любой
-импорт. Один файл в углу репозитория, и из 237 файлов связанными остались
-четыре, а 866 импортов ушли в «не найдено».
+The playwright chart broke off in October 2020: after that, "not measured".
+It turned out that in November 2020 the file
+`utils/flakiness-dashboard/package.json` with an empty package name was added
+to the repository. ascore turns the name of every package in the tree into an
+alias, so that packages can find each other. The empty name became an alias
+that fits any import. One file in a corner of the repository, and of 237
+files four stayed connected, while 866 imports went to "not found".
 
-Старое правило выдало бы за такое дерево высокое число, и никто бы не
-заметил. Правило «меньше половины связано, числа нет» превратило тихую
-ошибку в дыру на графике. Дыру видно.
+The old rule would have given such a tree a high number, and no one would
+have noticed. The rule "fewer than half connected, no number" turned a silent
+error into a hole in the chart. A hole can be seen.
 
-Исправление в одну строку, тест сначала падал, потом прошёл. На 184
-деревьях калибровки число не изменилось ни в одном.
+The fix is one line. The test first failed, then passed. On the 184
+calibration trees the number did not change in any.
 
-### Версия 0.4.0 и графики в документации
+### Version 0.4.0 and charts in the documentation
 
-Владелец отдал порядок действий мне. Сделано так. В pull request 25
-номер пакета поднят до 0.4.0, черновик переведён в готовые: слияние
-выпустит релиз. В pull request 24 скрипт графиков получил окно дат
-(`--since`, `--until`) и метку перестройки (`--mark`), четыре графика
-перерисованы бинарником 0.4.0, добавлен раздел «Does the number see a
-clean-up?» с тремя графиками и страница `docs/trends/clean-ups.md` со
-всеми десятью, включая ровные. Pull request 24 надо сливать после 25.
+The owner left the order of actions to me. It was done like this. In pull
+request 25 the package version was raised to 0.4.0 and the draft was made
+ready: the merge will cut a release. In pull request 24 the chart script got
+a date window (`--since`, `--until`) and a restructuring mark (`--mark`),
+four charts were redrawn with the 0.4.0 binary, a section "Does the number
+see a clean-up?" with three charts was added, and a page
+`docs/trends/clean-ups.md` with all ten, the flat ones included. Pull request
+24 must be merged after 25.
 
-Находка при перерисовке: у SDK Anthropic самая крупная ступень вверх,
-+1709 в октябре 2023, подписалась коммитом «fix(client): eliminate
-circular imports». Этой чистки в наших списках не было. Инструмент нашёл
-её сам, по форме графика.
+A finding while redrawing: the Anthropic SDK has the largest step up, +1,709
+in October 2023, and it is signed by the commit "fix(client): eliminate
+circular imports". That clean-up was not on our lists. The tool found it
+itself, by the shape of the chart.
 
-В тексте про два SDK больше нет оправдания «это предел ascore». Теперь
-там два числа: 18 файлов в циклах при запуске и ещё 222 (у OpenAI ещё 68)
-в циклах через неразмеченные типовые импорты.
+The text about the two SDKs no longer has the excuse "this is the limit of
+ascore". Now it has two numbers: 18 files in cycles at run time, and another
+222 (68 more for OpenAI) in cycles through unmarked type-only imports.
 
-### Релиз 0.4.0
+### Release 0.4.0
 
-15 декабря владелец велел сливать. Pull request 25 слит, релиз 0.4.0
-вышел с четвёртой версией формулы. Выпущенный бинарник для macOS скачан,
-сумма сошлась, график vuejs/core перерисован им и совпал с лежащим в
-репозитории байт в байт. После этого слит pull request 24 с графиками.
-Задача 21 закрыта. Открыт pull request 26: закрепления на 0.4.0.
+On 15 December the owner ordered the merge. Pull request 25 was merged, and
+release 0.4.0 came out with the fourth version of the formula. The released
+macOS binary was downloaded, the checksum matched, the vuejs/core chart was
+redrawn with it and matched the one in the repository byte for byte. After
+that pull request 24 with the charts was merged. Task 21 is closed. Pull
+request 26 is open: pins to 0.4.0.
 
-## Закрепления на 0.4.0 слиты
+## Pins to 0.4.0 merged
 
-15 декабря 2026. Владелец одобрил, pull request 26 слит в main. README, пример `examples/ascore-pr.yml` и `action.lock` теперь указывают на 0.4.0. Все восемь проверок перед слиянием были зелёные, собственная проверка архитектуры отработала бинарником 0.4.0.
+15 December 2026. The owner approved, and pull request 26 is merged into
+main. The README, the example `examples/ascore-pr.yml` and `action.lock` now
+point to 0.4.0. All eight checks before the merge were green, and the
+project's own architecture check ran with the 0.4.0 binary.
 
-## Второй язык: Python
+## A second language: Python
 
-15 декабря 2026. Ветка `language-groundwork`, не слито. ascore читает `py` и `pyi`.
+15 December 2026. Branch `language-groundwork`, not merged. ascore reads `py`
+and `pyi`.
 
-Парсер выбран замером на стандартной библиотеке Python 3.12 (1784 файла, один поток): ruff_python_parser 162 мс, rustpython-parser 583 мс, tree-sitter-python 2000 мс. rustpython отверг три исправных файла с f-строками из 3.12. Взят ruff, зависимость из git по тегу 0.17.5: теги новее требуют Rust 1.98. Бинарник для macOS вырос с 3,14 до 4,41 МБ.
+The parser was chosen by measurement on the Python 3.12 standard library
+(1,784 files, one thread): ruff_python_parser 162 ms, rustpython-parser 583
+ms, tree-sitter-python 2,000 ms. rustpython rejected three valid files with
+f-strings from 3.12. Ruff was taken, as a git dependency at tag 0.17.5:
+newer tags need Rust 1.98. The macOS binary grew from 3.14 to 4.41 MB.
 
-Формула не менялась, но `score_version` поднят до 5: README обещает поднимать его, когда число хоть какого-то дерева меняется, а дерево с файлами Python теперь считает и их. Золотой набор TypeScript держит 5890. Новый золотой набор Python из 20 файлов даёт 5328. Оценка дерева без файлов Python не меняется; дерево, где они есть, теперь считает и их.
+The formula did not change, but `score_version` was raised to 5: the README
+promises to raise it when the number of any tree changes, and a tree with
+Python files now counts them too. The TypeScript golden set holds at 5,890.
+The new Python golden set of 20 files gives 5,328. The score of a tree
+without Python files does not change; a tree that has them now counts them as
+well.
 
-Первые числа на живых репозиториях, с исключением тестов по умолчанию: aiohttp 3571 (69 файлов, 272 ребра, 46 циклов, 23 файла в циклах, 13 неразрешённых относительных импортов — все ведут в модули Cython); python-dependency-injector 8109 (213 файлов, циклов нет). Стандартная библиотека с тестами, 1783 файла, читается за 55 мс: обход 6,9, разбор 44,2, разрешение 2,9, оценка 1,4.
+The first numbers on live repositories, with tests excluded by default:
+aiohttp 3,571 (69 files, 272 edges, 46 cycles, 23 files in cycles, 13
+unresolved relative imports, all leading to Cython modules);
+python-dependency-injector 8,109 (213 files, no cycles). The standard library
+with tests, 1,783 files, is read in 55 ms: walk 6.9, parse 44.2, resolve 2.9,
+score 1.4.
 
-В `--json` добавлено поле `counts.languages`. Из задачи 1 не сделаны поле `declares` и правило про узел-пакет: они нужны Go и Java.
+The field `counts.languages` was added to `--json`. From task 1 the field
+`declares` and the rule about the package node were not done: Go and Java
+need them.
 
-### Ревью перед слиянием
+### Review before the merge
 
-Ревью pull request'а 28 дало 13 находок, все с воспроизведением. Исправлено восемь: `TYPE_CHECKING` под псевдонимом (`import typing as t`); `package.json` делал папку корнем Python; подмодуль в чужом проекте монорепозитория побеждал свой модуль; имена с подчёркиванием считались экспортами; `__all__ +=` терял экспорты; разрешение при 400 файлах `pyproject.toml` занимало 4,5 с, стало 8 мс; `from . import x` вёл в `__init__.py`, даже когда `x` там нет; версия формулы.
+The review of pull request 28 gave 13 findings, all with a reproduction.
+Eight were fixed: `TYPE_CHECKING` under an alias (`import typing as t`); a
+`package.json` made its folder a Python root; a submodule in another project
+of a monorepo beat its own module; names with an underscore counted as
+exports; `__all__ +=` lost exports; resolution with 400 `pyproject.toml`
+files took 4.5 s and now takes 8 ms; `from . import x` led to `__init__.py`
+even when `x` is not there; the formula version.
 
-Попутная находка: все 46 циклов aiohttp держатся на одной строке, `from . import __version__` в `http.py`. Без этого ребра циклов ноль и оценка 5325 вместо 3572. Ребро настоящее: `__init__.py` это имя определяет. Для этого в `SourceFile` появилось поле `declares`, которое задача 1 и так просила.
+A finding on the way: all 46 cycles of aiohttp hang on one line,
+`from . import __version__` in `http.py`. Without that edge there are zero cycles and
+the score is 5,325 instead of 3,572. The edge is real: `__init__.py` defines
+that name. For this `SourceFile` got the field `declares`, which task 1 had
+asked for anyway.
 
-Не исправлено и записано в задачи: переполнение стека на выражении глубиной в десятки тысяч скобок (падает сам парсер ruff), файлы не в UTF-8, `.pyi` рядом с `.py`, рёбра к `__init__.py` родительских пакетов, общие исключения прячут пакеты Python с именами `build`, `coverage`, `fixtures`.
+Not fixed, and written into tasks: a stack overflow on an expression with
+tens of thousands of nested parentheses (the ruff parser itself crashes),
+files not in UTF-8, a `.pyi` next to a `.py`, edges to the `__init__.py` of
+parent packages, and shared exclusions that hide Python packages named
+`build`, `coverage`, `fixtures`.
 
-## 15 декабря 2026. Калибровка Питона: 84 pull request'а
+## 15 December 2026. Calibration for Python: 84 pull requests
 
-Задача 29. Данные в `notes/calibration/python/`. Набор A: 59 слитых pull request'ов, где в заголовке убирают циклический импорт. Набор C: 25 правок документации и тестов. Каждое дерево прочитано тремя бинарниками: обычным, без импортов внутри функций, без пустых `__init__.py`.
+Task 29. The data is in `notes/calibration/python/`. Set A: 59 merged pull
+requests whose title says a circular import is removed. Set C: 25 fixes to
+documentation and tests. Each tree was read by three binaries: the ordinary
+one, one without imports inside functions, one without empty `__init__.py`
+files.
 
-Формула не менялась. Ниже расчёт по таблице и рекомендации, решает владелец.
+The formula did not change. Below is the calculation from the table and the
+recommendations; the owner decides.
 
-### Проверка данных
+### Check of the data
 
-Бинарники собраны заново из main и `nolazy.patch`. Все 236 отчётов набора A (59 pull request'ов, до и после, обычный и без ленивых импортов) совпали с `reports.jsonl`. Пересчёт числа по подметрикам совпал с отчётом во всех 504 строках.
+The binaries were rebuilt from main and `nolazy.patch`. All 236 reports of
+set A (59 pull requests, before and after, ordinary and without lazy
+imports) matched `reports.jsonl`. Recomputing the number from the sub-metrics
+matched the report in all 504 rows.
 
-Оценка пустая у восьми pull request'ов из A и двух из C. Причина не в границах и мёртвом коде: они не измерены ни в одном из 504 отчётов, настроек для них нет. Причина в правиле «связано меньше половины файлов, числа нет». Кто не связан:
+The score is empty for eight pull requests of A and two of C. The cause is
+not boundaries and dead code: they are not measured in any of the 504
+reports, and there are no settings for them. The cause is the rule "fewer
+than half the files connected, no number". Who is not connected:
 
-| Проект | Связано | Главные сироты |
+| Project | Connected | Main orphans |
 | --- | --- | --- |
-| saleor | 47 % | миграции Django, 1116 из 1190 |
-| openedx | 47 % | 1054 файла JS и TS, 594 миграции |
-| mypy | 38 % | заглушки typeshed, 404 из 510 |
-| executorch | 39 % | корень репозитория сам и есть пакет `executorch`, импорты не находятся |
-| spack, truenas | 16 и 15 % | корень пакета лежит в подпапке без `pyproject.toml`, импорты не находятся |
+| saleor | 47 % | Django migrations, 1,116 of 1,190 |
+| openedx | 47 % | 1,054 JS and TS files, 594 migrations |
+| mypy | 38 % | typeshed stubs, 404 of 510 |
+| executorch | 39 % | the repository root is itself the package `executorch`, imports are not found |
+| spack, truenas | 16 and 15 % | the package root lies in a subfolder without `pyproject.toml`, imports are not found |
 
-### Общий итог
+### Overall result
 
-| Бинарник | A, число: вверх/ровно/вниз | A, медиана и среднее | A, циклов: меньше/столько же/больше | C |
+| Binary | A, score: up/flat/down | A, median and mean | A, cycles: fewer/same/more | C |
 | --- | --- | --- | --- | --- |
-| обычный | 30/11/10 | +2, +143 | 24/27/8 | все нули |
-| без ленивых импортов | 33/9/9 | +5, +126 | 16/41/2 | все нули |
-| без пустых `__init__.py` | 30/13/9 | +1, +140 | 24/27/8 | все нули |
+| ordinary | 30/11/10 | +2, +143 | 24/27/8 | all zeros |
+| without lazy imports | 33/9/9 | +5, +126 | 16/41/2 | all zeros |
+| without empty `__init__.py` | 30/13/9 | +1, +140 | 24/27/8 | all zeros |
 
-Контроль чистый, как у TypeScript. Сигнал слабее: там медиана набора A была +28.
+The control is clean, as with TypeScript. The signal is weaker: there the
+median of set A was +28.
 
-### Почему циклов стало меньше только в 24 случаях из 59
+### Why cycles fell in only 24 cases of 59
 
-Счётчик `cycles` в каждом клубке равен «рёбра минус файлы плюс один». Это число независимых циклов, а не число петель, которые видит автор.
+The `cycles` counter in each tangle equals "edges minus files plus one". It
+is the number of independent cycles, not the number of loops the author sees.
 
-Выросло в восьми: sentry, saleor#16621, great_expectations#4251, pyro, astropy, sage, astroid, backend.ai. Клубок везде остался, а рёбер внутри прибавилось: файл разрезали на части или вместо одного импорта пакета написали несколько импортов модулей. У astropy убрали десять рёбер клубка и добавили шестнадцать, вышло 1024 → 1030. Файлов в циклах прибавилось у четырёх из восьми: sentry, saleor, great_expectations, astroid. `compare` завалил бы все восемь.
+It rose in eight: sentry, saleor#16621, great_expectations#4251, pyro,
+astropy, sage, astroid, backend.ai. In each the tangle stayed, and edges
+inside it were added: a file was cut into parts, or several module imports
+were written in place of one package import. In astropy ten edges of the
+tangle were removed and sixteen added, so 1,024 became 1,030. Files in cycles
+rose in four of the eight: sentry, saleor, great_expectations, astroid.
+`compare` would have failed all eight.
 
-Не изменилось в 27. Причины определены по рёбрам и по строкам импорта в диффах:
+It did not change in 27. The causes were determined from the edges and from
+the import lines in the diffs:
 
-| Причина | Сколько | Где |
+| Cause | How many | Where |
 | --- | --- | --- |
-| импорт убрали внутрь функции, ребро осталось или не было найдено | 8 | dask, mypy, angr, sglang, anaconda, tinygrad, executorch дважды |
-| петля шла через `__init__.py` родительского пакета, такого ребра у нас нет | 6 | patroni, mlx-audio, Qiskit, Kiln, sphinx-needs, rotki |
-| убранное ребро не лежало на цикле в нашем графе | 4 | litellm, pytorch-lightning, prophet, openedx |
-| цикл вне дерева или не через импорт | 4 | zulip, Megatron-LM, flower, strawberry |
-| цикл остался, рёбра переставлены | 3 | TransformerLens, Cirq, great_expectations#4256 |
-| ascore не нашёл корень пакета | 2 | spack, truenas |
+| the import was moved inside a function, the edge stayed or was not found | 8 | dask, mypy, angr, sglang, anaconda, tinygrad, executorch twice |
+| the loop went through the `__init__.py` of a parent package, we have no such edge | 6 | patroni, mlx-audio, Qiskit, Kiln, sphinx-needs, rotki |
+| the removed edge did not lie on a cycle in our graph | 4 | litellm, pytorch-lightning, prophet, openedx |
+| the cycle is outside the tree or not through an import | 4 | zulip, Megatron-LM, flower, strawberry |
+| the cycle stayed, the edges were rearranged | 3 | TransformerLens, Cirq, great_expectations#4256 |
+| ascore did not find the package root | 2 | spack, truenas |
 
-Если дорисовать рёбра к `__init__.py` родительских пакетов, все шесть случаев второй строки становятся видны. По всему набору счётчик тогда падает в 30 случаях и растёт в 10.
+If edges to the `__init__.py` of parent packages are drawn in, all six cases
+of the second row become visible. Over the whole set the counter then falls
+in 30 cases and rises in 10.
 
-### Решение 1. Импорт внутри функции
+### Decision 1. An import inside a function
 
-Рекомендация: ребро, но цикл через него стоит половину, как неразмеченный типовой импорт в TypeScript.
+Recommendation: an edge, but a cycle through it costs half, like an unmarked
+type-only import in TypeScript.
 
-Ленивых рёбер 5 процентов: 14 781 из 298 922 в 56 репозиториях. Держат они три четверти файлов в циклах: 16 480 с ними, 4 287 без них. У десяти репозиториев из 51 без них циклов нет вообще.
+Lazy edges are 5 percent: 14,781 of 298,922 in 56 repositories. They hold
+three quarters of the files in cycles: 16,480 with them, 4,287 without. In
+ten repositories of 51, without them there are no cycles at all.
 
-- Выбросить их нельзя. В 13 pull request'ах люди убрали циклы, которые обычный бинарник видит, а бинарник без ленивых импортов не видит.
-- Считать их полными рёбрами тоже неточно. В пяти (dask, mypy, astropy, sage, great_expectations#4251) циклов стало меньше только без ленивых рёбер.
+- They cannot be thrown out. In 13 pull requests people removed cycles that
+  the ordinary binary sees and the binary without lazy imports does not.
+- To count them as full edges is also inexact. In five (dask, mypy, astropy,
+  sage, great_expectations#4251) cycles fell only without the lazy edges.
 
-| Цена цикла через ленивый импорт | Ацикличность: вверх/ровно/вниз | Число: вверх/ровно/вниз | Сдвиг на 10 пунктов и больше: вверх/вниз |
+| Price of a cycle through a lazy import | Acyclicity: up/flat/down | Number: up/flat/down | Shift of 10 points or more: up/down |
 | --- | --- | --- | --- |
-| полная, сейчас | 27/27/5 | 30/11/10 | 18/4 |
-| половина | 32/23/4 | 32/9/10 | 23/3 |
-| ноль, ребра нет | 25/32/2 | 33/9/9 | 23/6 |
+| full, as now | 27/27/5 | 30/11/10 | 18/4 |
+| half | 32/23/4 | 32/9/10 | 23/3 |
+| zero, no edge | 25/32/2 | 33/9/9 | 23/6 |
 
-Половина, как и в TypeScript, решение, а не измерение: веса 0,25, 0,5 и 0,75 дают почти одинаковые знаки. Оценки Питона вырастут, медиана +294, до +1161. Цена: если `cycles` считать только по импортам верхнего уровня, `compare` ложно завалит два pull request'а вместо восьми, но и новый ленивый цикл пропустит. Его увидит только число.
+Half, as in TypeScript, is a decision, not a measurement: the weights 0.25,
+0.5 and 0.75 give almost the same signs. Python scores will rise, median
++294, up to +1,161. The price: if `cycles` is counted only over top-level
+imports, `compare` will falsely fail two pull requests instead of eight, but
+it will also miss a new lazy cycle. Only the number will see it.
 
-### Решение 2. Пустой `__init__.py`
+### Decision 2. The empty `__init__.py`
 
-Рекомендация: не узел. Ради одного этого версию формулы поднимать не стоит, менять вместе с решениями 1 и 3.
+Recommendation: not a node. For this alone it is not worth raising the
+formula version; change it together with decisions 1 and 3.
 
-Таких файлов 2655, медиана 2,6 процента дерева. Связаны импортами 27 из них. Из 13 741 сироты это 19 процентов: у airflow сирот станет 96 вместо 346. Число почти не двигается: медиана 0, от −27 до +69. Не измеренных pull request'ов в A станет семь вместо восьми, в C один вместо двух. Пустые оценки это не лечит, их причины в таблице выше.
+There are 2,655 such files, a median of 2.6 percent of a tree. 27 of them are
+connected by imports. Of 13,741 orphans that is 19 percent: in airflow there
+will be 96 orphans instead of 346. The number barely moves: median 0, from
+−27 to +69. Pull requests not measured in A will be seven instead of eight,
+in C one instead of two. This does not cure the empty scores; their causes
+are in the table above.
 
-### Решение 3. Главная последовательность
+### Decision 3. The main sequence
 
-Рекомендация: для Питона вес убрать, в отчёте оставить справкой. Для TypeScript не трогать.
+Recommendation: for Python remove the weight and keep it in the report as a
+reference. For TypeScript leave it alone.
 
-| | С ней | Без неё |
+| | With it | Without it |
 | --- | --- | --- |
-| A, число: вверх/ровно/вниз | 30/11/10 | 32/9/10 |
-| A, среднее | +143 | +161 |
-| A вместе с половинной ценой ленивых циклов | 32/9/10 | 34/12/5 |
-| C | все нули | все нули |
+| A, score: up/flat/down | 30/11/10 | 32/9/10 |
+| A, mean | +143 | +161 |
+| A with the half price of lazy cycles | 32/9/10 | 34/12/5 |
+| C | all zeros | all zeros |
 
-Сама подметрика в наборе A выросла 16 раз, упала 23. Из пяти, у которых есть вес, она одна чаще идёт вниз, чем вверх.
+The sub-metric itself rose 16 times in set A and fell 23. Of the five that
+have a weight, it alone goes down more often than up.
 
-Довод по смыслу сильнее. Абстрактность равна нулю в 77 процентах папок, 8245 из 10 649. У excalidraw, xterm.js, playwright и n8n таких от 38 до 57 процентов. Если абстрактность в Питоне приравнять к нулю везде, подметрика почти не изменится: корреляция 0,97. Она измеряет не расстояние до главной последовательности, а то, что от папки кто-то зависит.
+The argument from meaning is stronger. Abstractness is zero in 77 percent of
+folders, 8,245 of 10,649. In excalidraw, xterm.js, playwright and n8n such
+folders are from 38 to 57 percent. If abstractness in Python is set to zero
+everywhere, the sub-metric barely changes: correlation 0.97. It measures not
+the distance to the main sequence but the fact that someone depends on the
+folder.
 
-Оговорка: проверка «убери одну» сама по себе вердикта не выносит. Без модульности падений ещё меньше, 7 против 10, но модульность чаще росла, чем падала (28 против 17). Без веса оценки отдельных репозиториев сдвинутся от −351 до +473, медиана −20. В смешанных деревьях расчёт убирал подметрику целиком, вместе с папками TypeScript.
+A caveat: the "remove one" check does not pass a verdict by itself. Without
+modularity there are even fewer drops, 7 against 10, but modularity rose more
+often than it fell (28 against 17). Without the weight, scores of single
+repositories will shift from −351 to +473, median −20. In mixed trees the
+calculation removed the sub-metric entirely, along with the TypeScript
+folders.
 
-### Одна строка в aiohttp
+### One line in aiohttp
 
-Рекомендация: формулу не менять, научить отчёт называть такую строку (задача 15).
+Recommendation: do not change the formula, teach the report to name such a
+line (task 15).
 
-Дерево из задачи (69 файлов, 3572) среди выпусков 3.9 и 3.10 не нашлось. На master, коммит `dafa316b`, то же самое: `from . import __version__` в `http.py` держит все 52 цикла и 25 файлов. Без строки 5865 вместо 4239. Из 1626 пунктов 1587 даёт ацикличность, 40 связанность.
+The tree from the task (69 files, 3,572) was not found among releases 3.9 and
+3.10. On master, commit `dafa316b`, it is the same:
+`from . import __version__` in `http.py` holds all 52 cycles and 25 files. Without the line
+5,865 instead of 4,239. Of 1,626 points, 1,587 come from acyclicity, 40 from
+coupling.
 
-Случай редкий. В 46 деревьях, где есть циклы и перебор рёбер посилен (шесть самых больших пропущены), одно ребро освобождает все файлы у трёх: aiohttp, haystack (3 файла) и patroni (2 файла). Половину и больше у десяти. Медиана 23 процента. Ребро настоящее, и крутое начало корня в формуле выбрано нарочно. Дорого стоит не строка, а то, что 25 файлов зависят друг от друга по кругу. Зато и чинится это одной строкой, и сказать об этом обязан инструмент.
+The case is rare. In 46 trees that have cycles and where the edge search is
+feasible (the six biggest were skipped), one edge frees all the files in
+three: aiohttp, haystack (3 files) and patroni (2 files). Half and more in
+ten. Median 23 percent. The edge is real, and the steep start of the square root in
+the formula was chosen on purpose. What costs a lot is not the line but the
+fact that 25 files depend on each other in a circle. But it is also fixed by
+one line, and the tool is obliged to say so.
 
-### Попутно
+### By the way
 
-- README говорит, что `cycles` показывает, сколько импортов надо убрать до ациклического графа. Это неверно: у aiohttp циклов 52, а импорт один. Это верхняя граница.
-- Рёбра к `__init__.py` родительских пакетов объясняют шесть случаев из 27. Это следующий кандидат в задаче 29.
-- Резолвер не находит корень пакета у executorch, spack и truenas.
+- The README says that `cycles` shows how many imports must be removed to
+  reach an acyclic graph. That is wrong: aiohttp has 52 cycles, and the
+  import is one. It is an upper bound.
+- Edges to the `__init__.py` of parent packages explain six cases of 27. This
+  is the next candidate in task 29.
+- The resolver does not find the package root in executorch, spack and
+  truenas.
 
-### Владелец согласился, формула для Питона изменена
+### The owner agreed, the formula for Python is changed
 
-Все три решения внесены. `score_version` остаётся 5: версия 5 ещё не выходила, последний релиз 0.4.0 считает по четвёртой. Отчёты в `notes/calibration/python/reports.jsonl` сняты до этой правки, хотя номер версии в них тот же.
+All three decisions are in. `score_version` stays 5: version 5 has not been
+released yet, and the last release, 0.4.0, counts by the fourth. The reports
+in `notes/calibration/python/reports.jsonl` were taken before this change,
+although the version number in them is the same.
 
-- Импорт внутри функции получил свой вид ребра. Цикл через него входит только во вторую половину ацикличности, вместе с неразмеченными типовыми импортами. Счётчики `cycles` и `files_in_cycles`, за которыми следит `compare`, его не видят.
-- `__init__.py` без кода не входит в граф.
-- Вес главной последовательности умножается на долю файлов не на Питоне. В чистом Питоне он ноль, в чистом TypeScript прежние 9 процентов.
+- The import inside a function got its own kind of edge. A cycle through it
+  enters only the second half of acyclicity, together with the unmarked
+  type-only imports. The counters `cycles` and `files_in_cycles`, which
+  `compare` watches, do not see it.
+- An `__init__.py` without code is not in the graph.
+- The weight of the main sequence is multiplied by the share of files that
+  are not Python. In pure Python it is zero, in pure TypeScript the former 9
+  percent.
 
-Новым бинарником перемерены все 168 деревьев. Оценка совпала с расчётом по таблице в каждом. По дороге нашлась ошибка в моём расчёте: в смешанных деревьях он не учитывал циклы через типовые импорты TypeScript. Две строки в таблицах выше исправлены.
+With the new binary all 168 trees were measured again. The score matched the
+table calculation in each. On the way an error was found in my calculation:
+in mixed trees it did not count cycles through TypeScript type-only imports.
+Two rows in the tables above are corrected.
 
-| | Было | Стало |
+| | Was | Now |
 | --- | --- | --- |
-| A, число: вверх/ровно/вниз | 30/11/10 | 37/10/5 |
-| A, медиана и среднее | +2, +143 | +6, +153 |
-| A, сдвиг на 10 пунктов и больше: вверх/вниз | 18/4 | 24/2 |
-| A, циклов: меньше/столько же/больше | 24/27/8 | 16/41/2 |
-| A и C, число не измерено | 8 и 2 | 7 и 1 |
-| C | все нули | все нули |
+| A, score: up/flat/down | 30/11/10 | 37/10/5 |
+| A, median and mean | +2, +143 | +6, +153 |
+| A, shift of 10 points or more: up/down | 18/4 | 24/2 |
+| A, cycles: fewer/same/more | 24/27/8 | 16/41/2 |
+| A and C, number not measured | 8 and 2 | 7 and 1 |
+| C | all zeros | all zeros |
 
-Падают strawberry (−59), astroid (−47), patroni (−5), backend.ai (−3) и pyro (−1). `compare` завалил бы по росту циклов два pull request'а, great_expectations#4256 и Cirq, вместо восьми. Уровень оценок сдвинулся от −347 до +1131, медиана +359.
+Falling are strawberry (−59), astroid (−47), patroni (−5), backend.ai (−3)
+and pyro (−1). By the growth of cycles `compare` would fail two pull
+requests, great_expectations#4256 and Cirq, instead of eight. The level of
+scores shifted from −347 to +1,131, median +359.
 
-Золотой набор Питона был 5328, стал 6078. Золотой набор TypeScript держит 5890.
+The Python golden set was 5,328 and is now 6,078. The TypeScript golden set
+holds at 5,890.
 
-### Что нашло ревью
+### What the review found
 
-Пустые `__init__.py` сначала выбрасывались до разбора импортов. Поэтому `from app import plugins` с пустым `app/plugins/__init__.py` уходил в `app/__init__.py` и рисовал цикл, которого нет. В репозитории с несколькими проектами импорт мог уйти в одноимённый пакет соседа. Теперь пустые файлы видны при разборе, а ребра к ним и узла для них нет.
+Empty `__init__.py` files were first thrown out before the imports were
+parsed. So `from app import plugins` with an empty `app/plugins/__init__.py`
+went to `app/__init__.py` and drew a cycle that is not there. In a repository
+with several projects an import could go to a same-named package of a
+neighbour. Now the empty files are visible at parse time, and there are no
+edges to them and no node for them.
 
-Калибровочная сборка `noinit` отсеивала файлы так же рано. Расчёт по её отчётам совпал с бинарником потому, что ошибались оба. Проверка, которая это ловит: число внешних и ненайденных импортов должно совпасть с обычным бинарником. До исправления оно расходилось в 36 и в 8 деревьях из 168, после исправления не расходится нигде.
+The calibration build `noinit` dropped files just as early. The calculation
+from its reports matched the binary because both were wrong. The check that
+catches this: the number of external and unfound imports must match the
+ordinary binary. Before the fix it differed in 36 and in 8 trees of 168,
+after the fix it differs nowhere.
 
-На оценку это почти не повлияло: сдвинулись три дерева из 153, airflow на +6 и +7, posthog на −1. В таблице выше цифры уже после исправления, изменилась одна строка: было 36/11/5, стало 37/10/5.
+On the score this had almost no effect: three trees of 153 moved, airflow by
++6 and +7, posthog by −1. In the table above the figures are already after
+the fix, and one row changed: it was 36/11/5, it is now 37/10/5.
 
-Проверен ещё один вариант: в смешанных деревьях не брать папки Питона в среднее главной последовательности. Сдвигаются 82 дерева, самое большее на 136 пунктов, а знаки в наборе A не лучше: 34/13/5. Оставлено как есть, в README сказано.
+One more variant was tried: in mixed trees, leave the Python folders out of
+the mean of the main sequence. 82 trees move, by 136 points at most, and the
+signs in set A are no better: 34/13/5. Left as it is, and the README says
+so.
 
-## 16 декабря 2026. Питон: родительские пакеты, корни пакетов, заглушки
+## 16 December 2026. Python: parent packages, package roots, stubs
 
-Остаток задачи 29. Те же 84 pull request'а, 168 деревьев. Ниже цифры и рекомендации, решает владелец.
+The rest of task 29. The same 84 pull requests, 168 trees. Below are the
+numbers and the recommendations. The owner decides.
 
-Точка отсчёта снята заново бинарником из main (`cca87dd`): A 37/10/5, медиана +6, циклов меньше/столько же/больше 16/41/2, не измерено 7; C нули, не измерен 1. Все 168 отчётов совпали с прошлым перемером.
+The baseline was taken again with the binary from main (`cca87dd`): A
+37/10/5, median +6, cycles fewer/same/more 16/41/2, not measured 7; C all
+zeros, not measured 1. All 168 reports matched the previous re-measurement.
 
-Варианты собраны в один пробный бинарник, они включаются переменными окружения: `notes/calibration/python/parents-roots-stubs.patch`. С выключенными переключателями он даёт те же 168 отчётов, что и main.
+The variants are built into one trial binary and switched on by environment
+variables: `notes/calibration/python/parents-roots-stubs.patch`. With the
+switches off it gives the same 168 reports as main.
 
-### 1. Родительские пакеты
+### 1. Parent packages
 
-Рекомендация: ребро, которое участвует только в поиске циклов. Если импортёр сам лежит внутри пакета, ребра к `__init__.py` этого пакета нет.
+Recommendation: an edge that takes part only in the search for cycles. If the
+importer itself lies inside a package, there is no edge to that package's
+`__init__.py`.
 
-| Ребро к `__init__.py` родителя | A, число: вверх/ровно/вниз | A, медиана и среднее | A, 10 пунктов и больше: вверх/вниз | A, циклов: меньше/столько же/больше |
+| Edge to the parent's `__init__.py` | A, score: up/flat/down | A, median and mean | A, 10 points or more: up/down | A, cycles: fewer/same/more |
 | --- | --- | --- | --- | --- |
-| нет, сейчас | 37/10/5 | +6, +153 | 24/2 | 16/41/2 |
-| только для циклов | 40/7/5 | +22, +167 | 30/2 | 27/28/4 |
-| только для циклов, за полцены, как ленивое | 37/9/6 | +6, +139 | 24/3 | 16/41/2 |
-| полное | 37/8/8 | +22, +155 | 28/3 | 27/28/4 |
-| только для циклов, импортёры изнутри тоже | 34/10/8 | +4,5, +92 | 18/3 | 24/21/14 |
-| полное, импортёры изнутри тоже | 31/12/10 | +2, +69 | 18/3 | 24/21/14 |
+| none, as now | 37/10/5 | +6, +153 | 24/2 | 16/41/2 |
+| for cycles only | 40/7/5 | +22, +167 | 30/2 | 27/28/4 |
+| for cycles only, at half price, like a lazy one | 37/9/6 | +6, +139 | 24/3 | 16/41/2 |
+| full | 37/8/8 | +22, +155 | 28/3 | 27/28/4 |
+| for cycles only, importers from inside too | 34/10/8 | +4.5, +92 | 18/3 | 24/21/14 |
+| full, importers from inside too | 31/12/10 | +2, +69 | 18/3 | 24/21/14 |
 
-Набор C во всех вариантах по нулям. Все шесть спрятанных циклов видны и в «полном», и в «только для циклов»: patroni 1 → 0, sphinx-needs 26 → 0, mlx-audio 13 → 9, Kiln 27 → 18, Qiskit 216 → 213, rotki 28 → 26.
+Set C is all zeros in every variant. All six hidden cycles show up in both
+the "full" and the "for cycles only" variants: patroni 1 → 0, sphinx-needs
+26 → 0, mlx-audio 13 → 9, Kiln 27 → 18, Qiskit 216 → 213, rotki 28 → 26.
 
-Что полное ребро делает с остальным (51 репозиторий, медиана сдвига): рёбер на 13 процентов больше, 287 192 → 324 146; modularity −0,024, coupling −0,021, fan_out −0,005; оценка −211, до −1853. Ребро только для циклов этих трёх подметрик не трогает: оценка −82, до −1045, сдвинулись 35 репозиториев из 51. Полное ребро ещё и наказывает за мелочь: в sage появились `rings/__init__.py` и `categories/__init__.py`, по одной строке импорта в каждом, к ним сразу пришло 1588 рёбер, и оценка упала на 91, хотя циклов стало меньше. С ребром только для циклов она выросла на 14, как и сейчас.
+What the full edge does to the rest (51 repositories, median shift): 13
+percent more edges, 287,192 → 324,146; modularity −0.024, coupling −0.021,
+fan_out −0.005; score −211, down to −1,853. The edge for cycles only leaves
+these three sub-metrics alone: score −82, down to −1,045, and 35 of the 51
+repositories moved. The full edge also punishes small things. In sage,
+`rings/__init__.py` and `categories/__init__.py` appeared, one line of
+import in each, and 1,588 edges at once came to them. The score fell by 91,
+though there were fewer cycles. With the edge for cycles only, it rose by
+14, as it does now.
 
-Импортёр изнутри ребра не получает, потому что `__init__.py` его пакета к этому моменту уже запущен. Если нарисовать и такие рёбра, каждый `__init__.py`, который собирает имена из своих модулей, становится циклом: 31 963 цикла вместо 13 077, а в 14 pull request'ах из 59 циклов прибавляется.
+An importer gets no edge from inside, because the `__init__.py` of its
+package has already started by then. If such edges are drawn too, every
+`__init__.py` that collects names from its own modules becomes a cycle:
+31,963 cycles instead of 13,077, and in 14 of 59 pull requests with cycles
+the count grows.
 
-Цена: `compare` завалил бы по росту циклов четыре pull request'а вместо двух. К great_expectations и Cirq добавились nautobot (49 → 50) и pyro (333 → 335), а у great_expectations теперь растёт не #4256, а #4251 (1268 → 1270).
+The cost: `compare` would fail four pull requests on cycle growth instead of
+two. To great_expectations and Cirq are added nautobot (49 → 50) and pyro
+(333 → 335), and in great_expectations the one that grows is now not #4256
+but #4251 (1,268 → 1,270).
 
-Попутно о мёртвом коде: в 84 деревьях «до» 6377 непустых `__init__.py`, и 2994 из них никто не импортирует по имени. При заданных `entries` они числятся недостижимыми, хотя запускаются вместе с любым своим модулем. Если ребро принять, достижимость должна его учитывать, причём и для импортёров изнутри.
+A remark on dead code: in the 84 "before" trees there are 6,377 non-empty
+`__init__.py`, and 2,994 of them nobody imports by name. When `entries` are
+set, they count as unreachable, though they run together with any of their
+modules. If the edge is accepted, reachability must take it into account,
+and for importers from inside as well.
 
-### 2. Корни пакетов
+### 2. Package roots
 
-Рекомендация: два правила, оба без догадок.
+Recommendation: two rules, both without guessing.
 
-- **Папка-ссылка.** У executorch `src/executorch/exir` это символическая ссылка на `exir`. Обход по ссылкам не ходит, и правильно, но при разборе импорта ссылку надо раскрыть. Ссылка может вести внутрь другой ссылки.
-- **Пакет, который называет сам себя.** Корень это папка над самым верхним каталогом с `__init__.py`. Он принимается, если хоть один файл пакета импортирует свой же подмодуль полным именем и тот находится. Работает только для импортов этого имени из файлов этого пакета и только когда известные корни ничего не дали.
+- **Linked folder.** In executorch `src/executorch/exir` is a symbolic link
+  to `exir`. The walk does not follow links, and rightly, but when an import
+  is resolved the link must be expanded. A link may lead inside another link.
+- **A package that names itself.** The root is the folder above the topmost
+  directory with an `__init__.py`. It is accepted if at least one file of
+  the package imports its own submodule by full name and that submodule is
+  found. It works only for imports of this name from files of this package,
+  and only when the known roots gave nothing.
 
-| | Связано файлов: было → стало | Оценка до и после pull request'а |
+| | Files connected: was → now | Score before and after the pull request |
 | --- | --- | --- |
-| executorch#24799 | 1139 → 2582 из 2803 | 7212, 7212 |
-| executorch#24802 | 1139 → 2584 из 2805 | 7213, 7213 |
-| truenas | 47 → 199 из 299 | 6644, 6865, циклов 2 → 0 |
-| spack | 126 → 341 из 779 | не измерена |
+| executorch#24799 | 1,139 → 2,582 of 2,803 | 7,212 and 7,212 |
+| executorch#24802 | 1,139 → 2,584 of 2,805 | 7,213 and 7,213 |
+| truenas | 47 → 199 of 299 | 6,644 and 6,865, cycles 2 → 0 |
+| spack | 126 → 341 of 779 | not measured |
 
-У spack рёбер стало 1974 вместо 138, но 454 файла из 779 это учебные пакеты в `var/spack/test_repos`, а связано всё равно меньше половины. С `--exclude 'var/'` связано 314 из 325, оценка есть.
+In spack there are 1,974 edges instead of 138, but 454 of the 779 files are
+teaching packages in `var/spack/test_repos`, and still fewer than half are
+connected. With `--exclude 'var/'` 314 of 325 are connected, and there is a score.
 
-Рёбра изменились ещё в 13 деревьях «до» из 84:
+The edges changed in 13 more of the 84 "before" trees:
 
-| Дерево | Рёбер | Почему |
+| Tree | Edges | Why |
 | --- | --- | --- |
-| flower#8320 | 1179 + 1532 | `framework/py/flwr`, корень `framework/py` не был найден |
-| mypy, оба | 1295 + 179, 1858 + 278 | заглушки typeshed ссылаются друг на друга; обе оценки появились |
-| airflow#78792 | 13 892 + 288 | ссылки на общие пакеты в `shared/` |
-| sglang, openedx, posthog, rotki, backend.ai, flower#6011, pytorch-lightning#22288 | от +3 до +32 | внутренние пакеты в `tools/`, `scripts/`, `stubs/`, `examples/` |
-| litellm, оба | −1 | `litellm/proxy/enterprise` это ссылка на папку с пустым `__init__.py`, раньше импорт уходил в `litellm/proxy/__init__.py` |
+| flower#8320 | 1,179 + 1,532 | `framework/py/flwr`, the root `framework/py` was not found |
+| mypy, both | 1,295 + 179, 1,858 + 278 | typeshed stubs refer to each other; both scores appeared |
+| airflow#78792 | 13,892 + 288 | links to shared packages in `shared/` |
+| sglang, openedx, posthog, rotki, backend.ai, flower#6011, pytorch-lightning#22288 | from +3 to +32 | internal packages in `tools/`, `scripts/`, `stubs/`, `examples/` |
+| litellm, both | −1 | `litellm/proxy/enterprise` is a link to a folder with an empty `__init__.py`; before, the import went to `litellm/proxy/__init__.py` |
 
-Отвергнуто: любое имя из своего корня (`coreml/logging.py` вместо стандартного `logging`, `types.py` вместо `types`); все такие корни для всех файлов (в litellm 886 новых рёбер, в просмотренной выборке ложные: чужой `types` и `openai` находятся в соседней папке); доказанный корень для всех файлов, а не только своих. Последний вариант измеряет spack без исключений (5816, 5817), но без запрета на `.pyi` уводит код mypy в заглушки typeshed, а с запретом оба mypy снова без оценки. И он рисует рёбра от примеров flower к самому flower, 607 штук.
+Rejected: any name from its own root (`coreml/logging.py` instead of the
+standard `logging`, `types.py` instead of `types`); all such roots for all
+files (in litellm 886 new edges, false in the sample looked at: a foreign
+`types` and `openai` are found in a neighbouring folder); a proven root for
+all files, not only its own. The last variant measures spack without
+exclusions (5,816 and 5,817), but without a ban on `.pyi` it leads the code
+of mypy into the typeshed stubs, and with the ban both mypy trees are again
+without a score. And it draws edges from the flower examples to flower
+itself, 607 of them.
 
-### 3. Заглушка `b.pyi` рядом с `b.py`
+### 3. The stub `b.pyi` next to `b.py`
 
-Рекомендация: не файл графа, как пустой `__init__.py`. Заглушка без модуля рядом остаётся файлом: за ней обычно скомпилированный код.
+Recommendation: not a graph file, like an empty `__init__.py`. A stub with no
+module next to it stays a file: behind it there is usually compiled code.
 
-Таких заглушек мало, от одной до одиннадцати в 17 деревьях из 84. Знаки в A и C не меняются, оценка сдвигается у трёх репозиториев из 51, самое большее на −16. При заданных `entries` разница заметна: у jax неиспользованных имён 67 вместо 429, недостижимых файлов 15 вместо 18, подметрика мёртвого кода 0,92 вместо 0,69. Ребро от модуля к заглушке чинит недостижимость, но 429 имён остаются.
+Such stubs are few, from one to eleven in 17 of the 84 trees. The signs in A
+and C do not change, the score moves in three repositories of 51, by −16 at
+most. When `entries` are set the difference is plain: in jax there are 67
+unused names instead of 429, 15 unreachable files instead of 18, the
+dead-code sub-metric is 0.92 instead of 0.69. An edge from a module to its
+stub fixes reachability, but the 429 names stay.
 
-### Всё вместе
+### All together
 
-| | Сейчас | Рекомендация | То же с полным ребром |
+| | Now | Recommendation | The same with the full edge |
 | --- | --- | --- | --- |
-| A, число: вверх/ровно/вниз | 37/10/5 | 43/8/5 | 40/9/8 |
-| A, медиана и среднее | +6, +153 | +18,5, +159 | +20, +147 |
-| A, 10 пунктов и больше: вверх/вниз | 24/2 | 32/2 | 30/3 |
-| A, циклов: меньше/столько же/больше | 16/41/2 | 30/25/4 | 30/25/4 |
-| A и C, число не измерено | 7 и 1 | 3 и 0 | 2 и 0 |
-| C | все нули | все нули | все нули |
+| A, score: up/flat/down | 37/10/5 | 43/8/5 | 40/9/8 |
+| A, median and mean | +6, +153 | +18.5, +159 | +20, +147 |
+| A, 10 points or more: up/down | 24/2 | 32/2 | 30/3 |
+| A, cycles: fewer/same/more | 16/41/2 | 30/25/4 | 30/25/4 |
+| A and C, score not measured | 7 and 1 | 3 and 0 | 2 and 0 |
+| C | all zeros | all zeros | all zeros |
 
-Без оценки остаются оба saleor (миграции Django) и spack. Падают strawberry (−59), astroid (−47), great_expectations#4251 (−7), backend.ai (−3) и pyro (−1). Сильнее всех по уровню падает flower#8320, 9389 → 7499: раньше его главный пакет был почти не виден. Золотые наборы пробный бинарник не сдвинул: TypeScript 5890, Питон 6078. Рёбра файлов не на Питоне совпали во всех 168 деревьях.
+Both saleor trees (Django migrations) and spack stay without a score. These
+fall: strawberry (−59), astroid (−47), great_expectations#4251 (−7),
+backend.ai (−3) and pyro (−1). The biggest fall in level is flower#8320,
+9,389 → 7,499: before, its main package was almost invisible. The trial
+binary did not move the golden sets: TypeScript 5,890, Python 6,078. The
+edges of files that are not Python matched in all 168 trees.
 
-### Сверка по рёбрам
+### Cross-check of the edges
 
-Отдельный скрипт `notes/calibration/python/check_edges.py` читает импорты модулем `ast` самого Питона, ищет файлы своим кодом и сравнивает рёбра с пробным бинарником. Совпали все 734 439 явных рёбер и 176 911 рёбер к родителям, кроме двух лишних у скрипта: он видит пакет в исключённой папке тестов, а ascore нет. 26 файлов Питон 3 не разобрал, их рёбра не сверены. Циклы пересчитаны другим алгоритмом и совпали во всех 168 деревьях.
+A separate script, `notes/calibration/python/check_edges.py`, reads imports
+with the `ast` module of Python itself, finds files with its own code and
+compares the edges with the trial binary. All 734,439 explicit edges and
+176,911 edges to parents matched, except two extra edges in the script: it
+sees a package in the excluded tests folder, and ascore does not. Python 3
+could not parse 26 files, so their edges are not checked. The cycles were
+counted again with another algorithm and matched in all 168 trees.
 
-Сверка окупилась: первый пробный бинарник раскрывал только одну ссылку и терял 44 ребра у executorch. На счётчиках это не было видно.
+The cross-check paid for itself: the first trial binary expanded only one
+link and lost 44 edges in executorch. The counters did not show it.
 
-### Владелец согласился, правила внесены
+### The owner agreed, the rules are in
 
-Внесены все три рекомендации и достижимость: `__init__.py` вокруг достижимого файла тоже достижим. `score_version` остаётся 5, релиза ещё не было.
+All three recommendations are in, and reachability too: an `__init__.py`
+around a reachable file is reachable as well. `score_version` stays 5, there
+has been no release yet.
 
-Все 168 отчётов рабочего бинарника совпали с пробным, рёбра тоже. Отдельная сверка через `ast` дала те же два расхождения, оба на стороне скрипта. Существующие тесты прошли без правок, золотые наборы на месте: 5890 и 6078.
+All 168 reports of the working binary matched the trial one, the edges too.
+The separate cross-check through `ast` gave the same two differences, both on
+the side of the script. The existing tests passed without changes, the golden
+sets are in place: 5,890 and 6,078.
 
-Достижимость проверена на четырёх деревьях, где `entries` это все файлы `.py`, кроме `__init__.py`. Недостижимых файлов стало меньше: airflow 1450 → 1119, jax 42 → 16, synapse 23 → 18, Qiskit 15 → 2. Сюда входят и заглушки.
+Reachability was checked on four trees where `entries` are all the `.py`
+files except `__init__.py`. There are fewer unreachable files: airflow 1,450
+→ 1,119, jax 42 → 16, synapse 23 → 18, Qiskit 15 → 2. Stubs are included.
 
-На posthog, это 20 тысяч файлов, поиск путей занимает около 110 мс вместо 75. Весь прогон около половины секунды, как и был.
+On posthog, which is 20 thousand files, the path search takes about 110 ms
+instead of 75. The whole run is about half a second, as it was.
 
-### Что нашло ревью
+### What the review found
 
-Десять ошибок, все воспроизвелись на маленьких деревьях и исправлены, на каждую есть тест.
+Ten mistakes, all reproduced on small trees and fixed, each with a test.
 
-- Пакет с именем стандартного модуля, например `logging`, принимал импорт библиотеки за самоназвание и получал ложный цикл. Теперь такие имена корень не доказывают, кроме как в заглушках. Список имён взят у ruff (`ruff_python_stdlib`). Импорт, который находит только сам себя, тоже не доказательство.
-- Файл, попавший в пакет через ссылку, считался чужим этому пакету.
-- Заглушки получали рёбра к родительским пакетам, хотя не запускаются.
-- Импорт исключённого, скомпилированного или ненайденного модуля не давал рёбер к родителям, хотя Питон их запускает.
-- Корень, который сам является ссылкой, не находился.
-- Модуль с `lazy_loader.attach_stub` терял импорты своей заглушки. Теперь это его ленивые импорты.
-- Файл в цикле из одних рёбер к родителям не считался связанным, и ацикличность могла упасть до нуля.
-- Тесты внутри пакета, который называет сам себя, не засчитывались как использование.
-- `__init__.py` выше папки без `__init__.py` и `__init__.py` в корне дерева числились недостижимыми.
+- A package named like a standard module, for example `logging`, took an
+  import of the library for self-naming and got a false cycle. Now such
+  names do not prove a root, except in stubs. The list of names is taken
+  from ruff (`ruff_python_stdlib`). An import that finds only itself is not
+  proof either.
+- A file that came into a package through a link was counted as foreign to
+  that package.
+- Stubs got edges to parent packages, though they do not run.
+- An import of an excluded, compiled or unfound module gave no edges to the
+  parents, though Python runs them.
+- A root that is itself a link was not found.
+- A module with `lazy_loader.attach_stub` lost the imports of its stub. Now
+  they are its lazy imports.
+- A file in a cycle made only of edges to parents was not counted as connected,
+  and acyclicity could fall to zero.
+- Tests inside a package that names itself were not counted as use.
+- An `__init__.py` above a folder with no `__init__.py`, and an `__init__.py`
+  at the root of the tree, were counted as unreachable.
 
-Перемер: сводка по A и C та же, 43/8/5, медиана +18,5, циклов 30/25/4, C по нулям. Среди деревьев «до» оценка сдвинулась у шести, самое большее на 27 (truenas, 6582 → 6609: 18 новых рёбер из папки `alembic` без `__init__.py`). У sage#43262 циклов 23 вместо 25, у mypy#22548 147 вместо 168: их держали заглушки. У Qiskit недостижимых `__init__.py` не осталось, было 2.
+The re-measurement: the summary for A and C is the same, 43/8/5, median
++18.5, cycles 30/25/4, C all zeros. Among the "before" trees the score moved
+in six, by 27 at most (truenas, 6,582 → 6,609: 18 new edges from the
+`alembic` folder with no `__init__.py`). In sage#43262 there are 23 cycles
+instead of 25, in mypy#22548 147 instead of 168: stubs had held them up. In
+Qiskit no unreachable `__init__.py` is left, there were 2.
 
-Сверка через `ast` с теми же правилами: 734 475 явных рёбер и 177 033 ребра к родителям, расхождений нет. Поиск путей на posthog занимает около 95 мс.
+The cross-check through `ast` with the same rules: 734,475 explicit edges and
+177,033 edges to parents, no differences. The path search on posthog takes
+about 95 ms.
 
-### Второе ревью
+### The second review
 
-Ещё десять находок, все исправлены, тесты есть.
+Ten more findings, all fixed, with tests.
 
-- Ненайденный импорт (`email.mime`, `google.protobuf`) мог дать ребро к одноимённому пакету соседнего проекта. Теперь имена стандартной библиотеки пропускаются, а корень должен принадлежать проекту импортёра.
-- Папка с именем сторонней библиотеки доказывала корень чужим импортом. Теперь в найденном подмодуле должно быть имя, которое импорт из него берёт. Остаётся щель: `import openai.types` без имени при местном `openai/types.py` всё ещё сойдёт за доказательство.
-- Одна заглушка снимала защиту имён стандартной библиотеки со всего пакета.
-- Пакет ниже каталога без `__init__.py` не находился под `src`, а импорт с лишними точками искался от корня дерева.
-- Ссылки: ссылка на папку выше себя прятала циклы, ссылка внутри ссылки-корня не находилась, пакеты вокруг файла за ссылкой числились недостижимыми, самоназванный пакет не узнавал файлы за ссылкой.
-- `attach_stub` под `try` или `if` не замечался.
+- An unfound import (`email.mime`, `google.protobuf`) could give an edge to
+  a package of the same name in a neighbouring project. Now the names of the
+  standard library are skipped, and the root must belong to the importer's
+  project.
+- A folder named like a third-party library proved a root by a foreign
+  import. Now the submodule found must hold the name that the import takes
+  from it. A gap remains: `import openai.types` with no name, with a local
+  `openai/types.py`, still passes as proof.
+- One stub lifted the protection of standard library names from the whole
+  package.
+- A package below a directory with no `__init__.py` was not found under
+  `src`, and an import with extra dots was looked for from the root of the
+  tree.
+- Links: a link to a folder above itself hid cycles, a link inside a root
+  that is a link was not found, the packages around a file behind a link
+  were counted as unreachable, a package that names itself did not recognise
+  the files behind a link.
+- `attach_stub` under `try` or `if` went unnoticed.
 
-Сводка по A и C не изменилась. У sage прибавилось около 250 рёбер к родителям: там модули на Cython, а `src/sage/__init__.py` нет. Сверка через `ast`: 734 475 явных рёбер и 178 125 рёбер к родителям, расхождений нет.
+The summary for A and C did not change. Sage gained about 250 edges to
+parents: its modules are in Cython, and there is no `src/sage/__init__.py`.
+The cross-check through `ast`: 734,475 explicit edges and 178,125 edges to
+parents, no differences.
 
-Третье ревью нашло одну ошибку: ссылка внутри папки тестов помещала рабочий код в чужой пакет и прятала цикл. Такие ссылки теперь отбрасываются, как и `pyproject.toml` из папок тестов. Все 168 отчётов остались прежними.
+The third review found one mistake: a link inside a tests folder put working
+code into a foreign package and hid a cycle. Such links are now dropped, as
+is `pyproject.toml` in tests folders. All 168 reports stayed as they were.
 
-## 16 декабря 2026. Питон: пять известных перестроек на месячном графике
+## 16 December 2026. Python: five known restructurings on the monthly chart
 
-Правила для Питона готовы (pull request 35). Осталось посмотреть, видна ли большая перестройка глазом, как это делалось для TypeScript. Репозитории выбраны по заголовкам pull request'ов, до замера. Ожидания записаны тоже до замера. Окно: год до и год после.
+The rules for Python are ready (pull request 35). What is left is to see
+whether a big restructuring is visible to the eye, as was done for
+TypeScript. The repositories were chosen by pull request titles, before any
+measuring. The expectations were written down before measuring too. The
+window: a year before and a year after.
 
-| Проект | Что сделали | Когда | Ожидание |
+| Project | What they did | When | Expectation |
 | --- | --- | --- | --- |
-| python/mypy | распутали цикл из 47 модулей, #7397 | 27 августа 2019 | вверх |
-| PrefectHQ/prefect | убрали много циклических импортов, #17003 и #17031 | 6–7 февраля 2025 | вверх |
-| zulip/zulip | разрезали `zerver/lib/actions.py` на модули, #21770 | 15 апреля 2022 | вверх |
-| home-assistant/core | убрали циклы в основных интеграциях, #111875 | 1 марта 2024 | вверх, немного |
-| langchain-ai/langchain | вынесли `langchain_core` в отдельный пакет, #13577 | 20 ноября 2023 | ровно |
+| python/mypy | untangled a cycle of 47 modules, #7397 | 27 August 2019 | up |
+| PrefectHQ/prefect | removed many circular imports, #17003 and #17031 | 6–7 February 2025 | up |
+| zulip/zulip | cut `zerver/lib/actions.py` into modules, #21770 | 15 April 2022 | up |
+| home-assistant/core | removed cycles in the core integrations, #111875 | 1 March 2024 | up, a little |
+| langchain-ai/langchain | moved `langchain_core` into a separate package, #13577 | 20 November 2023 | flat |
 
-Вышло так. Первое число — сам pull request против коммита перед ним, второе — месяц на графике.
+This is how it came out. The first number is the pull request itself against
+the commit before it, the second is the month on the chart.
 
-| Проект | Ожидание | Сам pull request | Месяц | Крупнейшее другое движение |
+| Project | Expectation | The pull request itself | Month | Largest other move |
 | --- | --- | --- | --- | --- |
-| mypy | вверх | +525 | +1314 | +246 |
-| prefect | вверх | +108 и −2 | +325 | +513 |
-| zulip | вверх | −91 | −87 | −532 |
-| home-assistant | вверх, немного | +4 | −205 | +67 |
-| langchain | ровно | +89 | +405 | −3186 |
+| mypy | up | +525 | +1,314 | +246 |
+| prefect | up | +108 and −2 | +325 | +513 |
+| zulip | up | −91 | −87 | −532 |
+| home-assistant | up, a little | +4 | −205 | +67 |
+| langchain | flat | +89 | +405 | −3,186 |
 
-Сбылось три ожидания из пяти. Все три перестройки, что убирали циклы, подняли число, но у Home Assistant это четыре очка, а другая правка того же месяца забрала 151. zulip я не угадал: файл разрезали, циклов как было 821, так и осталось, а связей между файлами прибавилось. Размер файла ascore не меряет. langchain тоже не угадал.
+Three expectations out of five came true. All three restructurings that
+removed cycles raised the score, but in Home Assistant it is four points,
+and another change in the same month took away 151. I did not guess zulip:
+the file was cut, the cycles stayed at 821 as they were, and the links
+between files grew. ascore does not measure the size of a file. I did not
+guess langchain either.
 
-У mypy ступень сложилась из двух событий: 21 августа влили репозиторий mypyc (+821), 27-го распутали цикл (+525). Подпись на графике называет первое.
+In mypy the step was made of two events: on 21 August the mypyc repository
+was merged in (+821), on the 27th the cycle was untangled (+525). The label
+on the chart names the first.
 
-Чужие ступени проверены до коммита. Ошибок ascore за ними нет. Home Assistant 17 марта 2024 потерял 151 очко, потому что обращение через `hass.components.cloud` заменили импортом внутри функции: зависимость была, но её не было видно. У zulip тесты фронтенда переехали в `web/tests` и перестали считаться кодом. У prefect весной 2024 появилась и была переписана прослойка для pydantic 2.
+The other steps were traced back to the commit. There are no ascore
+errors behind them. Home Assistant lost 151 points on 17 March 2024
+because a call through `hass.components.cloud` was replaced by an import
+inside a function: the dependency was there, but it could not be seen. In
+zulip the frontend tests moved to `web/tests` and stopped counting as code.
+In prefect, in spring 2024, a layer for pydantic 2 appeared and was
+rewritten.
 
-### Задача 33: вложенность и кодировки
+### Task 33: nesting and encodings
 
-README обещал, что разбор падает на вложенности в десятки тысяч. На деле хватало 1900 скобок, потому что у рабочего потока стек 2 МБ. Теперь вся работа идёт в потоках со стеком 256 МБ. Система выдаёт память только под то, чего поток коснулся. Предел теперь около 220 тысяч вложенных вызовов и 2,8 миллиона слагаемых. Питон сам отказывается от файла на двухсотой скобке.
+The README promised that parsing fails on nesting in the tens of thousands.
+In fact 1,900 brackets were enough, because the worker thread has a 2 MB
+stack. Now all the work runs in threads with a 256 MB stack. The system
+gives memory only for what the thread has touched. The limit is now about
+220 thousand nested calls and 2.8 million terms. Python itself refuses a
+file at the two hundredth bracket.
 
-Файл Питона не в UTF-8 раньше читался как пустой. Теперь он читается в той кодировке, что объявлена в первых двух строках (`encoding_rs`). Если она не объявлена или неизвестна, чужие байты заменяются, а импорты остаются. Просто заменять байты было мало: в Shift-JIS второй байт иероглифа бывает обратной косой чертой, она съедала закрывающую кавычку, и импорты ниже пропадали. Это нашло ревью. Для TypeScript правило прежнее, чтобы его числа не сдвинулись.
+A Python file not in UTF-8 used to be read as empty. Now it is read in the
+encoding declared in the first two lines (`encoding_rs`). If none is
+declared or it is unknown, the foreign bytes are replaced and the imports
+stay. Just replacing the bytes was not enough: in Shift-JIS the second byte
+of a character can be a backslash, it ate the closing quote, and the
+imports below were lost. The review found this. For TypeScript the rule is
+as before, so that its numbers do not move.
 
-Все 168 отчётов остались прежними, время на posthog тоже: 510 и 513 мс.
+All 168 reports stayed as they were, and so did the time on posthog: 510 and
+513 ms.
 
-### Задача 31: исключения прятали чужие пакеты
+### Task 31: exclusions hid packages of another language
 
-Списки исключений всех языков лежали в одной куче. Имена, которые в JavaScript означают сборку или тесты (`build`, `dist`, `out`, `coverage`, `cypress`, `playwright`), прятали и питоновские пакеты. На трёх проектах ascore не видел самого проекта: у playwright-python было 14 файлов, стало 115, у coveragepy 23 и 68, у pypa/build 2 и 12. Все три раньше получали «не измерено».
+The exclusion lists of all the languages lay in one heap. Names that in
+JavaScript mean a build or tests (`build`, `dist`, `out`, `coverage`,
+`cypress`, `playwright`) hid Python packages too. In three projects ascore
+did not see the project itself: playwright-python had 14 files and now has
+115, coveragepy 23 and 68, pypa/build 2 and 12. All three used to get "not
+measured".
 
-Теперь эти имена действуют только на файлы JavaScript и TypeScript. Из сборок Питона исключены `build/lib`, `build/lib.*` и `build/bdist.*`: туда setuptools кладёт копии. `test`, `tests`, `fixtures` и `vendor` остались общими, так что `django/test` по-прежнему считается тестами. Тест держит правило: общий образец либо называет расширение своего языка, либо стоит в согласованном списке.
+Now these names act only on JavaScript and TypeScript files. Of the Python
+builds, `build/lib`, `build/lib.*` and `build/bdist.*` are excluded: that is
+where setuptools puts copies. `test`, `tests`, `fixtures` and `vendor` stay
+shared, so `django/test` still counts as tests. A test holds the rule: a
+shared pattern either names the extension of its language or stands in the
+agreed list.
 
-Перемерены все 168 деревьев питоновской калибровки. У 154 отчёт прежний. Изменились 14, это sentry, jax, sage и truenas. Оценка сдвинулась у sage, на 40–41, и у sentry, на 1; циклы не изменились нигде. Сводка та же: A 43/8/5, медиана +18,5, C по нулям.
+All 168 trees of the Python calibration were measured again. In 154 the
+report is the same. Fourteen changed: sentry, jax, sage and truenas. The
+score moved in sage, by 40–41, and in sentry, by 1; the cycles did not
+change anywhere. The summary is the same: A 43/8/5, median +18.5, C all
+zeros.
 
-`score_version` стала 6, хотя формула прежняя: у некоторых деревьев другое число, а README обещает в таком случае новую версию. Числа TypeScript не сдвинулись.
+`score_version` became 6, although the formula is the same: some trees have
+a different number, and the README promises a new version in that case. The
+TypeScript numbers did not move.
 
-Цена: каталоги сборки теперь надо обходить, а пути сверять ещё раз. На vscode, это 10 409 файлов, обход занимает 62 мс вместо 53, весь прогон около 310.
+The cost: the build directories now have to be walked, and the paths checked
+once more. On vscode, which is 10,409 files, the walk takes 62 ms instead of
+53, and the whole run about 310.
 
-## 16 декабря 2026. Находки: что чинить и сколько это стоит (задача 15)
+## 16 December 2026. Findings: what to fix and what it costs (task 15)
 
-До сих пор ascore ставил оценку и не говорил, как её поднять. Теперь есть команда `ascore findings`. Формула не менялась, `score_version` остаётся 6.
+Until now ascore gave a score and did not say how to raise it. Now there is
+the command `ascore findings`. The formula did not change, `score_version`
+stays 6.
 
-Для цикла нужен набор импортов, без которых он распадается. Точно наименьший набор искать слишком долго, поэтому взят приближённый алгоритм Идса, Лина и Смита из библиотеки `petgraph`. После него из набора выбрасывается всё лишнее. Цена каждого шага это настоящая повторная оценка графа без этих импортов.
+For a cycle one needs a set of imports without which it falls apart. Finding
+the exact smallest set takes too long, so the approximate algorithm of Eades,
+Lin and Smyth from the `petgraph` library is used. After it, everything
+superfluous is thrown out of the set. The price of each step is a real
+re-scoring of the graph without those imports.
 
-| Проект | Файлов | Циклов | Самая большая группа | Импортов убрать в ней | Время команды |
+| Project | Files | Cycles | Biggest group | Imports to remove in it | Time of the command |
 | --- | --- | --- | --- | --- | --- |
-| django | 791 | 142 | 40 файлов | 13 | 0,1 с |
-| sentry | 12 854 | 461 | 111 файлов | 50 | 4–6 с |
-| vscode | 10 417 | 68 | 13 файлов | 9 | 6–8 с |
+| django | 791 | 142 | 40 files | 13 | 0.1 s |
+| sentry | 12,854 | 461 | 111 files | 50 | 4–6 s |
+| vscode | 10,417 | 68 | 13 files | 9 | 6–8 s |
 
-Проверка: отдельный скрипт вычеркнул из копии django ровно названные импорты, и копия оценена заново. Четыре цикла по одному: обещано +181,6, +53,6, +21,2 и +16,6, вышло +182, +54, +21 и +16. Если убрать все импорты из списка, циклов не остаётся ни обычных, ни отложенных.
+The check: a separate script struck exactly the named imports out of a copy
+of django, and the copy was scored again. Four cycles, one at a time: the
+promise was +181.6, +53.6, +21.2 and +16.6, the result +182, +54, +21 and
++16. If all the imports of the list are removed, no cycles are left, neither
+ordinary nor deferred.
 
-Ошибка по дороге: совет написать `import type` сначала оценивался так, будто импорт удалён. Связь при этом остаётся, и цена другая. Исправлено, на это есть тест. Другую ошибку нашёл сам тест: когда имя перестают экспортировать, уменьшается и знаменатель формулы мёртвого кода.
+A mistake on the way: the advice to write `import type` was first scored as
+if the import were deleted. The link stays, though, and the price is
+different. Fixed, and there is a test for it. The test itself found another
+mistake: when a name stops being exported, the denominator of the dead-code
+formula shrinks too.
 
-На vscode `import type` вписан на деле в пяти группах. Обещано от +10 до +60, вышло от +10 до +58. Разница в том, что отложенные циклы оцениваются от момента, когда обычные уже убраны.
+In vscode, `import type` is in fact written into five groups. The promise
+was from +10 to +60, the result from +10 to +58. The difference is that
+deferred cycles are scored from the moment the ordinary ones are already
+removed.
 
-Отчёты `--json` на django, sentry, vscode и zulip совпали с прежней сборкой до байта.
+The `--json` reports on django, sentry, vscode and zulip matched the earlier
+build to the byte.
 
-Ревью нашло пять ошибок, все исправлены. Номер строки считался от начала файла для каждого импорта: на файле в 8 МБ с 8000 вызовами `require` обычный прогон занимал 4,7 секунды процессора вместо 0,02. На обычных репозиториях этого не было видно. Ещё команда падала на питоновском дереве, где импорт обязателен для своей цели и отложен для пакета по дороге.
+The review found five mistakes, all fixed. The line number was counted from
+the start of the file for every import: on a file of 8 MB with 8,000 calls of
+`require` an ordinary run took 4.7 seconds of processor time instead of 0.02.
+On ordinary repositories this could not be seen. Also, the command fell over
+on a Python tree where an import is required for its own target and deferred
+for a package on the way.
 
-### Вторая половина: что добавил pull request
+### The second half: what the pull request added
 
-`ascore compare <base> <head> --findings` показывает только то, чего в базе не было. Формула и `score_version` прежние.
+`ascore compare <base> <head> --findings` shows only what the base did not
+have. The formula and `score_version` are as before.
 
-Новым считается не цикл, а импорт. Группа файлов растёт и сливается с соседней, и сравнивать группы целиком нельзя. Если импорта в базе не было, а в ветке он лежит на петле, его и называют. Без названных импортов новых петель нет, а старые остаются как были. Импорт, который раньше стоял внутри функции, а теперь выполняется при загрузке, тоже новый.
+What counts as new is not the cycle but the import. A group of files grows
+and merges with its neighbour, and whole groups cannot be compared. If the
+import was not in the base and in the branch it lies on a loop, that import
+is named. With no named imports there are no new loops, and the old ones
+stay as they were. An import that used to stand inside a function and now
+runs at load is new too.
 
-Проверка на чужой истории: 115 пар коммитов из django, zulip, prefect и Home Assistant, между соседними от 25 до 150 слияний. В 70 парах нашлись новые циклы, обычные или отложенные. Отдельный скрипт вычеркнул названные импорты, и сравнение запущено заново. Новых циклов не осталось во всех 70. Проверка отказала из-за циклов четыре раза, и каждый раз виновный импорт был назван.
+The check on other projects' history: 115 pairs of commits from django,
+zulip, prefect and Home Assistant, between neighbours from 25 to 150 merges
+apart. In 70 pairs new cycles were found, ordinary or deferred. A separate
+script struck out the named imports, and the comparison was run again. No new
+cycles were left in all 70. The check refused because of cycles four times,
+and each time the guilty import was named.
 
-| Проект | Пар | С новыми циклами | Чисто после правки |
+| Project | Pairs | With new cycles | Clean after the fix |
 | --- | --- | --- | --- |
 | django | 30 | 14 | 14 |
 | zulip | 30 | 18 | 18 |
 | prefect | 30 | 22 | 22 |
 | Home Assistant | 25 | 16 | 16 |
 
-Ограничение: файл узнают по пути. Если файл из цикла переехал, цикл назовут новым.
+The limit: a file is recognised by its path. If a file from a cycle has
+moved, the cycle will be called new.
 
-Обычный отчёт на django, zulip и prefect совпал с выпуском 0.6.1, время тоже.
+The ordinary report on django, zulip and prefect matched release 0.6.1, the
+time too.
 
-Ревью нашло ошибки, которых проверка на истории не видела: она смотрела, исчезла ли петля, а не тот ли импорт назван. Новый `__init__.py` бросал вину на старый импорт, который теперь его запускает. Импорт, который в базе стоял внутри функции, оценивался так, будто его удалят совсем: обещано +3812 очков вместо 1727. Отложенный импорт внутри старого обычного цикла назывался находкой, хотя не стоит ничего. И перевод строки внутри имени модуля мог написать в лог GitHub свою команду. Всё исправлено, на каждое есть тест.
+The review found mistakes that the check on history did not see: it looked
+at whether the loop had gone, not at whether the right import was named. A
+new `__init__.py` laid the blame on an old import that it now starts. An
+import that stood inside a function in the base was scored as if it would be
+removed altogether: the promise was +3,812 points instead of 1,727. A
+deferred import inside an old ordinary cycle was called a finding, though it
+costs nothing. And a line break inside a module name could write its own
+command into the GitHub log. All fixed, and each has a test.
 
-## 17 декабря 2026. Файлы, где живут два модуля: идея не подтвердилась (задача 51)
+## 17 December 2026. Files where two modules live: the idea was not confirmed (task 51)
 
-Идея была такая. Одни файлы берут из `utils.ts` только даты, другие только деньги, и эти группы не пересекаются. Значит, под одним именем лежат два модуля, и `ascore findings` мог бы это подсказать. Правило, определение правды, ожидания и порог записаны до замера: `notes/calibration/split-files/protocol.md`.
+The idea was this. Some files take only dates from `utils.ts`, others only
+money, and these groups do not overlap. So under one name lie two modules,
+and `ascore findings` could point it out. The rule, the definition of truth,
+the expectations and the threshold were written down before measuring:
+`notes/calibration/split-files/protocol.md`.
 
-Правда взята из двух мест. Первое: 218 pull request'ов, где о разрезе сказано в заголовке; разрез подтвердился у 113. Второе: известные репозитории с разницей в год, 779 деревьев и 180 репозиториев, в которых за год разрезали 589 файлов. Репозитории поделены пополам: на первой половине правила подбирались, вторую открыли один раз.
+The truth was taken from two places. The first: 218 pull requests where the
+title speaks of a split; the split was confirmed in 113. The second: known
+repositories a year apart, 779 trees and 180 repositories, in which 589
+files were split in the year. The repositories were divided in half: the
+rules were tuned on the first half, and the second was opened once.
 
-Вопрос один: во сколько раз чаще режут названный файл, чем такой же по размеру, но не названный.
+There is one question: how many times more often is a named file split than
+one of the same size that was not named.
 
-| | Строгое правило | Мягкое правило | Порог |
+| | Strict rule | Soft rule | Threshold |
 | --- | --- | --- | --- |
-| Год, первая половина | 0,89 | 0,93 | |
-| Год, вторая половина | 1,41 | 1,84 | 1,5 |
-| Pull request'ы, первая половина | 0,85 | 8,73 | |
-| Pull request'ы, вторая половина | 0,57 | 0,88 | |
-| Слепой судья: смешанных среди названных | 2 из 30 | 5 из 30 | 15 из 30 |
+| Year, first half | 0.89 | 0.93 | |
+| Year, second half | 1.41 | 1.84 | 1.5 |
+| Pull requests, first half | 0.85 | 8.73 | |
+| Pull requests, second half | 0.57 | 0.88 | |
+| Blind judge: mixed among the named | 2 of 30 | 5 of 30 | 15 of 30 |
 
-Строгое правило: группы не связаны совсем. Мягкое: связаны слабо, разрез ищет готовый метод Лувена. Лучший из 60 строгих вариантов дал 1,53 на первой половине и 1,02 на второй, то есть был подогнан.
+The strict rule: the groups are not linked at all. The soft rule: they are
+linked weakly, and the split is sought by the ready-made Louvain method. The
+best of 60 strict variants gave 1.53 on the first half and 1.02 on the
+second, that is, it was overfitted.
 
-Мягкое правило на второй половине порог прошло. На первой не прошло. На pull request'ах половины тоже спорят: 8,73 и 0,88, причём первое число стоит на 32 разрезах. Судья порог не подтвердил. Вывод: слабый сигнал есть, советовать по нему людям нельзя. Находка не делается.
+The soft rule passed the threshold on the second half. On the first it did
+not. On the pull requests the halves disagree too: 8.73 and 0.88, and the
+first number stands on 32 splits. The judge did not confirm the threshold.
+The conclusion: there is a weak signal, but people cannot be advised by it.
+No finding is made.
 
-Ещё три наблюдения.
+Three more observations.
 
-- Простое число объявлений в файле предсказывает разрез лучше строгих групп везде, а мягких в трёх замерах из четырёх.
-- Где резать, группы тоже не подсказывают. Согласие мягкого разреза с настоящим 0,17 и 0,27 по половинам, а если резать просто по порядку строк, 0,17 и 0,17. Единица означает полное совпадение.
-- Импортёры почти ничего не знают о том, где проходит граница: у них согласие около нуля. Немного знают связи внутри файла.
+- The plain count of declarations in a file predicts a split better than the
+  strict groups everywhere, and better than the soft ones in three
+  measurements of four.
+- The groups do not show where to cut either. The agreement of the soft cut
+  with the real one is 0.17 and 0.27 by halves, and if one cuts simply by
+  the order of lines, 0.17 and 0.17. One means complete agreement.
+- The importers know almost nothing about where the border runs: their
+  agreement is about zero. The links inside the file know a little.
 
-Что шло не так. Первое определение разреза засчитывало переезд целого файла, если одно имя вроде `Args` случайно нашлось ещё где-то; исправлено после чтения двадцати примеров. Судьёй должен был быть GPT, но Codex после обновления не запустился, и 120 файлов прочёл Claude Sonnet, не зная, какие из них названы. Судья строгий: смешанными он счёл 8 из 120.
+What went wrong. The first definition of a split counted the move of a whole
+file if one name such as `Args` happened to be found elsewhere; fixed after
+reading twenty examples. The judge was to be GPT, but Codex would not start
+after an update, and 120 files were read by Claude Sonnet, not knowing which
+of them were named. The judge is strict: it counted 8 of 120 as mixed.
 
-Сбылись два ожидания из пяти: правило находит меньше 30 % разрезанных файлов и называет больше 3 % подходящих (19 %). Не сбылись два. Граница угадана на 0,07 и 0,20 по половинам вместо 0,3, хотя у TypeScript на второй половине вышло 0,43. И названное режут чаще не в полтора-два раза. Про Питон, который должен был выйти хуже, половины не согласны.
+Two expectations of five came true: the rule finds fewer than 30 % of the
+split files and names more than 3 % of the fitting ones (19 %). Two did not
+come true. The border was guessed at 0.07 and 0.20 by halves instead of 0.3,
+though for TypeScript on the second half it came out at 0.43. And the named
+ones are not split one and a half to two times more often. About Python,
+which was to come out worse, the halves do not agree.
 
-Примеры сохранены для других задач: 713 настоящих разрезов, где видно, какое имя в какой файл уехало, лежат в `notes/calibration/split-files/splits.jsonl`. Обе половины репозиториев уже открыты, так что новому правилу о разрезах для проверки нужны новые.
+The examples are kept for other tasks: 713 real splits, where one can see
+which name moved into which file, lie in
+`notes/calibration/split-files/splits.jsonl`. Both halves of the
+repositories are already opened, so a new rule about splits needs new ones
+to be checked.
 
-Ревью нашло шестнадцать замечаний. Два касались этой записи: в ней не было числа 8,73, а про границу говорилось «не лучше случая». Ещё 19 из 713 разрезов оказались переездами, а в Питоне строка или локальная переменная с именем верхнего уровня считается связью. Без переездов числа те же с точностью до 0,04, на одном TypeScript половины тоже не согласны, вывод прежний.
+The review found sixteen remarks. Two concerned this entry: it lacked the
+number 8.73, and about the border it said "not better than chance". Also 19
+of the 713 splits turned out to be moves, and in Python a string or a local
+variable with the name of a top-level name counts as a link. Without the
+moves the numbers are the same to within 0.04, on TypeScript alone the
+halves disagree too, and the conclusion is as before.
