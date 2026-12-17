@@ -227,6 +227,11 @@ language, a tree without files of that language keeps its score. A tree that
 holds such files now counts them, so its number is not comparable with an
 older one. Python came with `score_version` 5 and Rust with 7.
 
+Score version 8 finds a Python package that imports itself by its own name
+when an `__init__.py` lies above it, as in `python/__init__.py` over
+`python/paddle`. Before, such a package was read as an outside library. A tree
+without that layout keeps its number.
+
 ## Limits
 
 - ascore reads only JavaScript, TypeScript, Python and Rust for now (see

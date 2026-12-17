@@ -126,10 +126,10 @@ impl Language for Python {
         }
         let mut self_named: HashMap<&str, BTreeSet<&str>> = HashMap::new();
         for file in project.files {
-            if let Some((root, top)) = resolver.top_package(&file.path)
-                && resolver.names_itself(file, root, top)
-            {
-                self_named.entry(top).or_default().insert(root);
+            for (root, top) in resolver.enclosing_packages(&file.path) {
+                if resolver.names_itself(file, root, top) {
+                    self_named.entry(top).or_default().insert(root);
+                }
             }
         }
         resolver.self_named = self_named;
@@ -562,15 +562,16 @@ impl PythonResolver<'_> {
         self.file(&join(directory, "__init__.py")).or_else(|| self.file(&join(directory, "__init__.pyi")))
     }
 
-    /// The directory above the outermost package around a file, and the name
-    /// of that package.
-    fn top_package<'p>(&self, path: &'p str) -> Option<(&'p str, &'p str)> {
-        let directory = path
-            .rmatch_indices('/')
+    /// For each package around a file, from the innermost out, the directory
+    /// above it and its name. Not only the outermost one: an `__init__.py`
+    /// above the real package (`python/__init__.py` over `python/paddle`) must
+    /// not hide it.
+    fn enclosing_packages<'p>(&self, path: &'p str) -> Vec<(&'p str, &'p str)> {
+        path.rmatch_indices('/')
             .map(|(slash, _)| &path[..slash])
             .take_while(|directory| self.package(directory).is_some())
-            .last()?;
-        Some(directory.rsplit_once('/').unwrap_or(("", directory)))
+            .map(|directory| directory.rsplit_once('/').unwrap_or(("", directory)))
+            .collect()
     }
 
     /// Whether the file imports another submodule of its own top package by the

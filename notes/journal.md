@@ -1531,3 +1531,28 @@ share a name, the edge goes to the module.
 gets another number.
 
 Tools that do something like ascore are now listed in `similar-tools.md`.
+
+## 17 December 2026. An empty `__init__.py` above a package hid its imports (issue 67)
+
+ascore takes a directory as a source root when a package in it imports itself
+by its own name. To find that package it climbed to the topmost directory with
+an `__init__.py` and asked only that one. In PaddlePaddle/Paddle the tree is
+`python/__init__.py` (comments only) above `python/paddle`, so the climb ended at
+`python`, no file said `import python`, and `python/paddle` was never asked.
+Every `import paddle.x` was read as an outside library.
+
+Now each package on the way up is asked, from the innermost out. The guard
+stays: a package called like a library, such as `app/redis/` with `import
+redis`, still counts as the library unless the import leads to a file there.
+
+Paddle at commit 8bbf96fe9c, which removed that `__init__.py`, and at its
+parent. Before the fix the parent had 2456 edges and the score 7600, the commit
+5783 edges and 3350. After the fix both trees have 5783 edges and 3350.
+
+I measured the head commit of each pull request in the Python calibration set:
+83 trees of 84 (one could not be fetched because it needs git-lfs, and three
+of the 83 have no score, so 80 were compared). Six moved, by 1, 6, 6, 9, 32 and
+88 points. The median of the six is 7.5 and the largest is 88 (google/clusterfuzz).
+The other 74 kept their number.
+
+`score_version` is 8.

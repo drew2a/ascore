@@ -379,6 +379,27 @@ fn a_package_that_names_itself_is_found_without_a_pyproject() {
     assert_eq!(resolve(&guess), (vec![], 1, 0));
 }
 
+#[test]
+fn an_empty_init_above_a_package_does_not_hide_its_imports() {
+    let package = [
+        ("python/pkg/__init__.py", "V = 1\n"),
+        ("python/pkg/a.py", "import pkg.b\nfrom pkg.sub import c\n"),
+        ("python/pkg/b.py", "X = 1\n"),
+        ("python/pkg/sub/__init__.py", ""),
+        ("python/pkg/sub/c.py", "from pkg import b\n"),
+    ];
+    let mut above = package.to_vec();
+    above.push(("python/__init__.py", "# comment\n"));
+    assert_eq!(resolve(&package).0.len(), 3);
+    assert_eq!(resolve(&above), (resolve(&package).0, 0, 0));
+}
+
+#[test]
+fn a_subpackage_called_like_an_installed_library_stays_external() {
+    let files = [("app/__init__.py", ""), ("app/redis/__init__.py", ""), ("app/redis/a.py", "import redis\n")];
+    assert_eq!(resolve(&files), (vec![], 1, 0));
+}
+
 #[cfg(unix)]
 #[test]
 fn an_import_leads_through_linked_directories() {
