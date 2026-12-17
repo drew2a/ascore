@@ -1,13 +1,56 @@
-# Calibration data
+# Calibration data: the register
 
-These are the records of the runs that led to score version 4. The story is in
-`../journal.md`.
+What ascore has been measured on, and where it lies. Look here before you
+collect new repositories. The story of each run is in `../journal.md`.
 
-The scripts are kept as a record of what was run. They do not run from a clean
-checkout. They read clones of the measured repositories and older builds of
-ascore from a folder named `scratch`, and that folder is not kept. Each
-repository and commit is named in the data, so the clones can be made again.
+## Material to use again
 
-Every repository here is public. The data hold their absolute scores, because
-the candidate formulas are computed from them. The README and `docs/` show
-changes only.
+Every set names public repositories and commits, so the trees can be fetched
+again.
+
+| What you need | Where | What is in it | Already used for |
+| --- | --- | --- | --- |
+| Pull requests that remove dependency cycles, TypeScript | `pull-requests/listA.tsv` | 36, by title; commits in `results-score-version-4.csv` | score versions 3 and 4 |
+| Pull requests that claim a more modular structure, TypeScript | `pull-requests/listB.tsv` | 27, by title; commits in the same file | score versions 3 and 4 |
+| Pull requests that should change nothing, TypeScript | `pull-requests/listC.tsv` | 24 on documentation and tests; commits in the same file | score versions 3 and 4 |
+| Pull requests that remove import cycles, Python | `python/listA.tsv` | 60, by title; commits in `python/results.csv` | the Python rules, score versions 5 and 6 |
+| Pull requests that should change nothing, Python | `python/listC.tsv` | 26; commits in the same file | the Python rules |
+| Large clean-ups with a known date, TypeScript | `known-cleanups/cases.json`, `cases.md` | 10 repositories, with the expectation written before the measurement | score version 4, the charts in `docs/trends` |
+| Large clean-ups with a known date, Python | `python/cleanup-charts/` | 5 repositories by month; the pull requests are in the journal, 16 December | the Python charts |
+| Files that people split, with where each name went | `split-files/splits.jsonl` | 713 | issue 51 |
+| Pull requests whose title says a file is split | `split-files/list.tsv` | 220, and 44 controls | issue 51 |
+| Popular repositories a year apart | `split-files/year-commits.tsv` | 779 trees of 200 repositories, December 2023 to 2026 | issue 51 |
+| Files judged to hold one subject or several | `split-files/judge-key.json` | 120, judged by Claude Sonnet | issue 51 |
+
+Elsewhere in the repository:
+
+- `tests/fixtures/`: small trees for the tests. `golden` and `python-golden`
+  pin a score.
+- `tools/speed/budgets.tsv`: the repositories that every pull request is timed on.
+
+## Before you use a set
+
+- **A set that chose a rule cannot test it.** The last column says what each set
+  has already decided. A new rule needs repositories that it has not seen.
+- **Write the expectation and the threshold down first.**
+  `split-files/protocol.md` is an example.
+- **Titles choose the obvious cases.** Check the result on a set that was not
+  chosen by title as well.
+- **Show changes only.** The data hold the absolute scores of other people's
+  repositories. The README and `docs/` do not.
+
+## Records of single runs
+
+`formula/`, `depth-experiment/`, `type-imports/` and `cleanup-charts/` hold
+what was computed on the sets above.
+
+The scripts are kept as a record of what was run. Most do not run from a clean
+checkout: they read clones and older builds of ascore from a folder named
+`scratch`, which is not kept. The scripts in `split-files/` take their folder
+as an argument, and its README says how to fill it.
+
+## Adding a set
+
+Add a line to the table in the same pull request: what it is, where it lies,
+how many, and what it was used for. Keep full commit hashes and say how the
+examples were chosen.

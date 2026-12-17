@@ -1,0 +1,20 @@
+eligible 2777, split 32
+  area declarations   0.827
+  area lines          0.735
+  area modularity     0.842
+modularity of 0.4                            named    618 (22.3%)  found   18 of 32 (56.2%)  ratio  2.66 [0.74, 16.22]  cut  0.20 (n=18)
+modularity of 0.5                            named    281 (10.1%)  found   12 of 32 (37.5%)  ratio  8.73 [2.40, inf]  cut  0.13 (n=12)
+modularity of 0.6                            named     77 ( 2.8%)  found    5 of 32 (15.6%)  ratio  4.10 [0.72, inf]  cut  0.13 (n=5)
+modularity of 0.7                            named     16 ( 0.6%)  found    2 of 32 ( 6.2%)  ratio  2.91 [0.00, inf]  cut  0.12 (n=2)
+the cut, files of 4 declarations and more: 32
+  groups   median 0.00  mean 0.06  over 0.3: 2
+  both     median 0.24  mean 0.30  over 0.3: 13
+  co-use   median 0.04  mean 0.10  over 0.3: 3
+  inside   median 0.22  mean 0.25  over 0.3: 13
+  order    median 0.18  mean 0.20  over 0.3: 8
+the cut, files of 12 declarations and more: 28
+  groups   median 0.00  mean 0.04  over 0.3: 1
+  both     median 0.24  mean 0.29  over 0.3: 11
+  co-use   median 0.04  mean 0.09  over 0.3: 2
+  inside   median 0.18  mean 0.23  over 0.3: 10
+  order    median 0.17  mean 0.21  over 0.3: 6

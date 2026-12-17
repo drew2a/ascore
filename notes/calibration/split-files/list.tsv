@@ -1,0 +1,264 @@
+S	guybedford/es-module-shims	473	feat: split wasm-modules into wasm-modules-sources and wasm-module-instances	1735	0479b43884d60293646acdb5a25a3575155b8b7f
+S	dylanaraps/pywal	8	General: Split wal into multiple files.	9051	5c7c84601b74b5f00759baf79dcf72ae6f71b604
+S	pwndbg/pwndbg	1121	GDB Refactor [5/N]: Split regs.py into lib/ and gdblib/	11302	a002e29bc1a12c327a5bd434a1c3d6b5cf9102fa
+S	pytest-dev/pluggy	117	Split into modules	1728	32ee0e0512681a2c07efa126b5e17f8e3758a983
+S	mozilla-ai/any-llm	429	chore: split into multiple files	2284	077fbd00256c88da3ac5b368d0207ad812742185
+S	OML-Team/open-metric-learning	39	Split samplers into several files	998	87ec224f7c2cbc6a9a540b0b8d1bae32ad7c14e5
+S	sindresorhus/execa	976	Split files into smaller ones	7730	d7c6853e1a65d5da844e60b9982f38c6918d0d33
+S	babel/babel	7674	Split _wrapNativeSuper into helpers	44092	e9ed0f5f213b14619fb8e179755051909b6aabe5
+S	google/yapf	501	Split vim plugin file into two scripts	13987	c72f16d958a9b7d5ffc5e08d1a4f6c1081a29f5e
+S	meta/lexical	2074	Split out commenting logic into different modules	24100	9e39f0ec242d483a278381fd8553d4d47377fb5c
+S	dataform-co/dataform	1918	Tidy contextables and split out things from the core/common file	1002	829c23145c7802d53212c2332420913b745ab476
+S	npmgraph/npmgraph	537	refactor: split up ModuleVersionInfo	808	98be5af8a2e68818667b07bcb02d8e2bb8117e26
+S	talonhub/community	652	Break up code.py into one file per tag	889	60705a48008214e5ac2582f9740bef6b9cee762c
+S	neulab/ExplainaBoard	327	Split metrics into multiple files	365	c751bbcdeac9f725225a0df71b69fb666928ae22
+S	sindresorhus/got	500	Split `index.js` into separate files	14972	b54b68060c52a95621cae20132e90833dd999433
+S	samschott/maestral	605	Split up large modules	3316	c5f5da19763a8ffde8a3982d2aba7c739169e0ee
+S	borgbackup/borg	1112	split helpers import into multiple ones	14019	a1c4d4592010066bae4b0f63e5d800cb966b7cb5
+S	sopel-irc/sopel	2226	docs: split bot documentation into separate files with minor fix	985	f595114aff1ae81491055b229a1ec626a2dcf036
+S	nmattia/skapa	7	Split renderer out of main module	422	e6fadccb3dc71c9713bab04bd659ba48abe82aa2
+S	owasp-dep-scan/dep-scan	672	Split analysis_lib/utils.py into modules named for what they do	1483	eb007b63d2c5c94c783c318c8ce29e8d74a26d77
+S	subquery/subql	1397	Break block dispatcher file up and move common code to base class	18694	5803e7c371183f5b2b68940937d2c9d4650af2c8
+S	requests-cache/requests-cache	216	Split up 'core' into smaller modules	1516	ecf7dd2a3716f6eefc38b5f96ac14adf89c8f73a
+S	pymeasure/pymeasure	593	Split windows.py into a folder with separate modules	806	dba99e9f42a70c1cb7520c392167ce67191e3ee5
+S	github/vscode-codeql	1800	Move logging code to /common/logging and split into multiple files	568	74e047cbd883c550a9c253a0cd19e1774c962d6c
+S	pwncollege/dojo	752	Split testcases into separate files	537	6d212470e2c2e2da0ea1a0faafa0049db30f7004
+S	ipspace/netlab	3516	Doc: Split the data type validation into multiple txt files	771	36967aeec81ec66c371b94734a6b3cb1444985a1
+S	quisquous/cactbot	4573	util: split out logtools Notifier into its own file	783	9ab6060b57d746bfb695920cc1b9619ea1052101
+S	cursorless-dev/cursorless	3175	Split branch switch case scope into separate files	1347	512fe6e88941b1d05c2c2b327bd64c38a9640f53
+S	ipfs/js-ipfs	194	refactor(core): split IPFS into multiple files	7374	aa9fd4d8c34369b132d9a0419fdf2dc7bc191c83
+S	frictionlessdata/frictionless-py	1053	Split steps into individual files	864	3f4a71d45ae36292fe15e6364a3bd1700ec3cbd3
+S	mauriciopoppe/function-plot	322	Split FunctionPlotDatum types into multiple types	1071	08fbb24c46d5ff8fa9632eddb06b54a273a46f8a
+S	towhee-io/towhee	197	split mlp layers into separate files.	3445	9a48752de7a682dca41cd44587b4e91fc42c5184
+S	microsoft/playwright-cli	178	chore: split TraceViewer into files and small refactors	16066	f553931fa6274cd1ac76183788e1e138c78cc402
+S	webpack/less-loader	164	refactor: Split loader into separate modules	961	87f9390b146f9da5ea3701f71a30af54a38f6a42
+S	sourcegraph/cody-public-snapshot	5356	Autocomplete: split `createProvider` into multiple files	3791	fbc69db95ebd70120c4221ee2f89f561b1f510f8
+S	nyu-mll/jiant	455	Split out some tasks into separate .py files	1676	3a58f7af3055d35b56a17c51849c33c6d4a659ed
+S	hail-is/hail	11175	[infra] Break up Azure terraform into modules	1085	b83f79d9687d90876bbe1c0f9bdea00c8b1e466d
+S	astropy/astropy	6384	Redo: split pytest plugins into individual modules	5469	84923c03be8a353a57b433d826005aa91381bf6f
+S	artilleryio/artillery	2545	test(aws): split aws suite from cli into multiple parallel files	9136	0c8e536bfa8686db2bd083d608c405609d7b8e7b
+S	Mathics3/mathics-core	1386	Split out eval_Open to mathics.eval.files	1235	464302654dd70c231dd7b7c3507e5bb255d271ec
+S	Abilityai/trinity	1412	docs: split monolithic requirements.md into per-area sub-files + reconcile references (#1406)	872	4f02ae23a73d0b15c5c096a5bef5b1115f059e50
+S	ethereumjs/ethereumjs-monorepo	896	Split opcodes logic into codes, fns, and utils files	2759	0103b505d25b77e53e7b16216b2356382a8739c2
+S	pelme/htpy	119	Split htpy into multiple private modules	492	7459e8d108680f13d79365585d03174a5c113d06
+S	matt-kempster/m2c	237	Split out evaluator helpers from translate.py	687	bece1d6db17040749f77dbbd090363cc6fb926f9
+S	MattiasBuelens/web-streams-polyfill	30	Split ReadableStream into modules	338	e0db0990f846bcd5fcf04278562cb4ae29493029
+S	fossasia/visdom	889	Split Rendering in `main.js` into seperate Components/Files	10361	2318e3cee0191ca47a09cfec42ab50c83c21c154
+S	YunoHost/yunohost	1635	configpanels: Split utils/config.py into form.py and configpanel.py	3010	ec82facff67923757de317fd5ba060b013de34c3
+S	cypress-io/code-coverage	202	fix: split utils into support and task utils	440	060f17b6d38bea32457570ab828aee8bbd74f64a
+S	Fast-64/fast64	45	Make OoT scenes be split into multiple, modular files	560	cf9584b117f59a35d115c15a7a29983b9c741b38
+S	microsoft/playwright-mcp	284	chore: split context.ts into files	41137	6e76d5e55064a060010b1a77d6c25b0de2204fc0
+S	joist-orm/joist-orm	1101	chore: Break up codegen/index.ts.	385	92e469fd1b65e6bb5ef44d64c978e052aa007656
+S	AUTOMATIC1111/stable-diffusion-webui	12426	Split shared.py into multiple files	165433	c8c48640e661a0275c9ffa04b148e20213f3e902
+S	xtermjs/xterm.js	2229	Split Types.ts into Types.d.ts and Constants.ts	21444	d2f800f6a9efa409f2c4b03a60bc22c915200fbd
+S	spinnaker/deck	3705	refactor(help): split help into provider modules	307	76766da28c6180c45f6a06e1e7ed9fb836b98818
+S	salesforce/tough-cookie	296	Split giant cookie.ts into multiple files.	1068	3c656604c666075af95e3a8f539be4cebf109a2d
+S	guardicore/monkey	2792	Island: Split up utils in repository	7151	cbacbc7cf95283a52548fb23b40ff5aeea17b3e2
+S	awslabs/gluonts	2762	Zebras: Split timeframe.py into multiple modules.	5273	d422ac50e494c58859d65ebf5bfed5c0417f05db
+S	AcademySoftwareFoundation/OpenCue	1095	[cuegui] Split config code into a new module.	1015	d899b71fea69fa1f3a589665a4681c5aff44ba0e
+S	lit/lit	436	Split implementation into smaller modules. Remove core/lit-html distinction.	21933	e22ace2f65a69ffd74a506e491fbe7dde9e2e0dd
+S	shipshapecode/tether	325	Split out some utils	8479	18cbb7ec57b73775fccb694e2fbbafcaa3884038
+S	DimensionDev/Maskbook	11616	refactor: split interaction into multiple files	1586	f7ab0b1017ba13d1b67b3d0ae54e183aab2d6e9f
+S	microsoft/vscode-azurefunctions	141	Split function/project creation into separate files	323	a8a8276378cdb439a112eef729d386ca9bb12cf3
+S	pmndrs/zustand	664	refactor(middleware): split into multiple files	59130	833f57ed131e94f3ed48627d4cfbf09cb9c7df03
+S	ankit/stylebot	1022	refactor(types): split the types index into per-domain modules	1720	71fe92cb9ab4d0f3a8dee9248b468c7096f538ff
+S	vyperlang/vyper	2051	split ClassDef into multiple node types	5188	5b2c3a6bdd51f7f2620cb54bbe52a7f88ea9b5f9
+S	dialoguemd/fastapi-sqla	106	feat: split the main modules into multiple modules - DIA-61984	450	e9510ac05823999f3d24e8d8a8e845366c8149b1
+S	hypothesis/h	5392	Split `group` service into three services (modules)	3196	07761d421cf91dc7ae6553c4ac390e4749c354b8
+S	Zazama/node-id3	137	Split index into modules and rename RawTags	302	87c8019f40f1e08e640fadad84a8aa23b06586fa
+S	mozilla/http-observatory	198	split some requirements into separate files to simplify local scanner use	1848	0580ccd76e5aca30a3a4c6c37bd143552cb5eb0d
+S	Khan/flow-to-ts	246	Split transform.js into multiple files	390	bb1762d92c37b87ee59876c4071d84bcbf31a77d
+S	caleb531/automata	99	Break up API Documentation into multiple files	416	a0b94d10ff02b6237e57d573c5e7f13411dd1c54
+S	zevnda/steam-game-idler	107	Split contexts into smaller files	835	3e1b6bad2e868a4bfef337ab50e124cc22bc0982
+S	salesforce/lwc	5479	test(wtr): split up utils	1802	0fefe676b125ea44fdccf3c9c153688980df1bc1
+S	wormhole-foundation/wormhole	2264	clients/js: Added generate RecoverChainId cmd, split cmds into separate files	1904	4c7df41984b6f4947773846050bdd68efc3a8cff
+S	harmonyland/harmony	138	BREAKING: Split up Interaction structure into different types	320	b686c02cdc81633b49d0c696eed26752be4b8e5f
+S	peggyrayzis/react-native-create-bridge	13	[WIP] feat(cli): split bridges out into native modules & ui components	1019	2c4080e33268f3f69e0b06b4aaef04cfe690be63
+S	HazyResearch/fonduer	105	Split annotations into utils/features/supervision	411	f66a60e7517d28c499de0cc287bc177c7ca2e8ef
+S	fileverse/fileverse-ddocs	211	Refactor: Split slash-command into components and utils	478	bef7ba50f65d7e85a1a471ed5e4d414826924560
+S	pytorch/helion	3921	[tests] Split test_autotuner.py into multiple files	1018	7b8d220bb0e9d51aadb7312e5b2428d081ad1dff
+S	napari/napari	4706	Split out builtins into another top-level module	2833	e0291404fcc640c48272e26a0eb9f70c84013e54
+S	anza-xyz/kit	1469	Split v1 config into separate files, export new individual files	705	c965877c34c0227f59a8a9856fc32569cd51264d
+S	Kiri-Innovation/3dgs-render-blender-addon	59	Split monolithic __init__.py into src/ modules	1292	ada81ec450ec673fad7d53b1ecf295a8ed84a512
+S	ConardLi/easy-agent	176	refactor(permissions): split permissions module by responsibility (#47)	1031	36f737de19ba9e8e0bb5a01db001e5b00322ab9d
+S	tediousjs/tedious	676	refactor: Split data type definitions into separate files.	1618	d8e95ae7f26769e1eb0261bf2c9c557d4e31faf5
+S	software-mansion/react-native-screens	4635	chore(test): split e2e-utils into framework/app helper tiers behind @e2e alias	3764	a4ffae8d022c69a43e07f84ce5e40e285d8ae489
+S	joaonuno/tree-model-js	90	chore: split into smaller files	964	abf4b19c5e119bdcd1853aff1c154fd915ec8c89
+S	babel/babel-upgrade	71	Split @babel/runtime into 2 modules via @babel/runtime-corejs2	1303	fee7a475b762a7b09088cec5e0557805176efbe3
+S	pytest-dev/pyfakefs	787	Split out fake modules into extra files	758	be9f92276b2e407f8fa0f236aac4d4e2b9b3b3ed
+S	InfuseAI/piperider	372	[Chore] Split modules by blueprints	494	12ec517976c575d63fabbf4044890622e8804cc5
+S	mapproxy/mapproxy	1357	refactor: split layer.py into multiple files for avoiding circular imports	680	ee8c266ac7f70b596d7b14b150a1c493c5265e99
+S	pytorch/PiPPy	312	[SPMD] Split `test_ops.py` into multiple files	785	44358f27675bd2bd3ad7f3232dc1d7929636a35c
+S	polkadot-js/api	4989	Split rpc definitions into rpc.ts files	1118	23069dad76ac68564487d8db9e6ab10e155570b2
+S	casesandberg/react-color	271	Split out Component Calculations to Helpers	12331	443a84fa3f05db2e6dfa350f25c2d481960d993d
+S	data-driven-forms/react-forms	313	feat(Pf3): split build into multiple files.	323	3fd8849094a97b194da2ebdec4b7fd304a1ae741
+S	drashland/drash	577	chore(service/rate_limiter): split classes into separate files; use s…	1061	e7262a95cf2924809824afe66e879cf278689c1d
+S	containers/ramalama	1640	Split the model store into multiple files	3142	fe756ccf70e7924fcd7760bdaacc50c796f6a47f
+S	webstudio-is/webstudio	4604	refactor: split jsx testing utils into template package	9243	7f7a8fd9de7a5a05bc5d057746f18265946aba4d
+S	ogx-ai/ogx	2258	chore: split routers into individual files (inference, tool, vector_io, eval_scoring)	8480	eedf21f19c7db91e5fc6060497d25fbfa4ba2efb
+S	python-ring-doorbell/python-ring-doorbell	55	House keeping: split source code into different files	710	ae9f7170e370f2937c5cb89d9c6f5731b88763b3
+S	deltachat/deltachat-desktop	787	Split deltachat backend into multiple files	1664	94d1dedbad71279afc49be557f4f0bfaeceaa9b4
+S	coleam00/Archon	4778	executeWorkflow tests split into focused files and cut to each behaviour once	24130	ddd71101415b8e6371d126b0cf03cb9d749aa482
+S	treeverse/dvc	5609	objects: split into separate files	16048	29ad87ebe299fb97a3bd6f6717304d0c4cffbe9f
+S	hlorus/CAD_Sketcher	278	Cleanup: Split class_defines into individual files	3492	9710a292d4c4e633333fe1b070599436df2e35c7
+S	nordcraftengine/nordcraft	1342	Split editor-preview into multiple files	509	bf10c585af059cc82a8ad9101593f366482a9022
+S	python/mypy	9132	[mypyc] Split CPy.h into multiple C files	20767	08cd1d66e82d2ca81cc014716f1a9b864b30f31f
+S	pyodide/pyodide	5006	BLD Split src/js/esbuild.config.mjs into multiple files	14984	28806a2501e77b6c9657a87038411b258ff5b71e
+S	Anarios/return-youtube-dislike	282	Split chrome script into several helper files	13895	4340de8cd64ec70d2b980f0138b4fba7855e3029
+S	tahowallet/extension	406	The Divorcing Type: Split background/types.ts into several files, add JSDocs, and some miscellaneous cleanups	3203	205b876f27510ad4a44bddd2478fc4de6bd56045
+S	sqlfluff/sqlfluff	9393	refactor: split reflow into its own module	10062	bae33791888271ef92b1e4c168692cfd154ee9bd
+S	web-infra-dev/rsbuild	1030	feat: support split-by-module with rspack	3432	d02ce71077fbf16c9a702ab123c67d98198e7097
+S	pbugnion/gmaps	128	Split JS into separate modules	764	0223fc99d1d19565adc71bb954b8c11a235da858
+S	microsoft/opensource-management-portal	147	Split the Passport strategy creation out into distinct modules	537	36683fcea0f1c917c12fd69a0b6f0163371ae79d
+S	hexclave/hexclave	492	Split stack-app.ts file into multiple files	6905	5239c10ebfd7b74e5832d1fe0e6ef6cb1475af49
+S	dmlc/dgl	2081	[User Guide] Split the Graph Chapter into Multiple RST Files	14304	6d2129831d83f06ee3186de45eaa0547ba7d8ccb
+S	dotnet/vscode-csharp	7531	Split shared logging events into separate file	3083	acf8bdbf8a2d4277600dc82e013634fd03d0b40b
+S	MahjongRepository/mahjong	197	docs: Split the examples into separate files	503	9a9aa1f6217d6f9d62997ddcb2cc790439b56ebf
+S	privateOmega/html-to-docx	312	refactor: split xml-builder into modules	484	e811beab1cd93e3259adc6012970ccdb3c2dc997
+S	denoland/deno_blog	6	Split into multiple files and use middlewares	478	5c843769572b718f211427c5b634e37ff2c54a28
+S	unionai-oss/pandera	98	feature/modularize-pandera: split functionality into logically grouped modules	4567	ffd57d85d4983bb085ca0cd0af1fba59970ff6db
+S	matsonj/nba-monte-carlo	107	98-split-evidencedev-sql-queries-into-separate-files	612	76905fba9d3734f8b33b28ec1b5b7ddbeac85bf5
+S	SFDO-Tooling/CumulusCI	630	split config.py into separate files per class	404	18cdc239bca37de88bc6857a14026f25741da060
+S	jupyterhub/binderhub	1761	Split big index.js file into multiple smaller files	2671	79a15e2ee0e324422f0066edb8fed8bec00a4d80
+S	nicotine-plus/nicotine-plus	1331	Split widget code into separate files	3291	4b870eac5c82f3306b882314554d030f97a9d401
+S	microsoft/tsyringe	35	[chore] Split code into separate files for better tree-shaking	6018	b8f1ce0ce7b80fff251e1904f036746a4f834c64
+S	kriasoft/react-firebase-starter	364	Split utils.js into multiple files; improve generateUsername()	4505	695ba8ec104657961ba9fb52035e0d78cc4fe2ac
+S	shumaiOne/shumai	197	feat(transcode): split monolithic transcodeMedia into focused workflows	302	817889e5016734182ed230ebd6dca669e1a3d109
+S	aesara-devs/aesara	591	Split `aesara.link.numba.dispatch` into distinct modules	1222	d4696e6b755507b80730623b13acc2914e0db387
+S	40Cakes/pokebot-gen3	280	Split up `_utils` and add a debug list for currently running utils	346	b60dbf645001afed4ccc07d90194233687dd65e9
+S	codegen-sh/codegen	404	refactor: Split out file IO	518	acf2ea441b9a5adef02e63fb6321572741797713
+S	Azure/static-web-apps-cli	177	chore: split util functions into their own files	671	cd7821ba23db8c3db4b4d469605aa613f2c7f55b
+S	frenic/csstype	77	Async everything and split up types into namespaces	1820	fc7e43bf83faa726149eb8d593540db09f8d034e
+S	hbakri/django-ninja-crud	71	refactor: split `AbstractModelView` and `ModelViewSet` classes into separate files	645	d7397bd1439e8efdddffc11377617b491fccb993
+S	whscullin/apple2js	163	Split drivers into files	519	5bd51d64c50d5fa2af8a20a0a220dc39ad8f9d68
+S	FuelLabs/fuels-ts	1197	refactor: split `calculateTransactionFee` into 2 helpers	42850	13b8959a098234d74e8c86c819bcd6b5c6c1a419
+S	tektoncd/dashboard	131	Split credentials into three types	965	d5f398b122d22581ff50dd4219d893a2e1e516bd
+S	graphile/worker	220	chore(refactor): split some cron code into new files to ease maintenance	2465	e162f7622e63702dd5ab7791bf2cbd1758c3529f
+S	blakeblackshear/frigate	14038	Split config.py into multiple files	38674	bbbb3b4a06691b335e5b3622545a67f64b41a013
+S	aio-libs/aiodocker	106	Split sub-API classes into separate modules (#28)	538	6f4f729fa518fcef6aca4aff445814f46d82a7f7
+S	getsentry/sentry-react-native	160	Split sentry file into multiple files	1831	8b68e6e894257bfca7a5b75ef8c22abb9720e0ce
+S	code-pushup/cli	240	test(utils): split out transform helper	346	e778553e3ba75410e119a68adac28210020f3645
+S	numpy/numpy	17109	MAINT: Split einsum into multiple files	33677	4cba2d91e1546872d29af6b25ad35947f27e03ac
+S	stenciljs/core	4238	chore(release): split prompts into two separate files	13170	8dfe2ad145f17b95b1a42ad9967591e79f6b2444
+S	flageval-baai/FlagEval	5	feat(flageval-serving/upload): split large file into multiple chunks	337	927b61b52ab33d9f4821ec8a82d1b61e4a50bf0f
+S	mne-tools/mne-python	8181	MRG: Split _timeviewer.py into multiple files	3636	0d88b2ef0ec924c1bcfdc6c1a9fe7b8cd7a752bd
+S	ggozad/haiku.rag	659	Remove the toolset factories and split haiku.rag.utils into modules	684	5f1b1d832d8519c4e93703ee1189c15fc48eaf36
+S	sharkwouter/minigalaxy	792	[Installer rework]: Step 4 - Split up `installer.py`	1335	03d8a27bfb4458b2c590426b5d37904c5741ebb3
+S	pyscript/pyscript	1338	Split pyscript into multiple files	18666	c886f887aee4a9f159caf1a3b41fdd7983b2b1b5
+S	holoviz/datashader	776	Split glyph type definitions into separate files	3576	c63d3e9bc1fa2b0ac3ab8157ad9b37684b2edd71
+S	Screenly/Anthias	2346	chore: split `AssetRow` into multiple files	3782	041b75a9b53d37c9cca3a8e156d5c6786f7555e8
+S	jvalen/pixel-art-react	22	modularize reducer: split helpers by state props	6095	55e00ba054027797e7c223c46be603647015d93f
+S	VirtusLab/git-machete	159	Split cmd.py into smaller modules	1151	d4867c897b30017e48a5f014bf4532650d4217f9
+S	fgnass/node-dev	255	Split spawn into multiple files	2230	16659ec7eafb1b47bc53baab209a1ff81e03b829
+S	desktop/desktop	6776	Split repository publication settings into two types	22242	1cf334bc304e0a361b3172df0f5884e7beb53ffc
+S	oliverschwendener/ueli	1219	refactor(SearchResultItemActionUtility): split up class into separate files	4618	2573b5a81c9d25b9f690b231aad28f382b793f0f
+S	build123d/build123d	812	Refactored topology.py ready to split into multiple modules	4151	6621e3bb24d3d062fbec4c7731da174f195f6de8
+S	bytewax/bytewax	113	Break up large modules into smaller files.	2078	c6e168b8e8b107eda1522291dc7902b2c8654f0b
+S	st3v3nmw/obsidian-spaced-repetition	21	Split plugin into separate 'modules'	2641	023cbb0e0caaffda9b18136834f048e7416e427b
+S	LMCache/LMCache	3485	[Refactor]: break apart `utils.py` into format and engine based strategy pattern	12646	fb844ff83fb712932b02221ed50bd3775278278d
+S	geeksblabla/awesome-morocco	144	fix(ci): split generated file into subdir	756	dadd00e33f54c564eb5acc7cda0eea36105ee213
+S	OneNoteDev/WebClipper	199	Split up utils.ts	349	99a39c9b86a504d5eb15aab02e69005cbd1b4fa8
+S	mathjax/MathJax-src	91	Split adaptors/liteAdaptor.ts into separate files for each class	2422	18f86e24ee1b78da5d30364ef6ebf9abfcb9fca7
+S	sweetalert2/sweetalert2	990	Split up src/utils/dom.js	18102	639d287edc364d986e44f058f373955fd6059ef2
+S	margelo/react-native-vision-camera	2957	chore: Split `CameraSession` into multiple files	9690	5f88b21c1a63d70cf06c30a5092bfa453410e2d3
+S	gabledata/recap	45	Break up `db.py`	353	8a72588549333409c4af7fa40f4cbd82e843b3fa
+S	tmux-python/tmuxp	762	CLI: Break up into modules	4610	ec3d6eebd81e201176a86ec1fa16cdec9b3287b0
+S	ConsenSys-archive/truffle	2533	Split Codec allocate/types into respective allocate/{abi|storage|memory} submodules	13890	1df8be5b1987f7ef4c15aaf63c3f6410754c1c01
+S	textadventures/quest	2782	refactor: split V4Game into partial-class files by area	350	7d5b849c224d250ce3df438cfde29251351532ce
+S	monkeytypegame/monkeytype	2793	Using html templating to split html into smaller files	21200	2f29f7b834d4014dc39501e751046655817f6f7b
+S	robertying/learnX	1293	Split helpers/fs into downloads, sharing and the old-download migration	332	332ff6128d946a106fc5cb95674ff957883d1c48
+S	conda-incubator/setup-miniconda	108	[1 of #107] Split up setup.ts	446	e35760c4257b9e6c6498f334ee66dc349f921c68
+S	wenzhixin/bootstrap-table	8146	Split utils/index.js into modular structure	11806	96177857788216ffcb4aa476d1d2ac30657590e6
+S	tact-lang/tact	2714	refactor: split build.ts into multiple files with one step in each 	701	acf1fbd8953f17cf6d126947feb4a2afd9748618
+S	glideapps/quicktype	2762	chore: Split CLI index into multiple files	13924	37864fa7eb8121ffddc273f8ced4f3dbb614ca26
+S	compiler-explorer/compiler-explorer	7681	Refactor: Split app.ts into smaller modules	19232	f94ff8332aaa2b5f0e2cd8c043d9b5ce29cd3aec
+S	python-zeroconf/python-zeroconf	1240	chore: split up handlers into seperate modules	745	9da99d706d1c8b97e19856e8d83784c6cf8211d7
+S	mesonbuild/meson	1631	Split dependencies.py into separate files	6695	86ec0d9477c3c7fe313dc250c10929dabc5c6188
+S	databricks/lilac	131	Split `db_dataset_test.py` into multiple files to speed up formatting	1067	2fe412502e50d8cbbd8c4c8effb2ff0aab9308a7
+S	typescript-eslint/typescript-eslint	8977	feat(eslint-plugin): split no-empty-object-type out from ban-types and no-empty-interfaces	16492	fd097ef7d3924994de558bb1e4150c52f57f68b9
+S	SigNoz/signoz	11768	refactor(quick-filters): split checkbox into multiple files	32857	b8567664dae333db3ac5e1711a64687e0c286c75
+S	cbenning/fussel	343	refactor: split util.py into focused modules	329	6611ec8395a9d2bbbeabafb450b05359d6fcbe61
+S	airtasker/spot	30	[TOOL-114] Split up parser.ts into multiple files	568	656393f3a183cd591a3f39d5819e0e207daa5500
+S	kxxt/chatgpt-action	17	refactor: split index.js into submodules	749	d84150819804abb4c37618a1db159732bff3513f
+S	NotJoeMartinez/yt-fts	30	Split functions into four modules 	1814	1d0683db5253575ca61dace63879f5e4e9a530f5
+S	OpenZeppelin/openzeppelin-upgrades	74	Split Truffle plugin into multiple files	662	02068e6cff6c9d92c85dffb36be72023ee4abec0
+S	pantsbuild/pants	8244	Split store into lib, local, remote modules	3867	f5ae1533294493d4c6b57db1a8fd4c97c36406e4
+S	arrow-py/arrow	1080	Break up requirements.txt into multiple requirements files	9049	774ac01303d9b6d5f0bb321b6965af10ac050ff8
+S	jupyterhub/repo2docker	155	Split detector.py into multiple files	1741	6633b533bc8e947aa0127b4c6cd84ba0dd6e0d20
+S	julia-vscode/julia-vscode	1363	Further split VSCodeServer into individual files	1346	67e1ad63de1a1604368b1b40de811fb12bf9cf25
+S	cloudflare/workers-sdk	2259	chore: split migration commands into their own modules	4817	7577580d95afbbcdd927401281e4dc7ac87626c8
+S	tc39/test262	4435	Split "Temporal/old/islamic-calendars.js" into different files for each calendar variant	2874	c7bbdd435f22b2c8d76d743f79d61e71e1b6286e
+S	microsoft/Codex-CLI	59	Split prompt and config into separate files	2423	c381eee6a2a39e66aba0a2c7a50772dde6c9437b
+S	codaxy/cxjs	1352	refactor(Grid): split Grid.tsx into files by concern	492	566fe83bf82e3fcd40ddf0d1f9b752e2c3d1a0f4
+S	sindresorhus/get-stream	98	Split into multiple files	363	4a9352cbb2b10a683b3e79b634345dc1cf970d63
+S	betodealmeida/shillelagh	56	chore: split types into typing	463	efcca05b7945ea2e4d20089396fb6ed660b8105c
+S	zbycz/osmapp	884	osmApi: refactor – break up `osmApi.ts`	396	c41f739c87c9079000ddcda53d9964d0dda34bae
+S	getsentry/sentry-python	952	chore(tracing): Split tracing utils into separate module	2226	f7e80963b80cc162cf11bc3ec2775eb237a01a56
+S	citizenfx/txAdmin	376	refactor(scripts/menu): Break client side up into several files	940	131d4621a7daaba057bb2556ceac3cea4e362ce8
+S	travisghansen/hass-opnsense	512	refactor(pyopnsense): split into multiple files	481	370e16900c9e28349c800377d1490154daf06dae
+S	prismaneui/prismane	163	refactor: split types into files	345	de75e9612b7093eae4a0a523aeff139904209068
+S	visgl/react-google-maps	75	refactor: split map.tsx into multiple files	1966	ae9c104d93bc1717c5fc51ee97deabea81d11130
+S	janosh/pymatviz	248	[Breaking] Split `utils` into sub-modules, move `typing` from `utils` to top-level (`pmv.typing`)	341	bc2669bad6817a656e523119e159d5591deac9ed
+S	MoonshotAI/checkpoint-engine	75	misc: split ps.py file into multiple files [resolved conflict]	1030	322f684967d06cd4355487ca5880ab0e0b0aa137
+S	appy-one/acebase	265	Split code into multiple files for easier maintenance	524	12639cd0f80f9b9c4340daf2f64b088350894fe5
+S	Kaos599/Maglev	580	refactor(http_dl): split driver.rs into files under driver/ (move only)	1004	5b2db128b49d3b236492b5e118972c7d8acb2144
+S	supabase/supabase-py	2085	refactor(supabase): split helpers and re-exports out of client.py	2647	e02fa6d2f9c7af09ce54ee9ecd38c5c077517268
+S	toolkit-for-ynab/toolkit-for-ynab	1120	Split helper into multiple util files	1519	839ed908accd6748392889b2767fbabc0ba8feb8
+S	neuralgcm/neuralgcm	289	Split xreader into two modules	1055	9681f1127012b69faf46ab72595f0ba2feac48c8
+S	Mic92/nix-fast-build	354	Split monolithic __init__.py into smaller modules	584	80f04e4005fee037f888d5c2577476278ed48918
+S	papermerge/papermerge-core	446	split api slice into separate files	560	ec2dd2c15f2f6c0795bbd09a05d49d06a4025fd2
+S	homeassistant-ai/ha-mcp	2625	refactor: split util_helpers.py by concern	8462	46c28a15b776a3dd8f89285c400ddbc15bf6a8e8
+S	xdslproject/xdsl	3472	misc: split dialects.utils into multiple files	624	4b08fcdbd53ae5c586934bc40b3b75f7be568126
+S	fixie-ai/ultravox	141	Break up datasets.py	4591	487e93950026f3f6f3a4774c16457b404b470fbd
+S	keras-team/keras-hub	549	Split tokenizers into their own file	999	13293ad219cc297b04a9ba09ba0631369779dbd2
+S	quantumlib/Cirq	2010	Split engine into more modules	5121	6247721afb4e8c373d60cbf6d13121ef9ebec0b6
+S	scikit-learn/scikit-learn	9505	[MRG+1] Split what's new into separate files	68546	279833ee2a7b2e6581440558792950792f7e1d3a
+S	quantumlib/Qualtran	770	Move `swap_network.py` to `swap_network/` subpackage and split into multiple files	467	ef21ce0164127415e63dd464cb082dcbf282bc1c
+S	HKUDS/LightRAG	710	split lightrag_visualizer into separate module and update entry point	41204	5694bf78ed17116b230cf0de9cbe8cc3c050b078
+S	viper-framework/viper	700	Split commands into separate files	1559	09dd259b2e3f9d9161bf269d3bee367066f53e56
+S	python-caldav/caldav	483	Refactor - split objects.py into smaller files	415	8d2ac6380ad78c8d09b04dc364bf5006d799d6d4
+S	goncalopolido/overload	63	refactor: split proxy methods into their respective files	439	8c38c17e224526ea79f9939fd3e4184820853007
+C	googleapis/google-auth-library-python	1557	docs: Update argument for Credentials initialization	882	
+C	zulip/zulip	40428	docs: Link self-signed certificate documentation	26450	
+C	flwrlabs/flower	8320	docs(framework): Update `FleetAPI` references in documentation	7244	
+C	Skyvern-AI/skyvern	10045	Docs: sync with production (2026-12-15)	23690	
+C	Lightning-AI/pytorch-lightning	22288	docs: Add review guidance for Lightning PRs	31517	
+C	Neywa-Labs/mlx-audio	1178	docs: fix the README documentation link	8442	
+C	pyro-ppl/pyro	3396	Fix torch documentation link	9082	
+C	sagemath/sage	43262	Bump Python version numbers in README.md	2673	
+C	getsentry/sentry	129757	docs(issue-detection): Update performance issue lifecycle README	45995	
+C	python/mypy	22548	[mypyc] Updates to native integer documentation	20767	
+C	tinygrad/tinygrad	15691	add jitbeam to tinygpu docs	34230	
+C	useblocks/sphinx-needs	2636	📚 sphinx-needs: a page-summary on every docs page but the changelog	333	
+C	datahub-project/datahub	22243	docs(breaking-changes): remove duplicated entries	13122	
+C	Tracer-Cloud/opensre	7030	docs: remove Simplified Chinese README	18398	
+C	Lightning-AI/torchmetrics	3431	fix(docs): ignore NIST link causing intermittent linkcheck 504	2488	
+C	TransformerLensOrg/TransformerLens	1948	docs(tutorials): index the 4.x demo notebooks	4159	
+C	datamodel-code-generator/datamodel-code-generator	7773	Mention heki in the README and the docs overview	4078	
+C	astropy/astropy	20510	DOC: Update extern readme file	5467	
+C	apache/airflow	78792	Fix typo in Google tests	47939	
+C	BerriAI/litellm	58717	test: remove unused tests/_live_test_helpers.py	65078	
+C	dask/dask	12862	Free-threading: fix flaky tests that use `NodeCounter`	13972	
+C	scipy/scipy	26364	TST: sparse: avoid xslow for memory tests when `maxval_limit` is enough	15308	
+C	Curbob/LobsterBoard	42	README: link the Lobster Tower add-on		
+C	DialmasterOrg/Youtarr	1063	docs: refresh README and comparison doc		
+C	Fei-Craft/DS-Bot	3858	test(groups): stabilize R5 restart durability barrier and exact-once checks		
+C	GeneGulanesJr/LaPis	431	test: stop full-suite load from timing out indexing and git-heavy tests		
+C	HiveForensics-AI/knolo-core	572	test: accept npm 12 pack JSON results		
+C	LodyAI/Lody	4374	test(cli-rs): share one no-op push sink across backend assumption tests (G4)		
+C	Longhorn-Developers/UT-Registration-Plus	880	docs: patch		
+C	Menci/Floway	864	test(tools): raise timeout on full-workspace dependency audit test		
+C	NVIDIA/NemoClaw	15303	docs: prepare v0.0.148 changelog and rebuild and doctor updates		
+C	RaspberryPiFoundation/blockly	10751	docs: point plugin links to plugin reference docs		
+C	RunMaestro/Maestro	2288	docs(dedup-tracker): re-verify P0 and P1 findings against rc		
+C	SchneiderDaniel/cheasee-pi	2159	test: fix CLI smoke fixtures for v0.68		
+C	Sofie-Automation/sofie-core	1801	docs: fix typos, grammar, and broken links across documentation		
+C	StarCitizenTools/mediawiki-skins-Citizen	2201	test: make PHPUnit data providers static for MediaWiki master		
+C	aimpact-inc/repo-harness	4285	test(redaction): share linear scaling helper and replace wall-clock guards (#4281)		
+C	atomantic/PortOS	23301	test(server): cover auth, CoS, and settings HTTP routes		
+C	canvas-commons/canvas-commons	202	docs: fix type errors in TS tab examples		
+C	caozhiyuan/copilot-api	623	docs: use Gemini 4 Neon in Google provider examples		
+C	carbon-design-system/sveld	638	test: parse the polymorphic types check's declarations once		
+C	coveo/ui-kit	9430	test(atomic): guard filterProtocol against disguised javascript: URLs j:KIT-6624		
+C	ericmjl/canvas-chat	315	docs: fix markdownlint blank line in AGENTS.md		
+C	fedeya/corte	552	docs(agents): separate filmmaking from work on corte itself		
