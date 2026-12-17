@@ -116,4 +116,7 @@ this repository holds the framework and not an application, so little is
 left out.
 
 The charts were measured on 2026-12-15 by ascore 0.4.0, `score_version` 4.
+Two were drawn again on 2026-12-18 by ascore 0.8.0, `score_version` 7, when
+the labels of their steps changed: anthropic-sdk-typescript and core. Each
+chart prints its version in the corner.
 They are redrawn by hand when `score_version` changes.
