@@ -97,7 +97,7 @@ The compiler allows files of one crate to import each other in a circle, and mos
 
 ## Go
 
-Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*.go`, `*_generated.go`), `testdata` and `*_test.go` are left out. The rules were checked on 85 merged pull requests whose titles say they remove a dependency between packages and on 42 about documentation. The score of the second set never moved. The edges have not yet been compared with what `go list` reports.
+Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*.go`, `*_generated.go`), `testdata` and `*_test.go` are left out. The rules were checked on 86 merged pull requests whose titles say they remove a dependency between packages and on 42 about documentation. The score of the second set never moved. The edges have not yet been compared with what `go list` reports.
 
 ### Imports
 

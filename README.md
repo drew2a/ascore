@@ -204,7 +204,7 @@ come from.
 | **Python** | ✅ Supported | 84 pull requests |
 | **Rust** | ✅ Supported | 124 pull requests |
 | **Vue**, **Svelte**, **Astro** | 📋 [Planned](https://github.com/drew2a/ascore/issues/2) | |
-| **Go** | 🧪 Experimental | 127 pull requests; the edges are not yet compared with the Go tool |
+| **Go** | 🧪 Experimental | 128 pull requests; the edges are not yet compared with the Go tool |
 | **Java**, **Kotlin** | 📋 [Planned](https://github.com/drew2a/ascore/issues/6) | |
 | **C#** | 🔬 [Research](https://github.com/drew2a/ascore/issues/7) | |
 

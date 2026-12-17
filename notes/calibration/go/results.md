@@ -3,7 +3,7 @@
 Conditions: `protocol.md`, written before the measurement. Parts 2 and 3 only; the comparison of the edges with
 `go list` (part 1) is not in this file.
 
-Measured with `ascore` built from commit `cbbc149bac0fba5ffb33766dd1e50f3897aea689` (score version 7).
+Measured with `ascore` built from commit `a7bba968983e4f9134c579e8b3b3a83017ddf289` (score version 9). This is the third run.
 Lists: `listA.tsv` (117 pull requests), `listC.tsv` (45). How they were found: `queries.md`.
 To measure again, from the repository root:
 
@@ -20,12 +20,24 @@ It needs `gh` logged in and takes about 13 minutes. `SCRATCH_DIR` must exist.
 | --- | --- | --- | --- |
 | C, largest move of the score | at most 25 points | 0 points | met |
 | C, score stays the same | at least 9 of 10 | 42 of 42 | met |
-| A, score rises against falls | at least 2 to 1 | 51 to 17 | met |
-| A, score moves | at least half | 68 of 85, 80 % | met |
-| A, fan-out or coupling improves | at least half | 64 of 85, 75 % | met |
+| A, score rises against falls | at least 2 to 1 | 52 to 17 | met |
+| A, score moves | at least half | 69 of 86, 80 % | met |
+| A, fan-out or coupling improves | at least half | 65 of 86, 76 % | met |
 
 All conditions are met. The first, the one that decides whether Go is supported, holds without any margin
 needed: no pull request of C moved the score at all.
+
+## The second and third runs
+
+The second run used the commit `cbbc149bac0fba5ffb33766dd1e50f3897aea689`, after the change told below. It gave 51 to 17
+in A, 68 of 85 moved, 64 of 85 with better fan-out or coupling, and 42 of 42 unmoved in C. Its files are not
+kept; the commit before this one holds them.
+
+Then a review found three mistakes in the reader: a variable of an interface type counted as an abstract export, a
+file with no package clause could stand for its package, and a nested module used the root path inferred for a
+tree without modules. The third run is the reader after those fixes. Two pull requests of A changed their
+number, cockroachdb/cockroach 76354 by one point and ngocan-dev/mangahub_ 48 by 48, and nsgo-dev/nsgo-game 4006,
+which could not be fetched in the second run, was measured again (+8, as in the first).
 
 ## The first run
 
@@ -44,28 +56,31 @@ Sixteen trees had no score then, because the reader found no internal edge in th
 Between the runs the reader changed in two ways. It reads `vendor.mod` as a `go.mod` (moby and docker/cli keep
 their module there), and a tree with no module at its root gets the path of its root from its imports (code from
 before Go modules names its packages by a full path such as `github.com/containerd/containerd/images`, while the
-tree starts at `containerd`). Neither the lists, the protocol nor the thresholds changed. The 85 pull requests
-of A and 42 of C are the same ones, save one (see below), so the two runs compare directly.
+tree starts at `containerd`). Neither the lists, the protocol nor the thresholds changed. The pull requests
+of A and of C are the same ones, so the runs compare directly.
 
 Result of the change: the sixteen trees now have a score, all conditions still hold, and the share of pull requests of A
 where fan-out or coupling improves rose from 65 % to 75 %.
 
 ## Set A
 
-117 chosen by title, 85 measured from 76 repositories, 32 skipped:
+117 chosen by title, 86 measured from 77 repositories, 31 skipped:
 
 - 17: most changed files are not Go sources outside tests (the rule is carried over from the Rust measurement).
 - 13: fewer than 20 Go files before or after.
 - 1: the commit could not be fetched (coreos/go-etcd).
-- 1: the clone of nsgo-dev/nsgo-game failed with a network error (`RPC failed`). It was measured in the first run
-  (score +8), so this run has one pull request fewer than that one. It was not measured again, so as not to change the procedure.
 
-All 85 got a score. The changes of score are over all of them.
+All 86 got a score. The changes of score are over all of them.
 
-- Score: up 51, same 17, down 17. Median +2, mean +41, range -109 to +951.
-- Acyclicity: up 8, same 77, down 0.
-- Coupling: up 52, same 12, down 21. Fan-out: up 38, same 18, down 29.
-- Modularity: up 39, same 19, down 27. Main sequence: up 40, same 7, down 38.
+- Score: up 52, same 17, down 17. Median +2, mean +41, range -109 to +999.
+- Acyclicity: up 8, same 78, down 0.
+- Coupling: up 53, same 12, down 21. Fan-out: up 39, same 18, down 29.
+- Modularity: up 40, same 19, down 27. Main sequence: up 41, same 7, down 38.
+
+Acyclicity rose in 8, though the Go compiler refuses a cycle between packages. One was read: LumeWeb/portal 614,
+"fix import cycle". Before it, `cmd` imported `cmd/internal/cli` and that package imported `cmd` back, with no
+build constraint between them, so the branch did not build and the pull request repaired it. ascore saw a real
+cycle. The other seven were not read; some of those repositories hold TypeScript or Python beside Go.
 
 The median is small. Most pull requests remove one import in a large graph. The mean is pulled up by a few large moves.
 
@@ -79,7 +94,7 @@ The first 15 fell in the first run too, with the same change. The last two are t
 - availproject/op-evm 33 (-25): moved `Verifier` from `pkg/block` to `block`; three files changed, in a graph of 37 files.
 - berachain/beacon-kit 2831 (-3): renamed `chain_ids.go`, added helpers to `chain` and pointed the three spec files at them.
 - cilium/cilium 24337 (-2): moved the datapath cell into a new `pkg/datapath/cells.go` and changed imports in `daemon/cmd`.
-- cockroachdb/cockroach 76354 (-4): extracted new packages out of `tree`, which changed imports in `sqlsmith`, `colexec` and the Bazel files.
+- cockroachdb/cockroach 76354 (-3): extracted new packages out of `tree`, which changed imports in `sqlsmith`, `colexec` and the Bazel files.
 - e2b-dev/runtime 2796 (-4): moved tests into package `nbd` and renamed two helper files there.
 - erigontech/erigon 7206 (-15): moved the genesis structures out of `core`; the files listed are almost all import changes.
 - falcosecurity/plugins 204 (-15): added a `common` package with constants and used it from `distribution`, in a graph of 46 files.
