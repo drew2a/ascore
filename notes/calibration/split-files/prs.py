@@ -23,7 +23,7 @@ def facts(repo, sha, out):
         os.mkdir(tree)
         subprocess.run(["curl", "-sfL", "--max-time", "300", "-o", ball,
                         f"https://codeload.github.com/{repo}/tar.gz/{sha}"], check=True)
-        subprocess.run(["tar", "-xzf", ball, "-C", tree, "--strip-components", "1"], stderr=subprocess.DEVNULL)
+        subprocess.run(["tar", "-xzf", ball, "-C", tree, "--strip-components", "1"], stderr=subprocess.DEVNULL, check=True)
         r = subprocess.run([ASCORE, "facts", tree], capture_output=True, timeout=200)
         if r.returncode:
             raise RuntimeError("ascore: " + r.stderr.decode()[:80])

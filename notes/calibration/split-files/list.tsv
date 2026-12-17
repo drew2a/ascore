@@ -240,25 +240,25 @@ C	apache/airflow	78792	Fix typo in Google tests	47939
 C	BerriAI/litellm	58717	test: remove unused tests/_live_test_helpers.py	65078	
 C	dask/dask	12862	Free-threading: fix flaky tests that use `NodeCounter`	13972	
 C	scipy/scipy	26364	TST: sparse: avoid xslow for memory tests when `maxval_limit` is enough	15308	
-C	Curbob/LobsterBoard	42	README: link the Lobster Tower add-on	
-C	DialmasterOrg/Youtarr	1063	docs: refresh README and comparison doc	
-C	Fei-Craft/DS-Bot	3858	test(groups): stabilize R5 restart durability barrier and exact-once checks	
-C	GeneGulanesJr/LaPis	431	test: stop full-suite load from timing out indexing and git-heavy tests	
-C	HiveForensics-AI/knolo-core	572	test: accept npm 12 pack JSON results	
-C	LodyAI/Lody	4374	test(cli-rs): share one no-op push sink across backend assumption tests (G4)	
-C	Longhorn-Developers/UT-Registration-Plus	880	docs: patch	
-C	Menci/Floway	864	test(tools): raise timeout on full-workspace dependency audit test	
-C	NVIDIA/NemoClaw	15303	docs: prepare v0.0.148 changelog and rebuild and doctor updates	
-C	RaspberryPiFoundation/blockly	10751	docs: point plugin links to plugin reference docs	
-C	RunMaestro/Maestro	2288	docs(dedup-tracker): re-verify P0 and P1 findings against rc	
-C	SchneiderDaniel/cheasee-pi	2159	test: fix CLI smoke fixtures for v0.68	
-C	Sofie-Automation/sofie-core	1801	docs: fix typos, grammar, and broken links across documentation	
-C	StarCitizenTools/mediawiki-skins-Citizen	2201	test: make PHPUnit data providers static for MediaWiki master	
-C	aimpact-inc/repo-harness	4285	test(redaction): share linear scaling helper and replace wall-clock guards (#4281)	
-C	atomantic/PortOS	23301	test(server): cover auth, CoS, and settings HTTP routes	
-C	canvas-commons/canvas-commons	202	docs: fix type errors in TS tab examples	
-C	caozhiyuan/copilot-api	623	docs: use Gemini 4 Neon in Google provider examples	
-C	carbon-design-system/sveld	638	test: parse the polymorphic types check's declarations once	
-C	coveo/ui-kit	9430	test(atomic): guard filterProtocol against disguised javascript: URLs j:KIT-6624	
-C	ericmjl/canvas-chat	315	docs: fix markdownlint blank line in AGENTS.md	
-C	fedeya/corte	552	docs(agents): separate filmmaking from work on corte itself	
+C	Curbob/LobsterBoard	42	README: link the Lobster Tower add-on		
+C	DialmasterOrg/Youtarr	1063	docs: refresh README and comparison doc		
+C	Fei-Craft/DS-Bot	3858	test(groups): stabilize R5 restart durability barrier and exact-once checks		
+C	GeneGulanesJr/LaPis	431	test: stop full-suite load from timing out indexing and git-heavy tests		
+C	HiveForensics-AI/knolo-core	572	test: accept npm 12 pack JSON results		
+C	LodyAI/Lody	4374	test(cli-rs): share one no-op push sink across backend assumption tests (G4)		
+C	Longhorn-Developers/UT-Registration-Plus	880	docs: patch		
+C	Menci/Floway	864	test(tools): raise timeout on full-workspace dependency audit test		
+C	NVIDIA/NemoClaw	15303	docs: prepare v0.0.148 changelog and rebuild and doctor updates		
+C	RaspberryPiFoundation/blockly	10751	docs: point plugin links to plugin reference docs		
+C	RunMaestro/Maestro	2288	docs(dedup-tracker): re-verify P0 and P1 findings against rc		
+C	SchneiderDaniel/cheasee-pi	2159	test: fix CLI smoke fixtures for v0.68		
+C	Sofie-Automation/sofie-core	1801	docs: fix typos, grammar, and broken links across documentation		
+C	StarCitizenTools/mediawiki-skins-Citizen	2201	test: make PHPUnit data providers static for MediaWiki master		
+C	aimpact-inc/repo-harness	4285	test(redaction): share linear scaling helper and replace wall-clock guards (#4281)		
+C	atomantic/PortOS	23301	test(server): cover auth, CoS, and settings HTTP routes		
+C	canvas-commons/canvas-commons	202	docs: fix type errors in TS tab examples		
+C	caozhiyuan/copilot-api	623	docs: use Gemini 4 Neon in Google provider examples		
+C	carbon-design-system/sveld	638	test: parse the polymorphic types check's declarations once		
+C	coveo/ui-kit	9430	test(atomic): guard filterProtocol against disguised javascript: URLs j:KIT-6624		
+C	ericmjl/canvas-chat	315	docs: fix markdownlint blank line in AGENTS.md		
+C	fedeya/corte	552	docs(agents): separate filmmaking from work on corte itself		

@@ -5,7 +5,10 @@ import collections, concurrent.futures as cf, json, os, random, re, subprocess, 
 
 WORK, STEP = sys.argv[1:3]
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEY, BOX = os.path.join(HERE, "judge-key.json"), os.path.join(WORK, "judge")
+BOX = os.path.join(WORK, "judge")
+# A new sample goes to the scratch folder; the committed one is the one that was judged.
+NEW_KEY = os.path.join(WORK, "judge-key.json")
+KEY = NEW_KEY if os.path.exists(NEW_KEY) else os.path.join(HERE, "judge-key.json")
 DATE, PER_CALL = "2025-12-15", 8
 PROMPT = """Read every source file in this folder that is named in this list: {files}.
 Judge each file by itself. Question: does the file hold two or more unrelated modules under one name,
@@ -19,11 +22,10 @@ def sample():
     rows = [r for r in json.load(open(os.path.join(WORK, "rows-1.json")))
             if r["date"] == DATE and 60 <= r["lines"] <= 900 and not re.search(r"generated|\.d\.ts$|vendor|migrations", r["path"])]
     shas = {}
-    for name in ("year.log", "year-reverse.log"):
-        for line in open(os.path.join(WORK, name)):
-            repo, date, said = line.rstrip("\n").split("\t")
-            if date == DATE and said.startswith("ok"):
-                shas[repo] = said.split()[1]
+    for line in open(os.path.join(HERE, "year-commits.tsv")):
+        repo, date, said = line.rstrip("\n").split("\t")
+        if date == DATE:
+            shas[repo] = said.split()[1]
     rows = [r for r in rows if r["repo"] in shas]
     rng, used, key = random.Random(51), set(), []
     plain = [r for r in rows if r["groups"] < 2 and r["both"] < 0.5]
@@ -47,13 +49,19 @@ def sample():
             taken += 1
     rng.shuffle(key)
     os.makedirs(BOX, exist_ok=True)
+    for name in os.listdir(WORK):  # answers about an older sample
+        if re.fullmatch(r"judge-\d\d\.txt", name):
+            os.remove(os.path.join(WORK, name))
+    lost = set()
     for i, k in enumerate(key):
         k["file"] = f"f{i:03}{os.path.splitext(k['path'])[1]}"
         r = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw", f"repos/{k['repo']}/contents/{k['path']}?ref={k['sha']}"], capture_output=True)
         if r.returncode:
-            print("missing", k["repo"], k["path"], r.stderr[:80])
+            print("missing, the pair is dropped:", k["repo"], k["path"], r.stderr[:80])
+            lost.add((k["rule"], k["pair"]))
         open(os.path.join(BOX, k["file"]), "wb").write(r.stdout)
-    json.dump(key, open(KEY, "w"), indent=1)
+    key = [k for k in key if (k["rule"], k["pair"]) not in lost]
+    json.dump(key, open(NEW_KEY, "w"), indent=1)
     print(len(key), collections.Counter((k["rule"], k["role"]) for k in key), sum(k["lines"] for k in key), "lines")
 
 
@@ -83,7 +91,8 @@ def count():
                     said[found[1]] = (found[2], int(found[3]), found[4].strip())
     key = json.load(open(KEY))
     for k in key:
-        k["verdict"] = said.get(k["file"], (None,))[0]  # the key keeps the verdicts of Sonnet
+        # Without new answers, the stored verdicts of Sonnet are counted.
+        k["verdict"] = said.get(k["file"], (None,))[0] if said else k.get("verdict")
     print("no verdict:", sum(k["verdict"] is None for k in key))
     for rule in ("main", "soft"):
         pairs = collections.defaultdict(dict)

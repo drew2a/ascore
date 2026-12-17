@@ -124,6 +124,21 @@ Limits:
   fewer than two importers or exports, or hold only types or only constants.
 - A file that nobody split in a year may still deserve it. The judge is there
   for that, but it is strict: it called 8 of 120 files mixed.
+- The judge read files of the main rule that the soft rule does not name. The
+  rules agree on 930 of the 3,807 files that the main rule names in the second
+  half. Of the 17 judged files that both name, 3 were called mixed.
+- In Python, a string or a local variable that has the name of a top-level
+  declaration counts as a use of it, so some groups are joined that should not
+  be. TypeScript is read by scope. On TypeScript alone the main rule gives 0.83
+  and 1.85 on the two halves and the soft rule 0.87 and 2.44, so the halves
+  disagree there too.
+- 19 of the 713 recorded splits are files moved to a new folder that lost only a
+  few names on the way. Without them the main rule gives 0.91 and 1.47 and the
+  soft rule 0.93 and 1.83.
+- A pull request of several commits merged by rebase is compared with its own
+  last commit but one, so an earlier split in it is missed.
+- `tar` did not report trees that it unpacked only partly. The scripts now stop
+  at such a tree, but this run did not.
 - The judge is a Claude model, and so is the author of the rules.
 - A split is seen only when whole declarations move under their own names.
 - Today's most starred repositories were chosen, so dead ones are missing.
