@@ -21,6 +21,7 @@ A	intentdriven/abcd	1215	most changed files are not Go sources
 A	matrixorigin/matrixone	4599	most changed files are not Go sources
 A	mirpo/datamatic	27	fewer than 20 Go files
 A	mozilla-ai/any-llm-go	7	fewer than 20 Go files
+A	nsgo-dev/nsgo-game	4006	git f2a008e913c3d9d13e8d6ce5a2d420e2f262580c: error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8) error: 2004 bytes 
 A	open-telemetry/opentelemetry-go-compile-instrumentation	1434	most changed files are not Go sources
 A	operator-framework/operator-lifecycle-manager	2661	most changed files are not Go sources
 A	osbuild/blueprint	26	fewer than 20 Go files

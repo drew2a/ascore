@@ -3,7 +3,7 @@
 Conditions: `protocol.md`, written before the measurement. Parts 2 and 3 only; the comparison of the edges with
 `go list` (part 1) is not in this file.
 
-Measured with `ascore` built from commit `dc479a577026c35125d946fd87020c8e7876fb85` (score version 7).
+Measured with `ascore` built from commit `8413f589ae87d3a0817d098c071d6d7a5a107307` (score version 7).
 Lists: `listA.tsv` (117 pull requests), `listC.tsv` (45). How they were found: `queries.md`.
 To measure again, from the repository root:
 
@@ -19,33 +19,59 @@ It needs `gh` logged in and takes about 13 minutes. `SCRATCH_DIR` must exist.
 | Condition | Needed | Got | |
 | --- | --- | --- | --- |
 | C, largest move of the score | at most 25 points | 0 points | met |
+| C, score stays the same | at least 9 of 10 | 42 of 42 | met |
+| A, score rises against falls | at least 2 to 1 | 51 to 17 | met |
+| A, score moves | at least half | 68 of 85, 80 % | met |
+| A, fan-out or coupling improves | at least half | 64 of 85, 75 % | met |
+
+All conditions are met. The first, the one that decides whether Go is supported, holds without any margin
+needed: no pull request of C moved the score at all.
+
+## The first run
+
+The first run used the commit `dc479a577026c35125d946fd87020c8e7876fb85`. Its files are kept beside these as
+`reports-first-run.jsonl`, `results-first-run.csv` and `skipped-first-run.tsv`. Its table of conditions:
+
+| Condition | Needed | Got | |
+| --- | --- | --- | --- |
+| C, largest move of the score | at most 25 points | 0 points | met |
 | C, score stays the same | at least 9 of 10 | 39 of 39 | met |
 | A, score rises against falls | at least 2 to 1 | 44 to 15 | met |
 | A, score moves | at least half | 59 of 73, 81 % | met |
 | A, fan-out or coupling improves | at least half | 56 of 86, 65 % | met |
 
-All conditions are met. The first, the one that decides whether Go is supported, holds without any margin
-needed: no pull request of C moved the score at all.
+Sixteen trees had no score then, because the reader found no internal edge in them. Twelve had no edge at all.
+Between the runs the reader changed in two ways. It reads `vendor.mod` as a `go.mod` (moby and docker/cli keep
+their module there), and a tree with no module at its root gets the path of its root from its imports (code from
+before Go modules names its packages by a full path such as `github.com/containerd/containerd/images`, while the
+tree starts at `containerd`). Neither the lists, the protocol nor the thresholds changed. The 85 pull requests
+of A and 42 of C are the same ones, save one (see below), so the two runs compare directly.
+
+Result of the change: the sixteen trees now have a score, all conditions still hold, and the share of pull requests of A
+where fan-out or coupling improves rose from 65 % to 75 %.
 
 ## Set A
 
-117 chosen by title, 86 measured from 77 repositories, 31 skipped:
+117 chosen by title, 85 measured from 76 repositories, 32 skipped:
 
 - 17: most changed files are not Go sources outside tests (the rule is carried over from the Rust measurement).
 - 13: fewer than 20 Go files before or after.
 - 1: the commit could not be fetched (coreos/go-etcd).
+- 1: the clone of nsgo-dev/nsgo-game failed with a network error (`RPC failed`). It was measured in the first run
+  (score +8), so this run has one pull request fewer than that one. It was not measured again, so as not to change the procedure.
 
-Of the 86, 13 got no score, because ascore found almost no edges in them (see "What the score cannot see"). The
-changes of score are over the other 73.
+All 85 got a score. The changes of score are over all of them.
 
-- Score: up 44, same 14, down 15. Median +2, mean +47, range -109 to +951.
-- Acyclicity: up 8, same 69, down 0.
-- Coupling: up 45, same 13, down 19. Fan-out: up 34, same 16, down 27.
-- Modularity: up 36, same 18, down 22. Main sequence: up 36, same 8, down 32.
+- Score: up 51, same 17, down 17. Median +2, mean +41, range -109 to +951.
+- Acyclicity: up 8, same 77, down 0.
+- Coupling: up 52, same 12, down 21. Fan-out: up 38, same 18, down 29.
+- Modularity: up 39, same 19, down 27. Main sequence: up 40, same 7, down 38.
 
 The median is small. Most pull requests remove one import in a large graph. The mean is pulled up by a few large moves.
 
-### The 15 pull requests where the score fell
+### The 17 pull requests where the score fell
+
+The first 15 fell in the first run too, with the same change. The last two are the trees that had no score then.
 
 - Beaujr/emprometheus 80 (-60): moved shared types into a new `internal/types` package, 286 lines, and rewired seven packages to it.
 - aleburrascano/altune 2040 (-18): added a shared file and two bridge files in `internal/shared` and `internal/app` to cut a cycle between catalog and discovery.
@@ -62,37 +88,60 @@ The median is small. Most pull requests remove one import in a large graph. The 
 - hashicorp/boundary 1346 (-2): one file changed, `internal/observability/event/id.go`, which no longer imports `internal/db`.
 - pingcap/tidb 22538 (-1): moved the security settings of `config` into the new package `store/tikv/config`.
 - projectluojia/AI-Luo-Man-ga 45 (-7): CI files, documents, the Makefile and Go code moved away from `Core`; the title is a large refactor.
+- kubernetes/kube-openapi 90 (-45): copied the `sets` helpers of apimachinery into a new `pkg/util/sets` and pointed `names_match.go` at it, in a graph of 24 files.
+- threshold-network/keep-core 171 (-40): moved the chain interface and the relay configuration into new files of `pkg/beacon/relay`, and changed imports in `beacon`, `chain`, `ethereum` and `local`, in a graph of 53 files.
 
 The pattern, offered as a reading and not tested: most of these pull requests create a new package or move a file, and the new node brings edges of its own. In small graphs (op-evm, falco plugins, radiance) one moved file is enough for 15 to 96 points. These lines say only what each pull request did; the edges of none were compared with `go list`. The file lists were read with `gh api`.
 
 ## Set C
 
 45 chosen by title, 42 measured from 42 repositories, 3 skipped (2 with fewer than 20 Go files, 1 whose commit could not be fetched).
-3 of the 42 got no score (goreleaser, nomad, rancher/os), for the same reason as in A. Over the other 39 the
-score did not move in any.
+All 42 got a score; in the first run three (goreleaser, nomad, rancher/os) did not. The score did not move in any.
 
 8 pull requests of C change a Go file outside tests (the title says documentation, the diff also touches code or doc comments).
 They are measured and flagged in the column `changes_code` of `results.csv`.
 
 | C | Measured | Scored | Score moved |
 | --- | --- | --- | --- |
-| all | 42 | 39 | 0 |
-| without the flagged | 34 | 31 | 0 |
+| all | 42 | 42 | 0 |
+| without the flagged | 34 | 34 | 0 |
 | only the flagged | 8 | 8 | 0 |
 
 No pull request of C moved the score, so there is no line to write for any.
 
-## What the score cannot see
+## What the score could not see, and what it can now
 
-Sixteen trees (13 of A, 3 of C; two are juju) got no score. In twelve of them ascore found no edge at all:
-containerd, docker/cli, moby, kubernetes/kube-openapi, openshift/origin, juju, fluxcd/flux, goat-one, goreleaser, nomad and
-rancher/os at the commit measured. They are probably trees from before Go modules, or without a `go.mod` at the root; this was not checked. ascore
-resolves imports through `go.mod`, so it finds no internal edge there. This is a limit of the reader, to be written in the
-documentation of Go. It was not fixed here and none of these were left out after being seen. Others (azure-sdk-for-go, kubernetes/kubernetes, m-lab/etl, keep-core)
-had a graph of a few hundred files in a tree of thousands, with too little connected to score.
+In the first run sixteen trees (13 of A, 3 of C; two are juju) got no score, twelve of them with no edge at all. The
+cause was the reader and not the code: the commits are from before Go modules (2014 to 2018, and so no `go.mod`), or
+keep their module in `vendor.mod` (moby and docker/cli in 2025). Checked on containerd at the parent of pull request 1956
+and moby at that of 50337: neither has a `go.mod` at the root; containerd imports its own packages as
+`github.com/containerd/containerd/images`, and moby has a `vendor.mod` whose `module` line is `github.com/docker/docker`.
+
+After the change all sixteen have a score. Those that also moved:
+
+| Tree | Score now | Change of the score |
+| --- | --- | --- |
+| containerd 1956 | yes | +3 |
+| docker/cli 6239 | yes | 0 |
+| moby 50337 | yes | 0 |
+| fluxcd/flux 1027 | yes | +30 |
+| goat-project/goat-one 8 | yes | +83 |
+| juju 1103 | yes | +6 |
+| juju 1202 | yes | +26 |
+| kubernetes/kube-openapi 90 | yes | -45 |
+| kubernetes/kubernetes 34759 | yes | +4 |
+| openshift/origin 17335 | yes | +29 |
+| m-lab/etl 869 | yes | +5 |
+| keep-core 171 | yes | -40 |
+| Azure/azure-sdk-for-go 16813 | yes | 0 |
+| goreleaser 650 (C) | yes | 0 |
+| nomad 2204 (C) | yes | 0 |
+| rancher/os 2033 (C) | yes | 0 |
+
+None is left without a score. Whether the edges now found are the right ones was not compared with `go list`.
 
 ## What was not done
 
-- The reason for "no score" in the 16 trees was read from `counts` of `reports.jsonl`, not from the code of ascore.
+- The inferred path of a tree without a module was not compared with the real one, except for containerd and moby, whose files were read.
 - The first rule for A, "most changed files are Go sources", counts test files in the denominator but not in the numerator, as in the
   Rust measurement. It removed 17 pull requests that change many tests. It was not changed after the numbers were seen.
