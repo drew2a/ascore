@@ -267,3 +267,33 @@ fn a_file_with_a_syntax_error_still_gives_what_parsed() {
     assert_eq!(file.imports.len(), 1);
     assert_eq!(file.declares, ["a"]);
 }
+
+#[test]
+fn a_variable_of_an_interface_type_is_not_abstract() {
+    let file = read("package a\nvar V interface{ Foo() }\nvar A, B interface{}\ntype I interface{}\n");
+    assert_eq!(file.exports, 4);
+    assert_eq!(file.abstract_exports, 1);
+}
+
+#[test]
+fn a_file_without_a_package_clause_does_not_win_the_choice_of_package() {
+    let found = edges(&[
+        ("go.mod", "module m\n"),
+        ("main.go", "package main\nimport \"m/lib\"\n"),
+        ("lib/a.go", "package lib\n"),
+        ("lib/b.go", "// no package clause\n"),
+    ]);
+    assert_eq!(found, ["main.go -> lib/a.go"]);
+}
+
+#[test]
+fn a_nested_module_does_not_use_the_inferred_root_path() {
+    let found = edges(&[
+        ("main.go", THREE_IMPORTS),
+        ("pkg/x/x.go", "package x\n"),
+        ("pkg/y/y.go", "package y\n"),
+        ("nested/go.mod", "module example.com/nested\n"),
+        ("nested/n.go", "package n\nimport \"github.com/acme/app/pkg/x\"\n"),
+    ]);
+    assert_eq!(found, ["main.go -> pkg/x/x.go", "main.go -> pkg/y/y.go"]);
+}

@@ -75,7 +75,9 @@ impl Language for Go {
                 }
                 "type_declaration" | "const_declaration" | "var_declaration" => {
                     for spec in specs(item) {
-                        if export(spec, text, &mut exports) && spec.child_by_field_name("type").is_some_and(|t| t.kind() == "interface_type") {
+                        // Only a type can be abstract: a variable of an interface type is a value.
+                        let is_type = matches!(spec.kind(), "type_spec" | "type_alias");
+                        if export(spec, text, &mut exports) && is_type && spec.child_by_field_name("type").is_some_and(|t| t.kind() == "interface_type") {
                             abstract_exports += 1;
                         }
                     }
@@ -197,7 +199,8 @@ impl<'a> GoResolver<'a> {
         }
         for (directory, files) in names {
             // A directory may hold an external test package beside the real one.
-            let own = |(_, package): &&(u32, &str)| !package.ends_with("_test");
+            // A file with no package clause belongs to no package, and must not win a tie.
+            let own = |(_, package): &&(u32, &str)| !package.is_empty() && !package.ends_with("_test");
             let mut counts: HashMap<&str, usize> = HashMap::new();
             for (_, package) in files.iter().filter(own) {
                 *counts.entry(package).or_default() += 1;
@@ -209,8 +212,9 @@ impl<'a> GoResolver<'a> {
         if !resolver.modules.contains_key("")
             && let Some(prefix) = resolver.inferred_root_path()
         {
-            resolver.by_path.entry(prefix).or_default();
-            resolver.modules.insert(String::new(), Module { replaces: HashMap::new() });
+            // As a `replace` of the root module, the path reaches only the files
+            // that no nested module owns, like the votes that found it.
+            resolver.modules.insert(String::new(), Module { replaces: HashMap::from([(prefix, String::new())]) });
         }
         resolver
     }
