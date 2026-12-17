@@ -225,11 +225,11 @@ keeps its number.
 A mixed repository gets one graph and one number. When ascore learns a
 language, a tree without files of that language keeps its score. A tree that
 holds such files now counts them, so its number is not comparable with an
-older one. Python came with `score_version` 5.
+older one. Python came with `score_version` 5 and Rust with 7.
 
 ## Limits
 
-- ascore reads only JavaScript, TypeScript and Python for now (see
+- ascore reads only JavaScript, TypeScript, Python and Rust for now (see
   [How ascore reads each language](languages.md)). It does not read Vue,
   Svelte and Astro single-file components.
 - A value may be imported and used only as a type. In a TypeScript file

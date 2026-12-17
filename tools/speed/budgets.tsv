@@ -1,3 +1,4 @@
 language	repository	commit	budget_ms	min_files
 typescript	microsoft/vscode	eae627eb00e0f607974277dfbca2aabbcfddda1c	2250	10000
 python	django/django	7045038d1c888baf7efa694770e04b04fbfbce6b	220	700
+rust	rust-lang/rust-analyzer	6ccec3a41bd56da9555d88040e20e1ea57ff2523	1350	1400

@@ -1414,3 +1414,120 @@ of the 713 splits turned out to be moves, and in Python a string or a local
 variable with the name of a top-level name counts as a link. Without the
 moves the numbers are the same to within 0.04, on TypeScript alone the
 halves disagree too, and the conclusion is as before.
+
+## 17 December 2026. Before reading Rust: the parser, and what counts as an import (task 5)
+
+Nothing in ascore has changed yet. Two things were measured first.
+
+### The parser
+
+Three parsers read the same files: ruff, rust-analyzer, tokio and bevy, 6,481
+files and 82 MB. The time is the best of three runs on eight threads, without
+reading from disk. All three were built with the compiler that ascore uses,
+so `ra_ap_syntax` is version 0.0.349: the newest one asks for Rust 1.98.
+
+| Parser | ruff | rust-analyzer | tokio | bevy | Added to the binary |
+| --- | --- | --- | --- | --- | --- |
+| `syn` 3.0.10 | 204 ms | 120 ms | 48 ms | 186 ms | 0.46 MB |
+| `tree-sitter-rust` 0.24.2 | 323 ms | 223 ms | 74 ms | 319 ms | 1.21 MB |
+| `ra_ap_syntax` 0.0.349 | 186 ms | 109 ms | 38 ms | 173 ms | 0.31 MB |
+
+On ruff, tokio and bevy the three found the same number of `use` and `mod`
+declarations. `syn` rejected no file there, tree-sitter reported errors in 32.
+In rust-analyzer `syn` rejected 263 files, most of them the parser's own test
+data. `syn` gives up a whole file at the first error; the other two go on.
+
+The choice is `syn`. It is a little slower than `ra_ap_syntax`, but its
+interface is stable and it does not ask for a new compiler with each release.
+It can also read declarations inside a macro call, and tokio keeps many
+modules there (`cfg_rt! { mod x; }`).
+
+### What counts as an import
+
+A prototype outside the repository built the graph of files for seven
+repositories. The share of files that lie on an import cycle, by definition:
+
+| Repository | Files | `use`, with `mod` as an import | `use` alone | `use` and paths in code, followed through `pub use` |
+| --- | --- | --- | --- | --- |
+| ascore | 16 | 18 % | 0 % | 18 % |
+| ripgrep | 81 | 43 % | 39 % | 40 % |
+| cargo | 304 | 71 % | 56 % | 65 % |
+| tokio | 459 | 75 % | 63 % | 49 % |
+| ruff | 1,894 | 87 % | 47 % | 70 % |
+| bevy | 1,389 | 73 % | 62 % | 60 % |
+| rust-analyzer | 852 | 85 % | 35 % | 74 % |
+
+The last two columns do not count `mod`. The prototype skips test modules and
+leaves out the paths inside macro calls.
+
+Cycles between the files of one crate are ordinary in Rust under every
+definition: the compiler allows them, and nothing runs at load. Cycles between
+crates are forbidden by Cargo. So the cycle count, the best-founded part of
+the score elsewhere, may say little about Rust. Whether it does must be shown
+on pull requests before Rust is called supported.
+
+## 17 December 2026. Rust is read, and 124 pull requests measured (task 5)
+
+The reader is `src/lang/rust.rs`. `mod` is not an import, and a path through
+`pub use` is followed to the file that declares the item.
+
+There was no independent reference for the edges: rust-analyzer could not be
+downloaded in that session. The reader was compared with the prototype, written
+apart from it but by the same author. The comparison found three mistakes in
+the reader. A name met twice on one path was lost. Private imports were seen
+through `pub use a::*`. A module that only passes on a library's item got no
+edge. Paths in `quote!` were counted too, though they belong to the generated
+code. After the fixes the reader had 96 to 99.5 % of the prototype's edges. The
+remaining differences were sampled before the last fix, not read in full. An old test caught
+one more thing: the new language had changed how Python follows symbolic links.
+
+The conditions were written before the measurement:
+`notes/calibration/rust/protocol.md`. Set A is 111 pull requests chosen by
+title, 92 of them measured, from 70 repositories. Set C is 45 about
+documentation, 32 measured.
+
+| Condition | Needed | Got | |
+| --- | --- | --- | --- |
+| A, acyclicity rises | at least 50 % | 79 of 92, 86 % | met |
+| A, acyclicity falls | at most 10 % | 4 of 92, 4 % | met |
+| A, score rises against falls | at least 3 to 1 | 76 to 6 | met |
+| C, largest move of the score | at most 25 points | 6 points | met |
+| C, score stays the same | at least 90 % | 28 of 32, 88 % | not met, by one |
+
+The last condition failed by the letter. The edges of the four were read. All
+four changed code or its imports: salvo added an example, iced changed what it
+re-exports, ctru-rs removed an example, and gpui-kit changed the configuration
+of its web site. The titles let them in; the score did what it should.
+
+In A the median is +38 points and the mean +122. In Python acyclicity rose in
+32 of 59.
+
+A caution about set A. People who clean up after a tool that reports cycles
+remove just what ascore counts. One such tool, deslop-please, is named in the
+descriptions of 15 of the 92 pull requests. Without them 77 are left, from 61
+repositories: acyclicity rose in 65 and fell in 3, the score rose in 66 and
+fell in 5. The result holds. Other tools were not searched for. Many of the
+repositories are small and recent, and all were chosen by title.
+
+These are the numbers of the third run. The first used the reader as it was
+before the code review, which found fifteen mistakes. The worst was an endless
+loop on a file that declares a missing module of its own name. Test modules in
+files of their own had counted as production code, and a macro called through
+`crate::` had led to `lib.rs` and not to the file that defines it. The first run
+gave nearly the same: acyclicity 79 up and 4 down of 92, the score 77 up and 7
+down, and 29 of 33 unmoved in C. One pull request of C dropped out, because
+without its test files it has fewer than 20. The edges of the four that moved
+were read after the first run. The same four moved in the later ones.
+
+A second review of the corrected reader found sixteen more. A file declared
+twice, once for tests and once not, had vanished from the graph. A package of
+the repository called `core` had taken every `use core::fmt` of the others,
+because nothing checked who depends on it. Fifteen were fixed and the numbers
+measured again: 76 up and 6 down where the second run had 75 and 6. The
+sixteenth is in `docs/languages.md` as a limit: when a module and a function
+share a name, the edge goes to the module.
+
+`score_version` is 7, because a tree with Rust files beside other languages
+gets another number.
+
+Tools that do something like ascore are now listed in `similar-tools.md`.

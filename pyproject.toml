@@ -9,7 +9,7 @@ build-backend = "maturin"
 name = "ascore"
 dynamic = ["version", "description", "license", "urls"]
 # The README has pictures and links that work on GitHub only.
-readme = { text = "ascore reads the imports of a TypeScript, JavaScript or Python code base and gives its architecture one number. The documentation is at https://github.com/drew2a/ascore.", content-type = "text/plain" }
+readme = { text = "ascore reads the imports of a TypeScript, JavaScript, Python or Rust code base and gives its architecture one number. The documentation is at https://github.com/drew2a/ascore.", content-type = "text/plain" }
 
 [tool.maturin]
 bindings = "bin"

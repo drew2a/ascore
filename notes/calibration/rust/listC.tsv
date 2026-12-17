@@ -1,0 +1,45 @@
+C	googleapis/google-cloud-rust	6501	docs(gax): improve documentation for streaming types
+C	ansromanov/mantis	792	docs: clarify mandatory worktrees
+C	SFilinsky/bevy-godot-bridge	39	Improve documentation
+C	xberg-io/xberg	617	docs: fix typo in documentation for FPDFAvail_IsLinearized
+C	wimpheling/grpc-web-rust-client	5	Docs/update readme
+C	zip-rs/zip2	818	docs: fix typos in tests/aes_encryption.rs
+C	atuinsh/atuin	3292	docs: fix typo in FAQ alternatives section
+C	rust-lang/rust-forge	1053	Improve documentation of Zulip triagebot commands
+C	crimpdeq/crimpdeq-firmware	98	docs: update readme for PCB V3 and firmware v3.0.0
+C	glzr-io/zebar	91	docs: Update readme.md to add the date provider's config properties
+C	salvo-rs/salvo	1419	Improve documentation examples
+C	RefinedStone/akra-desktop	185	docs: clarify app-server approval api status
+C	cube-js/cube	2031	docs: fixes typo on apiToken param description
+C	jdx/fnox	472	docs: clarify mise env plugin status
+C	AprilNEA/OpenLogi	182	docs: update README for Linux support
+C	aleksipii/kilsatstudio	7	docs: update README for integrated application and merged stages
+C	eigenwallet/core	1023	docs: fix typos in comments and doc comments
+C	hyperfinitism/enact-rs	3	docs: clarify README container note
+C	MystenLabs/sui	23123	docs: fix typos
+C	ProjectZKM/Ziren	290	docs: fix typos in developer documentation
+C	ai-dynamo/dynamo	3588	docs: Fix typos and remove incomplete section from vllm multinode doc
+C	EffortlessMetrics/perl-lsp	1818	docs: improve documentation site pipeline visualization
+C	tensorbase/tensorbase	213	DOCS: fix typo in docs/get_started_developers.md
+C	strike007-3000/Syntari	15	docs: update README for PR 14 changes; persist citation timestamp
+C	ahrav/Gossip-rs	307	docs: improve documentation rigor for PR #304
+C	efekrskl/gj	2	docs: Update README with AUR Installation Instructions for Linux
+C	DominguesM/llama-crab	15	docs: update README and changelog
+C	superradcompany/microsandbox	1480	chore(docs): fix typos and grammar
+C	iced-rs/iced	252	Update and improve documentation
+C	docspec/docspec	364	docs: improve documentation
+C	KooshaPari/Civis	627	docs: update README -- work-state header + complete feature inventory
+C	chakra-ui/panda	3822	docs: fix typos in docs (modifer, certian, utilties, provies, utilites)
+C	Microck/kagi-cli	226	docs: update README badges
+C	Mjoyufull/fsel	110	docs: update README artwork
+C	pola-rs/polars	14585	docs: Fix typo of "Cartesian" product
+C	megaeth-labs/mega-evm	320	docs: clarify precompile table and limit hot-path comments
+C	shushuzn/Rairos	150	docs: update README with all v1.3+ features
+C	rust3ds/ctru-rs	134	Improve documentation and examples
+C	KarelZe/lev	70	docs: extend and improve documentation📑
+C	web-infra-dev/rspack	15995	docs: clarify compilation hash properties
+C	liquidos-ai/AutoAgents	244	docs: fix typo in AGENTS guide
+C	elodin-sys/elodin	235	docs: fix typo 'simulaton' → 'simulation' in CLI reference
+C	longbridge/gpui-kit	3225	docs: expand GPUI core guides and improve documentation UI
+C	apache/datafusion	10035	Improve documentation on `TreeNode`
+C	resend/resend-rust	2	feat(docs): fix typos

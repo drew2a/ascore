@@ -1,0 +1,111 @@
+A	4LPH7/Hive_Mind	13	refactor(layering): break module cycles (F3)
+A	AbeCoull/prism-q	808	refactor: extract leaf modules to break core src dependency cycles
+A	AlphaCompute/confidential-platform	264	refactor: break module cycles and trim shared helpers across the workspace
+A	AraneaDev/daedalus	125	refactor: break the UI import cycle and split oversized UI and daemon modules
+A	AraneaDev/daedalus	127	refactor: break the UI module cycle, split oversized modules and fix listener resilience
+A	AuroBreeze/NexusLauncher	8	Refactor handle_java location to resolve circular import issue
+A	Chaim12345/webprobe	420	Break the send_group/h2_group module cycle (#38)
+A	Chaim12345/webprobe	430	Break the last module cycle (#38)
+A	D0ubleD0uble/rust-j2k	696	refactor: break the pipeline decode and incremental module cycle
+A	Farhad-Shabani/aria	144	refactor(aria): remove module import cycles
+A	FerroHEALTH/FerroUI	592	refactor(gallery): no forwarders, three pages split, and no import cycle (#582)
+A	FrankQDWang/StoryOS	2275	Remove the two import cycles of the Local Edit Journal module
+A	JimmyMederos/grapt	115	CRAFT-4: eliminate remaining grapt-runtime and grapt-cli module cycles
+A	JimmyMederos/grapt	174	refactor(api): layer grapt-api modules so no module cycle remains
+A	JimmyMederos/grapt	180	refactor(foundation): remove module cycles in seven crates
+A	ROCm/rocm-cli	888	refactor(rocm): break the chat and freeform-planner import cycle with three leaf modules
+A	RingoPipe/strmflow	97	refactor(backend): decouple cyclic modules and unify metadata transfer pipeline
+A	Rock-lang-org/Rock	272	refactor(arch): break 6 reverse-layer module cycles in rock-lib (#240)
+A	Satsrag/mongol-font-shaper	25	refactor(shaper): narrow builtin scope and remove builtin/font circular import
+A	Siin0pe/jarvis-assistant	82	refactor: split by dependency, no module cycle, no file past 500 lines
+A	StateEngine/grapt	36	refactor(product): break module cycle drift across product and IPC
+A	StateEngine/grapt	42	refactor(types): remove module cycles and Rust include stitches
+A	StateEngine/grapt	49	refactor(workspace): zero module cycles across ten small crates
+A	TRAPD-CLOUD/TRAPD-Agent	252	refactor(agent): break paths/http/telemetry module cycles
+A	ThinkersJournal/vulkane	228	Break the expr/scope and bf16/ops module cycles (ROADMAP 9d)
+A	TrogonStack/trogonai	1599	fix(sandbox): break the contract crate's module cycles
+A	TrogonStack/trogonai	2142	fix(harness): break the module cycle between the Responses reducer and stream
+A	UnknownAlienHuman/eliot-swarm-controller	1613	Dissolve the eliot-plugin module cycle
+A	UnknownAlienHuman/eliot-swarm-controller	1617	Dissolve the eliot-core module cycle
+A	UnknownAlienHuman/eliot-swarm-controller	1618	Dissolve the eliot-client module cycle
+A	VVF2245/outmark	22	refactor: remove module cycles in the PDF reader
+A	aduverger/lumiere	152	refactor(vcs,diff): deepen VcsBackend and break diff module cycles
+A	arthmis/chat-app	5	creating new packages to eliminate circular imports
+A	autumn-foundation/AletheiaDB	1151	🗺️ Atlas: Enforce acyclic module graph by breaking circular dependencies
+A	autumn-foundation/autumn	257	🗺️ Atlas: [architectural change] Break circular dependency between state and actuators
+A	autumn-foundation/autumn	570	🗺️ Atlas: [architectural change] Remove AppState circular dependencies
+A	awaterma/phronesis	188	refactor: break import cycles and clear audit defect hits
+A	camunda/spm-cli	169	refactor(arch): break the module dependency cycles
+A	chnlich/charlie-bot	6610	fix(host-auth): drop the failure-triage dependency and the debug/rows module cycle
+A	ciresnave/lightbulb	379	refactor: break the remaining five module cycles (ROADMAP G3, G7-G9)
+A	constellation-works/orbit	12650	Break the orbit-agent module dependency cycle
+A	constellation-works/orbit	12892	Break the plugin MCP result module import cycle
+A	constellation-works/orbit	12897	Remove circular dependencies between final recovery modules
+A	constellation-works/satellites	75	Break cw-git five-module dependency cycle
+A	constellation-works/satellites	76	Break cw-fs five-module dependency cycle
+A	constellation-works/scribe	396	refactor: break scribe-core's module import cycles [ORB-27707]
+A	cotrin8672/laztty	92	refactor(tools): extract shared Win32 harness and resolve circular imports
+A	damacus/unifi-release-announcer	159	refactor: remove circular import workaround in graphql backend
+A	dariodaddamio/concordia	209	Remove the three module cycles
+A	dyxushuai/quepaxa	335	refactor(quepaxa): break module cycle and enforce acyclic layers
+A	fdkevin0/agy-statusline-rs	68	refactor: break module dependency cycles and tighten stats TUI encapsulation
+A	gabrielkoerich/orch	4171	refactor: break the five small module cycles
+A	gabrielkoerich/orch	4173	refactor: break the top-level module cycle
+A	gabrielkoerich/orch	4174	refactor: break the engine module cycle
+A	gatorcse/psbt	169	refactor(workspace): eliminate all intra-crate module cycles
+A	getkono/bx	227	refactor: break the plan and update import cycle
+A	gilbertorconde/ogeom-rs	1299	refactor: break the rolled/carried and obj/mesh_formats import cycles
+A	gominimal/minimal	2341	refactor(minimal-client): move AskWatch into ask_dialog to break an import cycle
+A	gominimal/minimal	2343	refactor(op): break the materialize/oci_image import cycle
+A	gregwebs/agent-vm	346	Break the egress policy/hostname import cycle
+A	ianjamesburke/PLEXI	3403	refactor(model): cut the host-model import cycles (stint 1814, part A)
+A	idea90/linewright	1	Break the import cycles between modules
+A	kitsuyui/rust-rectangle-dividing	60	Move VerticalDividingHelper to rectangle to break circular module dependency
+A	kitsuyui/sxd_html	109	refactor: break circular module dependency between handle and util
+A	kosolabs/koso	1001	Break circular import deps
+A	krsna1729/restream	706	refactor: break the four smallest deslop module cycles
+A	krsna1729/restream	747	refactor: break five small module cycles
+A	krsna1729/restream	756	refactor(harness): break the small harness module cycles
+A	kryptamine/postal	266	refactor: encapsulate InboxView and break three small module cycles
+A	kvcache-ai/AgentENV	383	refactor: break the module dependency cycles and enforce layering
+A	leaperone/vibeface	837	refactor: unify shared contracts and remove client import cycles
+A	maconsw/macon-engine	67	A4: split GPU out of render.rs, remove the last module cycle
+A	madmax983/force-rs	439	🗺️ Atlas: [architectural change] Extract generic QueryStream to remove circular dependency
+A	madmax983/glossa	456	🗺️ Atlas: Break semantic module dependency cycle
+A	madmax983/hitz	40	🗺️ Atlas: [architectural change] Remove circular dependency between hitz-daemon and hitz-whp
+A	madmax983/scale	3047	🗺️ Atlas: [architectural change] fix core layer circular dependencies
+A	madmax983/scale	33	Refactor: Break circular dependency between needs and pop modules
+A	madmax983/scale	3873	🗺️ Atlas: fix circular dependency between core spatial and architecture building
+A	makekosmos/dictation	28	refactor(gpui): break the pill/pill_wave import cycle
+A	megaeth-labs/salt	169	refactor: resolve deslop-please module cycles, tangles, and field leaks
+A	milocaetano/quantick	1926	fix(trading): break the events/position module cycle
+A	milvus-io/talon	721	enhance(worker): break residency and observability module cycles
+A	milvus-io/talon	723	enhance: break peripheral crate module cycles
+A	milvus-io/talon	724	enhance(worker): break remaining module cycles
+A	nexuss0781/Soul	43	fix(meta-cognition): C3b break the mps<->kernel module cycle
+A	pablof7z/nmp	1684	Remove two module dependency cycles and the core->runtime edge
+A	partypeopleland/art-term	59	refactor(core): phase 1 — layer-0 primitives, break cycles, retire catalog/preview modules
+A	pneuma-io/sylvia-gm	640	sylvia-owner: untangle the 15-file import cycle; split commands/campaigns.rs and sessions.rs (#634)
+A	rapiddweller/archkeel	1900	Remove the observed Rust body scanner module cycle
+A	rapiddweller/archkeel	2366	Break Studio import cycles and validate source replies
+A	rchiofalo/rustgate	1915	refactor: break the five module cycles and reject new ones in cargo xtask
+A	reflex-dev/fast-walk	2	fix cyclical imports and improve performance
+A	rubentalstra/Trial-Submission-Studio	31	Move Dataset-XML/Define-XML into infrastructure and resolve domains↔mapping circular import
+A	semantic-craft/koe	887	refactor(runtime): break 9-module cycle and zero all deslop-please debt
+A	seongheum-choi/mothership	115	SH-420: Move shared value types into a leaf module to break the dependency cycle
+A	sevki/jetstream_distributed	79	Break the compute/scheduling import cycle
+A	somus/keyseal	126	refactor(server): break the import cycles and keep the blob key layout in one module
+A	static-web-server/static-web-server	823	refactor: break circular dependency between handler and the modules it calls
+A	strf0x1/construct	409	arch: cut seven contained 2-3 module cycles (#407)
+A	strf0x1/construct	410	tools: break 15-module cycle and narrow Ctx (#402)
+A	taktloft/taktloft	419	Break the graph ⇄ automation module cycle in crates/audio
+A	thulasi-ram/scarab-ci	247	refactor(server): break the scarab-server module cycle
+A	thulasi-ram/scarab-ci	249	refactor: break the remaining module cycles in every crate
+A	tmac1973/haruspex	103	Break chat↔sandbox import cycle + architecture audit (A1)
+A	v0id-user/hermitbox	311	Break the push example's import cycle
+A	v0id-user/hermitbox	87	Move: break protocol module cycle
+A	vrykolakas166/protunel	8	Break the ssh/tunnel and netstack driver import cycles
+A	woud420/git-ai	506	refactor: break nine module cycles that hung on one misplaced item
+A	woud420/git-ai	517	Remove two module cycles and five duplicated code blocks
+A	yangkx1024/cat-mail	391	Break catmail-gui's module cycles (#383 item 3)
+A	zed-industries/gpui	604	gpui: Break dependency cycles between core modules and their consumers

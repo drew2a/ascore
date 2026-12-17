@@ -183,6 +183,7 @@ impl Reader {
                 type_only,
                 unused_as_value: false,
                 lazy,
+                test: false,
                 names: name.map(|n| vec![n.to_string()]).unwrap_or_default(),
                 whole: name.is_none(),
                 lines: vec![offset],
