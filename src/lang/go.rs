@@ -24,9 +24,10 @@ impl Language for Go {
     }
 
     /// Only `go.mod` is read: every module of the tree is found through its own
-    /// `go.mod`, so a `go.work` that lists them would add nothing.
+    /// `go.mod`, so a `go.work` that lists them would add nothing. A project
+    /// that has not moved to modules may keep the same text in `vendor.mod`.
     fn manifests(&self) -> &'static [&'static str] {
-        &["go.mod"]
+        &["go.mod", "vendor.mod"]
     }
 
     fn default_excludes(&self) -> &'static [&'static str] {
@@ -171,9 +172,18 @@ impl<'a> GoResolver<'a> {
             by_path: HashMap::new(),
             packages: HashMap::new(),
         };
-        for path in project.manifests.iter().filter(|path| path.rsplit('/').next() == Some("go.mod")) {
-            let Ok(text) = std::fs::read_to_string(project.root.join(path)) else { continue };
+        for path in project.manifests {
             let directory = directory_of(path).to_string();
+            // A `go.mod` beside a `vendor.mod` is the one the Go tool reads.
+            let wanted = match path.rsplit('/').next() {
+                Some("go.mod") => true,
+                Some("vendor.mod") => !project.manifests.contains(&path.replace("vendor.mod", "go.mod")),
+                _ => false,
+            };
+            if !wanted {
+                continue;
+            }
+            let Ok(text) = std::fs::read_to_string(project.root.join(path)) else { continue };
             let (name, replaces) = read_go_mod(&text, &directory);
             if !name.is_empty() {
                 resolver.by_path.entry(name).or_insert_with(|| directory.clone());
@@ -196,7 +206,42 @@ impl<'a> GoResolver<'a> {
             let members = files.iter().filter(|(_, package)| chosen.is_none_or(|chosen| *package == chosen));
             resolver.packages.insert(directory.to_string(), members.map(|(number, _)| *number).collect());
         }
+        if !resolver.modules.contains_key("")
+            && let Some(prefix) = resolver.inferred_root_path()
+        {
+            resolver.by_path.entry(prefix).or_default();
+            resolver.modules.insert(String::new(), Module { replaces: HashMap::new() });
+        }
         resolver
+    }
+
+    /// The import path of the root of a tree with no module at its root, as the
+    /// imports of its files vote for it. Code from before Go modules sits in a
+    /// `GOPATH` and names its own packages by a full path such as
+    /// `github.com/acme/app/pkg/x`, while the tree starts at `app`. Each import
+    /// whose longest tail is a directory of the tree names the prefix before
+    /// that tail. The prefix most imports agree on is the path of the root, if
+    /// it has three votes and at least half of all.
+    fn inferred_root_path(&self) -> Option<String> {
+        let mut votes: HashMap<&str, usize> = HashMap::new();
+        let mut cast = 0;
+        for file in self.project.files.iter().filter(|file| file.path.ends_with(".go")) {
+            if self.module_of(file).is_some() {
+                continue;
+            }
+            for import in &file.imports {
+                let specifier = import.specifier.as_str();
+                let tails = specifier.match_indices('/').map(|(at, _)| &specifier[at + 1..]).chain([specifier]);
+                let local = |tail: &&str| !tail.split('/').any(|part| part == "vendor") && self.packages.contains_key(*tail);
+                let Some(tail) = tails.filter(local).max_by_key(|tail| tail.len()) else { continue };
+                if let Some(prefix) = specifier[..specifier.len() - tail.len()].strip_suffix('/') {
+                    *votes.entry(prefix).or_default() += 1;
+                    cast += 1;
+                }
+            }
+        }
+        let (prefix, count) = votes.into_iter().max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(a.0)))?;
+        (count >= 3 && count * 2 >= cast).then(|| prefix.to_string())
     }
 
     /// The `go.mod` nearest above the file.

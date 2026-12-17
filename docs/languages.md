@@ -109,10 +109,11 @@ Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*
 
 ### Modules
 
-- The `module` line of each `go.mod` in the tree gives the module path of its directory. An import path that equals a module path, or starts with it and a `/`, leads to the directory below that module. With nested modules the longest module path wins.
+- The `module` line of each `go.mod` in the tree, or of a `vendor.mod` where there is no `go.mod` beside it (a project that has not moved to modules), gives the module path of its directory. An import path that equals a module path, or starts with it and a `/`, leads to the directory below that module. With nested modules the longest module path wins.
 - A file reads the `replace` directives of the nearest `go.mod` above it. `replace old => ./dir` and `=> ../dir` for a directory inside the tree lead `old` and everything under it to that directory. Other `replace` forms are ignored.
 - Every `go.mod` of the tree counts, so a file may import any module of the tree by its module path. That is all `go.work` would add, so it is not read.
-- An import that leads to a directory of the tree without a scanned Go file (a package of generated or test files only, a directory of data) counts as unresolved. The standard library, other modules and every import in a tree without a `go.mod` above the file are external.
+- An import that leads to a directory of the tree without a scanned Go file (a package of generated or test files only, a directory of data) counts as unresolved. The standard library, other modules and every import of a file with no module above it are external, unless the path of the root is inferred.
+- A tree with neither `go.mod` nor `vendor.mod` at its root is code from before Go modules, which names its own packages by a full path such as `github.com/acme/app/pkg/x`. Each import of a file with no module above it votes: the longest tail of its path (cut at a `/`) that is a directory of the tree, outside `vendor`, shows the prefix before it. The prefix with most votes, at least three and at least half of all, is taken as the module path of the root; otherwise nothing is inferred.
 
 ### Exports
 

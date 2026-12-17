@@ -151,6 +151,69 @@ fn without_a_go_mod_every_import_is_external() {
 }
 
 #[test]
+fn a_vendor_mod_is_read_like_a_go_mod_and_loses_to_a_go_mod() {
+    let found = edges(&[
+        ("vendor.mod", "module example.com/m\n"),
+        ("main.go", "package main\nimport \"example.com/m/util\"\n"),
+        ("util/util.go", "package util\n"),
+    ]);
+    assert_eq!(found, ["main.go -> util/util.go"]);
+    let both = edges(&[
+        ("go.mod", "module example.com/real\n"),
+        ("vendor.mod", "module example.com/other\n"),
+        ("main.go", "package main\nimport \"example.com/other/util\"\n"),
+        ("util/util.go", "package util\n"),
+    ]);
+    assert!(both.is_empty());
+}
+
+const THREE_IMPORTS: &str = "package main\nimport (\n\t\"github.com/acme/app/pkg/x\"\n\t\"github.com/acme/app/pkg/y\"\n\t\"github.com/acme/app/pkg/x\"\n)\n";
+
+#[test]
+fn without_a_module_the_root_path_is_inferred_from_the_imports() {
+    let found = edges(&[
+        ("main.go", THREE_IMPORTS),
+        ("pkg/x/x.go", "package x\n"),
+        ("pkg/y/y.go", "package y\n"),
+    ]);
+    assert_eq!(found, ["main.go -> pkg/x/x.go", "main.go -> pkg/y/y.go"]);
+}
+
+#[test]
+fn a_foreign_import_that_ends_like_a_local_directory_loses_the_vote() {
+    let found = edges(&[
+        ("main.go", THREE_IMPORTS),
+        ("other.go", "package main\nimport \"github.com/other/lib/util\"\n"),
+        ("pkg/x/x.go", "package x\n"),
+        ("pkg/y/y.go", "package y\n"),
+        ("util/util.go", "package util\n"),
+    ]);
+    assert_eq!(found, ["main.go -> pkg/x/x.go", "main.go -> pkg/y/y.go"]);
+}
+
+#[test]
+fn fewer_than_three_votes_infer_nothing() {
+    let (found, external, _) = resolve(&[
+        ("main.go", "package main\nimport (\n\t\"github.com/acme/app/pkg/x\"\n\t\"github.com/acme/app/pkg/y\"\n)\n"),
+        ("pkg/x/x.go", "package x\n"),
+        ("pkg/y/y.go", "package y\n"),
+    ]);
+    assert!(found.is_empty());
+    assert_eq!(external, 2);
+}
+
+#[test]
+fn a_tree_with_a_go_mod_infers_nothing_from_its_imports() {
+    let found = edges(&[
+        ("go.mod", "module example.com/m\n"),
+        ("main.go", THREE_IMPORTS),
+        ("pkg/x/x.go", "package x\n"),
+        ("pkg/y/y.go", "package y\n"),
+    ]);
+    assert!(found.is_empty());
+}
+
+#[test]
 fn a_test_package_beside_the_real_one_is_not_the_target() {
     let dir = tree(&[
         ("go.mod", "module m\n"),
