@@ -733,16 +733,19 @@ impl<'a> ModuleTree<'a> {
             let Some((parent, outer, from_file)) = scopes.get(scope) else { continue };
             let (parent, directory) = (*parent, format!("{outer}/{}", if attribute.is_empty() { name } else { attribute }));
             let from_file = *from_file || scope == "." && !attribute.is_empty();
-            let module = self.modules.len();
-            self.modules.push(Module { file: self.modules[root].file, parent: Some(parent), ..Module::default() });
-            self.modules[parent].children.entry(name).or_default().push(module);
+            let inner = if scope == "." { name.to_string() } else { format!("{scope}::{name}") };
+            // Variants of one module under several `cfg`s are read as one.
+            let module = scopes.get(&inner).map_or(self.modules.len(), |(module, ..)| *module);
+            if module == self.modules.len() {
+                self.modules.push(Module { file: self.modules[root].file, parent: Some(parent), ..Module::default() });
+                self.modules[parent].children.entry(name).or_default().push(module);
+            }
             if !marks.contains('t') {
                 self.modules[parent].production_children.insert(module);
             }
             if !marks.contains('p') {
                 visible.insert((parent, name));
             }
-            let inner = if scope == "." { name.to_string() } else { format!("{scope}::{name}") };
             scopes.insert(inner, (module, directory, from_file));
         }
         for line in &file.declares {
@@ -811,7 +814,11 @@ impl<'a> ModuleTree<'a> {
         if !attribute.is_empty() {
             return find(format!("{base}/{attribute}"));
         }
-        find(format!("{base}/{name}.rs")).or_else(|| find(format!("{base}/{name}/mod.rs")))
+        let in_directory = |base: &str| find(format!("{base}/{name}.rs")).or_else(|| find(format!("{base}/{name}/mod.rs")));
+        // A `main.rs` or `lib.rs` can be an ordinary module too.
+        in_directory(&base).or_else(|| {
+            matches!(stem, "lib" | "main").then(|| in_directory(&format!("{directory}/{stem}/{inline}")))?
+        })
     }
 
     /// The modules that are there when the crates are built without tests.
@@ -940,10 +947,11 @@ impl<'a> ModuleTree<'a> {
         let inline = scope.split("::").filter(|name| !name.is_empty()).count();
         let supers = path.split("::").take_while(|segment| *segment == "super").count();
         match self.above_test(file) {
-            Some((module, _)) if path.starts_with("crate::") => self.follow(Some(module), file, path, &mut known),
+            Some((module, _)) if path == "crate" || path.starts_with("crate::") => self.follow(Some(module), file, path, &mut known),
             Some((module, levels)) if supers >= inline + levels => {
-                let rest: Vec<&str> = path.split("::").skip(inline + levels).collect();
-                self.follow(Some(module), file, &format!("self::{}", rest.join("::")), &mut known)
+                let rest = path.split("::").skip(inline + levels);
+                let path: Vec<&str> = std::iter::once("self").chain(rest).collect();
+                self.follow(Some(module), file, &path.join("::"), &mut known)
             }
             _ if supers > 0 => Found::External,
             _ => self.follow(None, file, path, &mut known),

@@ -490,3 +490,34 @@ fn super_in_a_module_inside_a_function_is_the_file() {
     let files = [("src/lib.rs", "mod b;\n"), ("src/b.rs", "pub struct Q;\nfn f() { mod x { use super::Q; } }\n")];
     assert_eq!(edges(&files), [""; 0]);
 }
+
+#[test]
+fn variants_of_an_inline_module_are_read_as_one() {
+    let files = [
+        ("src/lib.rs", "#[cfg(not(test))] mod imp { pub mod real; }\n#[cfg(test)] mod imp { pub struct Fake; }\nfn f() { imp::real::g(); }\n"),
+        ("src/imp/real.rs", "pub fn g() {}\n"),
+    ];
+    assert_eq!(edges(&files), ["src/lib.rs -> src/imp/real.rs"]);
+}
+
+#[test]
+fn a_glob_in_a_test_file_takes_the_whole_module() {
+    let files = [
+        ENTRY,
+        ("src/lib.rs", "mod a;\npub fn top() {}\n"),
+        ("src/a.rs", "#[cfg(test)] mod tests;\npub fn helper() {}\n"),
+        ("src/a/tests.rs", "use super::*;\nuse crate::*;\n#[test] fn t() { helper(); top(); }\n"),
+    ];
+    assert_eq!(report_json(tree(&files).path())["offenders"]["unused_exports"], serde_json::json!([]));
+}
+
+#[test]
+fn a_module_called_main_has_a_directory_of_its_own() {
+    let files = [
+        ("src/lib.rs", "mod ui;\npub struct L;\n"),
+        ("src/ui/mod.rs", "pub mod main;\npub struct U;\n"),
+        ("src/ui/main.rs", "mod panel;\nfn f() { panel::g(); }\n"),
+        ("src/ui/main/panel.rs", "use crate::L;\npub fn g() {}\n"),
+    ];
+    assert_eq!(edges(&files), ["src/ui/main.rs -> src/ui/main/panel.rs", "src/ui/main/panel.rs -> src/lib.rs"]);
+}
