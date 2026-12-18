@@ -836,7 +836,7 @@ fn dead_code(scan: &Scan) -> Vec<Finding> {
             names.clone(),
             gain(names.len() + 1, exported(file) + 1),
             format!("No entry reaches {file}."),
-            "Delete the file, or add it to `entries` in ascore.toml when something outside the code base starts it.",
+            "Delete it, or add it to `entries` in ascore.toml when something outside the code base starts it.",
         ));
     }
     for (file, mut names) in unused {

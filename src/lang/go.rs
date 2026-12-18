@@ -117,6 +117,7 @@ impl Language for Go {
             let mut package = SourceFile { declares: vec![chosen], ..SourceFile::default() };
             package.path = if directory.is_empty() { "*.go".to_string() } else { format!("{directory}/*.go") };
             let mut names = BTreeSet::new();
+            package.merged_files = numbers.len() as u32 - 1;
             for number in numbers {
                 member[number] = true;
                 let file = &mut files[number];

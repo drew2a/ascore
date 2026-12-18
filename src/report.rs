@@ -58,6 +58,10 @@ pub struct Metric {
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct Counts {
     pub files: u64,
+    /// The source files read: more than `files` when a node stands for several
+    /// files (a Go package).
+    #[serde(default)]
+    pub source_files: u64,
     /// Files with at least one import to or from another scanned file.
     pub connected_files: u64,
     /// Files with no import to or from another scanned file.
@@ -158,6 +162,8 @@ pub struct Findings {
     /// Files of the graph whose language has no abstractness to measure
     /// (see `Language::has_abstractness`).
     pub files_without_abstractness: u64,
+    /// The files the nodes of the graph stand for besides one each.
+    pub merged_files: u64,
     /// Every violation, or `None` when no package or layer rule is configured.
     pub boundaries: Option<Vec<BoundaryViolation>>,
     pub dead_code: Option<DeadCode>,

@@ -78,6 +78,9 @@ fn an_import_of_a_package_of_three_files_is_one_edge_between_two_packages() {
     let (graph, _, _) = build_graph(&tree, &parsed, None);
     assert_eq!(graph.paths, ["a/*.go", "b/*.go"]);
     assert_eq!(graph.edges.len(), 1);
+    let report = common::scan(dir.path());
+    assert_eq!(report.counts.files, 2);
+    assert_eq!(report.counts.source_files, 5);
 }
 
 #[test]

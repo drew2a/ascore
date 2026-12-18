@@ -166,6 +166,7 @@ fn measure(root: &Path, options: &Options, file: &config::FileConfig) -> Result<
     let facts = report::Findings {
         languages,
         files_without_abstractness,
+        merged_files: files[..graph.len()].iter().map(|file| u64::from(file.merged_files)).sum(),
         boundaries: (!rules.is_empty()).then(|| boundaries::violations(&graph, &rules)),
         dead_code: entries.as_ref().map(|entries| dead_code::analyze(&graph, &files[..graph.len()], &usage, entries)),
     };

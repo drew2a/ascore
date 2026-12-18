@@ -267,6 +267,11 @@ keeps its number.
 - Above 40,000 dependency groups the transitive-dependency count is taken
   from an evenly spaced sample of 2,000 files and not from all of them. It
   is still deterministic.
+- In a tree of several languages a Go package is one node and weighs as much
+  as one file of another language. A tree with many more files of another
+  language than Go packages is scored mostly by that language. When fewer
+  than half of all nodes take part in an import, the tree gets no score,
+  which a large front end beside a Go back end can cause.
 
 ## Credits
 

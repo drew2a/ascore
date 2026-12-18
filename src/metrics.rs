@@ -63,6 +63,7 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
 
     let mut counts = Counts {
         files: n as u64,
+        source_files: n as u64 + findings.merged_files,
         connected_files: connected as u64,
         orphans: (n - connected) as u64,
         edges: edges as u64,

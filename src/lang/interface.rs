@@ -83,6 +83,9 @@ pub struct SourceFile {
     /// (Python's empty `__init__.py`) or describes a module beside it (see
     /// [`Language::described_by`]). It is not a file of the graph.
     pub marker: bool,
+    /// The files this node stands for besides one: a Go package of five files
+    /// has 4 here.
+    pub merged_files: u32,
 }
 
 /// Everything a resolver may look at: the scanned tree as a whole.
