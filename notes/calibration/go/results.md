@@ -3,7 +3,7 @@
 Conditions: `protocol.md`, written before the measurement. Parts 2 and 3 only; the comparison of the edges with
 `go list` (part 1) is in `edges/results.md`.
 
-Measured with `ascore` built from commit `93ca15db9f11acddaab70fac40df3f0baf393174` (score version 9). This is the fourth run.
+Measured with `ascore` built from commit `ee462b8efa81a6649257d84b3a2c504974f5a535` (score version 9). This is the fourth run.
 Lists: `listA.tsv` (117 pull requests), `listC.tsv` (45). How they were found: `queries.md`.
 To measure again, from the repository root:
 
@@ -29,7 +29,7 @@ needed: no pull request of C moved the score at all.
 
 ## The second, third and fourth runs
 
-The second run used the commit `dbee3721ea6f63f4d3dc9015f46f3df81f4f114a`, after the change told below. It gave 51 to 17
+The second run used the commit `3b70bdb50603e89ba0e16a04f936d7300436785f`, after the change told below. It gave 51 to 17
 in A, 68 of 85 moved, 64 of 85 with better fan-out or coupling, and 42 of 42 unmoved in C. Its files are not
 kept; the commit before this one holds them.
 
@@ -45,7 +45,7 @@ one point each, and no count in the tables changed.
 
 ## The first run
 
-The first run used the commit `1fa3063c845d23d21f5d58dabbd64a358af2f43d`. Its files are kept beside these as
+The first run used the commit `179f614416340b42b916eeb01bb0f6c8081cb392`. Its files are kept beside these as
 `reports-first-run.jsonl`, `results-first-run.csv` and `skipped-first-run.tsv`. Its table of conditions:
 
 | Condition | Needed | Got | |
