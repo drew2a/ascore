@@ -99,6 +99,8 @@ impl Language for Go {
 
     /// Replaces the files of each package with one file at `<directory>/*.go`.
     fn settle(&self, files: &mut Vec<SourceFile>, _tests: Option<&[String]>) {
+        // A file of this very name would share its path with the node of its directory.
+        files.retain(|file| file.path != "*.go" && !file.path.ends_with("/*.go"));
         // A test file may import but is never part of a package that others import.
         let mut directories: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for (number, file) in files.iter().enumerate() {
