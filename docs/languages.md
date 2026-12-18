@@ -97,14 +97,14 @@ The compiler allows files of one crate to import each other in a circle, and mos
 
 ## Go
 
-Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*.go`, `*_generated.go`), `testdata` and `*_test.go` are left out. The rules were checked on 86 merged pull requests whose titles say they remove a dependency between packages and on 42 about documentation. The score of the second set never moved. The edges have not yet been compared with what `go list` reports.
+Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*.go`, `*_generated.go`), `testdata` and `*_test.go` are left out. The rules were checked on 86 merged pull requests whose titles say they remove a dependency between packages and on 42 about documentation. The score of the second set never moved. The edges were compared with what `go list` reports in eight repositories (`notes/calibration/go/edges/results.md`): every edge of the reference was found.
 
 ### Imports
 
 - Every import spec is an import: plain, grouped, aliased, dot and blank (`_`). `import "C"` is external.
 - An import names a package, which is a directory, and takes all of it. It makes an edge from the importing file to every scanned file of the package.
 - The files of one package use each other without imports, and ascore does not see that.
-- The files of a directory that declare the most common `package` name there are the package. A package whose name ends in `_test` is never the target.
+- The files of a directory that declare the most common `package` name there are the package; on a tie the name of the directory wins. A package whose name ends in `_test` is never the target.
 - Build constraints (`//go:build`, `_linux.go`) are ignored: every file counts.
 
 ### Modules

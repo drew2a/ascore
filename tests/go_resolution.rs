@@ -297,3 +297,14 @@ fn a_nested_module_does_not_use_the_inferred_root_path() {
     ]);
     assert_eq!(found, ["main.go -> pkg/x/x.go", "main.go -> pkg/y/y.go"]);
 }
+
+#[test]
+fn an_ignored_main_file_does_not_take_the_package_from_the_real_one() {
+    let found = edges(&[
+        ("go.mod", "module m\n"),
+        ("app/app.go", "package app\nimport \"m/lib\"\n"),
+        ("lib/generate.go", "//go:build ignore\n\npackage main\n"),
+        ("lib/lib.go", "package lib\n"),
+    ]);
+    assert_eq!(found, ["app/app.go -> lib/lib.go"]);
+}

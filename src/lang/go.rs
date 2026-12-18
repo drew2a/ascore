@@ -205,7 +205,13 @@ impl<'a> GoResolver<'a> {
             for (_, package) in files.iter().filter(own) {
                 *counts.entry(package).or_default() += 1;
             }
-            let chosen = counts.into_iter().max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(a.0))).map(|(package, _)| package);
+            // On a tie the name of the directory wins: a `package main` file kept out of the
+            // build by a constraint (`//go:build ignore`) must not take the package from the real one.
+            let named = directory.rsplit('/').next().unwrap_or("");
+            let chosen = counts
+                .into_iter()
+                .max_by(|a, b| a.1.cmp(&b.1).then((a.0 == named).cmp(&(b.0 == named))).then(b.0.cmp(a.0)))
+                .map(|(package, _)| package);
             let members = files.iter().filter(|(_, package)| chosen.is_none_or(|chosen| *package == chosen));
             resolver.packages.insert(directory.to_string(), members.map(|(number, _)| *number).collect());
         }

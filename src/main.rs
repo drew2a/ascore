@@ -25,6 +25,11 @@ struct Cli {
     #[arg(long)]
     json: bool,
 
+    /// Print the scanned files and the imports between them as JSON instead
+    /// of the score.
+    #[arg(long)]
+    edges: bool,
+
     #[command(flatten)]
     scan: ScanArgs,
 }
@@ -135,6 +140,7 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli) -> ExitCode {
     let result = match cli.command {
+        None if cli.edges => edges(&cli.dir, &cli.scan),
         None => score(&cli.dir, cli.json, &cli.scan),
         Some(Command::Compare {
             base,
@@ -202,6 +208,13 @@ fn report_scan(
         );
     }
     Ok(report)
+}
+
+fn edges(dir: &Path, scan: &ScanArgs) -> Result<ExitCode, String> {
+    let graph = ascore::import_graph(dir, &options(scan))?;
+    let edges: Vec<_> = graph.edges.iter().map(|&(from, to, _)| [from, to]).collect();
+    println!("{}", to_json(&serde_json::json!({ "files": graph.paths, "edges": edges }))?);
+    Ok(ExitCode::SUCCESS)
 }
 
 fn score(dir: &Path, json: bool, scan: &ScanArgs) -> Result<ExitCode, String> {
