@@ -3,7 +3,7 @@
 Conditions: `protocol.md`, written before the measurement. Parts 2 and 3 only; the comparison of the edges with
 `go list` (part 1) is in `edges/results.md`.
 
-Measured with `ascore` built from commit `f2d59a8` (score version 9). This is the sixth run.
+Measured with `ascore` built from commit `d97185d` (score version 9). This is the sixth run.
 Lists: `listA.tsv` (117 pull requests), `listC.tsv` (45). How they were found: `queries.md`.
 To measure again, from the repository root:
 
@@ -31,7 +31,7 @@ one by one" below.
 
 ## The sixth run
 
-The sixth run used the commit `f2d59a8`. The node of the graph is now a Go package, shown as `dir/*.go`, and not a
+The sixth run used the commit `d97185d`. The node of the graph is now a Go package, shown as `dir/*.go`, and not a
 file; an import makes one edge between two packages. Before, an import made an edge to every file of the package.
 
 The run was made twice. In the first attempt the rule "at least 20 Go files" counted the nodes of the report, which
