@@ -1509,7 +1509,7 @@ repositories: acyclicity rose in 65 and fell in 3, the score rose in 66 and
 fell in 5. The result holds. Other tools were not searched for. Many of the
 repositories are small and recent, and all were chosen by title.
 
-These are the numbers of the third run. The first used the reader as it was
+These are the numbers of the fifth run. The first used the reader as it was
 before the code review, which found fifteen mistakes. The worst was an endless
 loop on a file that declares a missing module of its own name. Test modules in
 files of their own had counted as production code, and a macro called through
@@ -1564,3 +1564,132 @@ have a score in both builds. One moved: rotki, by 32 points. The other 79 kept
 their number.
 
 `score_version` is 8.
+
+## 18 December 2026. Go (issue 4)
+
+ascore reads Go. A node is a file, and an import of a package is an edge to
+every scanned file of that package. Uses inside one package need no import and
+are not seen. Module paths come from the `go.mod` files of the tree. The parser
+is `tree-sitter-go`; the release binary grew from 5.5 MB to 6.2 MB. Kubernetes,
+8,079 files, is read in about a second.
+
+The Go compiler refuses import cycles, so the question asked of Python and
+Rust could not be asked. The conditions were written before the measurement:
+`notes/calibration/go/protocol.md`. Set A is 117 pull requests whose title says
+a dependency between packages is removed, 86 measured. Set C is 45 about
+documentation, 42 measured.
+
+| Condition | Needed | Got | |
+| --- | --- | --- | --- |
+| C, largest move of the score | at most 25 points | 0 points | met |
+| C, score stays the same | at least 9 of 10 | 42 of 42 | met |
+| A, score rises against falls | at least 2 to 1 | 51 to 17 | met |
+| A, score moves | at least half | 68 of 86, 79 % | met |
+| A, fan-out or coupling improves | at least half | 65 of 86, 76 % | met |
+
+The signal in A is weak beside Rust, where the score rose in 76 of 92. Most of
+these pull requests remove one import in a large graph. The pull requests
+where the score fell mostly make a new package or move a file, and the new
+node brings edges of its own. That is a reading, not a test.
+
+These are the numbers of the fifth run. In the first, sixteen trees got no
+score, twelve of them without one edge. Most were commits from 2014 to 2018,
+before Go modules, with no `go.mod`; moby and docker/cli keep their module in
+`vendor.mod`. A chart of a Go repository would have been empty before 2019.
+Now `vendor.mod` is read like a `go.mod`, and in a tree with neither the
+imports vote for the path of the root: the longest tail of an import that is a
+directory of the tree shows the prefix before it, and the prefix with most
+votes, at least three and at least half, wins. All sixteen have a score now.
+The first run gave 44 to 15 in A and 39 of 39 unmoved in C; its files are kept
+beside the last. The second gave 51 to 17.
+
+A review of the reader, by reading and by small trees built to break it, then
+found three mistakes. A variable of an interface type counted as an abstract
+export. A file with no package clause could stand for its package. A nested
+module used the root path inferred for a tree without modules. After the fixes
+two pull requests of A changed their number, by 1 and by 48 points.
+
+Acyclicity rose in 8 of A, in a language without cycles. One was read:
+LumeWeb/portal 614, "fix import cycle". The branch before it held a real cycle
+between two packages and did not build. The other seven were not read.
+
+The edges were compared with `go list` in eight repositories, from gin with 58
+files to cockroach with 5,870 and 459,762 edges of the reference. The reader
+has every edge of the reference in all eight. One mistake was found on the
+way: in golang/tools, a directory with one real file and one `package main`
+file behind `//go:build ignore` gave its package to `main`, and 19 edges of
+17,796 were lost. On a tie the name of the directory now wins. The edges that
+ascore has and the reference lacks, from 5 in cobra to 14,115 in cockroach,
+come from the design: `go list` reads one platform and ascore reads every
+file. A sample of 30 in each repository was sorted by a script, not read by
+hand, and every one has a file behind a build constraint at one end. A fourth
+run of the pull requests after that fix moved two of them by one point. To
+give the edges to the comparison, `ascore --edges` was added.
+
+A review of the pull request found six more mistakes, each shown on a built
+binary. `ascore findings` saw one file of an imported package where the score
+counted all. Two `go.mod` files of one module path led an import to the wrong
+directory. Generator files of `package main` took the imports of a real
+package they outnumbered. A file beside an entry point counted as unreachable,
+because a package does not import itself. With `--include-tests` a test file
+became the target of an import. Names starting with `_` were scanned, which
+the Go tool skips. After the fixes the comparison with `go list` still finds
+every edge in all eight, and a fifth run of the pull requests moved two by one
+point: the score rises in 51 of A, not 52.
+
+The same review showed what the rule "an edge to every file" costs. One import
+of a package of twenty files makes the importing file a god file, over the
+budget of fifteen, and no change to that file can mend it. This is open.
+
+One rule carried over from
+the Rust script left out 17 pull requests of A that change many test files; it
+was not changed after the numbers were seen.
+
+`score_version` is 9, because a tree with Go files beside other languages gets
+another number.
+
+## 18 December 2026. The Go package becomes the node
+
+The entry above left one thing open: an import of a package of twenty files
+gave the importer twenty edges. The cause was the node. Go builds a program
+from packages. Names, visibility, compilation and the ban on cycles work by
+package, and a file decides only its imports and its build constraints. So
+the node of the graph is now the package. The files of a directory that
+declare its package name become one node after parsing, shown as `dir/*.go`.
+An import is one edge between two packages. The two methods the interface
+had for Go alone, for the other files of a package and for their shared use,
+are gone. `score_version` stays 9: no release has had Go.
+
+The pull requests were measured a sixth time, the same 86 and 42.
+
+| Condition | Needed | File as node (fifth run) | Package as node (sixth run) |
+|---|---|---|---|
+| Documentation: the score stays | 9 of 10 | 42 of 42 | 42 of 42 |
+| Dependency removed: rises against falls | 2 to 1 | 51 to 17 | 42 to 25 |
+| Dependency removed: the score moves | half | 68 of 86 | 67 of 84 |
+| Dependency removed: fan-out or coupling better | half | 65 of 86 | 57 of 86 |
+
+The second condition is not met: 1.68 to 1. The protocol says that the falls
+are then read one by one, and they were. 18 of the 25 are moves of 25 points
+or less, the margin `compare` treats as no change. Four break a dependency by
+adding a package and three by moving code between packages; in a graph of 13
+to 38 packages one new node costs 34 to 62 points. No fall came from a wrong
+graph. Among moves of more than 25 points 17 are rises and 7 are falls. With
+a file as the node, one removed import of a large package took away as many
+edges as the package had files, so the earlier ratio owed part of its size to
+the rule that is now gone.
+
+Two more things showed. The rule "at least 20 Go files" of the measuring
+script read the count of the report, which is now packages, and dropped 11
+pull requests; the script now counts files on disk, and the run was repeated.
+And in a tree of several languages a Go package weighs as one TypeScript
+file: hashicorp/nomad, 640 JavaScript files and 171 Go packages, has fewer
+than half of its nodes in any import and gets no score, where it had one.
+
+The edges were compared with `go list` again, now between packages
+(`notes/calibration/go/edges/results.md`). Six repositories of eight are at
+99.9 to 100 %, etcd at 99.55 % and kubernetes at 92.47 %. All 1,629 missing
+edges have an import that stands only in generated files (`*.pb.go`,
+`zz_generated*.go`), which ascore leaves out. With files as nodes such files
+were on neither side of the comparison. The extra edges, 343 in all, come
+from files behind build constraints in every sampled case.

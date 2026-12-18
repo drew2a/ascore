@@ -123,6 +123,8 @@ pub struct WrittenImport {
     pub passes: Vec<u32>,
     pub specifier: String,
     pub lines: Vec<u32>,
+    /// The file the import is written in, when the node is more than one file.
+    pub file: Option<String>,
 }
 
 /// The imports behind the edges and package edges of the graph, in file order.
@@ -147,6 +149,7 @@ pub fn written_imports(tree: &Tree, files: &[SourceFile]) -> Vec<WrittenImport> 
                 passes: resolver.passes(file, import).into_iter().filter(in_graph).collect(),
                 specifier: import.specifier.clone(),
                 lines: import.lines.clone(),
+                file: import.file.clone(),
             })
             .filter(|import| import.to.is_some() || !import.passes.is_empty())
             .collect()

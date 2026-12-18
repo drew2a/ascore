@@ -76,6 +76,12 @@ pub fn find(root: &Path, options: &Options, kinds: &[findings::Kind]) -> Result<
     Ok(findings::find(&measured.scan(None), kinds))
 }
 
+/// Scans the directory and returns its import graph: the scanned files and
+/// the edges between them.
+pub fn import_graph(root: &Path, options: &Options) -> Result<graph::Graph, String> {
+    measure(root, options, &config::FileConfig::load(root)?).map(|measured| measured.graph)
+}
+
 /// Both sides of a comparison and the findings that only the head has.
 pub struct Added {
     pub base: (Report, Timing),
@@ -160,6 +166,7 @@ fn measure(root: &Path, options: &Options, file: &config::FileConfig) -> Result<
     let facts = report::Findings {
         languages,
         files_without_abstractness,
+        merged_files: files[..graph.len()].iter().map(|file| u64::from(file.merged_files)).sum(),
         boundaries: (!rules.is_empty()).then(|| boundaries::violations(&graph, &rules)),
         dead_code: entries.as_ref().map(|entries| dead_code::analyze(&graph, &files[..graph.len()], &usage, entries)),
     };

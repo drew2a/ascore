@@ -95,6 +95,42 @@ Every item of the file with a `pub` of any kind is an export. A trait is an abst
 
 The compiler allows files of one crate to import each other in a circle, and most large Rust projects have many that do. Compare a Rust project with its own past, not with a project in another language.
 
+## Go
+
+Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*.go`, `*_generated.go`), `testdata`, names that start with `_` and `*_test.go` are left out (the Go tool skips them too). The rules were checked on 86 merged pull requests whose titles say they remove a dependency between packages and on 42 about documentation. The score of the second set never moved. In the first set the score rose in 42 and fell in 25, less than the two to one that was asked for before measuring: 18 of the falls are 25 points or less, and the other seven break a dependency by adding a package or by moving code, which costs a small graph more than the removed import gives (`notes/calibration/go/results.md`). The edges between packages were compared with what `go list` reports in eight repositories (`notes/calibration/go/edges/results.md`): every edge of the reference was found, except those whose import stands only in generated files, which ascore leaves out.
+
+### Imports
+
+- Every import spec is an import: plain, grouped, aliased, dot and blank (`_`). `import "C"` is external.
+- A node of the graph is a package, not a file: the files of a directory that declare the chosen package name (see below) are one node, shown as `dir/*.go` (`*.go` for the root). Where the report says "file", for Go it means a package. The count `source_files` of the report gives the files read. The patterns of `entries`, `packages` and `layers` in `ascore.toml` are matched against that path, so `cmd/**` names every package under `cmd`. A pattern that names one file, such as `cmd/app/main.go`, matches no package.
+- An import names a package, which is a directory, and takes all of it. It makes one edge between two packages. A finding on an import names the file that holds it, with the line.
+- The files of a directory that are not in its package stay nodes of their own: test files, a `package main` generator beside a real package, a file with no package clause, and every file of a directory where no package is chosen. They import, but nothing imports them.
+- The files of a directory that declare the most common `package` name there are the package; on a tie the name of the directory wins. `main` is the package only when no file there declares another name, because a `main` package cannot be imported (a generator behind `//go:build ignore` does not take the package). A package whose name ends in `_test` is never the target, and a file named `*_test.go` is never a member of a package, even with `--include-tests`.
+- Build constraints (`//go:build`, `_linux.go`) are ignored: every file counts. Two files behind different constraints may declare one name, which counts once.
+
+### Modules
+
+- The `module` line of each `go.mod` in the tree, or of a `vendor.mod` where there is no `go.mod` beside it (a project that has not moved to modules), gives the module path of its directory. An import path that equals a module path, or starts with it and a `/`, leads to the directory below that module. With nested modules the longest module path wins. When several `go.mod` files declare one module path, the importer's own module wins, then the shallowest directory, then path order.
+- A file reads the `replace` directives of the nearest `go.mod` above it. `replace old => ./dir` and `=> ../dir` for a directory inside the tree lead `old` and everything under it to that directory. Other `replace` forms are ignored.
+- Every `go.mod` of the tree counts, so a file may import any module of the tree by its module path. That is all `go.work` would add, so it is not read.
+- An import that leads to a directory of the tree without a scanned Go file (a package of generated or test files only, a directory of data) counts as unresolved. The standard library, other modules and every import of a file with no module above it are external, unless the path of the root is inferred.
+- A tree with neither `go.mod` nor `vendor.mod` at its root is code from before Go modules, which names its own packages by a full path such as `github.com/acme/app/pkg/x`. Each import of a file with no module above it votes: the longest tail of its path (cut at a `/`) that is a directory of the tree, outside `vendor`, shows the prefix before it. The prefix with most votes, at least three and at least half of all, is taken as the module path of the root; otherwise nothing is inferred.
+
+### Exports
+
+Every top-level type, function (not a method), constant and variable whose name starts with an upper-case letter is an export. A type whose definition is an `interface` is an abstract one.
+
+### What ascore does not see
+
+- Uses inside one package, which need no import. A package is one node, so they make no edge.
+- A package that a `go.work` or a `replace` outside the tree supplies.
+- Code behind a build constraint is read like any other.
+- A file with a syntax error gives the imports and declarations that parsed before the error.
+
+### Cycles
+
+The Go compiler forbids import cycles between packages, so acyclicity is 1 for Go code that builds, and the score rests on the other sub-metrics.
+
 ## Adding a language
 
 Only `src/lang/` knows a programming language. The graph, the eight sub-metrics, the report and `compare` work on files, directories and imports, and every language with modules has those.

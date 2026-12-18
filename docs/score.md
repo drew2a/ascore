@@ -225,7 +225,7 @@ keeps its number.
 A mixed repository gets one graph and one number. When ascore learns a
 language, a tree without files of that language keeps its score. A tree that
 holds such files now counts them, so its number is not comparable with an
-older one. Python came with `score_version` 5 and Rust with 7.
+older one. Python came with `score_version` 5, Rust with 7 and Go with 9.
 
 Score version 8 finds a Python package that imports itself by its own name
 when an `__init__.py` with no code lies above it and nothing imports that
@@ -235,7 +235,7 @@ keeps its number.
 
 ## Limits
 
-- ascore reads only JavaScript, TypeScript, Python and Rust for now (see
+- ascore reads only JavaScript, TypeScript, Python, Rust and Go for now (see
   [How ascore reads each language](languages.md)). It does not read Vue,
   Svelte and Astro single-file components.
 - A value may be imported and used only as a type. In a TypeScript file
@@ -267,6 +267,11 @@ keeps its number.
 - Above 40,000 dependency groups the transitive-dependency count is taken
   from an evenly spaced sample of 2,000 files and not from all of them. It
   is still deterministic.
+- In a tree of several languages a Go package is one node and weighs as much
+  as one file of another language. A tree with many more files of another
+  language than Go packages is scored mostly by that language. When fewer
+  than half of all nodes take part in an import, the tree gets no score,
+  which a large front end beside a Go back end can cause.
 
 ## Credits
 

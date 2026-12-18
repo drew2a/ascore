@@ -17,6 +17,9 @@ again.
 | Pull requests that should change nothing, Python | `python/listC.tsv` | 26; commits in the same file | the Python rules |
 | Pull requests that break cycles between modules, Rust | `rust/listA.tsv` | 111 by title, 92 measured; commits in `rust/results.csv` | the Rust rules |
 | Pull requests about documentation, Rust | `rust/listC.tsv` | 45, 32 measured; four of them changed imports too | the Rust rules |
+| Pull requests that remove a dependency between packages, Go | `go/listA.tsv` | 117 by title, 86 measured; commits in `go/results.csv` | the Go rules |
+| Pull requests about documentation, Go | `go/listC.tsv` | 45, 42 measured; eight of them change Go code too | the Go rules |
+| Edges of Go repositories against `go list` | `go/edges/` | 8 repositories at one commit each; the script and the counts, between packages | the Go rules |
 | Large clean-ups with a known date, TypeScript | `known-cleanups/cases.json`, `cases.md` | 10 repositories, with the expectation written before the measurement | score version 4, the charts in `docs/trends` |
 | Large clean-ups with a known date, Python | `python/cleanup-charts/` | 5 repositories by month; the pull requests are in the journal, 16 December | the Python charts |
 | Files that people split, with where each name went | `split-files/splits.jsonl` | 713 | issue 51 |

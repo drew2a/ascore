@@ -354,3 +354,18 @@ fn the_unreachable_file_list_is_capped_at_fifty_but_the_count_is_not() {
     let expected: Vec<String> = (0..50).map(|i| format!("f{i:02}.ts")).collect();
     assert_eq!(listed, expected);
 }
+
+#[test]
+fn an_entry_pattern_names_a_go_package_as_one_node() {
+    let r = report_json(
+        tree(&[
+            ("go.mod", "module m\n"),
+            ("ascore.toml", "entries = [\"/cmd/**\"]\n"),
+            ("cmd/app/main.go", "package main\n\nfunc main() { Run() }\n"),
+            ("cmd/app/flags.go", "package main\n\nfunc Run() {}\n"),
+        ])
+        .path(),
+    );
+    assert!(unreachable_files(&r).is_empty(), "{:?}", unreachable_files(&r));
+    assert!(unused(&r).is_empty(), "{:?}", unused(&r));
+}

@@ -1,0 +1,33 @@
+A	DataDog/datadog-agent	53996	most changed files are not Go sources
+A	DataDog/datadog-agent	57625	most changed files are not Go sources
+A	DataDog/dd-trace-go	2940	most changed files are not Go sources
+A	Grzybol/MinecraftAIChatService	3	fewer than 20 Go files
+A	J-T-McC/chloe	169	most changed files are not Go sources
+A	Mohamed-squared/lyceum-backend	6	fewer than 20 Go files
+A	Onyx-Protocol/Chain-Core	799	most changed files are not Go sources
+A	SCE-Development/SCEvents	44	fewer than 20 Go files
+A	TheThingsNetwork/lorawan-stack	5991	most changed files are not Go sources
+A	TykTechnologies/tyk	7893	most changed files are not Go sources
+A	adnsv/db-schema	2	fewer than 20 Go files
+A	bytecodealliance/go-modules	259	most changed files are not Go sources
+A	claquesous/radio-stream-manager	1	fewer than 20 Go files
+A	cockroachdb/cockroach	2688	most changed files are not Go sources
+A	coreos/go-etcd	201	gh repos/coreos/go-etcd/commits/743a5b078262cff205fbd3a96be66b0cb52c8896: gh: No commit found for SHA: 743a5b078262cff205fbd3a96be66b0cb52c8896 (HTTP 422)
+A	debayansamal/port-mortem-picomatch-go	8	fewer than 20 Go files
+A	fission-codes/go-car-mirror	16	fewer than 20 Go files
+A	gvallee/go_util	3	fewer than 20 Go files
+A	hashicorp/vault	8999	most changed files are not Go sources
+A	intentdriven/abcd	1215	most changed files are not Go sources
+A	matrixorigin/matrixone	4599	most changed files are not Go sources
+A	mirpo/datamatic	27	fewer than 20 Go files
+A	mozilla-ai/any-llm-go	7	fewer than 20 Go files
+A	open-telemetry/opentelemetry-go-compile-instrumentation	1434	most changed files are not Go sources
+A	operator-framework/operator-lifecycle-manager	2661	most changed files are not Go sources
+A	osbuild/blueprint	26	fewer than 20 Go files
+A	pingcap/tidb	24776	most changed files are not Go sources
+A	robinkb/cascade	142	most changed files are not Go sources
+A	shahin-bayat/lokl	8	fewer than 20 Go files
+A	sourcegraph/sourcegraph-public-snapshot	24485	most changed files are not Go sources
+A	PalmStoneGames/gb-gae	7	fewer than 20 Go files
+C	FairwindsOps/pluto	631	fewer than 20 Go files
+C	moby/moby	17722	gh repos/moby/moby/commits/84140bcc090aea75a29debeaf3d128167f93f5cc: gh: No commit found for SHA: 84140bcc090aea75a29debeaf3d128167f93f5cc (HTTP 422)

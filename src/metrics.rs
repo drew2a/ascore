@@ -17,7 +17,7 @@ use crate::report::{CompleteLists, Counts, CycleGroup, FileCount, Findings, Metr
 use crate::resolve::ImportCounts;
 
 /// Bump when the formula changes: scores of different versions do not compare.
-pub const SCORE_VERSION: u32 = 8;
+pub const SCORE_VERSION: u32 = 9;
 
 pub const WEIGHT_ACYCLICITY: f64 = 0.22;
 pub const WEIGHT_MODULARITY: f64 = 0.17;
@@ -63,6 +63,7 @@ pub fn score_with(graph: &Graph, imports: ImportCounts, findings: &Findings) -> 
 
     let mut counts = Counts {
         files: n as u64,
+        source_files: n as u64 + findings.merged_files,
         connected_files: connected as u64,
         orphans: (n - connected) as u64,
         edges: edges as u64,

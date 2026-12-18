@@ -35,6 +35,9 @@ pub struct Import {
     /// The lines of the file that hold this import, from 1, ascending. Empty
     /// when it is written in another file (a stub that describes the module).
     pub lines: Vec<u32>,
+    /// The file that holds this import, relative to the scanned root, when its
+    /// node is more than one file (a Go package). `lines` count in that file.
+    pub file: Option<String>,
 }
 
 /// Turns the byte offsets that a parser has put into `lines` into line
@@ -80,6 +83,9 @@ pub struct SourceFile {
     /// (Python's empty `__init__.py`) or describes a module beside it (see
     /// [`Language::described_by`]). It is not a file of the graph.
     pub marker: bool,
+    /// The files this node stands for besides one: a Go package of five files
+    /// has 4 here.
+    pub merged_files: u32,
 }
 
 /// Everything a resolver may look at: the scanned tree as a whole.
@@ -239,9 +245,10 @@ pub trait Language: Sync {
     fn parse(&self, path: &Path, text: &str) -> SourceFile;
 
     /// Corrects [`SourceFile::marker`] once every file is read, for a language
-    /// where other files decide it. `tests` are the test files that the
+    /// where other files decide it, and may merge files into one node (Go's
+    /// packages). `tests` are the test files that the
     /// scan leaves out, or `None` when they are scanned like any others.
-    fn settle(&self, _files: &mut [SourceFile], _tests: Option<&[String]>) {}
+    fn settle(&self, _files: &mut Vec<SourceFile>, _tests: Option<&[String]>) {}
 
     /// Prepares import resolution for a project. Whatever index the language
     /// needs (packages by name, modules by path) is built here, once.

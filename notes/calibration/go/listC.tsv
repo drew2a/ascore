@@ -1,0 +1,45 @@
+C	ethereum/go-ethereum	31548	all: fix typos in docs and comments
+C	minio/mc	3631	fix typo in docs
+C	kubermatic/kubermatic	17028	docs: fix broken Kubernetes volumes docs link
+C	kubeedge/kubeedge	1370	Fix typos in docs
+C	derailed/k9s	4455	docs: fix typos
+C	Permify/permify	1307	docs: fix typo in docs introduction
+C	samber/lo	1100	Fix typo in docs
+C	filecoin-project/lotus	13363	chore: fix typos in docs
+C	fleetdm/fleet	60458	Update README.md
+C	FairwindsOps/pluto	631	docs: update documentation from template
+C	moby/moby	17722	Fixes typo in docs/userguide/dockervolumes.md
+C	dapr/dapr	11188	docs: fix typos
+C	nicholas-fedor/watchtower	4382	docs(changelog): update changelog
+C	meshery/meshery	25710	Docs/fix model schema cue
+C	gruntwork-io/terratest	1616	Fix typo in docs for `InitAndValidateInputsE()`
+C	almeidapaulopt/tsdproxy	51	Fix typo in docs introduction page
+C	cosmos/cosmos-sdk	19172	docs: Fix typo in DOC_WRITING_GUIDELINES.md
+C	knadh/listmonk	3381	Fix typos in docs
+C	hashicorp/consul	20522	fix typos in docs for `consul snapshot agent`
+C	juju/juju	24081	docs(resource): update charm resource docs
+C	goreleaser/goreleaser	650	fix: typo in docs
+C	elastic/beats	52709	[8.19](backport #52555) Improve documentation and variable names
+C	favonia/cloudflare-ddns	1310	docs: fix typos in doc comments
+C	talent-plan/tinykv	316	fix typo in doc/project2-RaftKV.md
+C	git-bug/git-bug	1266	fix typos in docs
+C	kubernetes-sigs/agent-sandbox	288	Fix typos in docs
+C	stacklok/toolhive	5739	Improve documentation discoverability and cross-linking
+C	betterleaks/betterleaks	671	docs: update README for Betterleaks v2
+C	stefanprodan/timoni	689	docs: Fix typo in Flux AIO guide
+C	ethereum-optimism/optimism	11541	fix: typo in doc
+C	hashicorp/nomad	2204	Fix typo in docs
+C	kube-logging/logging-operator	2384	Fix typos in docs and samples
+C	charmbracelet/crush	4535	docs: updated docs content
+C	grafana/loki	17725	fix(operator): fix typo in docs regarding forcepathstyle
+C	filecoin-project/venus	6555	chore: fix typos in docs and comments
+C	influxdata/telegraf	20411	docs(processors): Fix example metrics
+C	GoogleCloudPlatform/scion	7417	docs: nightly docs update (2026-12-14 changelog)
+C	bluenviron/mediamtx	5586	improve documentation
+C	DataDog/datadog-agent	50965	Improve documentation around manual qa tasks
+C	deckhouse/deckhouse	2406	[linstor] fix typo in doc
+C	rancher/os	2033	Fix typo in docs
+C	hashicorp/waypoint	694	Fix typo in docs
+C	rilldata/rill	10295	docs: fix invalid YAML examples
+C	open-policy-agent/opa	3847	docs: fix typo in docs about external data
+C	gardener/gardener	15975	Improve documentation on how make targets map to components

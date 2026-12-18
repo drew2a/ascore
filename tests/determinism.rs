@@ -56,6 +56,19 @@ fn a_tree_with_rules_and_dead_code_gives_the_same_bytes_every_time() {
 }
 
 #[test]
+fn go_fixture_gives_the_same_bytes_every_time_and_at_any_path() {
+    let go = fixture("go-golden");
+    let first = json(&go);
+    for _ in 0..5 {
+        assert_eq!(json(&go), first);
+    }
+    let copy = tempfile::tempdir().unwrap();
+    let nested = copy.path().join("some").join("deeper").join("place");
+    copy_dir(&go, &nested);
+    assert_eq!(json(&nested), first);
+}
+
+#[test]
 fn python_fixture_gives_the_same_bytes_every_time_and_at_any_path() {
     let python = fixture("python-golden");
     let first = json(&python);
