@@ -12,7 +12,7 @@ use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use syn::visit::{self, Visit};
 use syn::{Attribute, Item, Meta, UseTree, Visibility};
 
-use super::{Import, Language, Project, Resolved, Resolver, SourceFile};
+use super::interface::{Import, Language, Project, Resolved, Resolver, SourceFile};
 
 pub struct Rust;
 
