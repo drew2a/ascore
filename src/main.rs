@@ -128,7 +128,27 @@ static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 /// The system gives a thread only the part of its stack that it touches.
 const STACK_BYTES: usize = 256 << 20;
 
+/// `calloc` for the Go parser: the plain binding of mimalloc has none.
+unsafe extern "C" fn zeroed(count: usize, size: usize) -> *mut std::ffi::c_void {
+    match count.checked_mul(size) {
+        // SAFETY: mimalloc takes any size.
+        Some(bytes) => unsafe { libmimalloc_sys::mi_zalloc(bytes) },
+        None => std::ptr::null_mut(),
+    }
+}
+
 fn main() -> ExitCode {
+    // The Go parser is C and would call the system allocator past the global one.
+    // SAFETY: nothing has called tree-sitter yet, no other thread runs, and the
+    // four functions are mimalloc's own.
+    unsafe {
+        tree_sitter::set_allocator(Some(tree_sitter::Allocator {
+            malloc: libmimalloc_sys::mi_malloc,
+            calloc: zeroed,
+            realloc: libmimalloc_sys::mi_realloc,
+            free: libmimalloc_sys::mi_free,
+        }));
+    }
     let cli = Cli::parse();
     match rayon::ThreadPoolBuilder::new().stack_size(STACK_BYTES).build() {
         // All of it, because rayon reads a tree of one file on the calling thread.

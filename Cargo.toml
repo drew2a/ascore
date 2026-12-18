@@ -12,6 +12,7 @@ clap = { version = "4.6.10", features = ["derive"] }
 encoding_rs = "0.8.44"
 ignore = "0.4.35"
 mimalloc = { version = "0.1.52", default-features = false }
+libmimalloc-sys = { version = "0.1.49", default-features = false }
 oxc_allocator = "0.158.0"
 oxc_ast = "0.158.0"
 oxc_ast_visit = "0.158.0"
