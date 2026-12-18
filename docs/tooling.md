@@ -34,4 +34,5 @@ ascore is timed on a GitHub runner, and it fails when a scan is over
 [its budget](../tools/speed/budgets.tsv): 2,250 ms for microsoft/vscode, which
 has 10,409 files and takes 540 to 900 ms there, and 220 ms for django/django,
 which takes 49 to 91 ms, and 1,350 ms for rust-lang/rust-analyzer, which takes
-about 450 ms.
+about 450 ms, and 4,500 ms for kubernetes/kubernetes, which has 8,075 Go files
+in 2,780 packages and takes 1,400 to 1,700 ms.
