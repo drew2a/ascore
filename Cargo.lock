@@ -80,6 +80,7 @@ dependencies = [
  "clap",
  "encoding_rs",
  "ignore",
+ "libmimalloc-sys",
  "mimalloc",
  "oxc_allocator",
  "oxc_ast",
