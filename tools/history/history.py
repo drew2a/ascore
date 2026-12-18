@@ -127,7 +127,9 @@ def find_cause(repo, ascore, a, b, delta):
         parents = run(["git", "rev-list", "--parents", "-1", best], repo).split()[1:]
         merge_sign = 1 if move_of(best) > 0 else -1
         inner = len(parents) > 1 and biggest(f"{parents[0]}..{parents[1]}", merge_sign)
-        if not inner:
+        # A commit of the branch that moved the score far less than the step
+        # is no cause of it either: then the merge as a whole is.
+        if not inner or abs(move_of(inner)) < abs(delta) / 2:
             break
         best = inner
     return best and (best, run(["git", "log", "-1", "--format=%s", best], repo).strip())
