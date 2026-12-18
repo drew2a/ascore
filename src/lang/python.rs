@@ -2,7 +2,7 @@
 //! found in the scanned tree and its `pyproject.toml` files.
 
 use std::borrow::Cow;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
 use encoding_rs::Encoding;
@@ -125,11 +125,32 @@ impl Language for Python {
             holders.sort_unstable();
         }
         let mut self_named: HashMap<&str, BTreeSet<&str>> = HashMap::new();
+        let imported: HashSet<&str> = project
+            .files
+            .iter()
+            .flat_map(|file| file.imports.iter().filter(|i| !i.type_only))
+            .map(|import| split_specifier(&import.specifier).0)
+            .filter(|module| !module.starts_with('.'))
+            .map(|module| module.split('.').next().unwrap_or(module))
+            .collect();
         for file in project.files {
-            if let Some((root, top)) = resolver.top_package(&file.path)
-                && resolver.names_itself(file, root, top)
-            {
-                self_named.entry(top).or_default().insert(root);
+            let packages = resolver.enclosing_packages(&file.path);
+            for (at, (root, top)) in packages.iter().enumerate() {
+                // The outermost package is always asked. One below it is a
+                // package of its own only when what lies above it is no
+                // package of the program: the `__init__.py` files above hold no
+                // code and no code imports their packages by name (a stray import under
+                // `TYPE_CHECKING` does not count). A wrapper
+                // in a tree that never imports its outer package cannot be told
+                // apart and is read as a root.
+                let above = &packages[at + 1..];
+                let accidental = above.iter().all(|(root, top)| {
+                    !imported.contains(top)
+                        && resolver.package(&join(root, top)).is_some_and(|init| resolver.files[init as usize].marker)
+                });
+                if accidental && resolver.names_itself(file, root, top, above.is_empty()) {
+                    self_named.entry(top).or_default().insert(root);
+                }
             }
         }
         resolver.self_named = self_named;
@@ -562,25 +583,27 @@ impl PythonResolver<'_> {
         self.file(&join(directory, "__init__.py")).or_else(|| self.file(&join(directory, "__init__.pyi")))
     }
 
-    /// The directory above the outermost package around a file, and the name
-    /// of that package.
-    fn top_package<'p>(&self, path: &'p str) -> Option<(&'p str, &'p str)> {
-        let directory = path
-            .rmatch_indices('/')
+    /// For each package around a file, from the innermost out, the directory
+    /// above it and its name. Not only the outermost one: an `__init__.py`
+    /// above the real package (`python/__init__.py` over `python/paddle`) must
+    /// not hide it.
+    fn enclosing_packages<'p>(&self, path: &'p str) -> Vec<(&'p str, &'p str)> {
+        path.rmatch_indices('/')
             .map(|(slash, _)| &path[..slash])
             .take_while(|directory| self.package(directory).is_some())
-            .last()?;
-        Some(directory.rsplit_once('/').unwrap_or(("", directory)))
+            .map(|directory| directory.rsplit_once('/').unwrap_or(("", directory)))
+            .collect()
     }
 
     /// Whether the file imports another submodule of its own top package by the
     /// full name, and the submodule has what the import names. A package called
     /// like a standard library module proves nothing: its `import
     /// logging.handlers` means the library. Only a package made of stubs
-    /// describes the library under its own names.
-    fn names_itself(&self, file: &SourceFile, root: &str, top: &str) -> bool {
+    /// describes the library under its own names, and only when it is the
+    /// outermost package: one inside another is not told from a wrapper.
+    fn names_itself(&self, file: &SourceFile, root: &str, top: &str, outermost: bool) -> bool {
         let directory = join(root, top);
-        if is_library(top) && self.files.iter().any(|f| f.path.ends_with(".py") && holds(&directory, &f.path)) {
+        if is_library(top) && (!outermost || self.files.iter().any(|f| f.path.ends_with(".py") && holds(&directory, &f.path))) {
             return false;
         }
         let another =

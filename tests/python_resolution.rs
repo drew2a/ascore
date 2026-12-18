@@ -379,6 +379,53 @@ fn a_package_that_names_itself_is_found_without_a_pyproject() {
     assert_eq!(resolve(&guess), (vec![], 1, 0));
 }
 
+#[test]
+fn an_empty_init_above_a_package_does_not_hide_its_imports() {
+    let package = [
+        ("python/pkg/__init__.py", "V = 1\n"),
+        ("python/pkg/a.py", "import pkg.b\nfrom pkg.sub import c\n"),
+        ("python/pkg/b.py", "X = 1\n"),
+        ("python/pkg/sub/__init__.py", ""),
+        ("python/pkg/sub/c.py", "from pkg import b\n"),
+    ];
+    let mut above = package.to_vec();
+    above.push(("python/__init__.py", "# comment\n"));
+    assert_eq!(resolve(&package).0.len(), 3);
+    assert_eq!(resolve(&above), (resolve(&package).0, 0, 0));
+}
+
+#[test]
+fn a_subpackage_called_like_an_installed_library_stays_external() {
+    let files = [("app/__init__.py", ""), ("app/redis/__init__.py", ""), ("app/redis/a.py", "import redis\n")];
+    assert_eq!(resolve(&files), (vec![], 1, 0));
+}
+
+#[test]
+fn a_wrapper_package_called_like_a_library_keeps_the_library_external() {
+    let files = [
+        ("app/__init__.py", ""),
+        ("app/main.py", "from app.integrations.celery import tasks\n"),
+        ("app/integrations/__init__.py", ""),
+        ("app/integrations/celery/__init__.py", "from celery.schedules import crontab\n"),
+        ("app/integrations/celery/schedules.py", "from celery.schedules import crontab\ndef f(): pass\n"),
+        ("app/integrations/celery/tasks.py", "import celery.schedules\nfrom celery import schedules\n"),
+    ];
+    let (edges, external, _) = resolve(&files);
+    assert_eq!(edges, ["app/main.py -> app/integrations/celery/tasks.py"]);
+    assert_eq!(external, 4);
+}
+
+#[test]
+fn a_stub_package_inside_another_is_not_the_standard_library_under_its_names() {
+    let files = [
+        ("libstubs/__init__.pyi", ""),
+        ("libstubs/email/__init__.pyi", "from email.message import Message\n"),
+        ("libstubs/email/utils.pyi", "from email.message import Message\n"),
+        ("libstubs/email/message.pyi", "class Message: ...\n"),
+    ];
+    assert_eq!(resolve(&files), (vec![], 2, 0));
+}
+
 #[cfg(unix)]
 #[test]
 fn an_import_leads_through_linked_directories() {

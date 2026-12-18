@@ -15,7 +15,7 @@ use common::{assert_close, fixture, scan, tree};
 #[test]
 fn python_golden_fixture_is_pinned() {
     let r = scan(&fixture("python-golden"));
-    assert_eq!(r.score_version, 7);
+    assert_eq!(r.score_version, 8);
     assert_eq!(r.score, Some(6078));
     assert_eq!(r.counts.files, 14);
     assert_eq!(r.counts.connected_files, 14);
