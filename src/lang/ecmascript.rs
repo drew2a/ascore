@@ -20,7 +20,7 @@ use oxc_span::{SourceType, Span};
 use rayon::prelude::*;
 
 use crate::graph::EdgeKind;
-use super::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
+use super::interface::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
 
 pub struct Ecmascript;
 

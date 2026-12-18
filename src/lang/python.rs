@@ -11,7 +11,7 @@ use ruff_python_ast::{Expr, ExprList, ExprTuple, PySourceType, Stmt, StmtClassDe
 use ruff_python_parser::parse_unchecked_source;
 use ruff_python_stdlib::sys::is_known_standard_library;
 
-use super::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
+use super::interface::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
 
 pub struct Python;
 
