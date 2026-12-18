@@ -33,6 +33,7 @@ the scan succeeds and 2 on an error, such as a missing directory.
 | `--include-tests` | Scan the test files too. |
 | `--no-default-excludes` | Drop the built-in lists above. `.gitignore` still applies. |
 | `--timing` | Print the time of each phase to standard error. |
+| `--edges` | Print the graph instead of the score, as JSON: `files` lists the scanned files, and each pair in `edges` holds the positions in that list of a file and of a file it imports. For Go a file here is a package. |
 
 ## `ascore.toml`
 
