@@ -228,9 +228,10 @@ holds such files now counts them, so its number is not comparable with an
 older one. Python came with `score_version` 5 and Rust with 7.
 
 Score version 8 finds a Python package that imports itself by its own name
-when an `__init__.py` lies above it, as in `python/__init__.py` over
-`python/paddle`. Before, such a package was read as an outside library. A tree
-without that layout keeps its number.
+when an `__init__.py` with no code lies above it and nothing imports that
+outer package by name, as in `python/__init__.py` over `python/paddle`. Before,
+such a package was read as an outside library. A tree without that layout
+keeps its number.
 
 ## Limits
 

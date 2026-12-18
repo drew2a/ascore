@@ -1541,18 +1541,26 @@ an `__init__.py` and asked only that one. In PaddlePaddle/Paddle the tree is
 `python`, no file said `import python`, and `python/paddle` was never asked.
 Every `import paddle.x` was read as an outside library.
 
-Now each package on the way up is asked, from the innermost out. The guard
-stays: a package called like a library, such as `app/redis/` with `import
-redis`, still counts as the library unless the import leads to a file there.
+Now each package on the way up is asked, from the innermost out. The outermost
+one is asked as before. One below it is asked only when every `__init__.py`
+above it holds no code and no code in the tree imports a package above it by
+name (an import under `TYPE_CHECKING` does not count: Paddle has a stray
+`from python.paddle...` there). The exception for stubs that carry the name of a
+standard library module applies to the outermost package only.
+
+The first version asked every package and was too wide. A wrapper such as
+`app/integrations/celery/`, named like an installed library, and a stub package
+`libstubs/email/` were read as roots, and their imports of `celery` and `email`
+became edges. Both are tests now. A wrapper in a tree that never imports its
+outer package cannot be told apart and is read as a root.
 
 Paddle at commit 8bbf96fe9c, which removed that `__init__.py`, and at its
 parent. Before the fix the parent had 2456 edges and the score 7600, the commit
 5783 edges and 3350. After the fix both trees have 5783 edges and 3350.
 
 I measured the head commit of each pull request in the Python calibration set:
-83 trees of 84 (one could not be fetched because it needs git-lfs, and three
-of the 83 have no score, so 80 were compared). Six moved, by 1, 6, 6, 9, 32 and
-88 points. The median of the six is 7.5 and the largest is 88 (google/clusterfuzz).
-The other 74 kept their number.
+83 trees of 84 (one could not be fetched because it needs git-lfs), of which 80
+have a score in both builds. One moved: rotki, by 32 points. The other 79 kept
+their number.
 
 `score_version` is 8.

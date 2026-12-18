@@ -2,7 +2,7 @@
 //! found in the scanned tree and its `pyproject.toml` files.
 
 use std::borrow::Cow;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
 use encoding_rs::Encoding;
@@ -125,9 +125,30 @@ impl Language for Python {
             holders.sort_unstable();
         }
         let mut self_named: HashMap<&str, BTreeSet<&str>> = HashMap::new();
+        let imported: HashSet<&str> = project
+            .files
+            .iter()
+            .flat_map(|file| file.imports.iter().filter(|i| !i.type_only))
+            .map(|import| split_specifier(&import.specifier).0)
+            .filter(|module| !module.starts_with('.'))
+            .map(|module| module.split('.').next().unwrap_or(module))
+            .collect();
         for file in project.files {
-            for (root, top) in resolver.enclosing_packages(&file.path) {
-                if resolver.names_itself(file, root, top) {
+            let packages = resolver.enclosing_packages(&file.path);
+            for (at, (root, top)) in packages.iter().enumerate() {
+                // The outermost package is always asked. One below it is a
+                // package of its own only when what lies above it is no
+                // package of the program: the `__init__.py` files above hold no
+                // code and no code imports their packages by name (a stray import under
+                // `TYPE_CHECKING` does not count). A wrapper
+                // in a tree that never imports its outer package cannot be told
+                // apart and is read as a root.
+                let above = &packages[at + 1..];
+                let accidental = above.iter().all(|(root, top)| {
+                    !imported.contains(top)
+                        && resolver.package(&join(root, top)).is_some_and(|init| resolver.files[init as usize].marker)
+                });
+                if accidental && resolver.names_itself(file, root, top, above.is_empty()) {
                     self_named.entry(top).or_default().insert(root);
                 }
             }
@@ -578,10 +599,11 @@ impl PythonResolver<'_> {
     /// full name, and the submodule has what the import names. A package called
     /// like a standard library module proves nothing: its `import
     /// logging.handlers` means the library. Only a package made of stubs
-    /// describes the library under its own names.
-    fn names_itself(&self, file: &SourceFile, root: &str, top: &str) -> bool {
+    /// describes the library under its own names, and only when it is the
+    /// outermost package: one inside another is not told from a wrapper.
+    fn names_itself(&self, file: &SourceFile, root: &str, top: &str, outermost: bool) -> bool {
         let directory = join(root, top);
-        if is_library(top) && self.files.iter().any(|f| f.path.ends_with(".py") && holds(&directory, &f.path)) {
+        if is_library(top) && (!outermost || self.files.iter().any(|f| f.path.ends_with(".py") && holds(&directory, &f.path))) {
             return false;
         }
         let another =

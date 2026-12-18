@@ -400,6 +400,32 @@ fn a_subpackage_called_like_an_installed_library_stays_external() {
     assert_eq!(resolve(&files), (vec![], 1, 0));
 }
 
+#[test]
+fn a_wrapper_package_called_like_a_library_keeps_the_library_external() {
+    let files = [
+        ("app/__init__.py", ""),
+        ("app/main.py", "from app.integrations.celery import tasks\n"),
+        ("app/integrations/__init__.py", ""),
+        ("app/integrations/celery/__init__.py", "from celery.schedules import crontab\n"),
+        ("app/integrations/celery/schedules.py", "from celery.schedules import crontab\ndef f(): pass\n"),
+        ("app/integrations/celery/tasks.py", "import celery.schedules\nfrom celery import schedules\n"),
+    ];
+    let (edges, external, _) = resolve(&files);
+    assert_eq!(edges, ["app/main.py -> app/integrations/celery/tasks.py"]);
+    assert_eq!(external, 4);
+}
+
+#[test]
+fn a_stub_package_inside_another_is_not_the_standard_library_under_its_names() {
+    let files = [
+        ("libstubs/__init__.pyi", ""),
+        ("libstubs/email/__init__.pyi", "from email.message import Message\n"),
+        ("libstubs/email/utils.pyi", "from email.message import Message\n"),
+        ("libstubs/email/message.pyi", "class Message: ...\n"),
+    ];
+    assert_eq!(resolve(&files), (vec![], 2, 0));
+}
+
 #[cfg(unix)]
 #[test]
 fn an_import_leads_through_linked_directories() {
