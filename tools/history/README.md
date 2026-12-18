@@ -32,7 +32,7 @@ Commits that ascore gives no score are skipped: those with no code, and those wh
 
 ## Output
 
-The chart has two panels. The top one shows the score change in points. The bottom one shows the change of each of the six sub-metrics. The numbered steps in the top panel are explained above it: the signed change, the commit that caused most of it, and its subject. If more than 200 commits lie inside a step, the step is labelled with its date only.
+The chart has two panels. The top one shows the score change in points. The bottom one shows the change of each of the six sub-metrics. The numbered steps in the top panel are explained above it: the signed change, the commit that caused at least half of it, and its subject. If more than 200 commits lie inside a step, or no single commit moved the score half as far the same way, the step is labelled with its date only.
 
 The CSV holds one row per point: `commit`, `date` (UTC), `score`, the six sub-metrics (`acyclicity`, `modularity`, `coupling`, `fan_out`, `depth`, `main_sequence`; an empty cell means no value), and the counts `files`, `cycles`, `files_in_cycles`, `god_files`, `directories`.
 

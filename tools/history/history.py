@@ -85,10 +85,11 @@ def row(sha, d, rep):
             **{k: m[k]["score"] for k in SUB}, **{k: rep["counts"][k] for k in COUNTS}}
 
 
-def find_cause(repo, ascore, a, b):
-    """Find the commit between a and b that moved the score most.
+def find_cause(repo, ascore, a, b, delta):
+    """Find the commit between a and b that moved the score most in the direction of delta.
 
-    Returns (sha, subject) or None when the range is too long to search."""
+    Returns (sha, subject), or None when the range is too long to search or no
+    single commit explains the step: the best one must cover half of delta."""
     scores = {}
 
     def score(sha):
@@ -97,26 +98,38 @@ def find_cause(repo, ascore, a, b):
             scores[sha] = rep and rep["score"]
         return scores[sha]
 
-    def biggest(rng):
+    def biggest(rng, sign):
         shas = run(["git", "rev-list", "--first-parent", "--reverse", rng], repo).split()
         if not shas or len(shas) > 200:
             return None
         # Each commit is compared with its own first parent, so the search
         # works the same on the default branch and inside a merged branch.
+        # A move the other way is no cause of a step, so it is left out.
         moves = {}
         for sha in shas:
             parents = run(["git", "rev-list", "--parents", "-1", sha], repo).split()[1:]
             if parents and score(sha) is not None and score(parents[0]) is not None:
-                moves[sha] = abs(score(sha) - score(parents[0]))
+                move = (score(sha) - score(parents[0])) * sign
+                if move > 0:
+                    moves[sha] = move
         return max(moves, key=moves.get) if moves else None
 
-    best = biggest(f"{a}..{b}")
+    def move_of(sha):
+        return score(sha) - score(run(["git", "rev-list", "--parents", "-1", sha], repo).split()[1])
+
+    sign = 1 if delta > 0 else -1
+    best = biggest(f"{a}..{b}", sign)
+    if best and abs(move_of(best)) < abs(delta) / 2:
+        return None
     # A merge commit says little about the cause. Look for it on the branch
     # the merge brought in, and keep the merge when that branch is too long.
     while best:
         parents = run(["git", "rev-list", "--parents", "-1", best], repo).split()[1:]
-        inner = len(parents) > 1 and biggest(f"{parents[0]}..{parents[1]}")
-        if not inner:
+        merge_sign = 1 if move_of(best) > 0 else -1
+        inner = len(parents) > 1 and biggest(f"{parents[0]}..{parents[1]}", merge_sign)
+        # A commit of the branch that moved the score far less than the step
+        # is no cause of it either: then the merge as a whole is.
+        if not inner or abs(move_of(inner)) < abs(delta) / 2:
             break
         best = inner
     return best and (best, run(["git", "log", "-1", "--format=%s", best], repo).strip())
@@ -243,7 +256,7 @@ def main():
         steps = []
         for i in [i for i in jumps if abs(rows[i]["score"] - rows[i - 1]["score"]) >= 100][: a.annotate]:
             delta = rows[i]["score"] - rows[i - 1]["score"]
-            cause = find_cause(repo, a.ascore, rows[i - 1]["commit"], rows[i]["commit"])
+            cause = find_cause(repo, a.ascore, rows[i - 1]["commit"], rows[i]["commit"], delta)
             if cause:
                 text = f"{cause[0][:7]} {short(cause[1])}"
             else:
