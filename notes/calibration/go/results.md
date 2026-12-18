@@ -1,9 +1,9 @@
 # Results: what does the score see in Go?
 
 Conditions: `protocol.md`, written before the measurement. Parts 2 and 3 only; the comparison of the edges with
-`go list` (part 1) is not in this file.
+`go list` (part 1) is in `edges/results.md`.
 
-Measured with `ascore` built from commit `a7bba968983e4f9134c579e8b3b3a83017ddf289` (score version 9). This is the third run.
+Measured with `ascore` built from commit `30196d960119808cb3488ee2ce913f118d8d05ca` (score version 9). This is the fourth run.
 Lists: `listA.tsv` (117 pull requests), `listC.tsv` (45). How they were found: `queries.md`.
 To measure again, from the repository root:
 
@@ -27,7 +27,7 @@ It needs `gh` logged in and takes about 13 minutes. `SCRATCH_DIR` must exist.
 All conditions are met. The first, the one that decides whether Go is supported, holds without any margin
 needed: no pull request of C moved the score at all.
 
-## The second and third runs
+## The second, third and fourth runs
 
 The second run used the commit `cbbc149bac0fba5ffb33766dd1e50f3897aea689`, after the change told below. It gave 51 to 17
 in A, 68 of 85 moved, 64 of 85 with better fan-out or coupling, and 42 of 42 unmoved in C. Its files are not
@@ -38,6 +38,10 @@ file with no package clause could stand for its package, and a nested module use
 tree without modules. The third run is the reader after those fixes. Two pull requests of A changed their
 number, cockroachdb/cockroach 76354 by one point and ngocan-dev/mangahub_ 48 by 48, and nsgo-dev/nsgo-game 4006,
 which could not be fetched in the second run, was measured again (+8, as in the first).
+
+The comparison with `go list` then changed one rule: when two package names tie in a directory, the name of the
+directory wins. The fourth run is the reader after that. Two pull requests of cockroachdb/cockroach changed by
+one point each, and no count in the tables changed.
 
 ## The first run
 
@@ -94,7 +98,7 @@ The first 15 fell in the first run too, with the same change. The last two are t
 - availproject/op-evm 33 (-25): moved `Verifier` from `pkg/block` to `block`; three files changed, in a graph of 37 files.
 - berachain/beacon-kit 2831 (-3): renamed `chain_ids.go`, added helpers to `chain` and pointed the three spec files at them.
 - cilium/cilium 24337 (-2): moved the datapath cell into a new `pkg/datapath/cells.go` and changed imports in `daemon/cmd`.
-- cockroachdb/cockroach 76354 (-3): extracted new packages out of `tree`, which changed imports in `sqlsmith`, `colexec` and the Bazel files.
+- cockroachdb/cockroach 76354 (-4): extracted new packages out of `tree`, which changed imports in `sqlsmith`, `colexec` and the Bazel files.
 - e2b-dev/runtime 2796 (-4): moved tests into package `nbd` and renamed two helper files there.
 - erigontech/erigon 7206 (-15): moved the genesis structures out of `core`; the files listed are almost all import changes.
 - falcosecurity/plugins 204 (-15): added a `common` package with constants and used it from `distribution`, in a graph of 46 files.

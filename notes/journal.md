@@ -1613,10 +1613,20 @@ Acyclicity rose in 8 of A, in a language without cycles. One was read:
 LumeWeb/portal 614, "fix import cycle". The branch before it held a real cycle
 between two packages and did not build. The other seven were not read.
 
-Not done: the first part of the protocol. The edges were not compared with
-`go list`, because Go is not installed on the machine that ran this. Until then
-the reader is checked by its tests and by reading the imports of three
-repositories, and the README calls Go experimental. One rule carried over from
+The edges were compared with `go list` in eight repositories, from gin with 58
+files to cockroach with 5,870 and 459,762 edges of the reference. The reader
+has every edge of the reference in all eight. One mistake was found on the
+way: in golang/tools, a directory with one real file and one `package main`
+file behind `//go:build ignore` gave its package to `main`, and 19 edges of
+17,796 were lost. On a tie the name of the directory now wins. The edges that
+ascore has and the reference lacks, from 5 in cobra to 14,115 in cockroach,
+come from the design: `go list` reads one platform and ascore reads every
+file. A sample of 30 in each repository was sorted by a script, not read by
+hand, and every one has a file behind a build constraint at one end. A fourth
+run of the pull requests after that fix moved two of them by one point. To
+give the edges to the comparison, `ascore --edges` was added.
+
+One rule carried over from
 the Rust script left out 17 pull requests of A that change many test files; it
 was not changed after the numbers were seen.
 
