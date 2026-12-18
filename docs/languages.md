@@ -97,7 +97,7 @@ The compiler allows files of one crate to import each other in a circle, and mos
 
 ## Go
 
-Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*.go`, `*_generated.go`), `testdata`, names that start with `_` and `*_test.go` are left out (the Go tool skips them too). The rules were checked on 86 merged pull requests whose titles say they remove a dependency between packages and on 42 about documentation. The score of the second set never moved. The edges were compared with what `go list` reports in eight repositories (`notes/calibration/go/edges/results.md`): every edge of the reference was found.
+Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*.go`, `*_generated.go`), `testdata`, names that start with `_` and `*_test.go` are left out (the Go tool skips them too). The rules were checked on 86 merged pull requests whose titles say they remove a dependency between packages and on 42 about documentation. The score of the second set never moved. In the first set the score rose in 42 and fell in 25, less than the two to one that was asked for before measuring: 18 of the falls are 25 points or less, and the other seven break a dependency by adding a package or by moving code, which costs a small graph more than the removed import gives (`notes/calibration/go/results.md`). The edges between packages were compared with what `go list` reports in eight repositories (`notes/calibration/go/edges/results.md`): every edge of the reference was found, except those whose import stands only in generated files, which ascore leaves out.
 
 ### Imports
 

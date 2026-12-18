@@ -2,30 +2,54 @@
 
 Run on 18 December 2026 with Go 1.27.5 (`GOTOOLCHAIN=local`), one platform
 (macOS, arm64). The method is section 1 of `../protocol.md`. The script is
-`compare.py`; it reads each file's imports with `fileimports.go`, which uses
-the Go parser. The edges of ascore come from `ascore --edges`.
+`compare.py`.
 
-The table is the run after the fix below. Edges are between Go files that
-ascore scans. "Sample" is 30 extra edges evenly spaced through the sorted
-list (all of them when there are fewer than 30). No module was skipped.
+The node of the Go graph is the package: the files of a directory that
+declare its package name are one node, named `<directory>/*.go`. A file that
+is not in the package of its directory (a `package main` generator beside a
+real package, a file without a package clause) stays a node under its own
+path. It imports and is never imported.
 
-| Repository | Commit | Files scanned | Files in reference | Reference edges | Found | Percent | Extra edges | Sample: constraint | Sample: other ignored file | Sample: mistake |
-|---|---|---|---|---|---|---|---|---|---|---|
-| gin-gonic/gin | c46982b | 58 | 53 | 112 | 112 | 100.00 | 16 | 16 | 0 | 0 |
-| spf13/cobra | 27be414 | 19 | 18 | 65 | 65 | 100.00 | 5 | 5 | 0 | 0 |
-| hashicorp/terraform | ff79b3b | 1340 | 1359 | 74187 | 74187 | 100.00 | 171 | 30 | 0 | 0 |
-| prometheus/prometheus | e4a0707 | 465 | 435 | 5400 | 5400 | 100.00 | 817 | 30 | 0 | 0 |
-| etcd-io/etcd | 6f9bc38 | 590 | 657 | 6185 | 6185 | 100.00 | 341 | 30 | 0 | 0 |
-| golang/tools | d3d3fb0 | 976 | 948 | 17796 | 17796 | 100.00 | 432 | 30 | 0 | 0 |
-| kubernetes/kubernetes | c8f255a4 | 8072 | 9980 | 220892 | 220892 | 100.00 | 5699 | 30 | 0 | 0 |
-| cockroachdb/cockroach | 11147ab5 | 5870 | 5954 | 459762 | 459762 | 100.00 | 14115 | 30 | 0 | 0 |
+The comparison is between packages. The reference is `go list -e -json ./...`
+run in every module of the clone: an edge from the directory of each package
+to the directory of each package in its `Imports` (through `ImportMap`) that
+is in the tree. `Imports` covers `GoFiles` and `CgoFiles` only. Packages
+without such files are left out. A reference edge is comparable when both of
+its directories are package nodes of ascore. The sample is 30 extra edges
+(edges ascore has and the reference lacks) evenly spaced through the sorted
+list, all of them when there are fewer. The script classifies each: (a) the
+import stands only in files the Go tool ignores on this platform, or the
+importing or the target package has only such files, or is not listed because
+every file has a `//go:build` line; (b) another named reason; (c) a mistake
+of ascore. `fileimports.go` reads the imports of the ignored files for
+class (a). No module was skipped.
 
-Every sampled extra edge has a file behind a build constraint at one end
-(`//go:build` line, or a name such as `_windows.go`): the Go tool lists it
-under `IgnoredGoFiles`, or drops a package that has only such files. That
-matches the design: ascore reads every file.
+| Repository | Commit | Packages ascore | Packages reference | Reference edges | Found | Percent | Extra | Sample a | Sample b | Sample c | Single-file nodes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| gin-gonic/gin | c46982b | 7 | 7 | 11 | 11 | 100.00 | 0 | 0 | 0 | 0 | 0 |
+| spf13/cobra | 27be414 | 2 | 2 | 1 | 1 | 100.00 | 0 | 0 | 0 | 0 | 0 |
+| hashicorp/terraform | ff79b3b | 182 | 191 | 1025 | 1025 | 100.00 | 0 | 0 | 0 | 0 | 0 |
+| prometheus/prometheus | e4a0707 | 122 | 120 | 538 | 538 | 100.00 | 1 | 1 | 0 | 0 | 0 |
+| etcd-io/etcd | 6f9bc38 | 137 | 169 | 443 | 441 | 99.55 | 1 | 1 | 0 | 0 | 3 |
+| golang/tools | d3d3fb0 | 306 | 313 | 1216 | 1216 | 100.00 | 0 | 0 | 0 | 0 | 35 |
+| kubernetes/kubernetes | c8f255a4 | 2780 | 3030 | 21450 | 19835 | 92.47 | 163 | 30 | 0 | 0 | 0 |
+| cockroachdb/cockroach | 11147ab5 | 1444 | 1306 | 12425 | 12413 | 99.90 | 178 | 30 | 0 | 0 | 1 |
+
+Every sampled extra edge is explained by a build constraint: the Go tool
+ignores the file that holds the import, and ascore reads every file.
+
+## Missing edges
+
+All 1629 missing edges (2 in etcd, 1615 in kubernetes, 12 in cockroach) have
+the same cause: every file that holds the import is generated and matches a
+built-in exclusion of ascore (`*.pb.go`, `zz_generated*.go`,
+`*_generated.go`). A script checked this for each missing edge. For example,
+`api/etcdserverpb` imports `api/authpb` only in `rpc.pb.go`. This is by
+design, but a package of mostly generated code gets few edges.
 
 ## What was wrong in the reader
+
+The numbers in this section and in the next one are file edges, from the earlier reader whose node was a file.
 
 - Before the fix, golang/tools found 17777 of 17796 reference edges (99.89 %).
   A directory with one real file and one `package main` file behind
@@ -36,8 +60,8 @@ matches the design: ascore reads every file.
 
 ## Fixed after the first comparison
 
-A review found six more mistakes. The table above is from a rerun after them,
-at the same commits. Only kubernetes moved: four files that start with `_`
+A review found six more mistakes. A rerun after them, at the same commits,
+moved only kubernetes: four files that start with `_`
 are no longer scanned.
 
 - `ascore findings` and `compare` saw one file of an imported package, while
@@ -55,13 +79,17 @@ are no longer scanned.
 
 ## Added to the tool
 
-- `ascore --edges` prints the scanned files and the edges between them as
-  JSON. The comparison needs it, and so may a user who wants to see the graph.
+- `ascore --edges` prints the nodes (packages for Go, files for the other
+  languages) and the edges between them as JSON. The comparison needs it, and so may a user who wants to see the
+  graph.
 
 ## What is left as a limit
 
 - The reference is one platform. Edges of files for other systems and of
   files behind a tag are in ascore and not in the reference. By design.
+- ascore skips generated files (`*.pb.go`, `zz_generated*.go`, `*_generated.go`,
+  `*_gen.go`, `*.gen.go`). Edges that exist only in such files are in the
+  reference and not in ascore. By design.
 - A package whose files are split between two names with the same count, and
   neither is the name of the directory, still goes to the name that sorts
   first.

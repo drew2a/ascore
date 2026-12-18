@@ -27,7 +27,14 @@ def scan(git_dir, sha):
     try:
         archive = subprocess.Popen(["git", "-C", git_dir, "archive", sha], stdout=subprocess.PIPE)
         subprocess.run(["tar", "-x", "-C", tmp], stdin=archive.stdout, check=True)
-        return json.loads(run(ASCORE, "--json", tmp))
+        report = json.loads(run(ASCORE, "--json", tmp))
+        # The report counts Go packages, and the rule of the protocol is about files.
+        skipped = lambda name: name in ("vendor", "testdata") or name.startswith(("_", "."))
+        report["go_files"] = 0
+        for top, dirs, names in os.walk(tmp):
+            dirs[:] = [name for name in dirs if not skipped(name)]
+            report["go_files"] += sum(n.endswith(".go") and not n.endswith("_test.go") and not skipped(n) for n in names)
+        return report
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -59,7 +66,7 @@ def measure(row):
             sides = {"before": scan(clone, before), "after": scan(clone, after)}
         finally:
             shutil.rmtree(clone, ignore_errors=True)
-        if min(s["counts"]["languages"].get("go", 0) for s in sides.values()) < 20:
+        if min(s["go_files"] for s in sides.values()) < 20:
             raise RuntimeError("fewer than 20 Go files")
         return row, before, after, sides, None, bool(go)
     except Exception as error:

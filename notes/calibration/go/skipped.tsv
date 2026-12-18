@@ -31,4 +31,3 @@ A	sourcegraph/sourcegraph-public-snapshot	24485	most changed files are not Go so
 A	PalmStoneGames/gb-gae	7	fewer than 20 Go files
 C	FairwindsOps/pluto	631	fewer than 20 Go files
 C	moby/moby	17722	gh repos/moby/moby/commits/84140bcc090aea75a29debeaf3d128167f93f5cc: gh: No commit found for SHA: 84140bcc090aea75a29debeaf3d128167f93f5cc (HTTP 422)
-C	kubernetes-sigs/agent-sandbox	288	fewer than 20 Go files

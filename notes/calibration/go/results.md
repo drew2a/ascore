@@ -3,7 +3,7 @@
 Conditions: `protocol.md`, written before the measurement. Parts 2 and 3 only; the comparison of the edges with
 `go list` (part 1) is in `edges/results.md`.
 
-Measured with `ascore` built from commit `aacf9d2b34f9885ff49b1d34f05875bc0829ecd2` (score version 9). This is the fifth run.
+Measured with `ascore` built from commit `9fd1bad` (score version 9). This is the sixth run.
 Lists: `listA.tsv` (117 pull requests), `listC.tsv` (45). How they were found: `queries.md`.
 To measure again, from the repository root:
 
@@ -12,9 +12,139 @@ python3 notes/calibration/go/measure.py PATH/TO/ascore SCRATCH_DIR notes/calibra
 python3 notes/calibration/go/analyze.py
 ```
 
-It needs `gh` logged in and takes about 13 minutes. `SCRATCH_DIR` must exist.
+It needs `gh` logged in and takes about 15 minutes. `SCRATCH_DIR` must exist.
 
 ## The three conditions
+
+| Condition | Needed | Got | |
+| --- | --- | --- | --- |
+| C, largest move of the score | at most 25 points | 0 points | met |
+| C, score stays the same | at least 9 of 10 | 42 of 42 | met |
+| A, score rises against falls | at least 2 to 1 | 42 to 25 | not met |
+| A, score moves | at least half | 67 of 84, 80 % | met |
+| A, fan-out or coupling improves | at least half | 57 of 86, 66 % | met |
+
+The condition that decides whether Go is supported holds: no pull request of C moved the score. The rise
+against falls in A is 1.68 to 1 and does not reach 2 to 1. The protocol says that then the cases are read one by
+one before anything is decided; nothing was changed to make the number pass. The reading is in "The falls, read
+one by one" below.
+
+## The sixth run
+
+The sixth run used the commit `9fd1bad`. The node of the graph is now a Go package, shown as `dir/*.go`, and not a
+file; an import makes one edge between two packages. Before, an import made an edge to every file of the package.
+
+The run was made twice. In the first attempt the rule "at least 20 Go files" counted the nodes of the report, which
+are now packages, and dropped 11 pull requests that had been measured before; the rule was meant to count files.
+The numbers below are from the second attempt. The rule now counts Go files on disk (not tests, not under `vendor`
+or `testdata`, not names that start with `_` or `.`), because the report counts packages. The same 86 pull requests
+of A as in the fifth run were measured.
+
+Set A: 117 chosen by title, 86 measured, 31 skipped (13 with fewer than 20 Go files, 17 whose changed files are
+mostly not Go sources, 1 whose commit could not be fetched). Two measured ones have no score, hashicorp/nomad 18652
+(640 JavaScript files and 171 Go packages) and ngocan-dev/mangahub_ 48. A report has no score when fewer than half
+of its nodes take part in any import (`connected * 2 >= n` in `src/metrics.rs`), and that holds for both. The
+changes below are over the 84 that have a score.
+
+- Score: up 42, same 17, down 25. Median +0.5, mean +43, range -105 to +892.
+- Acyclicity: up 10, same 76, down 0 (of 86). Coupling: up 50, same 16, down 20. Fan-out: up 18, same 47, down 21.
+- Modularity: up 33, same 18, down 35. Main sequence: up 37, same 9, down 40.
+
+Set C: 45 chosen by title, 43 measured, 2 skipped (1 with fewer than 20 Go files, 1 whose commit could not be
+fetched, moby/moby 17722). 42 have a score (kubernetes-sigs/agent-sandbox 288 has none). The score did not move in
+any of the 42. 8 of the 43 change a Go file outside tests; none moved either.
+
+### Against the fifth run
+
+Of the 84 pull requests of A with a score in both runs: 6 went from up to down, 2 from down to up, 8 became
+the same (7 from up, 1 from down), and 8 that were the same now move (5 down, 3 up). The other 60 kept their
+direction (37 up, 14 down, 9 same).
+
+The five largest changes of the score delta, fifth run to sixth:
+
+| Pull request | Delta, fifth run | Delta, sixth run |
+| --- | --- | --- |
+| LumeWeb/portal 614 | +364 | +892 |
+| goat-project/goat-one 8 | +83 | +399 |
+| tiagofur/kakoclaw 61 | +634 | +888 |
+| scttfrdmn/globus-go-sdk 1 | +397 | +565 |
+| massalabs/station 959 | +449 | +325 |
+
+### Acyclicity in A
+
+Acyclicity rose in 10 and fell in none. The Go compiler refuses a cycle between packages, so each needs a reason.
+The five read below are all pull requests whose title says that they fix an import cycle. The parent commit did not
+build, and ascore saw a real cycle between packages; the pull request removed it. Number of cycles before and after
+is in `results.csv`.
+
+| Pull request | Acyclicity before to after | Reason |
+| --- | --- | --- |
+| LumeWeb/portal 614 | 0.68 to 1.00 | `cmd` and `cmd/internal/cli` import each other (as in the fifth run) |
+| scttfrdmn/globus-go-sdk 1 | 0.80 to 1.00 | `pkg/core` and `pkg/core/transport` import each other; the pull request adds `transport_init.go` |
+| tiagofur/kakoclaw 61 | 0.70 to 1.00 | `pkg/tools` imports `pkg/channels`, which imports `pkg/agent`, which imports `pkg/tools` |
+| massalabs/station 959 | 0.88 to 1.00 | title "refactor to fix import cycle"; one cycle of two nodes, removed by moving code across `int/` and `pkg/` |
+| github/gh-aw 34584 | 0.89 to 0.93 | `pkg/logger` and `pkg/timeutil` import each other; two cycles became one |
+
+The other five: ngocan-dev/mangahub_ 48 (title "Break import cycles", manga and history imported each other, 5
+cycles before and none after, no score), and cockroachdb/cockroach 76354 and 79938, determined-ai/determined 8238
+and iotaledger/wasp 688, where the number of cycles stays the same (58, 60, 210, 1) and acyclicity moves by less
+than 0.001. These four were not read.
+
+### The falls, read one by one
+
+The 25 pull requests of A whose score fell in the sixth run, read with `reports.jsonl` (nodes, edges, directories
+before and after) and with the title, body and file list from GitHub. Nothing was cloned or run. "Fifth" is the
+delta of the fifth run. The sub-metrics are those that fell by more than 0.0005; "none" means that no one did and
+the fall is rounding. Classes:
+
+- n: noise, the score moves by 25 points or less, the margin `ascore compare` treats as no change.
+- p: the fix adds a package, so the graph gets a node and edges.
+- m: the fix moves code between existing packages, or removes one, and coupling or modularity gets worse though the named dependency is gone.
+- o: the pull request does much else, so its title does not describe it. None found.
+- x: a mistake of ascore. None found.
+
+The seven falls larger than 25 points:
+
+- aquasecurity/trivy 6652 (-105, fifth -109, class m): 46 files, +629 and -625 lines. The `ArtifactReference` type moved from `pkg/fanal/types` to `pkg/fanal/artifact`, and imports changed in 30 or more files. The number of packages stays at 484, edges go from 1828 to 1834. Coupling fell by 0.046 and modularity by 0.002: types that many packages used now sit in a package that those packages did not import before.
+- Beaujr/emprometheus 80 (-62, fifth -60, class p): the optimization types moved out of `internal/emhass` into the new `internal/types`. Packages go from 15 to 16 and edges from 38 to 44; modularity, coupling and main sequence fell. In a graph of 15 nodes one new node with six edges is enough.
+- falcosecurity/plugins 204 (-55, fifth -15, class p): two files changed, +31 lines. The new package `build/registry/pkg/common` holds constants that `distribution` uses. Packages 25 to 26, edges 19 to 20. In a graph this small one node moves modularity by 0.015 and main sequence by 0.020.
+- threshold-network/keep-core 171 (-53, fifth -40, class p): the new packages `pkg/beacon/relay/chain` and `pkg/beacon/relay/config` took the chain interface and the relay configuration. Packages 38 to 40, edges 37 to 41. The title says "avoid import cycles"; there was none yet (the body says it may come as the code grows).
+- kubernetes/kube-openapi 90 (-51, fifth -45, class p): a copy of the `sets` helper of apimachinery went into the new `pkg/util/sets` (+236 lines), and `names_match.go` imports it. Packages 13 to 14, edges 11 to 12. Modularity fell by 0.020.
+- availproject/op-evm 33 (-34, fifth -25, class m): `Verifier` moved from `pkg/block` into the `block` package; the package that held it is gone. Packages go from 18 to 17 and edges from 15 to 13, and modularity fell by 0.017 in a graph of 18.
+- getlantern/radiance 132 (-29, fifth -96, class m): the socket path moved into `common/init.go`, and `vpn/ipc` reads it from there. Packages stay at 16, edges 38 to 39; modularity and main sequence fell. The fifth run, with file nodes, saw -96 here.
+
+The 18 falls of 25 points or less, all class n:
+
+| Pull request | Delta | Fifth | Fell | One line |
+| --- | --- | --- | --- | --- |
+| juju/juju 1103 | -16 | +6 | modularity, coupling, fan-out, main sequence | breaks `state` from `apiserver/params`; edges 1066 to 1095 |
+| m-lab/etl 869 | -15 | +5 | coupling | factory code reorganized; nodes and edges do not change |
+| yaklabco/dot 39 | -8 | +34 | coupling | decouples the checks of `doctor`; edges 47 to 50 |
+| pingcap/tidb 31134 | -7 | 0 | fan-out, main sequence | moves a variable into new `topsql/state`; packages 255 to 256 |
+| erigontech/erigon 16986 | -6 | 0 | coupling, fan-out, main sequence | `datadir` no longer imports `kv`; edges 3375 to 3399 |
+| cockroachdb/cockroach 76354 | -4 | -4 | fan-out, main sequence | extracts three packages out of `tree` |
+| pingcap/tidb 22538 | -4 | -1 | coupling, main sequence | moves security settings into new `store/tikv/config` |
+| e2b-dev/runtime 2796 | -3 | -4 | coupling, main sequence | tests moved into package `nbd`; one edge added |
+| tinygo-org/drivers 812 | -3 | 0 | modularity, coupling | `ssd1xxx` no longer imports `machine`; edges 411 to 420 |
+| FuturFusion/operations-center 1228 | -2 | +65 | modularity | `client` and `cli` no longer depend on `services`; four edges fewer |
+| cilium/cilium 24337 | -2 | -2 | coupling, main sequence | datapath cell moved to `datapath/cell.go`; five edges added |
+| erigontech/erigon 7206 | -2 | -15 | coupling, fan-out | genesis structures moved out of `core`; packages 271 to 273 |
+| matrixorigin/matrixone 21040 | -2 | +2 | modularity | code moved to avoid a cycle; one package added |
+| Azure/azure-sdk-for-go 16813 | -1 | 0 | none | removes imports of `azcore`; two edges fewer |
+| aleburrascano/altune 2040 | -1 | -18 | fan-out | cuts the catalog and discovery cycle; nodes and edges do not change |
+| berachain/beacon-kit 2831 | -1 | -3 | main sequence | cycle removed in the spec files; nodes and edges do not change |
+| moby/moby 50337 | -1 | 0 | none | removes a dependency on the legacy `distribution` package; the graph is the same size |
+| onflow/flow-go 8303 | -1 | +3 | none | resolves an import cycle in the runtime environment; one edge fewer |
+
+Summary. Of the 25 falls, 18 are class n, 4 are class p (emprometheus, falco plugins, keep-core, kube-openapi),
+3 are class m (trivy, op-evm, radiance), none is class o, none is class x. In every class p case the new package
+adds a node, and in graphs of 13 to 38 packages one node is worth 50 or more points; in the large graphs the same
+pattern moves the score by one to six points. Among the moves larger than 25 points in either direction, 17 are
+rises and 7 are falls; the condition itself stays "not met" at 42 to 25.
+
+## The fifth run
+
+The table of conditions of the fifth run:
 
 | Condition | Needed | Got | |
 | --- | --- | --- | --- |
@@ -24,8 +154,7 @@ It needs `gh` logged in and takes about 13 minutes. `SCRATCH_DIR` must exist.
 | A, score moves | at least half | 68 of 86, 79 % | met |
 | A, fan-out or coupling improves | at least half | 65 of 86, 76 % | met |
 
-All conditions are met. The first, the one that decides whether Go is supported, holds without any margin
-needed: no pull request of C moved the score at all.
+The fifth run used the commit `aacf9d2b34f9885ff49b1d34f05875bc0829ecd2`. The sections "Set A" and "Set C" below are its numbers.
 
 ## The second, third, fourth and fifth runs
 
@@ -71,7 +200,7 @@ of A and of C are the same ones, so the runs compare directly.
 Result of the change: the sixteen trees now have a score, all conditions still hold, and the share of pull requests of A
 where fan-out or coupling improves rose from 65 % to 75 %.
 
-## Set A
+## Set A (fifth run)
 
 117 chosen by title, 86 measured from 77 repositories, 31 skipped:
 
@@ -117,7 +246,7 @@ The first 15 fell in the first run too, with the same change. The last two are t
 
 The pattern, offered as a reading and not tested: most of these pull requests create a new package or move a file, and the new node brings edges of its own. In small graphs (op-evm, falco plugins, radiance) one moved file is enough for 15 to 96 points. These lines say only what each pull request did; the edges of none were compared with `go list`. The file lists were read with `gh api`.
 
-## Set C
+## Set C (fifth run)
 
 45 chosen by title, 42 measured from 42 repositories, 3 skipped (2 with fewer than 20 Go files, 1 whose commit could not be fetched).
 All 42 got a score; in the first run three (goreleaser, nomad, rancher/os) did not. The score did not move in any.

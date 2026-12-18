@@ -1647,3 +1647,49 @@ was not changed after the numbers were seen.
 
 `score_version` is 9, because a tree with Go files beside other languages gets
 another number.
+
+## 18 December 2026. The Go package becomes the node
+
+The entry above left one thing open: an import of a package of twenty files
+gave the importer twenty edges. The cause was the node. Go builds a program
+from packages. Names, visibility, compilation and the ban on cycles work by
+package, and a file decides only its imports and its build constraints. So
+the node of the graph is now the package. The files of a directory that
+declare its package name become one node after parsing, shown as `dir/*.go`.
+An import is one edge between two packages. The two methods the interface
+had for Go alone, for the other files of a package and for their shared use,
+are gone. `score_version` stays 9: no release has had Go.
+
+The pull requests were measured a sixth time, the same 86 and 42.
+
+| Condition | Needed | File as node (fifth run) | Package as node (sixth run) |
+|---|---|---|---|
+| Documentation: the score stays | 9 of 10 | 42 of 42 | 42 of 42 |
+| Dependency removed: rises against falls | 2 to 1 | 51 to 17 | 42 to 25 |
+| Dependency removed: the score moves | half | 68 of 86 | 67 of 84 |
+| Dependency removed: fan-out or coupling better | half | 65 of 86 | 57 of 86 |
+
+The second condition is not met: 1.68 to 1. The protocol says that the falls
+are then read one by one, and they were. 18 of the 25 are moves of 25 points
+or less, the margin `compare` treats as no change. Four break a dependency by
+adding a package and three by moving code between packages; in a graph of 13
+to 38 packages one new node costs 34 to 62 points. No fall came from a wrong
+graph. Among moves of more than 25 points 17 are rises and 7 are falls. With
+a file as the node, one removed import of a large package took away as many
+edges as the package had files, so the earlier ratio owed part of its size to
+the rule that is now gone.
+
+Two more things showed. The rule "at least 20 Go files" of the measuring
+script read the count of the report, which is now packages, and dropped 11
+pull requests; the script now counts files on disk, and the run was repeated.
+And in a tree of several languages a Go package weighs as one TypeScript
+file: hashicorp/nomad, 640 JavaScript files and 171 Go packages, has fewer
+than half of its nodes in any import and gets no score, where it had one.
+
+The edges were compared with `go list` again, now between packages
+(`notes/calibration/go/edges/results.md`). Six repositories of eight are at
+99.9 to 100 %, etcd at 99.55 % and kubernetes at 92.47 %. All 1,629 missing
+edges have an import that stands only in generated files (`*.pb.go`,
+`zz_generated*.go`), which ascore leaves out. With files as nodes such files
+were on neither side of the comparison. The extra edges, 343 in all, come
+from files behind build constraints in every sampled case.
