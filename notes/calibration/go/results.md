@@ -3,7 +3,7 @@
 Conditions: `protocol.md`, written before the measurement. Parts 2 and 3 only; the comparison of the edges with
 `go list` (part 1) is in `edges/results.md`.
 
-Measured with `ascore` built from commit `ee462b8efa81a6649257d84b3a2c504974f5a535` (score version 9). This is the fourth run.
+Measured with `ascore` built from commit `aacf9d2b34f9885ff49b1d34f05875bc0829ecd2` (score version 9). This is the fifth run.
 Lists: `listA.tsv` (117 pull requests), `listC.tsv` (45). How they were found: `queries.md`.
 To measure again, from the repository root:
 
@@ -20,14 +20,14 @@ It needs `gh` logged in and takes about 13 minutes. `SCRATCH_DIR` must exist.
 | --- | --- | --- | --- |
 | C, largest move of the score | at most 25 points | 0 points | met |
 | C, score stays the same | at least 9 of 10 | 42 of 42 | met |
-| A, score rises against falls | at least 2 to 1 | 52 to 17 | met |
-| A, score moves | at least half | 69 of 86, 80 % | met |
+| A, score rises against falls | at least 2 to 1 | 51 to 17 | met |
+| A, score moves | at least half | 68 of 86, 79 % | met |
 | A, fan-out or coupling improves | at least half | 65 of 86, 76 % | met |
 
 All conditions are met. The first, the one that decides whether Go is supported, holds without any margin
 needed: no pull request of C moved the score at all.
 
-## The second, third and fourth runs
+## The second, third, fourth and fifth runs
 
 The second run used the commit `3b70bdb50603e89ba0e16a04f936d7300436785f`, after the change told below. It gave 51 to 17
 in A, 68 of 85 moved, 64 of 85 with better fan-out or coupling, and 42 of 42 unmoved in C. Its files are not
@@ -42,6 +42,11 @@ which could not be fetched in the second run, was measured again (+8, as in the 
 The comparison with `go list` then changed one rule: when two package names tie in a directory, the name of the
 directory wins. The fourth run is the reader after that. Two pull requests of cockroachdb/cockroach changed by
 one point each, and no count in the tables changed.
+
+A review of the pull request then found six more mistakes (they are listed in `edges/results.md`); the one that
+changes what is scanned is that names starting with `_` are now left out, as the Go tool leaves them out. The
+fifth run is the reader after those. Two pull requests changed by one point: kubernetes/kubernetes 82255 went
+from +1 to 0, so the score now rises in 51 and not 52, and nsgo-dev/nsgo-game 4006 from +8 to +9.
 
 ## The first run
 
@@ -76,7 +81,7 @@ where fan-out or coupling improves rose from 65 % to 75 %.
 
 All 86 got a score. The changes of score are over all of them.
 
-- Score: up 52, same 17, down 17. Median +2, mean +41, range -109 to +999.
+- Score: up 51, same 18, down 17. Median +2, mean +41, range -109 to +999.
 - Acyclicity: up 8, same 78, down 0.
 - Coupling: up 53, same 12, down 21. Fan-out: up 39, same 18, down 29.
 - Modularity: up 40, same 19, down 27. Main sequence: up 41, same 7, down 38.

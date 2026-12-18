@@ -1509,7 +1509,7 @@ repositories: acyclicity rose in 65 and fell in 3, the score rose in 66 and
 fell in 5. The result holds. Other tools were not searched for. Many of the
 repositories are small and recent, and all were chosen by title.
 
-These are the numbers of the third run. The first used the reader as it was
+These are the numbers of the fifth run. The first used the reader as it was
 before the code review, which found fifteen mistakes. The worst was an endless
 loop on a file that declares a missing module of its own name. Test modules in
 files of their own had counted as production code, and a macro called through
@@ -1583,8 +1583,8 @@ documentation, 42 measured.
 | --- | --- | --- | --- |
 | C, largest move of the score | at most 25 points | 0 points | met |
 | C, score stays the same | at least 9 of 10 | 42 of 42 | met |
-| A, score rises against falls | at least 2 to 1 | 52 to 17 | met |
-| A, score moves | at least half | 69 of 86, 80 % | met |
+| A, score rises against falls | at least 2 to 1 | 51 to 17 | met |
+| A, score moves | at least half | 68 of 86, 79 % | met |
 | A, fan-out or coupling improves | at least half | 65 of 86, 76 % | met |
 
 The signal in A is weak beside Rust, where the score rose in 76 of 92. Most of
@@ -1592,7 +1592,7 @@ these pull requests remove one import in a large graph. The pull requests
 where the score fell mostly make a new package or move a file, and the new
 node brings edges of its own. That is a reading, not a test.
 
-These are the numbers of the third run. In the first, sixteen trees got no
+These are the numbers of the fifth run. In the first, sixteen trees got no
 score, twelve of them without one edge. Most were commits from 2014 to 2018,
 before Go modules, with no `go.mod`; moby and docker/cli keep their module in
 `vendor.mod`. A chart of a Go repository would have been empty before 2019.
@@ -1625,6 +1625,21 @@ file. A sample of 30 in each repository was sorted by a script, not read by
 hand, and every one has a file behind a build constraint at one end. A fourth
 run of the pull requests after that fix moved two of them by one point. To
 give the edges to the comparison, `ascore --edges` was added.
+
+A review of the pull request found six more mistakes, each shown on a built
+binary. `ascore findings` saw one file of an imported package where the score
+counted all. Two `go.mod` files of one module path led an import to the wrong
+directory. Generator files of `package main` took the imports of a real
+package they outnumbered. A file beside an entry point counted as unreachable,
+because a package does not import itself. With `--include-tests` a test file
+became the target of an import. Names starting with `_` were scanned, which
+the Go tool skips. After the fixes the comparison with `go list` still finds
+every edge in all eight, and a fifth run of the pull requests moved two by one
+point: the score rises in 51 of A, not 52.
+
+The same review showed what the rule "an edge to every file" costs. One import
+of a package of twenty files makes the importing file a god file, over the
+budget of fifteen, and no change to that file can mend it. This is open.
 
 One rule carried over from
 the Rust script left out 17 pull requests of A that change many test files; it
