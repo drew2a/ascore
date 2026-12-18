@@ -78,3 +78,16 @@ fn a_link_in_build_output_does_not_lead_an_import() {
     std::os::unix::fs::symlink("../../core", dir.path().join("build/lib/core")).unwrap();
     assert_eq!(report_json(dir.path())["counts"]["edges"], 0);
 }
+
+#[test]
+fn underscore_names_are_hidden_for_go_only() {
+    let dir = tree(&[
+        ("go.mod", "module m\n"),
+        ("a.go", "package a\n"),
+        ("_old.go", "package a\n"),
+        ("pkg/__init__.py", "x = 1\n"),
+        ("pkg/_private.py", "x = 1\n"),
+        ("_lib/m.ts", "export const m = 1;\n"),
+    ]);
+    assert_eq!(report_json(dir.path())["counts"]["files"], 4);
+}

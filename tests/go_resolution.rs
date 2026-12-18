@@ -308,3 +308,59 @@ fn an_ignored_main_file_does_not_take_the_package_from_the_real_one() {
     ]);
     assert_eq!(found, ["app/app.go -> lib/lib.go"]);
 }
+
+#[test]
+fn a_duplicate_module_path_leads_to_the_importers_own_module_then_the_shallowest() {
+    let found = edges(&[
+        ("go.mod", "module example.com/m\n"),
+        ("main.go", "package main\nimport \"example.com/m/util\"\n"),
+        ("util/u.go", "package util\n"),
+        ("copy/go.mod", "module example.com/m\n"),
+        ("copy/util/u.go", "package util\n"),
+        ("copy/use.go", "package copy\nimport \"example.com/m/util\"\n"),
+        ("other/go.mod", "module example.com/n\n"),
+        ("other/x.go", "package other\nimport \"example.com/m/util\"\n"),
+    ]);
+    assert_eq!(found, ["copy/use.go -> copy/util/u.go", "main.go -> util/u.go", "other/x.go -> util/u.go"]);
+}
+
+#[test]
+fn generators_of_package_main_do_not_take_the_package_from_the_real_one() {
+    let found = edges(&[
+        ("go.mod", "module m\n"),
+        ("app/app.go", "package app\nimport \"m/q\"\n"),
+        ("q/q.go", "package q\n"),
+        ("q/gen_a.go", "//go:build ignore\n\npackage main\n"),
+        ("q/gen_b.go", "//go:build ignore\n\npackage main\n"),
+    ]);
+    assert_eq!(found, ["app/app.go -> q/q.go"]);
+}
+
+#[test]
+fn a_test_file_of_the_packages_own_name_is_never_imported() {
+    let dir = tree(&[
+        ("go.mod", "module m\n"),
+        ("main.go", "package main\nimport \"m/lib\"\n"),
+        ("lib/a.go", "package lib\n"),
+        ("lib/a_test.go", "package lib\n"),
+    ]);
+    let options = Options { include_tests: true, ..Options::default() };
+    let tree = walk_tree(dir.path(), &options).unwrap();
+    let parsed = parse_all(&tree);
+    let (graph, _, _) = build_graph(&tree, &parsed, None);
+    let paths: Vec<_> = graph.edges.iter().map(|(_, to, _)| graph.paths[*to as usize].as_str()).collect();
+    assert_eq!(paths, ["lib/a.go"]);
+}
+
+#[test]
+fn files_and_directories_that_start_with_an_underscore_are_skipped() {
+    let dir = tree(&[
+        ("go.mod", "module m\n"),
+        ("main.go", "package main\n"),
+        ("lib/_old.go", "package lib\n"),
+        ("_examples/go.mod", "module m\n"),
+        ("_examples/e.go", "package main\n"),
+    ]);
+    let tree = walk_tree(dir.path(), &Options::default()).unwrap();
+    assert_eq!(tree.sources, ["main.go"]);
+}

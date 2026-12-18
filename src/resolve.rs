@@ -55,6 +55,10 @@ pub fn build_graph(
     let mut enclosing = Vec::new();
     let mut counts = ImportCounts::default();
     let mut usage = Usage { whole: vec![false; files.len()], names: vec![BTreeSet::new(); files.len()] };
+    // Files of one package use each other, which no import shows.
+    for (file, resolved) in per_file.iter().enumerate() {
+        usage.whole[file] = resolved.shares_package;
+    }
     let mut take = |from: Option<usize>, to: u32, whole: bool, import: &Import| {
         // A file using its own exports is no use to anyone else.
         if from == Some(to as usize) {
@@ -137,18 +141,28 @@ pub fn written_imports(tree: &Tree, files: &[SourceFile]) -> Vec<WrittenImport> 
         file.imports
             .iter()
             .filter(|import| !import.test)
-            .map(|import| WrittenImport {
-                from: from as u32,
-                to: match resolver.resolve(file, import) {
-                    Resolved::File(target) => Some(target).filter(in_graph),
-                    Resolved::External | Resolved::Missing => None,
-                },
-                kind: resolver.edge_kind(file, import),
-                passes: resolver.passes(file, import).into_iter().filter(in_graph).collect(),
-                specifier: import.specifier.clone(),
-                lines: import.lines.clone(),
+            .flat_map(|import| {
+                let resolved = resolver.resolve(file, import);
+                // An import that names a package runs every file of it, as `resolve_file` has it.
+                let (first, companions) = match resolved {
+                    Resolved::File(target) => (Some(target), resolver.companions(file, import, target)),
+                    Resolved::External | Resolved::Missing => (None, Vec::new()),
+                };
+                let kind = resolver.edge_kind(file, import);
+                let written = |to: Option<u32>, passes: Vec<u32>| WrittenImport {
+                    from: from as u32,
+                    to: to.filter(in_graph),
+                    kind,
+                    passes,
+                    specifier: import.specifier.clone(),
+                    lines: import.lines.clone(),
+                };
+                let passes = resolver.passes(file, import).into_iter().filter(in_graph).collect();
+                std::iter::once(written(first, passes))
+                    .chain(companions.into_iter().map(|companion| written(Some(companion), Vec::new())))
+                    .filter(|import| import.to.is_some() || !import.passes.is_empty())
+                    .collect::<Vec<_>>()
             })
-            .filter(|import| import.to.is_some() || !import.passes.is_empty())
             .collect()
     };
     files[..nodes].par_iter().enumerate().flat_map_iter(read).collect()
@@ -163,12 +177,14 @@ struct ResolvedFile<'f> {
     counts: ImportCounts,
     passes: Vec<(u32, EdgeKind)>,
     enclosing: Vec<u32>,
+    shares_package: bool,
 }
 
 fn resolve_file<'f>(resolvers: &Resolvers, file: &'f SourceFile) -> ResolvedFile<'f> {
     let mut out = ResolvedFile::default();
     let Some(resolver) = resolver_of(resolvers, file) else { return out };
     out.enclosing = resolver.enclosing(file);
+    out.shares_package = resolver.shares_package(file);
     for import in &file.imports {
         let kind = resolver.edge_kind(file, import);
         out.passes.extend(resolver.passes(file, import).into_iter().map(|passed| (passed, kind)));

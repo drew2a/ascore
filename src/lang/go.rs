@@ -34,10 +34,11 @@ impl Language for Go {
         &["*.pb.go", "*_gen.go", "*.gen.go", "zz_generated*.go", "*_generated.go"]
     }
 
-    /// The directory the Go tool itself skips. Another language may keep real
-    /// code under that name.
+    /// The directories and files the Go tool itself skips: `testdata` and any name
+    /// that starts with `_` (a dot too, which the walk already hides). Another
+    /// language may keep real code under such a name (Python's `__init__.py`).
     fn own_excludes(&self) -> &'static [&'static str] {
-        &["testdata"]
+        &["testdata", "_*"]
     }
 
     fn test_excludes(&self) -> &'static [&'static str] {
@@ -151,6 +152,8 @@ fn export(declaration: Node, text: &str, exports: &mut BTreeSet<String>) -> bool
 
 /// What a `go.mod` says besides its module path.
 struct Module {
+    /// The directory of the `go.mod`.
+    directory: String,
     /// `replace old => ./dir` for a directory of the tree: the module path, and
     /// the directory.
     replaces: HashMap<String, String>,
@@ -160,8 +163,8 @@ struct GoResolver<'a> {
     project: &'a Project<'a>,
     /// By the directory of the `go.mod`.
     modules: HashMap<String, Module>,
-    /// The directory of the module, by module path.
-    by_path: HashMap<String, String>,
+    /// The directories of the modules that declare each module path, in path order.
+    by_path: HashMap<String, Vec<String>>,
     /// The files of the package of each directory, in path order.
     packages: HashMap<String, Vec<u32>>,
 }
@@ -188,12 +191,14 @@ impl<'a> GoResolver<'a> {
             let Ok(text) = std::fs::read_to_string(project.root.join(path)) else { continue };
             let (name, replaces) = read_go_mod(&text, &directory);
             if !name.is_empty() {
-                resolver.by_path.entry(name).or_insert_with(|| directory.clone());
+                resolver.by_path.entry(name).or_default().push(directory.clone());
             }
-            resolver.modules.insert(directory.clone(), Module { replaces });
+            resolver.modules.insert(directory.clone(), Module { directory: directory.clone(), replaces });
         }
         let mut names: HashMap<&str, Vec<(u32, &str)>> = HashMap::new();
-        for (number, file) in project.files.iter().enumerate().filter(|(_, file)| file.path.ends_with(".go")) {
+        // A test file may import but is never part of a package that others import.
+        let members = project.files.iter().enumerate().filter(|(_, file)| file.path.ends_with(".go") && !file.path.ends_with("_test.go"));
+        for (number, file) in members {
             let package = file.declares.first().map_or("", String::as_str);
             names.entry(directory_of(&file.path)).or_default().push((number as u32, package));
         }
@@ -201,6 +206,10 @@ impl<'a> GoResolver<'a> {
             // A directory may hold an external test package beside the real one.
             // A file with no package clause belongs to no package, and must not win a tie.
             let own = |(_, package): &&(u32, &str)| !package.is_empty() && !package.ends_with("_test");
+            // A `main` package cannot be imported: it is the package of a directory only when
+            // no file there declares another name (a generator kept out of the build by a constraint).
+            let only_main = files.iter().filter(own).all(|(_, package)| *package == "main");
+            let own = |entry: &&(u32, &str)| own(entry) && (only_main || entry.1 != "main");
             let mut counts: HashMap<&str, usize> = HashMap::new();
             for (_, package) in files.iter().filter(own) {
                 *counts.entry(package).or_default() += 1;
@@ -220,7 +229,7 @@ impl<'a> GoResolver<'a> {
         {
             // As a `replace` of the root module, the path reaches only the files
             // that no nested module owns, like the votes that found it.
-            resolver.modules.insert(String::new(), Module { replaces: HashMap::from([(prefix, String::new())]) });
+            resolver.modules.insert(String::new(), Module { directory: String::new(), replaces: HashMap::from([(prefix, String::new())]) });
         }
         resolver
     }
@@ -268,13 +277,21 @@ impl<'a> GoResolver<'a> {
         }
     }
 
+    /// The directory of the module with this path. When several `go.mod` files
+    /// declare it, the importer's own module wins, then the shallowest directory.
+    fn directory_of_module(&self, importer: &Module, path: &str) -> Option<&String> {
+        let candidates = self.by_path.get(path)?;
+        let depth = |directory: &&String| directory.matches('/').count() + usize::from(!directory.is_empty());
+        candidates.iter().find(|directory| **directory == importer.directory).or_else(|| candidates.iter().min_by_key(depth))
+    }
+
     /// The directory of the tree an import path names: the longest `replace`
     /// of the importer's module or module path of the tree that starts it.
     fn directory_of_import(&self, module: &Module, path: &str) -> Option<String> {
         let mut prefix = path;
         loop {
             let rest = path[prefix.len()..].trim_start_matches('/');
-            let base = module.replaces.get(prefix).or_else(|| self.by_path.get(prefix));
+            let base = module.replaces.get(prefix).or_else(|| self.directory_of_module(module, prefix));
             if let Some(base) = base {
                 return Some(match (base.as_str(), rest) {
                     (base, "") => base.to_string(),
@@ -299,6 +316,19 @@ impl Resolver for GoResolver<'_> {
             None if self.project.root.join(&directory).is_dir() => Resolved::Missing,
             None => Resolved::External,
         }
+    }
+
+    /// The other files of the package, which use each other without imports.
+    fn enclosing(&self, file: &SourceFile) -> Vec<u32> {
+        let members = self.packages.get(directory_of(&file.path)).map_or(&[][..], Vec::as_slice);
+        if !members.iter().any(|&member| self.project.files[member as usize].path == file.path) {
+            return Vec::new();
+        }
+        members.iter().copied().filter(|&member| self.project.files[member as usize].path != file.path).collect()
+    }
+
+    fn shares_package(&self, file: &SourceFile) -> bool {
+        !self.enclosing(file).is_empty()
     }
 
     fn companions(&self, importer: &SourceFile, _import: &Import, target: u32) -> Vec<u32> {

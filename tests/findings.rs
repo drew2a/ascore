@@ -179,3 +179,19 @@ fn only_python_is_told_that_an_import_inside_a_function_costs_half() {
     assert!(findings(&python, &[])[0]["fix"].as_str().unwrap().contains(hint));
     assert!(!findings(&two_loops(), &[])[0]["fix"].as_str().unwrap().contains(hint));
 }
+
+#[test]
+fn a_go_import_of_a_package_is_one_import_per_file_in_the_findings_as_in_the_report() {
+    let rules = "[[layers]]\nname = \"low\"\npaths = [\"/lib\"]\n\n[[layers]]\nname = \"high\"\npaths = [\"/top\"]\n";
+    let dir = tree(&[
+        ("go.mod", "module m\n"),
+        ("ascore.toml", rules),
+        ("lib/a.go", "package lib\nimport \"m/top\"\n"),
+        ("top/x.go", "package top\n"),
+        ("top/y.go", "package top\n"),
+        ("top/z.go", "package top\n"),
+    ]);
+    let found = findings(&dir, &["--kind", "boundary-violation"]);
+    assert_eq!(report_json(dir.path())["counts"]["boundary_violations"], 3);
+    assert_eq!(found.len(), 3, "{found:?}");
+}

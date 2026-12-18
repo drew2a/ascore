@@ -97,19 +97,19 @@ The compiler allows files of one crate to import each other in a circle, and mos
 
 ## Go
 
-Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*.go`, `*_generated.go`), `testdata` and `*_test.go` are left out. The rules were checked on 86 merged pull requests whose titles say they remove a dependency between packages and on 42 about documentation. The score of the second set never moved. The edges were compared with what `go list` reports in eight repositories (`notes/calibration/go/edges/results.md`): every edge of the reference was found.
+Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*.go`, `*_generated.go`), `testdata`, names that start with `_` and `*_test.go` are left out (the Go tool skips them too). The rules were checked on 86 merged pull requests whose titles say they remove a dependency between packages and on 42 about documentation. The score of the second set never moved. The edges were compared with what `go list` reports in eight repositories (`notes/calibration/go/edges/results.md`): every edge of the reference was found.
 
 ### Imports
 
 - Every import spec is an import: plain, grouped, aliased, dot and blank (`_`). `import "C"` is external.
 - An import names a package, which is a directory, and takes all of it. It makes an edge from the importing file to every scanned file of the package.
 - The files of one package use each other without imports, and ascore does not see that.
-- The files of a directory that declare the most common `package` name there are the package; on a tie the name of the directory wins. A package whose name ends in `_test` is never the target.
+- The files of a directory that declare the most common `package` name there are the package; on a tie the name of the directory wins. `main` is the package only when no file there declares another name, because a `main` package cannot be imported (a generator behind `//go:build ignore` does not take the package). A package whose name ends in `_test` is never the target, and a file named `*_test.go` is never a member of a package, even with `--include-tests`.
 - Build constraints (`//go:build`, `_linux.go`) are ignored: every file counts.
 
 ### Modules
 
-- The `module` line of each `go.mod` in the tree, or of a `vendor.mod` where there is no `go.mod` beside it (a project that has not moved to modules), gives the module path of its directory. An import path that equals a module path, or starts with it and a `/`, leads to the directory below that module. With nested modules the longest module path wins.
+- The `module` line of each `go.mod` in the tree, or of a `vendor.mod` where there is no `go.mod` beside it (a project that has not moved to modules), gives the module path of its directory. An import path that equals a module path, or starts with it and a `/`, leads to the directory below that module. With nested modules the longest module path wins. When several `go.mod` files declare one module path, the importer's own module wins, then the shallowest directory, then path order.
 - A file reads the `replace` directives of the nearest `go.mod` above it. `replace old => ./dir` and `=> ../dir` for a directory inside the tree lead `old` and everything under it to that directory. Other `replace` forms are ignored.
 - Every `go.mod` of the tree counts, so a file may import any module of the tree by its module path. That is all `go.work` would add, so it is not read.
 - An import that leads to a directory of the tree without a scanned Go file (a package of generated or test files only, a directory of data) counts as unresolved. The standard library, other modules and every import of a file with no module above it are external, unless the path of the root is inferred.
@@ -121,7 +121,7 @@ Every top-level type, function (not a method), constant and variable whose name 
 
 ### What ascore does not see
 
-- Uses inside one package, which need no import.
+- Uses inside one package, which need no import. For dead code the files of one package count as reached together, and their exports count as used.
 - A package that a `go.work` or a `replace` outside the tree supplies.
 - Which of the files of a package an import really uses: all of them get an edge.
 - Code behind a build constraint is read like any other.

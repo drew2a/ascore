@@ -150,6 +150,12 @@ pub trait Resolver: Sync {
         Vec::new()
     }
 
+    /// Whether other files of the language's package use this one without
+    /// importing it, so that no import shows how its exports are used (Go).
+    fn shares_package(&self, _file: &SourceFile) -> bool {
+        false
+    }
+
     /// The other files this import names as much as its target: the rest of
     /// a Go package, which is imported as a whole.
     fn companions(&self, _importer: &SourceFile, _import: &Import, _target: u32) -> Vec<u32> {
