@@ -83,7 +83,7 @@ impl Language for Rust {
 
     /// Files that only test code declares are no files of the graph, and a
     /// crate root always is one: the program starts there.
-    fn settle(&self, files: &mut [SourceFile], tests: Option<&[String]>) {
+    fn settle(&self, files: &mut Vec<SourceFile>, tests: Option<&[String]>) {
         let tree = ModuleTree::link(files);
         let production = tests.map(|tests| tree.production(tests));
         let markers: Vec<(usize, bool)> = tree
@@ -178,6 +178,7 @@ impl Reader {
             names: path.split("::").filter(|segment| !segment.is_empty()).map(str::to_string).collect(),
             whole,
             lines: vec![line],
+            file: None,
         });
     }
 

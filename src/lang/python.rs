@@ -208,6 +208,7 @@ impl Reader {
                 names: name.map(|n| vec![n.to_string()]).unwrap_or_default(),
                 whole: name.is_none(),
                 lines: vec![offset],
+                file: None,
             }),
         }
     }

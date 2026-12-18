@@ -102,10 +102,11 @@ Files: `.go`. Generated files (`*.pb.go`, `*_gen.go`, `*.gen.go`, `zz_generated*
 ### Imports
 
 - Every import spec is an import: plain, grouped, aliased, dot and blank (`_`). `import "C"` is external.
-- An import names a package, which is a directory, and takes all of it. It makes an edge from the importing file to every scanned file of the package.
-- The files of one package use each other without imports, and ascore does not see that.
+- A node of the graph is a package, not a file: the files of a directory that declare the chosen package name (see below) are one node, shown as `dir/*.go` (`*.go` for the root). Where the report says "file", for Go it means a package. The patterns of `entries`, `packages` and `layers` in `ascore.toml` are matched against that path, so `cmd/**` names every package under `cmd`.
+- An import names a package, which is a directory, and takes all of it. It makes one edge between two packages. A finding on an import names the file that holds it, with the line.
+- The files of a directory that are not in its package stay nodes of their own: test files, a `package main` generator beside a real package, a file with no package clause, and every file of a directory where no package is chosen. They import, but nothing imports them.
 - The files of a directory that declare the most common `package` name there are the package; on a tie the name of the directory wins. `main` is the package only when no file there declares another name, because a `main` package cannot be imported (a generator behind `//go:build ignore` does not take the package). A package whose name ends in `_test` is never the target, and a file named `*_test.go` is never a member of a package, even with `--include-tests`.
-- Build constraints (`//go:build`, `_linux.go`) are ignored: every file counts.
+- Build constraints (`//go:build`, `_linux.go`) are ignored: every file counts. Two files behind different constraints may declare one name, which counts once.
 
 ### Modules
 
@@ -121,9 +122,8 @@ Every top-level type, function (not a method), constant and variable whose name 
 
 ### What ascore does not see
 
-- Uses inside one package, which need no import. For dead code the files of one package count as reached together, and their exports count as used.
+- Uses inside one package, which need no import. A package is one node, so they make no edge.
 - A package that a `go.work` or a `replace` outside the tree supplies.
-- Which of the files of a package an import really uses: all of them get an edge.
 - Code behind a build constraint is read like any other.
 - A file with a syntax error gives the imports and declarations that parsed before the error.
 

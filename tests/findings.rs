@@ -181,17 +181,19 @@ fn only_python_is_told_that_an_import_inside_a_function_costs_half() {
 }
 
 #[test]
-fn a_go_import_of_a_package_is_one_import_per_file_in_the_findings_as_in_the_report() {
+fn a_finding_on_a_go_package_names_the_file_and_the_line_of_the_import() {
     let rules = "[[layers]]\nname = \"low\"\npaths = [\"/lib\"]\n\n[[layers]]\nname = \"high\"\npaths = [\"/top\"]\n";
     let dir = tree(&[
         ("go.mod", "module m\n"),
         ("ascore.toml", rules),
-        ("lib/a.go", "package lib\nimport \"m/top\"\n"),
+        ("lib/a.go", "package lib\n"),
+        ("lib/b.go", "package lib\nimport \"m/top\"\n"),
         ("top/x.go", "package top\n"),
         ("top/y.go", "package top\n"),
-        ("top/z.go", "package top\n"),
     ]);
     let found = findings(&dir, &["--kind", "boundary-violation"]);
-    assert_eq!(report_json(dir.path())["counts"]["boundary_violations"], 3);
-    assert_eq!(found.len(), 3, "{found:?}");
+    assert_eq!(report_json(dir.path())["counts"]["boundary_violations"], 1);
+    assert_eq!(found.len(), 1, "{found:?}");
+    let place = &found[0]["imports"][0]["places"][0];
+    assert_eq!((place["file"].as_str(), place["line"].as_u64()), (Some("lib/b.go"), Some(2)));
 }

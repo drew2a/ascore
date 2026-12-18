@@ -104,6 +104,10 @@ pub struct Place {
     /// `null` when the import is written in a stub beside the file.
     pub line: Option<u32>,
     pub specifier: String,
+    /// The file the import is written in, when the node is more than one file
+    /// (a Go package); `line` counts in it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
 }
 
 /// What the findings are made from.
@@ -266,13 +270,15 @@ impl Link<'_> {
         let mut places: Vec<Place> = Vec::new();
         let added = |import: &&&WrittenImport| self.base.is_none_or(|base| import.kind < base);
         for import in self.written.iter().filter(added) {
-            let place = |line| Place { line, specifier: import.specifier.clone() };
+            let place = |line| Place { line, specifier: import.specifier.clone(), file: import.file.clone() };
             if import.lines.is_empty() {
                 places.push(place(None));
             }
             places.extend(import.lines.iter().map(|&line| place(Some(line))));
         }
-        places.sort_by(|a, b| a.line.cmp(&b.line).then_with(|| a.specifier.cmp(&b.specifier)));
+        places.sort_by(|a, b| {
+            a.file.cmp(&b.file).then_with(|| a.line.cmp(&b.line)).then_with(|| a.specifier.cmp(&b.specifier))
+        });
         ImportToChange {
             from: graph.paths[self.from as usize].clone(),
             to: graph.paths[self.to as usize].clone(),
@@ -922,7 +928,10 @@ impl ImportToChange {
             .places
             .iter()
             .map(|place| match place.line {
-                Some(line) => format!("line {line} `{}`", place.specifier),
+                Some(line) => match &place.file {
+                    Some(file) => format!("{file} line {line} `{}`", place.specifier),
+                    None => format!("line {line} `{}`", place.specifier),
+                },
                 None => format!("in its stub `{}`", place.specifier),
             })
             .collect();

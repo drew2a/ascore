@@ -50,7 +50,7 @@ fn a_single_module_resolves_its_own_prefix() {
         ("main.go", "package main\nimport \"example.com/m/util\"\n"),
         ("util/util.go", "package util\n"),
     ]);
-    assert_eq!(found, ["main.go -> util/util.go"]);
+    assert_eq!(found, ["*.go -> util/*.go"]);
 }
 
 #[test]
@@ -60,19 +60,43 @@ fn an_import_of_the_module_itself_leads_to_its_root() {
         ("cmd/main.go", "package main\nimport \"example.com/m\"\n"),
         ("m.go", "package m\n"),
     ]);
-    assert_eq!(found, ["cmd/main.go -> m.go"]);
+    assert_eq!(found, ["cmd/*.go -> *.go"]);
 }
 
 #[test]
-fn a_package_of_three_files_gets_three_edges_from_one_import() {
-    let found = edges(&[
+fn an_import_of_a_package_of_three_files_is_one_edge_between_two_packages() {
+    let dir = tree(&[
         ("go.mod", "module m\n"),
-        ("main.go", "package main\nimport \"m/lib\"\n"),
-        ("lib/a.go", "package lib\n"),
-        ("lib/b.go", "package lib\n"),
-        ("lib/c.go", "package lib\n"),
+        ("a/one.go", "package a\nimport \"m/b\"\n"),
+        ("a/two.go", "package a\nimport \"m/b\"\n"),
+        ("b/x.go", "package b\n"),
+        ("b/y.go", "package b\n"),
+        ("b/z.go", "package b\n"),
     ]);
-    assert_eq!(found, ["main.go -> lib/a.go", "main.go -> lib/b.go", "main.go -> lib/c.go"]);
+    let tree = walk_tree(dir.path(), &Options::default()).unwrap();
+    let parsed = parse_all(&tree);
+    let (graph, _, _) = build_graph(&tree, &parsed, None);
+    assert_eq!(graph.paths, ["a/*.go", "b/*.go"]);
+    assert_eq!(graph.edges.len(), 1);
+}
+
+#[test]
+fn a_generator_beside_a_package_stays_a_node_and_the_package_holds_the_rest() {
+    let dir = tree(&[
+        ("go.mod", "module m\n"),
+        ("app/app.go", "package app\nimport \"m/lib\"\n"),
+        ("lib/a.go", "package lib\nfunc A() {}\n"),
+        ("lib/b.go", "package lib\nfunc B() {}\n"),
+        ("lib/gen.go", "//go:build ignore\n\npackage main\nfunc Generate() {}\n"),
+    ]);
+    let tree = walk_tree(dir.path(), &Options::default()).unwrap();
+    let parsed = parse_all(&tree);
+    let (graph, _, _) = build_graph(&tree, &parsed, None);
+    assert_eq!(graph.paths, ["app/*.go", "lib/*.go", "lib/gen.go"]);
+    let package = parsed.iter().find(|file| file.path == "lib/*.go").unwrap();
+    assert_eq!(package.export_names, ["A", "B"]);
+    let found: Vec<_> = graph.edges.iter().map(|(from, to, _)| (*from, *to)).collect();
+    assert_eq!(found, [(0, 1)]);
 }
 
 #[test]
@@ -85,7 +109,7 @@ fn nested_modules_resolve_by_the_longest_module_path() {
         ("sub/y/y.go", "package y\n"),
         ("x/x.go", "package x\n"),
     ]);
-    assert_eq!(found, ["a.go -> sub/x/x.go", "sub/x/x.go -> sub/y/y.go"]);
+    assert_eq!(found, ["*.go -> sub/x/*.go", "sub/x/*.go -> sub/y/*.go"]);
 }
 
 #[test]
@@ -97,7 +121,7 @@ fn modules_of_a_workspace_import_each_others_packages() {
         ("two/go.mod", "module example.com/two\n"),
         ("two/b/b.go", "package b\nimport \"example.com/one\"\n"),
     ]);
-    assert_eq!(found, ["one/one.go -> two/b/b.go", "two/b/b.go -> one/one.go"]);
+    assert_eq!(found, ["one/*.go -> two/b/*.go", "two/b/*.go -> one/*.go"]);
 }
 
 #[test]
@@ -110,13 +134,13 @@ fn a_replace_to_a_directory_of_the_tree_is_followed() {
         ("app/main.go", "package main\nimport \"example.com/lib/deep\"\n"),
         ("lib/deep/d.go", "package deep\n"),
     ]);
-    assert_eq!(found, ["app/main.go -> lib/deep/d.go"]);
+    assert_eq!(found, ["app/*.go -> lib/deep/*.go"]);
     let block = edges(&[
         ("go.mod", "module m\nreplace (\n\texample.com/lib => ./third_party/lib\n\texample.com/far => github.com/x/far v1.0.0\n)\n"),
         ("main.go", "package main\nimport (\n\t\"example.com/lib\"\n\t\"example.com/far\"\n)\n"),
         ("third_party/lib/l.go", "package lib\n"),
     ]);
-    assert_eq!(block, ["main.go -> third_party/lib/l.go"]);
+    assert_eq!(block, ["*.go -> third_party/lib/*.go"]);
 }
 
 #[test]
@@ -157,7 +181,7 @@ fn a_vendor_mod_is_read_like_a_go_mod_and_loses_to_a_go_mod() {
         ("main.go", "package main\nimport \"example.com/m/util\"\n"),
         ("util/util.go", "package util\n"),
     ]);
-    assert_eq!(found, ["main.go -> util/util.go"]);
+    assert_eq!(found, ["*.go -> util/*.go"]);
     let both = edges(&[
         ("go.mod", "module example.com/real\n"),
         ("vendor.mod", "module example.com/other\n"),
@@ -176,7 +200,7 @@ fn without_a_module_the_root_path_is_inferred_from_the_imports() {
         ("pkg/x/x.go", "package x\n"),
         ("pkg/y/y.go", "package y\n"),
     ]);
-    assert_eq!(found, ["main.go -> pkg/x/x.go", "main.go -> pkg/y/y.go"]);
+    assert_eq!(found, ["*.go -> pkg/x/*.go", "*.go -> pkg/y/*.go"]);
 }
 
 #[test]
@@ -188,7 +212,7 @@ fn a_foreign_import_that_ends_like_a_local_directory_loses_the_vote() {
         ("pkg/y/y.go", "package y\n"),
         ("util/util.go", "package util\n"),
     ]);
-    assert_eq!(found, ["main.go -> pkg/x/x.go", "main.go -> pkg/y/y.go"]);
+    assert_eq!(found, ["*.go -> pkg/x/*.go", "*.go -> pkg/y/*.go"]);
 }
 
 #[test]
@@ -227,7 +251,7 @@ fn a_test_package_beside_the_real_one_is_not_the_target() {
     let parsed = parse_all(&tree);
     let (graph, _, _) = build_graph(&tree, &parsed, None);
     let paths: Vec<_> = graph.edges.iter().map(|(_, to, _)| graph.paths[*to as usize].as_str()).collect();
-    assert_eq!(paths, ["lib/a.go", "lib/b.go"]);
+    assert_eq!(paths, ["lib/*.go"]);
 }
 
 #[test]
@@ -283,7 +307,7 @@ fn a_file_without_a_package_clause_does_not_win_the_choice_of_package() {
         ("lib/a.go", "package lib\n"),
         ("lib/b.go", "// no package clause\n"),
     ]);
-    assert_eq!(found, ["main.go -> lib/a.go"]);
+    assert_eq!(found, ["*.go -> lib/*.go"]);
 }
 
 #[test]
@@ -295,7 +319,7 @@ fn a_nested_module_does_not_use_the_inferred_root_path() {
         ("nested/go.mod", "module example.com/nested\n"),
         ("nested/n.go", "package n\nimport \"github.com/acme/app/pkg/x\"\n"),
     ]);
-    assert_eq!(found, ["main.go -> pkg/x/x.go", "main.go -> pkg/y/y.go"]);
+    assert_eq!(found, ["*.go -> pkg/x/*.go", "*.go -> pkg/y/*.go"]);
 }
 
 #[test]
@@ -306,7 +330,7 @@ fn an_ignored_main_file_does_not_take_the_package_from_the_real_one() {
         ("lib/generate.go", "//go:build ignore\n\npackage main\n"),
         ("lib/lib.go", "package lib\n"),
     ]);
-    assert_eq!(found, ["app/app.go -> lib/lib.go"]);
+    assert_eq!(found, ["app/*.go -> lib/*.go"]);
 }
 
 #[test]
@@ -321,7 +345,7 @@ fn a_duplicate_module_path_leads_to_the_importers_own_module_then_the_shallowest
         ("other/go.mod", "module example.com/n\n"),
         ("other/x.go", "package other\nimport \"example.com/m/util\"\n"),
     ]);
-    assert_eq!(found, ["copy/use.go -> copy/util/u.go", "main.go -> util/u.go", "other/x.go -> util/u.go"]);
+    assert_eq!(found, ["*.go -> util/*.go", "copy/*.go -> copy/util/*.go", "other/*.go -> util/*.go"]);
 }
 
 #[test]
@@ -333,7 +357,7 @@ fn generators_of_package_main_do_not_take_the_package_from_the_real_one() {
         ("q/gen_a.go", "//go:build ignore\n\npackage main\n"),
         ("q/gen_b.go", "//go:build ignore\n\npackage main\n"),
     ]);
-    assert_eq!(found, ["app/app.go -> q/q.go"]);
+    assert_eq!(found, ["app/*.go -> q/*.go"]);
 }
 
 #[test]
@@ -349,7 +373,7 @@ fn a_test_file_of_the_packages_own_name_is_never_imported() {
     let parsed = parse_all(&tree);
     let (graph, _, _) = build_graph(&tree, &parsed, None);
     let paths: Vec<_> = graph.edges.iter().map(|(_, to, _)| graph.paths[*to as usize].as_str()).collect();
-    assert_eq!(paths, ["lib/a.go"]);
+    assert_eq!(paths, ["lib/*.go"]);
 }
 
 #[test]

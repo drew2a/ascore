@@ -25,6 +25,7 @@ fn import(specifier: &str, names: &[&str], whole: bool, type_only: bool, lines: 
         names: names.iter().map(|n| n.to_string()).collect(),
         whole,
         lines: lines.to_vec(),
+        file: None,
     }
 }
 

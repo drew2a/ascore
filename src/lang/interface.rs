@@ -35,6 +35,9 @@ pub struct Import {
     /// The lines of the file that hold this import, from 1, ascending. Empty
     /// when it is written in another file (a stub that describes the module).
     pub lines: Vec<u32>,
+    /// The file that holds this import, relative to the scanned root, when its
+    /// node is more than one file (a Go package). `lines` count in that file.
+    pub file: Option<String>,
 }
 
 /// Turns the byte offsets that a parser has put into `lines` into line
@@ -150,18 +153,6 @@ pub trait Resolver: Sync {
         Vec::new()
     }
 
-    /// Whether other files of the language's package use this one without
-    /// importing it, so that no import shows how its exports are used (Go).
-    fn shares_package(&self, _file: &SourceFile) -> bool {
-        false
-    }
-
-    /// The other files this import names as much as its target: the rest of
-    /// a Go package, which is imported as a whole.
-    fn companions(&self, _importer: &SourceFile, _import: &Import, _target: u32) -> Vec<u32> {
-        Vec::new()
-    }
-
     /// Whether the import runs when the file is loaded, runs later, is erased
     /// though not marked as type-only, or is marked.
     fn edge_kind(&self, _importer: &SourceFile, import: &Import) -> EdgeKind {
@@ -251,9 +242,10 @@ pub trait Language: Sync {
     fn parse(&self, path: &Path, text: &str) -> SourceFile;
 
     /// Corrects [`SourceFile::marker`] once every file is read, for a language
-    /// where other files decide it. `tests` are the test files that the
+    /// where other files decide it, and may merge files into one node (Go's
+    /// packages). `tests` are the test files that the
     /// scan leaves out, or `None` when they are scanned like any others.
-    fn settle(&self, _files: &mut [SourceFile], _tests: Option<&[String]>) {}
+    fn settle(&self, _files: &mut Vec<SourceFile>, _tests: Option<&[String]>) {}
 
     /// Prepares import resolution for a project. Whatever index the language
     /// needs (packages by name, modules by path) is built here, once.

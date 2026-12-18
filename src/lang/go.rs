@@ -1,11 +1,15 @@
 //! Go: parsed with `tree-sitter-go`, resolved through the module paths that the
 //! `go.mod` files of the tree declare.
 //!
-//! An import names a package, which is a directory, so it makes an edge to
-//! every scanned file of the package (see [`Resolver::companions`]).
+//! An import names a package, which is a directory, so the node of the graph is
+//! the package and not a file: after parsing, the files of a directory that
+//! declare the chosen package name become one `SourceFile` at `<directory>/*.go`
+//! (see [`Language::settle`]). The path keeps the `.go` extension so that the
+//! file is still known as Go. The files of a directory that are not in its
+//! package stay nodes under their own path: they import but nothing imports them.
 
 use std::cell::RefCell;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 use tree_sitter::{Node, Parser};
@@ -93,6 +97,46 @@ impl Language for Go {
         file
     }
 
+    /// Replaces the files of each package with one file at `<directory>/*.go`.
+    fn settle(&self, files: &mut Vec<SourceFile>, _tests: Option<&[String]>) {
+        // A test file may import but is never part of a package that others import.
+        let mut directories: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+        for (number, file) in files.iter().enumerate() {
+            if file.path.ends_with(".go") && !file.path.ends_with("_test.go") {
+                directories.entry(directory_of(&file.path).to_string()).or_default().push(number);
+            }
+        }
+        let mut merged = Vec::new();
+        let mut member = vec![false; files.len()];
+        for (directory, numbers) in directories {
+            let Some(chosen) = chosen_package(&directory, files, &numbers) else { continue };
+            let mut numbers: Vec<usize> = numbers.into_iter().filter(|&number| files[number].declares.first() == Some(&chosen)).collect();
+            numbers.sort_by(|&a, &b| files[a].path.cmp(&files[b].path));
+            let mut package = SourceFile { declares: vec![chosen], ..SourceFile::default() };
+            package.path = if directory.is_empty() { "*.go".to_string() } else { format!("{directory}/*.go") };
+            let mut names = BTreeSet::new();
+            for number in numbers {
+                member[number] = true;
+                let file = &mut files[number];
+                names.extend(std::mem::take(&mut file.export_names));
+                package.abstract_exports += file.abstract_exports;
+                let written_in = file.path.clone();
+                package.imports.extend(std::mem::take(&mut file.imports).into_iter().map(|import| Import { file: Some(written_in.clone()), ..import }));
+            }
+            // Two files behind different build constraints may declare one name.
+            package.exports = names.len() as u32;
+            package.abstract_exports = package.abstract_exports.min(package.exports);
+            package.export_names = names.into_iter().collect();
+            merged.push(package);
+        }
+        let mut number = 0;
+        files.retain(|_| {
+            number += 1;
+            !member[number - 1]
+        });
+        files.extend(merged);
+    }
+
     fn resolver<'a>(&'a self, project: &'a Project<'a>) -> Box<dyn Resolver + 'a> {
         Box::new(GoResolver::build(project))
     }
@@ -114,6 +158,7 @@ fn read_imports(declaration: Node, text: &str, imports: &mut Vec<Import>) {
                     names: Vec::new(),
                     whole: true,
                     lines: vec![path.start_byte() as u32],
+                    file: None,
                 });
             }
             "import_spec_list" => read_imports(child, text, imports),
@@ -165,8 +210,8 @@ struct GoResolver<'a> {
     modules: HashMap<String, Module>,
     /// The directories of the modules that declare each module path, in path order.
     by_path: HashMap<String, Vec<String>>,
-    /// The files of the package of each directory, in path order.
-    packages: HashMap<String, Vec<u32>>,
+    /// The node of the package of each directory.
+    packages: HashMap<String, u32>,
 }
 
 impl<'a> GoResolver<'a> {
@@ -195,39 +240,15 @@ impl<'a> GoResolver<'a> {
             }
             resolver.modules.insert(directory.clone(), Module { directory: directory.clone(), replaces });
         }
-        let mut names: HashMap<&str, Vec<(u32, &str)>> = HashMap::new();
-        // A test file may import but is never part of a package that others import.
-        let members = project.files.iter().enumerate().filter(|(_, file)| file.path.ends_with(".go") && !file.path.ends_with("_test.go"));
-        for (number, file) in members {
-            let package = file.declares.first().map_or("", String::as_str);
-            names.entry(directory_of(&file.path)).or_default().push((number as u32, package));
-        }
-        for (directory, files) in names {
-            // A directory may hold an external test package beside the real one.
-            // A file with no package clause belongs to no package, and must not win a tie.
-            let own = |(_, package): &&(u32, &str)| !package.is_empty() && !package.ends_with("_test");
-            // A `main` package cannot be imported: it is the package of a directory only when
-            // no file there declares another name (a generator kept out of the build by a constraint).
-            let only_main = files.iter().filter(own).all(|(_, package)| *package == "main");
-            let own = |entry: &&(u32, &str)| own(entry) && (only_main || entry.1 != "main");
-            let mut counts: HashMap<&str, usize> = HashMap::new();
-            for (_, package) in files.iter().filter(own) {
-                *counts.entry(package).or_default() += 1;
+        for (number, file) in project.files.iter().enumerate() {
+            if file.path == "*.go" || file.path.ends_with("/*.go") {
+                resolver.packages.insert(directory_of(&file.path).to_string(), number as u32);
             }
-            // On a tie the name of the directory wins: a `package main` file kept out of the
-            // build by a constraint (`//go:build ignore`) must not take the package from the real one.
-            let named = directory.rsplit('/').next().unwrap_or("");
-            let chosen = counts
-                .into_iter()
-                .max_by(|a, b| a.1.cmp(&b.1).then((a.0 == named).cmp(&(b.0 == named))).then(b.0.cmp(a.0)))
-                .map(|(package, _)| package);
-            let members = files.iter().filter(|(_, package)| chosen.is_none_or(|chosen| *package == chosen));
-            resolver.packages.insert(directory.to_string(), members.map(|(number, _)| *number).collect());
         }
         if !resolver.modules.contains_key("")
             && let Some(prefix) = resolver.inferred_root_path()
         {
-            // As a `replace` of the root module, the path reaches only the files
+            // As a `replace` of the root module, the path reaches only the packages
             // that no nested module owns, like the votes that found it.
             resolver.modules.insert(String::new(), Module { directory: String::new(), replaces: HashMap::from([(prefix, String::new())]) });
         }
@@ -311,35 +332,36 @@ impl Resolver for GoResolver<'_> {
         }
         let Some(module) = self.module_of(importer) else { return Resolved::External };
         let Some(directory) = self.directory_of_import(module, &import.specifier) else { return Resolved::External };
-        match self.packages.get(&directory).and_then(|files| files.first()) {
-            Some(&first) => Resolved::File(first),
+        match self.packages.get(&directory) {
+            Some(&package) => Resolved::File(package),
             None if self.project.root.join(&directory).is_dir() => Resolved::Missing,
             None => Resolved::External,
         }
     }
+}
 
-    /// The other files of the package, which use each other without imports.
-    fn enclosing(&self, file: &SourceFile) -> Vec<u32> {
-        let members = self.packages.get(directory_of(&file.path)).map_or(&[][..], Vec::as_slice);
-        if !members.iter().any(|&member| self.project.files[member as usize].path == file.path) {
-            return Vec::new();
-        }
-        members.iter().copied().filter(|&member| self.project.files[member as usize].path != file.path).collect()
+/// The name of the package of a directory, given the numbers of its files, or
+/// `None` when no file names one.
+fn chosen_package(directory: &str, files: &[SourceFile], numbers: &[usize]) -> Option<String> {
+    let packages: Vec<&str> = numbers.iter().map(|&number| files[number].declares.first().map_or("", String::as_str)).collect();
+    // A directory may hold an external test package beside the real one.
+    // A file with no package clause belongs to no package, and must not win a tie.
+    let own = |package: &&str| !package.is_empty() && !package.ends_with("_test");
+    // A `main` package cannot be imported: it is the package of a directory only when
+    // no file there declares another name (a generator kept out of the build by a constraint).
+    let only_main = packages.iter().copied().filter(own).all(|package| package == "main");
+    let own = |package: &&str| own(package) && (only_main || *package != "main");
+    let mut counts: HashMap<&str, usize> = HashMap::new();
+    for package in packages.iter().copied().filter(own) {
+        *counts.entry(package).or_default() += 1;
     }
-
-    fn shares_package(&self, file: &SourceFile) -> bool {
-        !self.enclosing(file).is_empty()
-    }
-
-    fn companions(&self, importer: &SourceFile, _import: &Import, target: u32) -> Vec<u32> {
-        let directory = directory_of(&self.project.files[target as usize].path);
-        let files = self.packages.get(directory).map_or(&[][..], Vec::as_slice);
-        files
-            .iter()
-            .copied()
-            .filter(|&file| file != target && self.project.files[file as usize].path != importer.path)
-            .collect()
-    }
+    // On a tie the name of the directory wins: a `package main` file kept out of the
+    // build by a constraint (`//go:build ignore`) must not take the package from the real one.
+    let named = directory.rsplit('/').next().unwrap_or("");
+    counts
+        .into_iter()
+        .max_by(|a, b| a.1.cmp(&b.1).then((a.0 == named).cmp(&(b.0 == named))).then(b.0.cmp(a.0)))
+        .map(|(package, _)| package.to_string())
 }
 
 fn directory_of(path: &str) -> &str {

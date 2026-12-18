@@ -213,6 +213,6 @@ fn parse_paths(root: &Path, paths: &[String], tests: Option<&[String]>) -> Vec<S
     for language in languages() {
         language.settle(&mut files, tests);
     }
-    files.sort_by_key(|file| file.marker);
+    files.sort_by(|a, b| a.marker.cmp(&b.marker).then_with(|| a.path.cmp(&b.path)));
     files
 }

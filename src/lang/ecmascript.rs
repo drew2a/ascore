@@ -105,6 +105,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
                 names,
                 whole,
                 lines: offsets.to_vec(),
+                file: None,
             }),
         }
     };
