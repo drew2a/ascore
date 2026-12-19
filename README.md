@@ -12,6 +12,41 @@ ascore reads the imports of a code base and gives its architecture one
 number. Watch the number over the years, or let it stop a pull request that
 tangles the code.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/demo-dark.gif">
+  <img src="docs/demo/demo-light.gif" width="800" alt="A terminal: ascore scores shelljs at 2233, names an import cycle of 32 files and the one import to remove, and after that line is deleted the score is 5663 with no cycles">
+</picture>
+
+<details>
+<summary>The recording as text</summary>
+
+```console
+$ ascore .
+2233
+$ ascore findings . --limit 1
+The score is 2233 of 10000. Findings: 2, the one worth most first.
+The points say how much the score gains when that finding alone is fixed. They do not add up exactly.
+
+1. 32 files import each other, directly or through one another, when they load. (+3429.7 points)
+   A shortest loop: shell.js → src/common.js → shell.js
+   Fix: Remove the imports below, in this order. Move the code that both sides need to a file that imports neither, or pass it in as an argument.
+   - src/common.js imports shell.js: line 10 `..`, frees 32 files (+3429.7 points)
+
+1 more findings are not shown. --limit 2 shows them all.
+$ sed -i.bak 10d src/common.js
+$ ascore compare ../before .
+score: 2233 → 5663 (+3430, margin 25)
+cycles: 37 → 0
+files in cycles: 32 → 0
+ok
+```
+
+</details>
+
+This is [shelljs](https://github.com/shelljs/shelljs) one commit before its
+maintainers [removed the cycle](https://github.com/shelljs/shelljs/pull/1204),
+recorded by [a script](docs/demo/make.sh).
+
 <p>
   <a href="docs/trends/clean-ups/cornerstone3D.svg"><img src="docs/trends/clean-ups/cornerstone3D.svg" width="49%" alt="Architecture trend of cornerstonejs/cornerstone3D: the score jumps by 1445 points when the circular dependencies are removed"></a>
   <a href="docs/trends/clean-ups/metamask-extension.svg"><img src="docs/trends/clean-ups/metamask-extension.svg" width="49%" alt="Architecture trend of MetaMask/metamask-extension: the score climbs through sixteen months of removing circular dependencies"></a>
