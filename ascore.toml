@@ -1,0 +1,3 @@
+# ascore measures its own source. The scripts and the demo are not part of
+# the program: they import nothing from it and nothing imports them.
+exclude = ["/notes", "/tools", "/examples"]
