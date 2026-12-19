@@ -21,7 +21,10 @@ git -C "$work/shelljs" checkout -q FETCH_HEAD
 cp -R "$work/shelljs" "$work/before"
 
 mkdir "$work/bin"
-ln -s "$(command -v "${ASCORE:-ascore}")" "$work/bin/ascore"
+# The recording runs in another directory, and vhs does not fail when a typed
+# command is missing, so the link must hold an absolute path.
+ascore=$(command -v "${ASCORE:-ascore}")
+ln -s "$(cd "$(dirname "$ascore")" && pwd)/$(basename "$ascore")" "$work/bin/ascore"
 export PATH="$work/bin:$PATH"
 
 # VHS fixes the theme and the output when it reads them, so each version
