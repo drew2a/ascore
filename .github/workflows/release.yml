@@ -1,6 +1,7 @@
 # Builds the release binaries and publishes them with their SHA-256 sums,
 # and pushes the Docker image ghcr.io/drew2a/ascore built from them. The same
-# program goes to PyPI, packed into Python wheels (pyproject.toml).
+# program goes to PyPI, packed into Python wheels (pyproject.toml), and to npm,
+# as one package for each platform and a launcher that picks among them (npm/).
 #
 # A release is cut by merging a new `version` in Cargo.toml into main: when
 # no tag carries that version yet, this workflow builds it, creates the tag
@@ -75,16 +76,19 @@ jobs:
             target: x86_64-unknown-linux-musl
             wheel_tags: manylinux2014 musllinux_1_1
             image_arch: amd64
+            npm_platform: linux-x64
           - asset: ascore-linux-aarch64
             runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-musl
             wheel_tags: manylinux2014 musllinux_1_1
             image_arch: arm64
+            npm_platform: linux-arm64
           - asset: ascore-macos-arm64
             runner: macos-latest
             target: aarch64-apple-darwin
             wheel_target: universal2-apple-darwin
             wheel_tags: pypi
+            npm_platform: darwin-arm64
     runs-on: ${{ matrix.runner }}
     env:
       RELEASE_TAG: ${{ needs.plan.outputs.tag }}
@@ -166,6 +170,45 @@ jobs:
             . "$RUNNER_TEMP/venv/bin/activate"
             sh -c "$check" | cmp - ${{ matrix.asset }}.report.json
           fi
+
+      # The release has no binary for a Mac with an Intel processor, and npm
+      # has no package of two architectures as the wheel is. So the macOS
+      # runner builds that binary as well and checks it under Rosetta.
+      - name: Pack the npm packages
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          binaries=("${{ matrix.npm_platform }}=${{ matrix.asset }}")
+          if [ "$RUNNER_OS" = macOS ]; then
+            cargo build --release --locked --target x86_64-apple-darwin
+            intel=target/x86_64-apple-darwin/release/ascore
+            "$intel" tests/fixtures --json | cmp - ${{ matrix.asset }}.report.json
+            binaries+=("darwin-x64=$intel")
+          fi
+          npm/pack.sh "$version" dist-npm "${binaries[@]}"
+          ls dist-npm
+
+      # The packages are installed from the files that will be published.
+      # The other platforms' packages are not on npm yet; they are optional,
+      # so npm leaves them out.
+      - name: "`npx ascore` must give the same report as the binary, and its exit code"
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/npx" && cd "$RUNNER_TEMP/npx"
+          npm install --no-audit --no-fund \
+            "$GITHUB_WORKSPACE"/dist-npm/ascore-[0-9]*.tgz \
+            "$GITHUB_WORKSPACE"/dist-npm/ascore-${{ matrix.npm_platform }}-*.tgz
+          npx --no-install ascore "$GITHUB_WORKSPACE/tests/fixtures" --json |
+            cmp - "$GITHUB_WORKSPACE/${{ matrix.asset }}.report.json"
+          status=0
+          npx --no-install ascore "$RUNNER_TEMP/no-such-directory" || status=$?
+          test "$status" = 2
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-${{ matrix.target }}
+          path: dist-npm/*.tgz
+          if-no-files-found: error
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -273,3 +316,37 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           skip-existing: true
+
+  # npm trusts this workflow in the environment `npm` (trusted publishing),
+  # so no token is stored. Each of the five packages names it in its own
+  # settings on npmjs.com. A version that is already there is skipped, so the
+  # job can be run again after a failure.
+  npm:
+    needs: [plan, release]
+    if: needs.plan.outputs.tag != ''
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      # Trusted publishing needs npm 11.5.1 or later, which comes with Node 24.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: npm-*
+          path: dist
+          merge-multiple: true
+      # The launcher goes last: once it is published, `npx ascore` asks for
+      # the binaries of the same version, and they must be there.
+      - name: Publish the binaries, then the launcher
+        run: |
+          for tarball in dist/ascore-*-*.tgz dist/ascore-[0-9]*.tgz; do
+            package=$(tar -xOzf "$tarball" package/package.json | jq -r '.name + "@" + .version')
+            if npm view "$package" version > /dev/null 2>&1; then
+              echo "$package is already published"
+            else
+              npm publish "$tarball" --access public
+            fi
+          done
