@@ -132,6 +132,7 @@ const STACK_BYTES: usize = 256 << 20;
 unsafe extern "C" fn zeroed(count: usize, size: usize) -> *mut std::ffi::c_void {
     match count.checked_mul(size) {
         // SAFETY: mimalloc takes any size.
+        // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
         Some(bytes) => unsafe { libmimalloc_sys::mi_zalloc(bytes) },
         None => std::ptr::null_mut(),
     }
@@ -141,6 +142,7 @@ fn main() -> ExitCode {
     // The Go parser is C and would call the system allocator past the global one.
     // SAFETY: nothing has called tree-sitter yet, no other thread runs, and the
     // four functions are mimalloc's own.
+    // nosemgrep: rust.lang.security.unsafe-usage.unsafe-usage
     unsafe {
         tree_sitter::set_allocator(Some(tree_sitter::Allocator {
             malloc: libmimalloc_sys::mi_malloc,
