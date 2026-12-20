@@ -35,7 +35,7 @@ impl Language for Ecmascript {
     }
 
     fn manifests(&self) -> &'static [&'static str] {
-        &["package.json", "svelte.config.js", "svelte.config.ts"]
+        &["package.json"]
     }
 
     fn default_excludes(&self) -> &'static [&'static str] {
@@ -79,13 +79,16 @@ impl Language for Ecmascript {
         let with_tsconfig = OxcResolver::new(resolve_options(project, &packages, true));
         let plain = with_tsconfig.clone_with_options(resolve_options(project, &packages, false));
         let mut kits: Vec<&str> = project
-            .manifests
+            .files
             .iter()
-            .filter(|manifest| manifest.rsplit('/').next().is_some_and(|name| name.starts_with("svelte.config.")))
-            .map(|manifest| manifest.rsplit_once('/').map_or("", |(directory, _)| directory))
+            .map(|file| file.path.rsplit_once('/').unwrap_or(("", &file.path)))
+            .filter(|(_, name)| matches!(*name, "svelte.config.js" | "svelte.config.ts"))
+            .map(|(directory, _)| directory)
             .collect();
+        // The deepest first. The empty one is the root of the tree and holds every file.
         kits.sort_unstable_by_key(|directory| std::cmp::Reverse(directory.len()));
-        Box::new(EcmascriptResolver { project, packages, kits, with_tsconfig, plain })
+        let vue = project.files.iter().any(|file| file.path.ends_with(".vue"));
+        Box::new(EcmascriptResolver { project, packages, kits, vue, with_tsconfig, plain })
     }
 }
 
@@ -96,6 +99,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
             for script in &component.scripts {
                 read_script(allocator, script, true, &mut file);
             }
+            file.export_names.retain(|name| !component.read_by_framework.contains(&name.as_str()));
             for (source, offset) in component.sources {
                 add_import(&mut file.imports, source, false, false, Vec::new(), true, &[offset]);
             }
@@ -394,6 +398,8 @@ struct EcmascriptResolver<'a> {
     /// The directories of the SvelteKit projects of the tree, those with a
     /// `svelte.config.js`, the deepest first.
     kits: Vec<&'a str>,
+    /// The tree has Vue components.
+    vue: bool,
     with_tsconfig: OxcResolver,
     plain: OxcResolver,
 }
@@ -401,23 +407,32 @@ struct EcmascriptResolver<'a> {
 impl Resolver for EcmascriptResolver<'_> {
     fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved {
         let specifier = import.specifier.as_str();
-        // SvelteKit's `$lib` is `src/lib` of the project. The tsconfig that
-        // says so is generated and not in the repository.
-        if let Some(below) = specifier.strip_prefix("$lib").filter(|below| below.is_empty() || below.starts_with('/'))
-            && let Some(kit) = self.kits.iter().find(|kit| kit.is_empty() || importer.path.starts_with(&format!("{kit}/")))
-        {
-            let resolved = self.plain.resolve(self.project.root.join(kit), &format!("./src/lib{below}"));
-            let file = resolved.ok().and_then(|resolution| self.project.file_at(resolution.path()));
-            return file.map_or(Resolved::Missing, Resolved::File);
-        }
+        // SvelteKit's `$lib` is `src/lib` of the project, unless a tsconfig
+        // of the repository says otherwise. The tsconfig that says so by
+        // default is generated and not in the repository.
+        let kit = specifier
+            .strip_prefix("$lib")
+            .filter(|below| below.is_empty() || below.starts_with('/'))
+            .zip(self.kits.iter().find(|kit| kit.is_empty() || importer.path.starts_with(&format!("{kit}/"))));
         let importer = self.project.root.join(&importer.path);
-        let resolved = match self.with_tsconfig.resolve_file(&importer, specifier) {
+        let resolve = |specifier: &str| match self.with_tsconfig.resolve_file(&importer, specifier) {
             // A broken or unreachable tsconfig (for example one that extends
             // a package that is not installed) must not lose the file's
             // plain relative imports.
             Err(error) if is_tsconfig_error(&error) => self.plain.resolve_file(&importer, specifier),
             other => other,
         };
+        let mut resolved = resolve(specifier);
+        // Webpack lets a Vue component be imported without its extension.
+        // It comes last, after every script file and directory index.
+        if resolved.is_err() && self.vue {
+            resolved = resolve(&format!("{specifier}.vue")).or(resolved);
+        }
+        if let (Err(_), Some((below, kit))) = (&resolved, kit) {
+            let resolved = self.plain.resolve(self.project.root.join(kit), &format!("./src/lib{below}"));
+            let file = resolved.ok().and_then(|resolution| self.project.file_at(resolution.path()));
+            return file.map_or(Resolved::Missing, Resolved::File);
+        }
         let file = match resolved {
             Ok(resolution) => self.project.file_at(resolution.path()),
             // A workspace package whose declared entry is build output that
@@ -520,7 +535,7 @@ fn resolve_options(
             .collect(),
         condition_names: strings(&["import", "require", "node", "default"]),
         extensions: strings(&[
-            ".ts", ".tsx", ".d.ts", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro",
+            ".ts", ".tsx", ".d.ts", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
         ]),
         // TypeScript sources import their siblings by the name of the emitted file.
         extension_alias: vec![

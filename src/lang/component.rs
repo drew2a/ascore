@@ -26,6 +26,9 @@ pub struct Component<'a> {
     /// The files that script tags load (`<script src="./x.ts">`), each with
     /// the offset of its tag.
     pub sources: Vec<(&'a str, u32)>,
+    /// Exported names that the framework reads itself, so that no import
+    /// names them: `Props` in Astro.
+    pub read_by_framework: &'static [&'static str],
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -46,6 +49,7 @@ pub fn read<'a>(path: &Path, text: &'a str) -> Option<Component<'a>> {
     let mut component = Component::default();
     let mut at = 0;
     if kind == Kind::Astro {
+        component.read_by_framework = &["Props"];
         // The frontmatter: the code between two `---` lines at the top.
         let start = text.len() - text.trim_start_matches(|c: char| c.is_whitespace() || c == '\u{feff}').len();
         if let Some(body) = text[start..].strip_prefix("---") {
@@ -65,7 +69,8 @@ pub fn read<'a>(path: &Path, text: &'a str) -> Option<Component<'a>> {
         // A script tag inside an HTML comment is not a script.
         if let Some(comment) = text[at..open].find("<!--") {
             let comment = at + comment;
-            at = text[comment..].find("-->").map_or(text.len(), |end| comment + end + 3);
+            // Without an end it is no comment, only the four characters.
+            at = text[comment..].find("-->").map_or(comment + 4, |end| comment + end + 3);
             continue;
         }
         let tag = open + "<script".len();
@@ -84,6 +89,10 @@ pub fn read<'a>(path: &Path, text: &'a str) -> Option<Component<'a>> {
         if kind == Kind::Astro && attributes.iter().any(|(name, _)| *name != "src") {
             continue;
         }
+        // JSON or a template in a script tag is not code.
+        if value("type").is_some_and(|kind| !matches!(kind, "module" | "text/javascript" | "text/typescript")) {
+            continue;
+        }
         if let Some(source) = value("src") {
             // Any other source is a URL or a public file. Svelte has no such tag of its own.
             if kind != Kind::Svelte && source.starts_with('.') {
@@ -96,6 +105,7 @@ pub fn read<'a>(path: &Path, text: &'a str) -> Option<Component<'a>> {
             offset: start as u32,
             source_type: match (kind, value("lang")) {
                 (Kind::Astro, _) | (_, Some("ts" | "typescript")) => SourceType::ts(),
+                _ if value("type") == Some("text/typescript") => SourceType::ts(),
                 (_, Some("tsx")) => SourceType::tsx(),
                 (_, Some("jsx")) => SourceType::jsx(),
                 _ => SourceType::mjs(),
@@ -139,8 +149,16 @@ fn attributes(tag: &str) -> (Vec<(&str, &str)>, usize, bool) {
         }
         let name = &tag[name..at];
         let mut value = "";
-        if bytes.get(at) == Some(&b'=') {
-            at += 1;
+        // `lang = "ts"` is the same as `lang="ts"`.
+        let mut equals = at;
+        while bytes.get(equals).is_some_and(u8::is_ascii_whitespace) {
+            equals += 1;
+        }
+        if bytes.get(equals) == Some(&b'=') {
+            at = equals + 1;
+            while bytes.get(at).is_some_and(u8::is_ascii_whitespace) {
+                at += 1;
+            }
             let start = at;
             if let Some(quote) = bytes.get(at).filter(|byte| matches!(byte, b'"' | b'\'')) {
                 let end = tag[start + 1..].find(*quote as char).map_or(tag.len(), |end| start + 1 + end);

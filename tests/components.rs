@@ -197,3 +197,70 @@ fn sveltekit_library_alias_leads_to_the_library_of_the_nearest_project() {
 fn library_alias_outside_a_sveltekit_project_is_external() {
     assert_eq!(resolve(&[("src/lib/b.ts", TARGET), ("src/a.ts", "import { b } from '$lib/b';\nexport const c = b;\n")]), (0, 0, 1, 0));
 }
+
+#[test]
+fn sveltekit_configuration_stays_a_file_of_the_graph() {
+    let dir = tree(&[
+        ("svelte.config.js", "import { x } from './mdsvex.config.js';\nexport default x;\n"),
+        ("mdsvex.config.js", "export const x = {};\n"),
+    ]);
+    let r = scan(dir.path());
+    assert_eq!((r.counts.files, r.counts.edges), (2, 1));
+}
+
+#[test]
+fn tsconfig_of_the_repository_wins_over_the_sveltekit_default() {
+    let tsconfig = r#"{ "compilerOptions": { "paths": { "$lib/*": ["./src/library/*"] } } }"#;
+    assert_eq!(
+        resolve(&[
+            ("svelte.config.js", "export default {};\n"),
+            ("tsconfig.json", tsconfig),
+            ("src/library/b.ts", TARGET),
+            ("src/a.ts", "import { b } from '$lib/b';\nexport const c = b;\n"),
+        ]),
+        (1, 0, 0, 0)
+    );
+}
+
+#[test]
+fn directory_index_wins_over_a_component_of_the_same_name() {
+    let dir = tree(&[
+        ("a.ts", "import B from './Button';\nimport d from './data';\nexport const a = [B, d];\n"),
+        ("Button.vue", "<template><p /></template>\n"),
+        ("Button/index.ts", "import { a } from '../a';\nexport default a;\n"),
+        ("data.svelte", "<p />\n"),
+    ]);
+    let r = scan(dir.path());
+    assert_eq!((r.counts.edges, r.counts.cycles, r.counts.unresolved_relative_imports), (2, 1, 1));
+}
+
+#[test]
+fn comment_start_without_an_end_hides_no_script() {
+    let svelte = "<script>\nimport { b } from './b.js';\n</script>\n<p>{'<!--'}</p>\n\
+                  <script module>\nimport { c } from './c.js';\n</script>\n";
+    assert_eq!(resolve(&[("App.svelte", svelte), ("b.js", TARGET), ("c.js", "export const c = 1;\n")]), (2, 0, 0, 0));
+}
+
+#[test]
+fn script_tag_that_holds_data_is_not_read() {
+    let svelte = "<svelte:head><script type=\"application/ld+json\">import './gone';</script></svelte:head>\n";
+    assert_eq!(resolve(&[("App.svelte", svelte)]), (0, 0, 0, 0));
+}
+
+#[test]
+fn spaces_around_the_equals_sign_of_an_attribute() {
+    let vue = "<script lang = \"ts\">\nimport { b } from './b';\nexport const c: number = b;\n</script>\n";
+    let astro = "<p />\n<script src = \"./b.ts\"></script>\n";
+    assert_eq!(resolve(&[("App.vue", vue), ("page.astro", astro), ("b.ts", TARGET)]), (2, 0, 0, 0));
+}
+
+#[test]
+fn astro_properties_interface_is_not_an_unused_export() {
+    assert_eq!(
+        unused_exports(&[
+            ("main.ts", "import Card from './Card.astro';\nexport const c = Card;\n"),
+            ("Card.astro", "---\nexport interface Props { title: string }\nexport const spare = 1;\n---\n<p />\n"),
+        ]),
+        ["Card.astro:spare"]
+    );
+}

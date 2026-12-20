@@ -1718,18 +1718,19 @@ release 0.9.2, each at the head of its default branch on 20 December 2026.
 | Repository | Component files | Edges before | Edges after | Unresolved local imports before | After |
 |---|---|---|---|---|---|
 | element-plus/element-plus | 1,023 | 2,402 | 3,700 | 235 | 8 |
-| huntabyte/shadcn-svelte | 2,191 | 231 | 7,230 | 732 | 35 |
+| huntabyte/shadcn-svelte | 2,191 | 231 | 7,231 | 732 | 35 |
 | withastro/starlight | 94 | 222 | 329 | 56 | 55 |
 | vuejs/vitepress | 76 | 161 | 386 | 89 | 75 |
 
-The first run of shadcn-svelte gave 2,535 edges, not 7,230, and 8,450
+The first run of shadcn-svelte gave 2,535 edges, not 7,231, and 8,450
 external imports where 0.9.2 had 1,372. The repository writes 4,779 imports
 of `$lib`, the alias SvelteKit gives to `src/lib`. The tsconfig that defines
 it is generated into `.svelte-kit` and is not in the repository, so every
 such import was taken for a library. Now `$lib` leads to `src/lib` of the
-nearest directory with a `svelte.config.js`. On a machine where the project
-was built the generated tsconfig would have resolved the alias, and in a
-fresh clone it would not: the rule also closes that difference.
+nearest directory with a `svelte.config.js`, when no tsconfig of the
+repository resolves it. On a machine where the project was built the
+generated tsconfig would have resolved the alias, and in a fresh clone it
+would not: the rule also closes that difference.
 
 The largest cycle finding of shadcn-svelte was read by hand: nine components
 of the block viewer, where `block-viewer-code.svelte` imports a context from
