@@ -33,7 +33,7 @@ for pair in "$@"; do
 {
   "name": "ascore-$platform",
   "version": "$version",
-  "description": "The ascore program for ${platform%-*} on ${platform#*-}. Install the package ascore, not this one.",
+  "description": "The ascore program for ${platform%-*} on ${platform#*-}. Install the package ascore-cli, not this one.",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/drew2a/ascore.git" },
   "os": ["${platform%-*}"],

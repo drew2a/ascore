@@ -1,5 +1,5 @@
 {
-  "name": "ascore",
+  "name": "ascore-cli",
   "version": "0.0.0",
   "description": "One number for a repository's architecture quality. Reads TypeScript, JavaScript, Python, Rust and Go, and checks pull requests.",
   "license": "MIT",

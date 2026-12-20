@@ -5,7 +5,7 @@ When it is merged into `main`, the release workflow builds the binaries,
 creates the tag and publishes them, and it pushes the Docker image
 `ghcr.io/drew2a/ascore`. The same program goes to
 [PyPI](https://pypi.org/project/ascore/) as a Python wheel, and to
-[npm](https://www.npmjs.com/package/ascore) as the package `ascore` and one
+[npm](https://www.npmjs.com/package/ascore-cli) as the package `ascore-cli` and one
 package with the binary for each platform. A merge that leaves the version alone releases
 nothing.
 

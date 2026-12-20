@@ -2,6 +2,8 @@
 # and pushes the Docker image ghcr.io/drew2a/ascore built from them. The same
 # program goes to PyPI, packed into Python wheels (pyproject.toml), and to npm,
 # as one package for each platform and a launcher that picks among them (npm/).
+# The launcher is the package `ascore-cli`: npm refuses the name `ascore` as too
+# similar to `acorn` and `store`.
 #
 # A release is cut by merging a new `version` in Cargo.toml into main: when
 # no tag carries that version yet, this workflow builds it, creates the tag
@@ -196,7 +198,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/npx" && cd "$RUNNER_TEMP/npx"
           npm install --no-audit --no-fund \
-            "$GITHUB_WORKSPACE"/dist-npm/ascore-[0-9]*.tgz \
+            "$GITHUB_WORKSPACE"/dist-npm/ascore-cli-*.tgz \
             "$GITHUB_WORKSPACE"/dist-npm/ascore-${{ matrix.npm_platform }}-*.tgz
           npx --no-install ascore "$GITHUB_WORKSPACE/tests/fixtures" --json |
             cmp - "$GITHUB_WORKSPACE/${{ matrix.asset }}.report.json"
@@ -338,7 +340,7 @@ jobs:
           pattern: npm-*
           path: dist
           merge-multiple: true
-      # The launcher goes last: once it is published, `npx ascore` asks for
+      # The launcher goes last: once it is published, `npx ascore-cli` asks for
       # the binaries of the same version, and they must be there.
       - name: Publish the binaries, then the launcher
         env:
@@ -347,7 +349,7 @@ jobs:
           version=${RELEASE_TAG#v}
           # npm refuses a prerelease that would become `latest`.
           case $version in *-*) tag=next ;; *) tag=latest ;; esac
-          for name in ascore-linux-x64 ascore-linux-arm64 ascore-darwin-x64 ascore-darwin-arm64 ascore; do
+          for name in ascore-linux-x64 ascore-linux-arm64 ascore-darwin-x64 ascore-darwin-arm64 ascore-cli; do
             if npm view "$name@$version" version > /dev/null 2>&1; then
               echo "$name@$version is already published"
             else
