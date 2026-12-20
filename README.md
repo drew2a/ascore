@@ -103,7 +103,7 @@ uvx ascore .
 With Node and no Python, `npx` does the same:
 
 ```sh
-npx ascore .
+npx ascore-cli .
 ```
 
 Both packages hold a ready-made program for Linux and macOS, on Intel and ARM.
