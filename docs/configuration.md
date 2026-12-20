@@ -1,6 +1,6 @@
 # What is scanned, and how to change it
 
-ascore scans files with the extensions `ts tsx mts cts js jsx mjs cjs py pyi`.
+ascore scans files with the extensions `ts tsx mts cts js jsx mjs cjs vue svelte astro py pyi rs go`.
 
 It skips these by default:
 

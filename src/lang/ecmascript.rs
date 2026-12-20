@@ -1,5 +1,5 @@
-//! JavaScript and TypeScript: parsed with `oxc_parser`, resolved with
-//! `oxc_resolver`.
+//! JavaScript and TypeScript, also in the scripts of Vue, Svelte and Astro
+//! components: parsed with `oxc_parser`, resolved with `oxc_resolver`.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -11,7 +11,7 @@ use oxc_ast::ast::{
     ImportDeclarationSpecifier, ImportOrExportKind, Program, Statement,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_parser::Parser;
+use oxc_parser::{ParseOptions, Parser};
 use oxc_semantic::SemanticBuilder;
 use oxc_resolver::{
     AliasValue, ResolveError, ResolveOptions, Resolver as OxcResolver, TsconfigDiscovery,
@@ -20,6 +20,7 @@ use oxc_span::{SourceType, Span};
 use rayon::prelude::*;
 
 use crate::graph::EdgeKind;
+use super::component::{self, Script};
 use super::interface::{Import, Language, Project, Resolved, Resolver, SourceFile, offsets_to_lines};
 
 pub struct Ecmascript;
@@ -30,11 +31,11 @@ impl Language for Ecmascript {
     }
 
     fn extensions(&self) -> &'static [&'static str] {
-        &["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"]
+        &["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs", "vue", "svelte", "astro"]
     }
 
     fn manifests(&self) -> &'static [&'static str] {
-        &["package.json"]
+        &["package.json", "svelte.config.js", "svelte.config.ts"]
     }
 
     fn default_excludes(&self) -> &'static [&'static str] {
@@ -77,41 +78,100 @@ impl Language for Ecmascript {
         let packages = workspace_packages(project);
         let with_tsconfig = OxcResolver::new(resolve_options(project, &packages, true));
         let plain = with_tsconfig.clone_with_options(resolve_options(project, &packages, false));
-        Box::new(EcmascriptResolver { project, packages, with_tsconfig, plain })
+        let mut kits: Vec<&str> = project
+            .manifests
+            .iter()
+            .filter(|manifest| manifest.rsplit('/').next().is_some_and(|name| name.starts_with("svelte.config.")))
+            .map(|manifest| manifest.rsplit_once('/').map_or("", |(directory, _)| directory))
+            .collect();
+        kits.sort_unstable_by_key(|directory| std::cmp::Reverse(directory.len()));
+        Box::new(EcmascriptResolver { project, packages, kits, with_tsconfig, plain })
     }
 }
 
 fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
-    let source_type = SourceType::from_path(path).unwrap_or_default();
-    let parsed = Parser::new(allocator, text, source_type).parse();
-    let record = &parsed.module_record;
     let mut file = SourceFile::default();
-    let mut add = |specifier: &str, type_only: bool, unused: bool, names: Vec<String>, whole: bool, offsets: &[u32]| {
-        match file.imports.iter_mut().find(|i| i.specifier == specifier) {
-            // A module imported both for types and for values is a value import.
-            Some(existing) => {
-                existing.type_only &= type_only;
-                existing.unused_as_value &= unused;
-                existing.names.extend(names);
-                existing.whole |= whole;
-                existing.lines.extend(offsets);
+    match component::read(path, text) {
+        Some(component) => {
+            for script in &component.scripts {
+                read_script(allocator, script, true, &mut file);
             }
-            None => file.imports.push(Import {
-                specifier: specifier.to_string(),
-                type_only,
-                unused_as_value: unused,
-                lazy: false,
-                test: false,
-                names,
-                whole,
-                lines: offsets.to_vec(),
-                file: None,
-            }),
+            for (source, offset) in component.sources {
+                add_import(&mut file.imports, source, false, false, Vec::new(), true, &[offset]);
+            }
+            // The component is the default export of its file, whether a script says so or not.
+            if !file.export_names.iter().any(|name| name == "default") {
+                file.export_names.push("default".to_string());
+                file.exports += 1;
+            }
         }
+        None => {
+            let source_type = SourceType::from_path(path).unwrap_or_default();
+            let whole = Script { text, offset: 0, source_type, exports: true, top_level_return: false };
+            read_script(allocator, &whole, false, &mut file);
+        }
+    }
+    file.imports.sort_unstable_by(|a, b| a.specifier.cmp(&b.specifier));
+    for import in &mut file.imports {
+        import.names.sort_unstable();
+        import.names.dedup();
+    }
+    offsets_to_lines(text, &mut file.imports);
+    file.export_names.sort_unstable();
+    file.export_names.dedup();
+    file
+}
+
+/// Adds an import to those of its file. The scripts of one file share them:
+/// a module imported twice is one import.
+fn add_import(
+    imports: &mut Vec<Import>,
+    specifier: &str,
+    type_only: bool,
+    unused: bool,
+    names: Vec<String>,
+    whole: bool,
+    offsets: &[u32],
+) {
+    match imports.iter_mut().find(|i| i.specifier == specifier) {
+        // A module imported both for types and for values is a value import.
+        Some(existing) => {
+            existing.type_only &= type_only;
+            existing.unused_as_value &= unused;
+            existing.names.extend(names);
+            existing.whole |= whole;
+            existing.lines.extend(offsets);
+        }
+        None => imports.push(Import {
+            specifier: specifier.to_string(),
+            type_only,
+            unused_as_value: unused,
+            lazy: false,
+            test: false,
+            names,
+            whole,
+            lines: offsets.to_vec(),
+            file: None,
+        }),
+    }
+}
+
+/// Reads one script into its file. `in_component` says that a template
+/// stands beside the script.
+fn read_script(allocator: &Allocator, script: &Script, in_component: bool, file: &mut SourceFile) {
+    let (text, source_type) = (script.text, script.source_type);
+    let options = ParseOptions { allow_return_outside_function: script.top_level_return, ..ParseOptions::default() };
+    let parsed = Parser::new(allocator, text, source_type).with_options(options).parse();
+    let record = &parsed.module_record;
+    let mut add = |specifier: &str, type_only: bool, unused: bool, names: Vec<String>, whole: bool, offsets: &[u32]| {
+        let offsets: Vec<u32> = offsets.iter().map(|offset| offset + script.offset).collect();
+        add_import(&mut file.imports, specifier, type_only, unused, names, whole, &offsets);
     };
 
     let mut uses = used_names(&parsed.program);
-    let unused_statements = if source_type.is_typescript() && !record.import_entries.is_empty() {
+    // A template uses the names its script imports, and only the script is
+    // read: there no import can be told unused.
+    let unused_statements = if source_type.is_typescript() && !record.import_entries.is_empty() && !in_component {
         unused_import_statements(&parsed.program)
     } else {
         Vec::new()
@@ -153,16 +213,13 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
             add(&specifier, false, false, Vec::new(), true, &[offset]);
         }
     }
-    file.imports.sort_unstable_by(|a, b| a.specifier.cmp(&b.specifier));
-    for import in &mut file.imports {
-        import.names.sort_unstable();
-        import.names.dedup();
+    if !script.exports {
+        return;
     }
-    offsets_to_lines(text, &mut file.imports);
 
     // The name sits in the source at the export name's span (an identifier,
     // or a quoted string for `export { a as "b c" }`).
-    file.export_names = record
+    file.export_names.extend(record
         .local_export_entries
         .iter()
         .chain(record.indirect_export_entries.iter())
@@ -172,10 +229,7 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
             }
             let source = entry.export_name.span()?.source_text(text);
             Some(string_literal(source).unwrap_or(source).to_string())
-        })
-        .collect();
-    file.export_names.sort_unstable();
-    file.export_names.dedup();
+        }));
 
     for statement in &parsed.program.body {
         match statement {
@@ -212,7 +266,6 @@ fn parse(allocator: &Allocator, path: &Path, text: &str) -> SourceFile {
             _ => {}
         }
     }
-    file
 }
 
 /// The spans of the import statements that bring in names and in which no
@@ -338,6 +391,9 @@ struct EcmascriptResolver<'a> {
     project: &'a Project<'a>,
     /// `(name, directory)` of the packages of the tree itself.
     packages: Vec<(String, String)>,
+    /// The directories of the SvelteKit projects of the tree, those with a
+    /// `svelte.config.js`, the deepest first.
+    kits: Vec<&'a str>,
     with_tsconfig: OxcResolver,
     plain: OxcResolver,
 }
@@ -345,6 +401,15 @@ struct EcmascriptResolver<'a> {
 impl Resolver for EcmascriptResolver<'_> {
     fn resolve(&self, importer: &SourceFile, import: &Import) -> Resolved {
         let specifier = import.specifier.as_str();
+        // SvelteKit's `$lib` is `src/lib` of the project. The tsconfig that
+        // says so is generated and not in the repository.
+        if let Some(below) = specifier.strip_prefix("$lib").filter(|below| below.is_empty() || below.starts_with('/'))
+            && let Some(kit) = self.kits.iter().find(|kit| kit.is_empty() || importer.path.starts_with(&format!("{kit}/")))
+        {
+            let resolved = self.plain.resolve(self.project.root.join(kit), &format!("./src/lib{below}"));
+            let file = resolved.ok().and_then(|resolution| self.project.file_at(resolution.path()));
+            return file.map_or(Resolved::Missing, Resolved::File);
+        }
         let importer = self.project.root.join(&importer.path);
         let resolved = match self.with_tsconfig.resolve_file(&importer, specifier) {
             // A broken or unreachable tsconfig (for example one that extends
@@ -455,7 +520,7 @@ fn resolve_options(
             .collect(),
         condition_names: strings(&["import", "require", "node", "default"]),
         extensions: strings(&[
-            ".ts", ".tsx", ".d.ts", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
+            ".ts", ".tsx", ".d.ts", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro",
         ]),
         // TypeScript sources import their siblings by the name of the emitted file.
         extension_alias: vec![

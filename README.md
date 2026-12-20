@@ -244,7 +244,7 @@ come from.
 | **TypeScript**, **JavaScript** | ✅ Supported | 81 pull requests |
 | **Python** | ✅ Supported | 84 pull requests |
 | **Rust** | ✅ Supported | 124 pull requests |
-| **Vue**, **Svelte**, **Astro** | 📋 [Planned](https://github.com/drew2a/ascore/issues/2) | |
+| **Vue**, **Svelte**, **Astro** | ✅ Supported: the scripts of a component | 4 repositories |
 | **Go** | ✅ Supported | 128 pull requests |
 | **Java**, **Kotlin** | 📋 [Planned](https://github.com/drew2a/ascore/issues/6) | |
 | **C#** | 🔬 [Research](https://github.com/drew2a/ascore/issues/7) | |

@@ -1693,3 +1693,55 @@ edges have an import that stands only in generated files (`*.pb.go`,
 `zz_generated*.go`), which ascore leaves out. With files as nodes such files
 were on neither side of the comparison. The extra edges, 343 in all, come
 from files behind build constraints in every sampled case.
+
+## 21 December 2026. Vue, Svelte and Astro components (issue 2)
+
+A component is not a new language. Its scripts are JavaScript or TypeScript,
+so the work was to cut the scripts out of the file and hand them to the
+reader that exists. A scanner of about 150 lines finds the `<script>` tags
+and Astro's frontmatter; the template is not parsed. A ready parser was
+considered first: the partial loader of `oxc_linter` does the same cut, but
+it lives in the linter crate, and the Vue, Svelte and Astro compilers are
+each a dependency larger than ascore.
+
+Two things the issue did not foresee showed in the first runs.
+
+The reader of TypeScript takes an import for a type when no name of it is
+used as a value in the file. In a component the template uses the names, and
+only the script is read, so `import Button from './Button.vue'` looked
+unused and its edge became a type edge. In a component that inference is now
+off; `import type` still counts.
+
+The second was SvelteKit. The reader was run on four repositories against
+release 0.9.2, each at the head of its default branch on 20 December 2026.
+
+| Repository | Component files | Edges before | Edges after | Unresolved local imports before | After |
+|---|---|---|---|---|---|
+| element-plus/element-plus | 1,023 | 2,402 | 3,700 | 235 | 8 |
+| huntabyte/shadcn-svelte | 2,191 | 231 | 7,230 | 732 | 35 |
+| withastro/starlight | 94 | 222 | 329 | 56 | 55 |
+| vuejs/vitepress | 76 | 161 | 386 | 89 | 75 |
+
+The first run of shadcn-svelte gave 2,535 edges, not 7,230, and 8,450
+external imports where 0.9.2 had 1,372. The repository writes 4,779 imports
+of `$lib`, the alias SvelteKit gives to `src/lib`. The tsconfig that defines
+it is generated into `.svelte-kit` and is not in the repository, so every
+such import was taken for a library. Now `$lib` leads to `src/lib` of the
+nearest directory with a `svelte.config.js`. On a machine where the project
+was built the generated tsconfig would have resolved the alias, and in a
+fresh clone it would not: the rule also closes that difference.
+
+The largest cycle finding of shadcn-svelte was read by hand: nine components
+of the block viewer, where `block-viewer-code.svelte` imports a context from
+the module script of `block-viewer.svelte`, which imports it back. The lines
+the finding names are the lines of the file.
+
+What was not done. No pull requests were measured: the rules for imports are
+those of TypeScript, checked on 81. No speed budget was added: the cut is one
+pass over the text, and the two large repositories scan in 0.05 seconds.
+Components used in a template without an import are not edges, and in a Nuxt
+application that is most of them.
+
+`score_version` goes from 9 to 10, because a tree with components counts
+them now. A tree without them keeps its number, and the four pinned scores
+did not move.
