@@ -100,7 +100,13 @@ Or try it once and install nothing:
 uvx ascore .
 ```
 
-The package holds a ready-made program for Linux and macOS, on Intel and ARM.
+With Node and no Python, `npx` does the same:
+
+```sh
+npx ascore .
+```
+
+Both packages hold a ready-made program for Linux and macOS, on Intel and ARM.
 
 There is a Docker image:
 

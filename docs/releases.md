@@ -4,8 +4,16 @@ A release is cut by a pull request that changes `version` in `Cargo.toml`.
 When it is merged into `main`, the release workflow builds the binaries,
 creates the tag and publishes them, and it pushes the Docker image
 `ghcr.io/drew2a/ascore`. The same program goes to
-[PyPI](https://pypi.org/project/ascore/) as a Python wheel. A merge that leaves the version alone releases
+[PyPI](https://pypi.org/project/ascore/) as a Python wheel, and to
+[npm](https://www.npmjs.com/package/ascore) as the package `ascore` and one
+package with the binary for each platform. A merge that leaves the version alone releases
 nothing.
+
+Neither PyPI nor npm holds a token of ours: both trust the release workflow.
+npm gives that trust only to a package that exists. So a package for a new
+platform is published once by hand, and then gets this repository, the
+workflow `release.yml` and the environment `npm` as its trusted publisher in
+its settings on npmjs.com.
 
 The tag sits on a commit that the workflow adds on top of the merged one. It
 changes one file, `action.lock`, which names the release and the SHA-256 of

@@ -1,0 +1,23 @@
+{
+  "name": "ascore",
+  "version": "0.0.0",
+  "description": "One number for a repository's architecture quality. Reads TypeScript, JavaScript, Python, Rust and Go, and checks pull requests.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/drew2a/ascore.git"
+  },
+  "homepage": "https://github.com/drew2a/ascore",
+  "bin": {
+    "ascore": "bin/ascore.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "optionalDependencies": {
+    "ascore-darwin-arm64": "0.0.0",
+    "ascore-darwin-x64": "0.0.0",
+    "ascore-linux-arm64": "0.0.0",
+    "ascore-linux-x64": "0.0.0"
+  }
+}
