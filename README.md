@@ -32,7 +32,7 @@ The points say how much the score gains when that finding alone is fixed. They d
    Fix: Remove the imports below, in this order. Move the code that both sides need to a file that imports neither, or pass it in as an argument.
    - src/common.js imports shell.js: line 10 `..`, frees 32 files (+3429.7 points)
 
-1 more findings are not shown. --limit 2 shows them all.
+1 more finding is not shown. --limit 2 shows them all.
 $ sed -i.bak 10d src/common.js
 $ ascore compare ../before .
 score: 2233 → 5663 (+3430, margin 25)
