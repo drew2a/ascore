@@ -9,6 +9,12 @@ creates the tag and publishes them, and it pushes the Docker image
 package with the binary for each platform. A merge that leaves the version alone releases
 nothing.
 
+Neither PyPI nor npm holds a token of ours: both trust the release workflow.
+npm gives that trust only to a package that exists. So a package for a new
+platform is published once by hand, and then gets this repository, the
+workflow `release.yml` and the environment `npm` as its trusted publisher in
+its settings on npmjs.com.
+
 The tag sits on a commit that the workflow adds on top of the merged one. It
 changes one file, `action.lock`, which names the release and the SHA-256 of
 its binaries for the GitHub Action. That commit is not on `main`. There

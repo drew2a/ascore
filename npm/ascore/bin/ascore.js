@@ -17,8 +17,13 @@ try {
 }
 
 const result = spawnSync(program, process.argv.slice(2), { stdio: "inherit" });
-if (result.error) throw result.error;
+// 2 is ascore's own code for an error. 1 would say that `compare` found the
+// pull request worse.
+if (result.error) {
+  console.error(`ascore: cannot run ${program}: ${result.error.message}`);
+  process.exit(2);
+}
 // `ascore compare` fails a pull request by its exit code, so the caller must
 // get the same code, and the same signal when ascore was killed by one.
 if (result.signal) process.kill(process.pid, result.signal);
-process.exit(result.status ?? 1);
+process.exit(result.status ?? 2);

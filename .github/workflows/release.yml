@@ -341,12 +341,16 @@ jobs:
       # The launcher goes last: once it is published, `npx ascore` asks for
       # the binaries of the same version, and they must be there.
       - name: Publish the binaries, then the launcher
+        env:
+          RELEASE_TAG: ${{ needs.plan.outputs.tag }}
         run: |
-          for tarball in dist/ascore-*-*.tgz dist/ascore-[0-9]*.tgz; do
-            package=$(tar -xOzf "$tarball" package/package.json | jq -r '.name + "@" + .version')
-            if npm view "$package" version > /dev/null 2>&1; then
-              echo "$package is already published"
+          version=${RELEASE_TAG#v}
+          # npm refuses a prerelease that would become `latest`.
+          case $version in *-*) tag=next ;; *) tag=latest ;; esac
+          for name in ascore-linux-x64 ascore-linux-arm64 ascore-darwin-x64 ascore-darwin-arm64 ascore; do
+            if npm view "$name@$version" version > /dev/null 2>&1; then
+              echo "$name@$version is already published"
             else
-              npm publish "$tarball" --access public
+              npm publish "dist/$name-$version.tgz" --access public --tag "$tag"
             fi
           done
