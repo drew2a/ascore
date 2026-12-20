@@ -137,7 +137,7 @@ fn dead_code_names_files_and_exports() {
 fn the_text_is_cut_and_says_so() {
     let dir = two_loops();
     let text = stdout(&run(&["findings", dir.path().to_str().unwrap(), "--limit", "0"]));
-    assert!(text.contains("1 more findings are not shown. --limit 1 shows them all."), "{text}");
+    assert!(text.contains("1 more finding is not shown. --limit 1 shows them all."), "{text}");
     let text = stdout(&run(&["findings", dir.path().to_str().unwrap()]));
     assert!(text.contains("1. 3 files import each other") && text.contains(", frees 3 files"), "{text}");
 }

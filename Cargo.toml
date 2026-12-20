@@ -2,7 +2,7 @@
 name = "ascore"
 version = "0.9.2"
 edition = "2024"
-description = "One number for the architecture quality of a TypeScript, JavaScript, Python or Rust code base"
+description = "One number for the architecture quality of a TypeScript, JavaScript, Python, Rust or Go code base"
 license = "MIT"
 repository = "https://github.com/drew2a/ascore"
 readme = "README.md"

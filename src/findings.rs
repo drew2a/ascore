@@ -873,7 +873,8 @@ impl FindingsReport {
         text.push_str(POINTS);
         self.push_findings(&mut text, limit, false);
         if total > limit {
-            text.push_str(&format!("\n{} more findings are not shown. --limit {total} shows them all.\n", total - limit));
+            let hidden = if total - limit == 1 { "1 more finding is".to_string() } else { format!("{} more findings are", total - limit) };
+            text.push_str(&format!("\n{hidden} not shown. --limit {total} shows them all.\n"));
         }
         text
     }
