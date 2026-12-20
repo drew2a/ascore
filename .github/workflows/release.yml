@@ -353,6 +353,7 @@ jobs:
             if npm view "$name@$version" version > /dev/null 2>&1; then
               echo "$name@$version is already published"
             else
-              npm publish "dist/$name-$version.tgz" --access public --tag "$tag"
+              # Without `./` npm reads `dist/file` as a GitHub repository, owner/name.
+              npm publish "./dist/$name-$version.tgz" --access public --tag "$tag"
             fi
           done
