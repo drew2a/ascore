@@ -1,0 +1,48 @@
+tool	version	mode	repository	status	runs	median_ms	mean_ms	stddev_ms	min_ms	max_ms	peak_memory_mb	files	note
+ascore	0.10.0	full	vscode	ok	20	347.2	347.2	4.5	341.2	359.8	171.5	10523	
+ascore	0.10.0	full, with tests	vscode	ok	20	567.7	566.9	9.0	553.1	585.4	313.1	15865	
+dependency-cruiser	18.9.1	full	vscode	ok	5	109779.4	109388.4	2765.4	106651.2	113372.9	2740.4	17650	--no-config because the repository has none; typescript 5.9.3 installed beside it, or it reads only .js files. Type-only imports are left out of its graph.
+dependency-cruiser	18.9.1	graph	vscode	ok	5	113635.9	113941.0	2669.6	111674.8	118194.2	2705.1	17650	the only rule is no-circular, at severity warn so that cycles do not change the exit code
+madge	8.0.0	full	vscode	ok	5	52273.7	52083.2	761.8	50862.5	52948.8	1426.2	16690	--extensions ts,js because the default reads only .js; files are the keys of the JSON
+madge	8.0.0	graph	vscode	ok	5	53678.3	53502.4	430.5	52832.5	53928.8	1468.5	16690	--extensions ts,js because the default reads only .js; exit 1 means cycles were found
+skott	0.35.12	full	vscode	ok	5	98971.9	99040.5	627.6	98071.4	99649.1	1800.6	15615	--displayMode=raw because the default starts a web server; exit 1 means cycles were found
+knip	6.57.0	full	vscode	ok	10	7541.2	7550.8	46.2	7502.3	7667.0	1512.3		exit 2 here: it could not load some tool configs, because the repository has no node_modules
+knip	6.57.0	graph	vscode	ok	10	7298.1	7308.5	26.5	7285.2	7368.7	1713.9		
+fallow	3.59.1	full, cold cache	vscode	ok	10	7321.6	7321.8	44.6	7249.8	7389.9	5297.6	16482	
+fallow	3.59.1	full, warm cache	vscode	ok	10	5148.2	5127.7	71.9	4985.8	5236.8	5554.8	16482	
+fallow	3.59.1	graph	vscode	ok	10	4231.5	4232.6	37.6	4179.1	4314.6	2519.6	16482	
+unknot	0.2.1	full	vscode	failed: exit -6, 49: 0x19bb08f90 start [/usr/lib/dyld]									default heap; runs out of memory on vscode
+unknot	0.2.1	full, 24 GB heap	vscode	ok	5	95338.1	95196.5	504.8	94310.3	95550.7	7435.3	9847	Node heap raised to 24 GB, because the default 4 GB runs out on vscode
+unknot	0.2.1	graph	vscode	failed: exit -6, 44: 0x19bb08f90 start [/usr/lib/dyld]									
+trellis	96472022	full	vscode	ok	5	67176.3	69957.6	10688.0	56924.6	86193.9	9800.7	10211	built from source at a commit, as there is no release; its duplication check gives up on vscode (token budget), so the index is partial
+architect	10.0.0	full	vscode	ok	5	48652.9	49176.0	886.9	48384.9	50354.6	8285.0	17556	built from the release tag, as the npm package is older; writes an HTML report to its own folder
+codeint	0.14.0	full	vscode	ok	10	6039.3	6046.6	36.7	6007.8	6138.2	5218.5	16823	
+smackdebt	0.4.1	full	vscode	ok	10	15121.8	15146.9	239.5	14848.9	15714.9	897.5	16450	
+sentrux	0.5.7	full	vscode	ok	10	12807.2	12829.2	220.7	12496.9	13228.7	1049.8	20929	gate --save is the command that gives the score; HOME is its own folder, with the grammar plugins already downloaded
+deslop-please	0.3.0	full	vscode	ok	10	11584.5	11586.6	325.2	11190.5	12119.8	3635.5	7379	exit 1 means it found something
+ascore	0.10.0	full	django	ok	20	54.7	54.6	1.6	51.0	57.0	28.7	791	
+ascore	0.10.0	full, with tests	django	ok	20	93.7	97.6	10.9	92.1	135.7	50.7	2397	
+archy	0.67.1	full	django	ok	10	9853.6	9848.4	141.9	9623.5	10030.6	225.5	2942	
+archy	0.67.1	graph	django	ok	10	5608.9	5602.6	33.2	5551.2	5653.1	222.7		
+pyscn	1.34.0	full	django	ok	10	3093.4	3099.8	32.5	3051.7	3162.4	1293.7	866	default excludes skip test folders, so it reads fewer files
+pyscn	1.34.0	graph	django	ok	20	766.8	775.3	29.3	760.3	895.6	655.9	866	
+architect	10.0.0	full	django	ok	10	3822.9	3831.5	29.1	3801.1	3886.8	797.0	3127	built from the release tag, as the npm package is older; writes an HTML report to its own folder
+codeint	0.14.0	full	django	ok	20	463.4	464.2	3.6	457.6	470.9	305.5	3095	
+smackdebt	0.4.1	full	django	ok	20	974.6	980.5	26.7	945.8	1040.1	82.8	2988	
+sentrux	0.5.7	full	django	ok	10	1915.0	1917.2	11.1	1897.8	1934.3	237.4	6998	gate --save is the command that gives the score; HOME is its own folder, with the grammar plugins already downloaded
+deslop-please	0.3.0	full	django	ok	10	2287.2	2281.9	27.2	2232.9	2316.9	864.6	3052	exit 1 means it found something
+ascore	0.10.0	full	rust-analyzer	ok	20	132.1	132.3	4.0	125.6	140.2	131.3	1428	
+ascore	0.10.0	full, with tests	rust-analyzer	ok	20	137.0	138.4	4.8	132.3	148.1	145.7	1549	
+cargo-modules	0.27.0	one crate	rust-analyzer	ok	10	2161.4	2161.4	9.1	2147.9	2178.4	598.9		reads one crate at a time, so this is one crate of the workspace, not the whole repository; version 0.28.0 needs a newer Rust compiler
+architect	10.0.0	full	rust-analyzer	ok	10	2308.8	2311.3	10.0	2297.2	2325.7	573.2	1565	built from the release tag, as the npm package is older; writes an HTML report to its own folder
+codeint	0.14.0	full	rust-analyzer	ok	20	524.0	527.1	10.5	508.9	555.6	420.7	1292	
+smackdebt	0.4.1	full	rust-analyzer	ok	20	1290.8	1285.9	19.0	1238.6	1312.2	96.9	1555	
+sentrux	0.5.7	full	rust-analyzer	ok	20	1560.8	1575.3	34.3	1547.8	1657.1	236.8	2398	gate --save is the command that gives the score; HOME is its own folder, with the grammar plugins already downloaded
+deslop-please	0.3.0	full	rust-analyzer	ok	10	2680.2	2644.8	64.5	2538.8	2710.4	870.2	944	exit 1 means it found something
+ascore	0.10.0	full	kubernetes	ok	20	551.0	555.5	15.0	536.4	597.1	76.4	2783	
+ascore	0.10.0	full, with tests	kubernetes	ok	20	1652.9	1701.5	143.0	1579.2	2124.1	113.6	6509	
+architect	10.0.0	full	kubernetes	ok	5	42836.7	43101.4	1038.6	42332.9	44889.7	5354.1	26297	built from the release tag, as the npm package is older; writes an HTML report to its own folder
+codeint	0.14.0	full	kubernetes	ok	10	8074.9	8152.5	198.6	7992.3	8629.0	3526.3	18693	
+smackdebt	0.4.1	full	kubernetes	ok	10	10360.4	10382.6	163.5	10188.3	10576.9	380.0	13991	
+sentrux	0.5.7	full	kubernetes	ok	10	10945.3	10950.5	431.0	10189.9	11769.1	695.4	32082	gate --save is the command that gives the score; HOME is its own folder, with the grammar plugins already downloaded
+deslop-please	0.3.0	full	kubernetes	ok	10	9701.5	9891.3	498.4	9457.6	11025.5	6220.7	13595	exit 1 means it found something

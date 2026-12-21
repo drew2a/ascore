@@ -86,6 +86,11 @@ These are ten runs on GitHub's own runners, each the best of five scans. Every
 pull request to ascore is timed this way, and it fails when a scan goes over
 [the budget](docs/tooling.md#the-speed-budget).
 
+Fifteen similar tools were timed on the same repositories, on one laptop.
+On microsoft/vscode ascore took 0.35 seconds, the nearest tool 4.2 and
+dependency-cruiser 110. The tables, and the two commands that repeat the
+measurement, are under [Beside similar tools](docs/tooling.md#beside-similar-tools).
+
 ## Install
 
 With [uv](https://docs.astral.sh/uv/), or with `pipx install ascore`:
