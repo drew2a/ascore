@@ -15,7 +15,7 @@ for. This is what was considered, as checked in December 2026:
 | [SWC Next](https://github.com/swc-project/swc-next) | parser | A rewrite of SWC that the same benchmark now shows ahead of oxc: oxc takes 1.2 to 1.55 times as long. It is not chosen yet. It is new and at version 0.x. Parsing is about 40 ms of ascore's run on a large repository, so the gain would be some 10 ms. The parser sits behind the language interface, and swapping it later touches one file. |
 | SWC (`swc_ecma_parser`) | parser | Mature, but the slowest of the three, and resolution would still need a separate crate. |
 | tree-sitter | parser | Multi-language tools such as sentrux use it. It is the likely choice here for languages that have no faster dedicated Rust parser. For JS/TS it is slower than oxc and leaves import semantics and resolution to the caller. |
-| dependency-cruiser, madge | whole tool | They are the reference for dependency rules in the JS world. But they run on Node and took 52 and 110 seconds on microsoft/vscode, where ascore took 0.35 ([the measurement](#beside-similar-tools)), and they report violations and not one number. |
+| dependency-cruiser, madge | whole tool | They are the reference for dependency rules in the JS world. But they run on Node and took 110 and 52 seconds on microsoft/vscode, where ascore took 0.35 ([the measurement](#beside-similar-tools)), and they report violations and not one number. |
 | `es-module-lexer` | import scanner | Very fast, but it does not read TypeScript and cannot tell an `import type`. |
 
 The measurement was made on a private TypeScript monorepo with several

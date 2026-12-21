@@ -41,8 +41,11 @@ git clone -q --depth 1 --branch v10.0.0 https://github.com/camilooscargbaptista/
 (cd architect \
   && npm ci \
   && npm run build \
-  && npm install-scripts approve tree-sitter tree-sitter-java tree-sitter-go tree-sitter-typescript tree-sitter-python tree-sitter-javascript tree-sitter-rust better-sqlite3 \
-  && npm rebuild)
+  && if [ "$(npm --version | cut -d. -f1)" -ge 12 ]; then
+       # npm 12 runs no install scripts until they are approved. Older ones ran them in npm ci.
+       npm install-scripts approve tree-sitter tree-sitter-java tree-sitter-go tree-sitter-typescript tree-sitter-python tree-sitter-javascript tree-sitter-rust better-sqlite3 \
+         && npm rebuild
+     fi)
 
 uv venv -q archy && uv pip install -q --python archy/bin/python archy==0.67.1
 uv venv -q pyscn && uv pip install -q --python pyscn/bin/python pyscn==1.34.0

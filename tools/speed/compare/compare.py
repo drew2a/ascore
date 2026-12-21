@@ -61,7 +61,9 @@ def git(directory, *args):
 
 
 def fetch(repository, commit, directory):
-    if directory.exists() and git(directory, "rev-parse", "HEAD") == commit:
+    # A clone that was interrupted has no HEAD yet, and git fails there: it is fetched again.
+    head = subprocess.run(["git", "-C", directory, "rev-parse", "HEAD"], capture_output=True, text=True)
+    if head.stdout.strip() == commit:
         return
     directory.mkdir(parents=True, exist_ok=True)
     git(directory, "init", "-q")
