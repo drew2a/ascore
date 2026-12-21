@@ -32,6 +32,8 @@ Elsewhere in the repository:
 - `tests/fixtures/`: small trees for the tests. `golden` and `python-golden`
   pin a score.
 - `tools/speed/budgets.tsv`: the repositories that every pull request is timed on.
+- `tools/speed/compare/`: the scripts that time ascore beside fifteen similar
+  tools on those repositories, and the results of each run.
 
 ## Before you use a set
 

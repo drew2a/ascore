@@ -1746,3 +1746,70 @@ application that is most of them.
 `score_version` goes from 9 to 10, because a tree with components counts
 them now. A tree without them keeps its number, and the four pinned scores
 did not move.
+
+## 21 December 2026. Timed beside fifteen similar tools (issue 61)
+
+ascore says it is fast, and until today nothing stood beside that claim.
+`docs/tooling.md` said dependency-cruiser and madge "take many seconds on a
+large repository" and gave no number.
+
+What was done. Fifteen tools of `notes/similar-tools.md` were installed at
+pinned versions and timed with hyperfine on the four repositories of the
+speed budget, on one laptop, an Apple M3 with 8 cores and 16 GB. The rules
+were written before the first run: default settings, a limit of 600 seconds,
+the number of runs set by one trial run (20, 10 or 5), and a tool that fails
+stays in the table. The scripts are in `tools/speed/compare/`, the results in
+`tools/speed/compare/results/`.
+
+The numbers, as medians. On microsoft/vscode ascore took 347 ms, and 568 ms
+with the test files. The nearest was fallow: 4.2 s for its architecture
+check alone and 5.1 s for its full run with a warm cache. codeint took 6.0 s,
+knip 7.5 s, deslop-please 11.6 s, sentrux 12.8 s, smackdebt 15.1 s, architect
+48.7 s, madge 52.3 s, trellis 67.2 s, skott 99.0 s and dependency-cruiser
+110 s. On django/django ascore took 55 ms and codeint, the nearest, 463 ms.
+On rust-analyzer it was 132 ms against 524 ms, and on kubernetes 551 ms
+against 8.1 s.
+
+Peak memory differs more than time. ascore used 172 MB on vscode. fallow and
+codeint used over 5 GB, architect 8.3 GB and trellis 9.8 GB.
+
+What went against ascore, or nearly did.
+
+- ascore skips test files by default and most of the others read them. On
+  django that is 791 files against some 3,000. So ascore was timed a second
+  time with `--include-tests`, and the ratios in the table are to that run.
+  On kubernetes the tests make ascore three times slower: 1.65 s.
+- The others do more in their time. fallow and codeint look for dead code
+  and duplication too. The table says what each run did, and it has the
+  graph-only run where a tool offers one.
+- The laptop is faster than a GitHub runner, up to three times for ascore.
+  The issue asked for a run on a runner too. The owner decided that the
+  laptop is enough: whoever doubts the numbers can run the two commands.
+
+What went wrong on the way.
+
+- The first counts of files were wrong for madge: 554 instead of 16,690. The
+  script read the trial run through a pipe, and Node dropped most of 11 MB of
+  JSON when the process exited. The output goes to a file now.
+- `madge --circular` exits 1 when it finds cycles, and the script took that
+  for a failure. Both rows were measured again.
+- hyperfine was told to ignore exit codes, because half the tools exit 1 on
+  findings. That could hide a crash, so the script now compares the exit
+  code of every timed run with the codes the tool is allowed.
+- The release binary of sentrux wants OpenSSL from Homebrew. The first try
+  borrowed the libraries from another application on the machine. That
+  cannot be repeated, so `openssl@3` was installed and is named as a
+  requirement.
+- unknot runs out of memory on vscode with Node's default heap. It stays in
+  the table so, with a second row for a heap of 24 GB.
+- The npm package named `trellis` is another project. The tool is built
+  from source, and so is architect, whose npm package is two major versions
+  behind its release.
+
+Not timed: desloppify, which needs a language model, and archkeel, which
+checks a contract that must be written by hand.
+
+Conclusion. The sentence about dependency-cruiser and madge now carries
+numbers: 110 and 52 seconds. On these four repositories ascore is 4 to 15
+times faster than the nearest tool by its default run, and 4 to 7 times with
+the test files read.

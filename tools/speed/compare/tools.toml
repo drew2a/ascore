@@ -1,0 +1,271 @@
+# One entry per tool and mode. See compare.py for the fields.
+
+[[measurement]]
+tool = "dependency-cruiser"
+version = "18.9.1"
+mode = "full"
+does = "import graph; no rules, so no cycle check"
+languages = ["typescript"]
+command = ["{tools}/dependency-cruiser/node_modules/.bin/depcruise", "--no-config", "."]
+cwd = "{repo}"
+files = '(\d+) modules,'
+note = "--no-config because the repository has none; typescript 5.9.3 installed beside it, or it reads only .js files. Type-only imports are left out of its graph."
+
+[[measurement]]
+tool = "dependency-cruiser"
+version = "18.9.1"
+mode = "graph"
+does = "import graph and a cycle check (one rule)"
+languages = ["typescript"]
+command = ["{tools}/dependency-cruiser/node_modules/.bin/depcruise", "--config", "{compare}/depcruise-cycles.json", "."]
+cwd = "{repo}"
+files = '(\d+) modules,'
+note = "the only rule is no-circular, at severity warn so that cycles do not change the exit code"
+
+[[measurement]]
+tool = "madge"
+version = "8.0.0"
+mode = "full"
+does = "import graph as JSON"
+languages = ["typescript"]
+command = ["{tools}/madge/node_modules/.bin/madge", "--extensions", "ts,js", "--no-spinner", "--json", "."]
+cwd = "{repo}"
+files = "(?m)^  \""
+note = "--extensions ts,js because the default reads only .js; files are the keys of the JSON"
+
+[[measurement]]
+tool = "madge"
+version = "8.0.0"
+mode = "graph"
+does = "import graph and a cycle list"
+languages = ["typescript"]
+command = ["{tools}/madge/node_modules/.bin/madge", "--extensions", "ts,js", "--no-spinner", "--circular", "."]
+cwd = "{repo}"
+ok_exit = [0, 1]
+files_command = ["{tools}/madge/node_modules/.bin/madge", "--extensions", "ts,js", "--no-spinner", "--json", "."]
+files = "(?m)^  \""
+note = "--extensions ts,js because the default reads only .js; exit 1 means cycles were found"
+
+[[measurement]]
+tool = "skott"
+version = "0.35.12"
+mode = "full"
+does = "import graph and a cycle yes/no"
+languages = ["typescript"]
+command = ["{tools}/skott/node_modules/.bin/skott", "--displayMode=raw", "--cwd", "{repo}"]
+cwd = "{repo}"
+ok_exit = [0, 1]
+files = 'Processed (\d+) files'
+note = "--displayMode=raw because the default starts a web server; exit 1 means cycles were found"
+
+[[measurement]]
+tool = "knip"
+version = "6.57.0"
+mode = "full"
+does = "dead code, unused dependencies, cycles"
+languages = ["typescript"]
+command = ["{tools}/knip/node_modules/.bin/knip", "--no-progress"]
+cwd = "{repo}"
+ok_exit = [0, 1, 2]
+note = "exit 2 here: it could not load some tool configs, because the repository has no node_modules"
+
+[[measurement]]
+tool = "knip"
+version = "6.57.0"
+mode = "graph"
+does = "import cycles only"
+languages = ["typescript"]
+command = ["{tools}/knip/node_modules/.bin/knip", "--no-progress", "--cycles"]
+cwd = "{repo}"
+ok_exit = [0, 1, 2]
+
+[[measurement]]
+tool = "fallow"
+version = "3.59.1"
+mode = "full, cold cache"
+does = "dead code, duplication, complexity, cycles"
+languages = ["typescript"]
+command = ["{tools}/fallow/node_modules/.bin/fallow"]
+clean = ["{repo}/.fallow"]
+files_command = ["{tools}/fallow/node_modules/.bin/fallow", "list", "--files", "--format", "json"]
+files = '"file_count":\s*(\d+)'
+cwd = "{repo}"
+ok_exit = [0, 1]
+
+[[measurement]]
+tool = "fallow"
+version = "3.59.1"
+mode = "full, warm cache"
+does = "dead code, duplication, complexity, cycles"
+languages = ["typescript"]
+command = ["{tools}/fallow/node_modules/.bin/fallow"]
+clean_after = ["{repo}/.fallow"]
+files_command = ["{tools}/fallow/node_modules/.bin/fallow", "list", "--files", "--format", "json"]
+files = '"file_count":\s*(\d+)'
+cwd = "{repo}"
+ok_exit = [0, 1]
+
+[[measurement]]
+tool = "fallow"
+version = "3.59.1"
+mode = "graph"
+does = "import cycles, boundaries"
+languages = ["typescript"]
+command = ["{tools}/fallow/node_modules/.bin/fallow", "architecture", "--no-cache"]
+files_command = ["{tools}/fallow/node_modules/.bin/fallow", "list", "--files", "--format", "json"]
+files = '"file_count":\s*(\d+)'
+cwd = "{repo}"
+ok_exit = [0, 1]
+
+[[measurement]]
+tool = "unknot"
+version = "0.2.1"
+mode = "full"
+does = "architecture lint: cycles, tangles, size and interface rules"
+languages = ["typescript"]
+command = ["{tools}/unknot/node_modules/.bin/unknot", "{repo}"]
+note = "default heap; runs out of memory on vscode"
+cwd = "{repo}"
+ok_exit = [0, 1]
+files = 'unknot: (\d+) files'
+
+[[measurement]]
+tool = "unknot"
+version = "0.2.1"
+mode = "full, 24 GB heap"
+does = "architecture lint: cycles, tangles, size and interface rules"
+languages = ["typescript"]
+command = ["{tools}/unknot/node_modules/.bin/unknot", "{repo}"]
+env = { NODE_OPTIONS = "--max-old-space-size=24000" }
+note = "Node heap raised to 24 GB, because the default 4 GB runs out on vscode"
+cwd = "{repo}"
+ok_exit = [0, 1]
+files = 'unknot: (\d+) files'
+
+[[measurement]]
+tool = "unknot"
+version = "0.2.1"
+mode = "graph"
+does = "import and module cycles only"
+languages = ["typescript"]
+command = ["{tools}/unknot/node_modules/.bin/unknot", "--rule", "import-cycle,module-cycle", "{repo}"]
+cwd = "{repo}"
+ok_exit = [0, 1]
+files = 'unknot: (\d+) files'
+
+[[measurement]]
+tool = "trellis"
+version = "96472022"
+mode = "full"
+does = "complexity, duplication, import cycles, one index"
+languages = ["typescript"]
+command = ["{tools}/bun/node_modules/.bin/bun", "{tools}/trellis/src/cli/main.ts", "audit", "{repo}"]
+files = 'production\s+(\d+)'
+note = "built from source at a commit, as there is no release; its duplication check gives up on vscode (token budget), so the index is partial"
+
+[[measurement]]
+tool = "archy"
+version = "0.67.1"
+mode = "full"
+does = "import and call graph, one score with complexity"
+languages = ["python"]
+command = ["{tools}/archy/bin/archy", "score", "{repo}"]
+files_command = ["{tools}/archy/bin/archy", "score", "--format", "json", "{repo}"]
+files = '"modules_scanned":\s*(\d+)'
+
+[[measurement]]
+tool = "archy"
+version = "0.67.1"
+mode = "graph"
+does = "import cycles"
+languages = ["python"]
+command = ["{tools}/archy/bin/archy", "cycles", "{repo}"]
+
+[[measurement]]
+tool = "pyscn"
+version = "1.34.0"
+mode = "full"
+does = "complexity, dead code, duplication, coupling, dependency graph"
+languages = ["python"]
+command = ["{tools}/pyscn/bin/pyscn", "analyze", "--json", "--output", "-", "."]
+cwd = "{repo}"
+clean = ["{repo}/.pyscn"]
+files = '"files_analyzed":\s*(\d+)'
+note = "default excludes skip test folders, so it reads fewer files"
+
+[[measurement]]
+tool = "pyscn"
+version = "1.34.0"
+mode = "graph"
+does = "dependency graph and cycles"
+languages = ["python"]
+command = ["{tools}/pyscn/bin/pyscn", "analyze", "--json", "--output", "-", "--select", "deps", "."]
+cwd = "{repo}"
+clean = ["{repo}/.pyscn"]
+files = '"total_modules":\s*(\d+)'
+
+[[measurement]]
+tool = "cargo-modules"
+version = "0.27.0"
+mode = "one crate"
+does = "module and item graph of the crate hir-def"
+languages = ["rust"]
+command = ["{tools}/cargo-modules/bin/cargo-modules", "dependencies", "-p", "hir-def", "--lib", "--no-sysroot", "--no-externs"]
+cwd = "{repo}"
+note = "reads one crate at a time, so this is one crate of the workspace, not the whole repository; version 0.28.0 needs a newer Rust compiler"
+
+[[measurement]]
+tool = "architect"
+version = "10.0.0"
+mode = "full"
+does = "import graph, layers, anti-patterns, score, refactoring plan"
+languages = ["typescript", "python", "rust", "go"]
+command = ["node", "{tools}/architect/packages/architect/dist/src/adapters/cli.js", "analyze", "{repo}"]
+clean = ["{repo}/.architect"]
+files = '(\d+)\x1b\[0m\x1b\[2m files'
+note = "built from the release tag, as the npm package is older; writes an HTML report to its own folder"
+
+[[measurement]]
+tool = "codeint"
+version = "0.14.0"
+mode = "full"
+does = "erosion, complexity, duplication, cycles, unused exports"
+languages = ["typescript", "python", "rust", "go"]
+command = ["{tools}/codeint/node_modules/.bin/codeint", "check", "{repo}"]
+files = '(?m)^files: (\d+)'
+
+[[measurement]]
+tool = "smackdebt"
+version = "0.4.1"
+mode = "full"
+does = "function complexity, dependency cycles, hotspots"
+languages = ["typescript", "python", "rust", "go"]
+command = ["{tools}/smackdebt/smackdebt-aarch64-apple-darwin/smackdebt", "--color", "never", "{repo}"]
+files_command = ["{tools}/smackdebt/smackdebt-aarch64-apple-darwin/smackdebt", "--json", "{repo}"]
+files = "\"parse_outcome\""
+
+[[measurement]]
+tool = "sentrux"
+version = "0.5.7"
+mode = "full"
+does = "import, call and inheritance graphs, quality score"
+languages = ["typescript", "python", "rust", "go"]
+command = ["{tools}/sentrux/bin/sentrux", "gate", "--save", "{repo}"]
+env = { HOME = "{tools}/sentrux/home" }
+clean = ["{repo}/.sentrux"]
+files = '\[build_graphs\] (\d+) files'
+note = "gate --save is the command that gives the score; HOME is its own folder, with the grammar plugins already downloaded"
+
+[[measurement]]
+tool = "deslop-please"
+version = "0.3.0"
+mode = "full"
+does = "seven structure lints: cycles, tangles, size, interfaces"
+languages = ["typescript", "python", "rust", "go"]
+command = ["{tools}/deslop-please/deslop-please"]
+cwd = "{repo}"
+ok_exit = [0, 1]
+files_command = ["{tools}/deslop-please/deslop-please", "--write-ir", "{work}/out/deslop-please/ir"]
+files = 'IR of (\d+) files'
+clean_after = ["{work}/out/deslop-please/ir"]
+note = "exit 1 means it found something"

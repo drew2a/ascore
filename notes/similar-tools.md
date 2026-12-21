@@ -2,7 +2,9 @@
 
 Who else looks at the structure of a code base, and how close they stand.
 Stars and dates are from GitHub on 17 December 2026. What a tool does is taken
-from its README. None of them was run, unless the line says so.
+from its README. None of them was run for this list. Fifteen were run later
+to be timed, and the times are in `docs/tooling.md`, under "Beside similar
+tools".
 
 Two things make a tool close to ascore: it gives the architecture one number,
 and it compares a change with the code before it.
