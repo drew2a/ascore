@@ -8,6 +8,30 @@ Files: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`.
 
 [What the number means](score.md#definitions) describes the rules, because its examples are TypeScript. They were checked on 81 merged pull requests.
 
+### Vue, Svelte and Astro components
+
+Files: `.vue`, `.svelte`, `.astro`.
+
+A component is not another language. Its scripts are JavaScript or TypeScript, and ascore reads them like any other file. The template is not read.
+
+- Vue: every `<script>` and `<script setup>` block. `lang="ts"`, `"tsx"` or `"jsx"` picks the dialect. The imports of the blocks are merged. `<script src="./x.ts">` is an import of that file.
+- Svelte: `<script>` and the module script (`<script module>` or `context="module"`), with `lang="ts"` for TypeScript.
+- Astro: the frontmatter between the two `---` lines, which is TypeScript, and every `<script>` that Astro processes: one with no attribute, or with `src` alone and a relative path. A script with any other attribute (`is:inline`, `type`, `define:vars`) goes to the browser as it is and is not read.
+- A script tag inside an HTML comment is not read, nor one whose `type` is not JavaScript (`application/ld+json`).
+- `import Button from './Button.vue'` is an edge, from a component and from a plain file alike. The `.vue` extension may be left out, as webpack allows, when no script file and no directory index has that name.
+- A component is the default export of its file. The named exports of a Vue script, a Svelte module script and an Astro frontmatter count too. `export let` in a Svelte instance script declares a property and is no export. `Props` in an Astro frontmatter is read by Astro itself and is never reported as unused.
+- An import in a component is never taken for a type because nothing in the script uses it as a value: the template may use it. `import type` is still a type import.
+- In a SvelteKit project, a directory with a `svelte.config.js` or `svelte.config.ts`, `$lib` is `src/lib` of that directory, unless a tsconfig of the repository leads it elsewhere. The tsconfig that says so by default is generated and not in the repository, so ascore does not wait for it.
+
+The reader was run on four repositories, against release 0.9.2 (`notes/journal.md`). In element-plus the local imports that led nowhere fell from 235 to 8, and in shadcn-svelte from 732 to 35, where the edges rose from 231 to 7,231.
+
+What ascore does not see:
+
+- A component used in a template without an import: Nuxt auto-imports, `unplugin-vue-components`, a component registered globally.
+- Other aliases that a framework generates (`$app`, `astro:content`, `#imports`) and `kit.alias` or another `lib` directory set in `svelte.config.js`: such imports count as external.
+- A `<script>` that plain HTML holds inside a component, such as one in `<svelte:head>` or in the sample code of a Vue custom block (`<docs>`), is read as a script of the component.
+- A `---` at the start of a line inside the frontmatter of an Astro file ends it early.
+
 ## Python
 
 Files: `.py`, `.pyi`.

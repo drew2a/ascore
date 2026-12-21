@@ -6,6 +6,7 @@
 //! To add a language: implement [`Language`] in a new module and list it in
 //! [`languages`].
 
+mod component;
 pub mod ecmascript;
 pub mod go;
 mod interface;

@@ -225,7 +225,8 @@ keeps its number.
 A mixed repository gets one graph and one number. When ascore learns a
 language, a tree without files of that language keeps its score. A tree that
 holds such files now counts them, so its number is not comparable with an
-older one. Python came with `score_version` 5, Rust with 7 and Go with 9.
+older one. Python came with `score_version` 5, Rust with 7, Go with 9, and
+Vue, Svelte and Astro components with 10.
 
 Score version 8 finds a Python package that imports itself by its own name
 when an `__init__.py` with no code lies above it and nothing imports that
@@ -236,8 +237,8 @@ keeps its number.
 ## Limits
 
 - ascore reads only JavaScript, TypeScript, Python, Rust and Go for now (see
-  [How ascore reads each language](languages.md)). It does not read Vue,
-  Svelte and Astro single-file components.
+  [How ascore reads each language](languages.md)). Of a Vue, Svelte or Astro
+  component it reads the scripts and not the template.
 - A value may be imported and used only as a type. In a TypeScript file
   ascore sees this from the scopes of the file alone, with no type analysis,
   and takes the import as an unmarked type edge. It does not see a type that is
