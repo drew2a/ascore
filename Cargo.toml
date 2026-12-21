@@ -1,6 +1,6 @@
 [package]
 name = "ascore"
-version = "0.9.2"
+version = "0.10.0"
 edition = "2024"
 description = "One number for the architecture quality of a TypeScript, JavaScript, Python, Rust or Go code base"
 license = "MIT"
