@@ -34,4 +34,4 @@ jobs:
       # Exclusions come from each side's own ascore.toml; the margin and
       # allow_new_cycles from the pull request's. To fix the rule here
       # instead, add `with:` and `margin: 25`.
-      - uses: drew2a/ascore@aa59430ec10419a1d6e02fc9f4151d807eced596 # v0.9.2
+      - uses: drew2a/ascore@8ccd594cd1e119869fc702e3912d2023a7a9c05f # v0.10.0
