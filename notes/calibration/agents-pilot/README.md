@@ -66,6 +66,22 @@ So the score rose in the last year, most in the repositories that hold an
 agent file, and those are also the ones that grew. The pilot cannot part the
 two.
 
+## Measured again with ascore 0.10.0
+
+The formula changed between 0.7.0 and 0.10.0, so on 22 December 2026 the same
+trees were measured again. The score differs on 163 of the 772 trees that
+have one in both measurements, by 95 points at the median. Two trees of
+jitsi/jitsi-meet could no longer be downloaded, so 139 repositories are kept.
+
+The picture is the same. The median change by year is 0, 0 and +13 for all;
+−4, −9 and +78 for the 80 repositories with an agent file; 0, +1 and 0 for
+the 59 without. The main measure has a median of +37, p = 0.021, and the
+groups differ with p = 0.027. With growth in the regression the third year
+stands 85 points above the first, from −24 to +191.
+
+The trees are in [`trees-0.10.0.tsv`](trees-0.10.0.tsv), and
+`uv run analyze.py trees-0.10.0.tsv` prints these numbers.
+
 ## What is not here
 
 The script that chose the 200 repositories and the commit for each date was

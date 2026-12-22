@@ -4,9 +4,12 @@
 """Reads trees.tsv, prints what the plan asked for and draws the chart.
 
 Run: uv run analyze.py
+Give it another table of trees to print the numbers for that one: it draws
+no chart then.
 """
 import csv
 import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -28,7 +31,8 @@ YEARS = ["2023", "2024", "2025", "2026"]
 SPANS = ["Dec 2023 to Dec 2024", "Dec 2024 to Dec 2025", "Dec 2025 to Dec 2026"]
 
 trees = defaultdict(dict)
-with open(HERE / "trees.tsv") as f:
+TABLE = sys.argv[1] if len(sys.argv) > 1 else HERE / "trees.tsv"
+with open(TABLE) as f:
     for row in csv.DictReader(f, delimiter="\t"):
         trees[row["repository"]][row["date"][:4]] = row
 
@@ -121,6 +125,9 @@ for name, value in [
     print(f"{name}: medians by December {np.median(m, axis=0).round(4)}, third year against "
           f"first, Wilcoxon p = {stats.wilcoxon(d[:, 2], d[:, 0]).pvalue:.3f}")
 
+if len(sys.argv) > 1:
+    sys.exit()
+
 fig, ax = plt.subplots(figsize=(9, 4.4), facecolor="white", layout="constrained")
 ax.axhline(0, color="#888888", lw=0.6)
 for (name, repos, color), shift in zip(groups[1:], (-0.08, 0.08)):
@@ -144,6 +151,6 @@ for side in ("top", "right", "left"):
     ax.spines[side].set_visible(False)
 ax.spines["bottom"].set_visible(False)
 ax.legend(fontsize=9, frameon=False, loc="upper left")
-fig.suptitle("Yearly change of the score in 140 popular repositories: median, and the middle half",
+fig.suptitle(f"Yearly change of the score in {len(kept)} popular repositories: median, and the middle half",
              fontsize=12, x=0.01, ha="left", color="#222222")
 fig.savefig(CHART, metadata={"Date": None})

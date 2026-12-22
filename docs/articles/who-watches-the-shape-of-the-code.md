@@ -197,11 +197,12 @@ the score to fall in the last year. It did not. The median change was 0 in
 the first year, 0 in the second and 15.5 points up in the third. In the 81
 repositories that now hold a file of instructions for a coding agent, such as
 `CLAUDE.md`, `AGENTS.md` or `.cursorrules`, the median for the last year was
-89 points up. In the 59 without one it was 0.
+89 points up. In the 59 without one it was 0. That was an older version of
+ascore. The current one gives 13 for all, 78 and 0.
 
 <img src="agents-pilot.svg" width="100%" alt="Median yearly change of the score in 140 repositories: near zero in every year for those without an agent file, 89 points up in the last year for those with one">
 
-Do not read much into that. It was an older version of ascore. Repositories
+Do not read much into that. Repositories
 with the most stars today are the ones that survived. A file of instructions
 is a weak sign that agents write the code. And the repositories that have one
 also grew faster: with growth accounted for, the last year cannot be told

@@ -2075,6 +2075,11 @@ survivors. A file of
 instructions says little about who writes the commits. And the formula has
 changed since 0.7.0.
 
-What is next. The same trees are being measured again with 0.10.0. A proper
-study needs repositories where the share of agent commits is known, every
+Measured again with 0.10.0 on 22 December, the picture is the same: 0, 0 and
+13 points up for the 139 repositories that could still be downloaded, 78 up
+in the last year for the 80 with an agent file and 0 for the 59 without. With
+growth in the regression the third year stands 85 points above the first,
+from −24 to +191.
+
+What is next. A proper study needs repositories where the share of agent commits is known, every
 commit measured, and the rules written first.
