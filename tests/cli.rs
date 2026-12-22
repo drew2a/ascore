@@ -213,6 +213,23 @@ fn a_mostly_unconnected_tree_is_not_measured() {
 }
 
 #[test]
+fn a_tree_that_is_not_measured_names_the_folders_of_its_unconnected_files() {
+    let dir = common::tree(&[
+        ("shop/views.py", "import shop.models\nimport users.models\n"),
+        ("shop/models.py", "B = 1\n"),
+        ("users/models.py", "B = 1\n"),
+        ("shop/migrations/0001_initial.py", "A = 1\n"),
+        ("shop/migrations/0002_more.py", "A = 2\n"),
+        ("users/migrations/0001_initial.py", "A = 1\n"),
+        ("data/sample.py", "A = 1\n"),
+        ("data/deep/other.py", "A = 1\n"),
+    ]);
+    let out = run(&[dir.path().to_str().unwrap()]);
+    let said = String::from_utf8_lossy(&out.stderr);
+    assert!(said.contains("mostly in: **/migrations/ (3), data/ (2). If a folder holds no source"), "{said}");
+}
+
+#[test]
 fn compare_with_an_unmeasured_base_skips_the_score_rule() {
     let base = mostly_unconnected();
     let head = fixture("layered");

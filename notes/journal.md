@@ -1964,3 +1964,74 @@ Conclusion. None of the three is a fault in ascore's reading. One is a fault
 in the comparison, corrected in `similar-tools.md`. One is the price of
 counting files and not cycles, and it is worth a thought for Rust. One is two
 pull requests that add a cycle and were listed as removing one. No rule was changed.
+
+## 22 December 2026. The trees that got no score (issue 96)
+
+In the comparison of issue 60 ascore gave no score on 20 repositories, where
+sentrux, codeint and smackdebt gave a number. The rule is that a tree with
+fewer than half of its files connected by imports is not measured. Each of the
+20 was cloned at the commit of the comparison, and the files without imports
+were counted by folder. Where a folder looked like the cause, ascore was run
+again without it.
+
+The rule was right every time: in none of the 20 did it hide a score that
+would have rested on a well-read tree. But the causes are of three kinds.
+
+**Ten trees have nothing to read.** They are collections of scripts that do
+not import each other, examples that are projects of their own, or code that
+is joined without imports. microsoft/TypeScript before its move to modules is
+the case the rule was made for: 20 connected files of 658.
+adafruit/Raspberry-Pi-Installer-Scripts is 22 scripts with no import between
+them. The others are Curbob/LobsterBoard, dpmaturana/AWS-email-agent,
+0xsline/awesome-deepseek-harness, autozimu/LanguageClient-neovim,
+makekosmos/dictation, msa-studio/logicodex,
+prazdevs/pinia-plugin-persistedstate and oven-sh/bun at a commit of 2024.
+The last was read only by its folders: benchmarks, examples and built-in
+modules.
+
+**Eight trees are drowned by files that are not the program.**
+
+| Repository | The folder | Connected with it | Without it |
+| --- | --- | --- | --- |
+| saleor/saleor | `migrations`, in every application | 1,066 of 2,165 | 957 of 968 |
+| readthedocs/readthedocs.org | `migrations` | 336 of 711 | 319 of 355 |
+| coralnet/coralnet | `migrations` | 144 of 356 | 141 of 211 |
+| unicef/giga-maps-backend | `migrations` | 206 of 419 | 173 of 206 |
+| rust-lang/rust-analyzer, 2020 | `crates/ra_syntax/test_data` | 326 of 695 | 326 of 329 |
+| strf0x1/construct | `bench` | 385 of 955 | 329 of 334 |
+| TrenTorch/TrenTorch | `data` | 164 of 1,304 | 158 of 208 |
+| spack/spack | `var`, known since the Python calibration | 341 of 779 | 314 of 325 |
+
+All eight get a score once the folder is left out. Four of the eight are
+Django projects. A migration is a file that the framework finds by its name,
+and it names the one before it in a string, not in an import.
+
+**Two trees ascore does not read well.**
+
+- three-types/three-ts-types: 0 connected of 964, and 2,667 relative imports
+  not found. The files are `.d.ts`, and they import each other as `./X.js`.
+  ascore looks for `X.ts`, `X.tsx`, `X.js` and `X.jsx`, and not for `X.d.ts`.
+- python/cpython: 269 connected of 906. The modules of `Lib` import each other
+  by their bare names, as in `import os`, and ascore does not take `Lib` for a
+  folder that imports start from. Run on `Lib` alone it finds 670 connected of
+  687.
+
+What was decided. The rule stays. The owner chose one change of the four that
+were put to him: when a tree is not measured, ascore now names up to three
+folders that hold most of the files without imports, and says that
+`--exclude` leaves a folder out. A folder is named when nine in ten of its
+files are without imports and no folder above it is so; folders of one name
+are joined as `**/name/`. On the eight trees above it names the folder of the
+table first, or one inside it, and for the four Django projects it says
+`**/migrations/`. With the first folder it names left out, each of the eight
+gets a score. No
+score of any tree changes.
+
+What was not done. The `.d.ts` case is not fixed, `migrations` is not left
+out by default, and nothing is done about `Lib`. Each would change scores and
+needs the calibration sets run again. `compare` still shows no score when
+one side is not measured. The names of the folders are not in the JSON.
+
+What was not checked. On a tree of independent scripts the hint names
+folders too, and there `--exclude` does not help; the hint says "if a folder
+holds no source" and leaves the judgment to the reader.

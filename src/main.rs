@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -250,10 +251,69 @@ fn score(dir: &Path, json: bool, scan: &ScanArgs) -> Result<ExitCode, String> {
                     "ascore: not measured: fewer than half of the files import or are imported by another scanned file ({} of {})",
                     report.counts.connected_files, report.counts.files
                 );
+                let folders = unconnected_folders(&ascore::import_graph(dir, &options(scan))?);
+                if !folders.is_empty() {
+                    let named: Vec<String> = folders.iter().map(|(folder, files)| format!("{folder} ({files})")).collect();
+                    eprintln!(
+                        "ascore: the files without such imports are mostly in: {}. If a folder holds no source, leave it out with --exclude",
+                        named.join(", ")
+                    );
+                }
             }
         }
     }
     Ok(ExitCode::SUCCESS)
+}
+
+/// Where the files with no import to or from another scanned file are: up to
+/// three folders, each with its count of such files, largest first. A folder
+/// is named when at least nine in ten of its files are such, and no folder
+/// above it is. When one folder inside it holds nine in ten of those files,
+/// that one is named instead. Folders of one name are named once, as `**/name/`: the
+/// migrations of a Django project lie in one folder for each application.
+fn unconnected_folders(graph: &ascore::graph::Graph) -> Vec<(String, usize)> {
+    let mut connected = vec![false; graph.paths.len()];
+    for &(from, to, _) in &graph.edges {
+        connected[from as usize] = true;
+        connected[to as usize] = true;
+    }
+    // Folder: its files, and those of them that are unconnected.
+    let mut folders: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
+    for (path, &connected) in graph.paths.iter().zip(&connected) {
+        for (slash, _) in path.match_indices('/') {
+            let counts = folders.entry(&path[..slash]).or_default();
+            counts.0 += 1;
+            counts.1 += usize::from(!connected);
+        }
+    }
+    let mostly_unconnected = |folder: &str| folders.get(folder).is_some_and(|&(files, unconnected)| unconnected * 10 >= files * 9);
+    // Name: the unconnected files, the folders of that name, and one of them.
+    let mut names: BTreeMap<&str, (usize, usize, &str)> = BTreeMap::new();
+    for &folder in folders.keys() {
+        let below_another = folder.match_indices('/').any(|(slash, _)| mostly_unconnected(&folder[..slash]));
+        if mostly_unconnected(folder) && !below_another {
+            // One folder inside may hold nearly all of them, as the test data of a crate does.
+            let mut folder = folder;
+            while let Some(inside) = folders.iter().find_map(|(&inside, &(_, files))| {
+                let directly = inside.strip_prefix(folder).and_then(|rest| rest.strip_prefix('/')).is_some_and(|name| !name.contains('/'));
+                (directly && files * 10 >= folders[folder].1 * 9).then_some(inside)
+            }) {
+                folder = inside;
+            }
+            let unconnected = folders[folder].1;
+            let name = folder.rsplit('/').next().unwrap_or(folder);
+            let entry = names.entry(name).or_insert((0, 0, folder));
+            entry.0 += unconnected;
+            entry.1 += 1;
+        }
+    }
+    let mut named: Vec<(String, usize)> = names
+        .into_iter()
+        .map(|(name, (files, count, folder))| (if count > 1 { format!("**/{name}/") } else { format!("{folder}/") }, files))
+        .collect();
+    named.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    named.truncate(3);
+    named
 }
 
 /// A side of a comparison: a directory is scanned, a file is read as a
