@@ -223,7 +223,8 @@ Where other tools did better than ascore:
 - **Wrong direction in Python.** ascore got worse on 2 pull requests.
   deslop-please and architect got worse on none, though architect did not
   move at all. Both pull requests were read afterwards, and both add a cycle
-  while their titles speak of fixing one (issue 95).
+  as ascore counts them: one under a title that speaks of fixing cycles, one
+  with a new import inside a function (issue 95).
 - **Removed cycles that ascore's score did not show.** In Rust deslop-please
   got better on 7 pull requests where ascore stayed the same. In TypeScript
   madge, sentrux, unknot and smackdebt each did so on 4.

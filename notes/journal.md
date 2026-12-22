@@ -1932,8 +1932,8 @@ It also means that ascore does not reward the first cuts into a large tangle
 in Rust, where deslop-please, which counts cycles, got better on 4 of these
 12.
 
-**Python: the score fell on two pull requests that say they remove a cycle.**
-Both add one.
+**Python: the score fell on two pull requests of the set of removed cycles.**
+Both add a cycle as ascore counts them.
 
 - tenstorrent/tt-metal 5061, "fixed circular dependencies in ttnn". Before,
   the files of `ttnn/operations` began with `import ttnn.core as ttnn`. After,
@@ -1945,16 +1945,22 @@ Both add one.
 - idergunoff/geovel_1.0 316, "lazy import to avoid circular dependency". It
   adds four lines and removes none. The new import is inside a function, and
   it closes a potential cycle of 4 files where there was none. sentrux,
-  codeint and smackdebt got worse as well.
+  codeint and smackdebt got worse as well. The title is honest: it claims no
+  removal, and the import is lazy so that no cycle forms when the files load.
+  The pull request does not belong in a set of removed cycles. ascore charges
+  half for such a cycle, and here it did.
 
-The titles were believed when the list was made. These two show the cost.
+The titles were believed when the list was made. The first says the opposite
+of the change, and the second was taken for a removal that it never claimed.
 
 What was not done. The other 5 of the 18 Python pull requests, where the score
 and the count both moved, were not looked at. Nor were the 3 of the 7 Rust
-pull requests where deslop-please got better and neither ascore's score nor
-its count of cycles moved.
+pull requests where deslop-please got better and ascore's score stayed while
+its count of cycles did not fall: the count stood still on
+IliasAlmerekov/aegis-shellguard 717 and rose on rustls/rustls 2869 and
+plethu/recite 356.
 
 Conclusion. None of the three is a fault in ascore's reading. One is a fault
 in the comparison, corrected in `similar-tools.md`. One is the price of
 counting files and not cycles, and it is worth a thought for Rust. One is two
-titles that say the opposite of the change. No rule was changed.
+pull requests that add a cycle and were listed as removing one. No rule was changed.
