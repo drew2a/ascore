@@ -16,31 +16,31 @@ The three that removed cycles went up by themselves. In Home Assistant the rise 
 
 ## python/mypy
 
-![Architecture trend of python/mypy](python-clean-ups/mypy.svg)
+![Score trend of python/mypy](python-clean-ups/mypy.svg)
 
 Two things happened in August 2019. The mypyc repository was merged in on the 21st, worth 821 points, and the cycle was untangled on the 27th, worth 525. The label on the chart names the larger one.
 
 ## PrefectHQ/prefect
 
-![Architecture trend of PrefectHQ/prefect](python-clean-ups/prefect.svg)
+![Score trend of PrefectHQ/prefect](python-clean-ups/prefect.svg)
 
 The first pull request took the cycles from 208 to 49. The fall and the rise in the spring of 2024 are a compatibility layer for pydantic 2 and its rewrite: the layer added 248 cycles, and the rewrite removed 249.
 
 ## zulip/zulip
 
-![Architecture trend of zulip/zulip](python-clean-ups/zulip.svg)
+![Score trend of zulip/zulip](python-clean-ups/zulip.svg)
 
 One module became 37 files more, and the cycles stayed at 821. The new files import one another and the same neighbours, so modularity and coupling fell. A file that is too large is not something ascore measures. The fall in February 2023 is a move of the front-end tests into a directory called `tests`, where ascore no longer counts them as code.
 
 ## home-assistant/core
 
-![Architecture trend of home-assistant/core](python-clean-ups/core.svg)
+![Score trend of home-assistant/core](python-clean-ups/core.svg)
 
 The pull request removed 7 of 73 cycles in a tree of 6,800 files. The fall in the same month has another cause. On 17 March 2024 `helpers/network.py` stopped reaching the cloud integration through `hass.components`, which ascore cannot see, and began to import it inside a function. The files in cycles that count half went from 307 to 426. The dependency was there before; it became visible.
 
 ## langchain-ai/langchain
 
-![Architecture trend of langchain-ai/langchain](python-clean-ups/langchain.svg)
+![Score trend of langchain-ai/langchain](python-clean-ups/langchain.svg)
 
 The repository was a month old at the start of the chart, and its first months swing for that reason. The rise in March 2024 is mostly two pull requests that made the imports of the community package direct.
 

@@ -1088,7 +1088,7 @@ L 394.925197 474.261574
    <text style="font-size: 8px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #222222" x="6.48" y="65.52" transform="rotate(-0 6.48 65.52)">3  +102  52eb3f9 Improve Human-In-The-Loop (#103)</text>
   </g>
   <g id="text_33">
-   <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="6.48" y="18.71625" transform="rotate(-0 6.48 18.71625)">openai/openai-agents-js: architecture trend, 2025-06-07 to 2026-12-14</text>
+   <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="6.48" y="18.71625" transform="rotate(-0 6.48 18.71625)">openai/openai-agents-js: score trend, 2025-06-07 to 2026-12-14</text>
   </g>
   <g id="text_34">
    <text style="font-size: 7px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #888888" x="641.52" y="498.96" transform="rotate(-0 641.52 498.96)">ascore 0.4.0, score_version 4, one point per week, change since the first point</text>

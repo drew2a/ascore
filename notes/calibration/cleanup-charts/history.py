@@ -170,7 +170,7 @@ def draw(rows, steps, name, version, score_version, step, out_files):
     loc = mdates.AutoDateLocator(minticks=4, maxticks=8)
     bot.xaxis.set_major_locator(loc)
     bot.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))
-    fig.suptitle(f"{name}: architecture trend, {rows[0]['date']} to {rows[-1]['date']}",
+    fig.suptitle(f"{name}: score trend, {rows[0]['date']} to {rows[-1]['date']}",
                  fontsize=12, x=0.01, ha="left")
     fig.text(0.99, 0.01, f"ascore {version}, score_version {score_version}, one point per "
              f"{step}, change since the first point", ha="right", fontsize=7, color="#888888")

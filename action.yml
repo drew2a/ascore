@@ -1,5 +1,5 @@
 # The pull-request check as one step. It fails a pull request that lowers the
-# architecture score by more than the margin, adds a dependency cycle or adds
+# score by more than the margin, adds a dependency cycle or adds
 # a boundary violation, and it writes the verdict to the summary of the run.
 # When the check fails, the summary also lists what the pull request added and
 # how to undo it.
@@ -13,7 +13,7 @@
 # action downloads it and refuses it unless its SHA-256 is the one written
 # there. That download is the only network call; ascore itself runs offline.
 name: ascore
-description: Fail a pull request that lowers the architecture score or adds a dependency cycle
+description: Fail a pull request that lowers the ascore number or adds a dependency cycle
 inputs:
   margin:
     description: Points the score may drop. Empty takes `compare.margin` from the pull request's ascore.toml, or 25.
@@ -47,7 +47,7 @@ runs:
         echo "$sha256  $RUNNER_TEMP/ascore" | shasum -a 256 --check
         chmod +x "$RUNNER_TEMP/ascore"
 
-    - name: Compare the architecture score
+    - name: Compare the score
       shell: bash
       env:
         MARGIN: ${{ inputs.margin }}
