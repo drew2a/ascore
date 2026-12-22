@@ -1,0 +1,58 @@
+A	typescript	canvas-commons/canvas-commons	294	refactor(2d): break signal import cycle	1a4ee8799beeb2c57f7cf9ee0ec627f3feb9b02c	62bc93e379fdbce653828724c07b502e29ba3fd2
+A	typescript	codaxy/cxjs	1387	fix: remove the circular import between Container and SharedInstance	28ce60b76ea431c863973fadbdc967d17e87f8ea	16e5a994f9052a64eb978cd7d6f400ffcb30f922
+A	typescript	hashicorp/design-system	4315	Fix advanced table circular dependencies	580192a424d748e83c3a8c2b0406837955e109cb	dd7e6a910d566454e9d2a40a9fec7e965f770ed9
+A	typescript	kaitranntt/ccs	1843	refactor(arch): consolidate shared infra and eliminate all runtime circular dependencies	3a8cbf83d32e1b5370a56c43f33fa24023c7d642	c8dd4a21e78b9f2402bdc9e21fe595f953003f7a
+A	typescript	opencollective/opencollective-api	12649	fix(queries): import Collective via models index to avoid circular import crash	0fdbb8bde48e0852c37cdbf29401043477988052	c35b64720f09187e8d0b7bdd4b8e87c918f8bbc4
+A	typescript	phaserjs/phaser	7373	Fix circular dependency between BatchHandler and the renderer index	a287fc392fde926130fdce1522185c27a76d6a4a	86db75a64c7c38cc7295d335c77a6bb103f9e508
+A	typescript	RaspberryPiFoundation/blockly	10612	chore: resolve circular dependency	2f484104214b81328bf021dcfa3523c0d484e2a1	3291a9ae07a2d3d0ea993f03d698488f7679dd32
+A	typescript	react-querybuilder/react-querybuilder	1124	Avoid TDZ errors from circular imports	4d4a4ab6d2ad2559fe7f036147373a9c2d551ca4	84f207e40b5710be3652b791d0fa5ad03523f9bd
+A	typescript	shelljs/shelljs	1204	refactor: avoid dependency cycle	d43d91533ee0aea900b4c3527bd54e124b35032b	24ba6e24d278d7450b0cf4d54986b742059d2ec0
+A	typescript	surveyjs/survey-creator	8237	Fix/circular imports	4a84e5a207362e4999e53d9b165a0fd0e859cf67	6118fe7fd457d8597c2ce00fa217aa269c9b3c02
+A	typescript	sveltejs/kit	16115	fix: avoid circular dependency	6261b504a81e292c61db99e46f1813804ed0241e	6ddf6709f229915caf5fc92a9bdeceff4763b17e
+A	typescript	tryethernal/ethernal	1271	fix(queueCaps): lazy-require models to break circular import	0f2ff112beb60496b9d1e01c4b021a6f2c775957	1ab10b0417033fa139f351f6e1d31cb8d804c426
+A	typescript	vercel/eve	7614	refactor(tui): break all circular dependencies and extract contracts, block types, and key stream	27d8a16e3624c448221e57fbdbc7897b1f76b355	e448484f15074500b8819e055b02dd7baf6d7eb7
+A	typescript	spencerc99/playhtml	839	react: apply early configureCursors options; break circular import	222da8039cbad555e17fd67fe8614ff45ab40934	31cfa2eb8c177fb57ce74933945257dfd0fe79c4
+A	typescript	Enzoo404/gravitybox	65	refactor(arch): break all 4 circular dependency SCCs and lock maxCycles to 0 (Batch 1)	8df801795fc15ed4907eda4d369acb43b6298799	7b6ab50a79e493ad3eaa0d58117b7a86022c9ade
+A	typescript	Fei-Craft/DS-Bot	3167	chore(host): break host import cycles and add static cycle guard	b6951fee33fc5821b739c2b1fb153c21a7e1af47	29ad1edf0d5d9ed4dc0f228d695c56f5be0b02bb
+A	typescript	HiveForensics-AI/knolo-core	235	fix(core): break the V5 CBOR import cycle	06fa46537dc1b7ec04f6c117d321d2e29dad91aa	24905f4d018441b8437e944c6dbceb5fa5475abb
+A	typescript	aimpact-inc/repo-harness	3521	refactor(operator): break shared read dependency cycles (#3510)	d41829cece48af0508305139f5d8b7f41753741b	7fff398a9065cbdbba18c12d0645812a91238748
+A	typescript	ChisaAlter/Wisle	791	refactor(main): extract leaf window registry, theme bus, and circular-dependency lint guard	f7bc3afdbaf7fea534b55c2459eaebd4cb2096ec	4912b7dd6e317a6fbfa38cb416bece2825c5083d
+A	typescript	atomantic/PortOS	17708	refactor: cut five sibling circular imports in musicVideo (#17579)	2ea247f448159be129d3794d0a5842f8a6cc241f	ee73196f43d10fb5f4acbe8727a702ecf43d69c4
+A	typescript	atomantic/PortOS	18039	refactor: break fleetHost import cycle, share GGUF quant parser (#17939)	a5f54f617dbb73f2f8ff070a19a1ddbf16d09e9b	4dd4699b6e106926732947a1b544f12a40246568
+A	typescript	atomantic/PortOS	22917	Break static ESM import cycles in testMemo and clipboard	3b4a4f923441b71bc9ab15a512fa38902b23ff9a	73c3448eaa6e3527a7b1cbe2cf1ce2a5d031283c
+A	typescript	coveo/ui-kit	9426	chore(atomic): break the quickview word highlight circular import j:KIT-6917	498b8955c83af90fe3202f821ac0cde570a6172d	211fcf485054437689ccedf39cbaab9b969b4734
+A	typescript	fedeya/corte	491	refactor(core): remove runtime import cycles	a05d304c0e66f50964c747c1b2a50e4d40a612db	2e9a07e5be137346fc3d566b1e6e9e145d003a08
+A	typescript	leggedrobotics/kleinkram	2724	refactor(backend): break circular import between user and access-query services	340dea307724ce3542bd0b32203271043a8dbc75	ef1b12154f7937a053f51464e977ecf842649d85
+A	typescript	kubestellar/console	24397	fix: break MCP local-agent circular import	416eb75449bd03322d5bcc4ceed11af12dc225a3	817e325ba292abfad03c4fa934d0c137c48b301b
+A	typescript	Longhorn-Developers/UT-Registration-Plus	971	refactor: fix color circular imports	80681621a480b6c1e6f1f12faa322894624b50e6	14760d7e14d002008b743b0bba0147c1a6700a49
+A	typescript	Longhorn-Developers/UT-Registration-Plus	975	refactor: fix map circular imports	a1d1c421c1fcd02c4093e787d0e7038d7fec9f8c	e4bc74a10f1fa226966113b56df0fab386593f13
+A	typescript	omnimux-ai/omnimux-client	881	refactor(architecture): eliminate all 9 runtime circular dependencies and add zero-cycle CI gate	271885a5849344d421214fca5dee44cb1c550bb7	f76b9d71dfad906161917caa0f4bceb7cfeda39f
+A	typescript	shamash92/KuraZetu	530	[ui] Break circular dependencies through App.tsx	60d39549f3aad636f44dd4210dc16e8c23b330c8	789c596bf6549a50a54d08a9c64e20671e2e0b3e
+A	typescript	ajvincent/es-membrane	300	No import cycles	ef3982d7ee8d6b3bfab384b4b156139c330f2377	cc5145fb318555c2670389b72c3ddeb89c659898
+A	typescript	gchq/Bailo	4507	Circular Dependency Changes	241fe3e3cf2ac46cbb51f7d4b7f0785caaf3efe7	13d08e3779ff9aeb23236e64723adf56338addf2
+A	typescript	GeneGulanesJr/LaPis	155	Remove dead code, fix circular imports, and clean up incomplete wiring	b4ff3615738794203cc806979e02394e7c573e60	733a17ce40dc47fc8e5b169ee2255acf5db5bd52
+A	typescript	LodyAI/Lody	3999	fix(components): break circular import TDZ for SESSION_DOC_PREFIX on WebKit	7976af7604b5de2a304dde8cd0eaea8f78599433	78c2c5316f26d0c478613b53d353250ed784afde
+A	typescript	czcorpus/kontext	6608	Fix - circular import	8f9ed788eeedf8429e00f9f1716fa94e883edc2c	ddad0a7992b1a31040457582d2923b42c1da677b
+C	typescript	Curbob/LobsterBoard	42	README: link the Lobster Tower add-on	b077d0f605d181ecfd0b6a8700b2ba68a07a0129	8f9da46db22aed0313b90e0f39a54bdca4d86066
+C	typescript	DialmasterOrg/Youtarr	1063	docs: refresh README and comparison doc	649c95aaa72cbd41278c4b315ee430efff085611	41ce6a4070584aad0ed67dafe5b1888679ec9f60
+C	typescript	Fei-Craft/DS-Bot	3858	test(groups): stabilize R5 restart durability barrier and exact-once checks	864e4258d4763f417c4a645ed06f85c637f04555	09efa09418a60b238e02fe2ecf812f2737e01079
+C	typescript	GeneGulanesJr/LaPis	431	test: stop full-suite load from timing out indexing and git-heavy tests	9337658c2724a89de69f30544b57b8b236324b7e	840c5f1a55e660f4edd59de2306b0bec2b9f2f17
+C	typescript	HiveForensics-AI/knolo-core	572	test: accept npm 12 pack JSON results	720d08a0ea2ea8f09bd204b3aabcd22172d442f7	4040c3b710ed545d93dd2cea8d6ebaf9521fc684
+C	typescript	LodyAI/Lody	4374	test(cli-rs): share one no-op push sink across backend assumption tests (G4)	72edd1fbc00f8fd35ae2e5489a5c7e4b18367c48	814ace24c4b87fc2fd4d58d251f37326aaacb888
+C	typescript	Longhorn-Developers/UT-Registration-Plus	880	docs: patch	7d597cd1639ae189d897166492588df39641779d	8c7a31a0409b477a222a6de2bd62339ea1391ec1
+C	typescript	Menci/Floway	864	test(tools): raise timeout on full-workspace dependency audit test	7db9232fb9b084f714156f6779a09a07ffebffe0	38a0dcb6f885b946ca4e6cb5fcc7883ed55a274b
+C	typescript	NVIDIA/NemoClaw	15303	docs: prepare v0.0.148 changelog and rebuild and doctor updates	370be0ed5dd965072be5f1dca616cac79f8cf386	753b48d393eeef9dcb51196545b07bf1ba784352
+C	typescript	RaspberryPiFoundation/blockly	10751	docs: point plugin links to plugin reference docs	06d8cb8e492390799bb688a70b4fff00db2ec5b2	9b975352393d3966f9fda6d55bfeab262a5c65b7
+C	typescript	RunMaestro/Maestro	2288	docs(dedup-tracker): re-verify P0 and P1 findings against rc	7654285ddd17e06a4bb9a2e0b19e71585961c8fe	62e2b43cf03958bb40a7def9bfe88d9fc5eea74e
+C	typescript	Sofie-Automation/sofie-core	1801	docs: fix typos, grammar, and broken links across documentation	bcb68533e2b81dccd43cac4c8a43ac99cee2ae1c	3377cce2d84ac3446ed2e2006ee79ab8818337fc
+C	typescript	StarCitizenTools/mediawiki-skins-Citizen	2201	test: make PHPUnit data providers static for MediaWiki master	2883e7082ea97dd1016bda70c55f5fe1e43e5589	040eac9c920f2059711f4538234a90061bf10cb9
+C	typescript	aimpact-inc/repo-harness	4285	test(redaction): share linear scaling helper and replace wall-clock guards (#4281)	4fff2cc1eb827294a3ed926c26cd0e0d1e31c0fa	19bf79f232bc693baad389601130155d9e4501bb
+C	typescript	atomantic/PortOS	23301	test(server): cover auth, CoS, and settings HTTP routes	822db91bcc50b47fbc94b6bf0b630bca6d22c7f9	ff9a32942aacd053560406383c5e41810c349e6b
+C	typescript	canvas-commons/canvas-commons	202	docs: fix type errors in TS tab examples	989e24af8af8cf6bba65d9709d3a18da8c2a3f95	5ab79872a1d8bda876d521e4d53f5da2f119f121
+C	typescript	caozhiyuan/copilot-api	623	docs: use Gemini 4 Neon in Google provider examples	6cb3b0de190de5319483a14a7c3862bbd8a759aa	be29bbe943ffc6eac226b72ba6e3145ca574e297
+C	typescript	carbon-design-system/sveld	638	test: parse the polymorphic types check's declarations once	e2bf3e9c437239389944b32df8d2af673cf55362	27cd6aaeff3da871d7195e80b6894053a4d80b74
+C	typescript	coveo/ui-kit	9430	test(atomic): guard filterProtocol against disguised javascript: URLs j:KIT-6624	516b4405b8f378c9dd6a1196b764d854df442463	c0df6113456f95a2063cd6fda43c333fe88fd87e
+C	typescript	ericmjl/canvas-chat	315	docs: fix markdownlint blank line in AGENTS.md	b48cbc390798e34e45dedb05b7f5cfc365cae3eb	6bf35f779f0d9cdc381be7eb5e7a1bf552eabbdb
+C	typescript	fedeya/corte	552	docs(agents): separate filmmaking from work on corte itself	01eddda922da29f802dd1d69ad767cba7dcea1b4	05d45727e34cdf8f9b6da6ef73d073efcc9ba5d2
+C	typescript	hashicorp/design-system	4254	Adds "Carbon Theme" documentation for typography	7567357fb11b9f76db642554d00c99614d14c08b	27de02fc0e13250d0086a8f616bb3a2d7a42f8b9
+C	typescript	iTwin/itwinjs-core	10047	docs(ecname): explain schema/class separator preferences	9e32a63970d3eedde31dfee42c45d9d4e8981061	476f3a890e6ae7ecfca742f614ec57c34fd83638

@@ -1,0 +1,84 @@
+A	python	dask/dask	11472	Avoid cyclic import in dask.array	a2e28fc46ddf1000e927a9655a62a8de2902bc76	4f830509e3cdaadf98deba1ee9f8d979d5bbc044
+A	python	patroni/patroni	1306	Solve the problem of cyclic imports	90a4208390f22e797619ac33dc099b985e367cbd	525a26fab5fe83a8ca0f0dff0e104133b9be5965
+A	python	BerriAI/litellm	55316	fix(cli): avoid SDK import cycle in lite help	dce974f47c533dea7a96b474e3621d18a781e9ce	6bed4b953c1d6fdde752436e71681f783b617c7b
+A	python	apache/airflow	9292	Fix cyclic imports	2dc85a9e9948f87c6557d1a483e0b72d1cf1cb9a	ce589d896eb02597b2b13f05024ff3e4c01dfc82
+A	python	getsentry/sentry	90273	🔧 chore(aci): add new notification utils and clean up circular imports	491be08eccb1716a26fe74dc88c0efc969661942	a9d97fe1e899560e3d2070aff31a09fe4c7dea21
+A	python	PostHog/posthog	73327	fix(clickhouse): break circular import that darkened the dagster location	342bff0153c61c83f2210cccc99329d29dbc29de	4ac650f5dd179fb4fc075a29b922a0597fe8bdba
+A	python	sgl-project/sglang	33371	Fix BCG circular import during server startup	a2d1003b185fd060d7375ada08a3894c9d07f6fa	d48ab2d386e0287f471d5fafd1e39f35de148eed
+A	python	jax-ml/jax	26520	Split NamedSharding into a separate file called named_sharding.py so that we can import it in core.py and break the cyclic dependency.	ea4e324fe4f007580f1a640e5b80829e2f5ddbbb	229aa65a3e4648225dc49ce99a25ff76bb59a4f8
+A	python	tinygrad/tinygrad	17903	fix circular imports	93d8f0255149fa188b526e09bfec9951e2984dab	eb5cfe9036a657819b2e07007a2e80863633daa4
+A	python	Lightning-AI/pytorch-lightning	5256	resolve cyclic import issues in utilities	7a615b56515aa9fde95d15dac97c34267cda0b54	ae9956f997cb8e66d8c28951d47c7106fca54c1b
+A	python	deepset-ai/haystack	59	Fix cyclic import of Elasticsearch client	b3181e28ff57b57f621594a4a21d814d14bfcff9	6fd4375a7d2690480459aaad87b92cd22bcad0c9
+A	python	zulip/zulip	23040	zproject: Break cyclic imports of Django from settings modules	106b19ea42b2b9ac08a84fb6f06291a045d7f26b	676d40d66be17941a1bebfd66dc348b17d5ad21b
+A	python	Skyvern-AI/skyvern	781	Fix cyclic import	17b87b144a2a422142655a40b6ad024c8fcf2090	bfce9f227911ba8763bafb7eea5925af6e64ec74
+A	python	saleor/saleor	17159	Fix circular imports	49fa050cda23b9b4fdb7e13a6035569745d1e4e8	eaebe6b1ed096959711da995b9f8b75cfb604c1f
+A	python	saleor/saleor	16621	Split dataloaders in checkout and webhooks to avoid circular imports	1a20f5be3eaf489b70453231e00d39a767c10065	6c7f2982588035c764184b3e98177bbcf225d0de
+A	python	python/mypy	13809	Move an import to avoid cyclic imports	dc5c299aa190949f2300b163ccc10257a779006d	78706b6e19439349b9b50a631d3d3ccbfa6e551e
+A	python	meta/prophet	2747	refactor: separate performance_metrics into metrics module to resolve circular import	0e2adaf37f59f594e51fab673cd1c103632eb0a7	a6b6ce40807a54e68ea7dc3ee820eee88ed668e6
+A	python	NVIDIA/Megatron-LM	6324	avoid circular dependency usage between mcore and modelopt	c50c6caf8dc0910906602d90afa68d04eb2c8330	6227fcd1b4371adbae5935fb89db9fc2bffe35cf
+A	python	Tracer-Cloud/opensre	4123	fix(cli): break wizard/llm_auth import cycles via leaf modules (CodeQL py/cyclic-import)	47f74b9887dd357f0585f43b508c919f2c1c45c4	d9b3b2e30357c081117ad5fba22a967a1f398448
+A	python	scipy/scipy	26210	MAINT: break a few circular imports	deaa9b028e808ef5742787d72fd37b70f567acf0	b98abf365ec67eb73fb30d1adb0dc05e0e2445ee
+A	python	matrix-org/synapse	11180	Fix cyclic import in the module API	4387b791e01eb1a207fe44fecbc901eead8eb4db	c1510c97b56060b7ab470b11264ed10dad445e14
+A	python	fivetran/great_expectations	4251	[MAINTENANCE] Resolve cyclic import issue with usage stats	63d369aab09e4442eaa877efdb02a51e77dab477	e270fd4d2086c903c46e400c040c15340d534212
+A	python	fivetran/great_expectations	4256	[MAINTENANCE] Additional refactor to clean up cyclic imports in usage stats	b8530f10b9ddaabae9311875bba98083a2546d28	48bf966cd8bddd72aa07abb69617bdca6cce0468
+A	python	statsmodels/statsmodels	7438	MAINT: Remove cyclic import risks	81a65c2b78df7c1798da687941162004e2f42cd6	fd6a4fd5deeccccff63f98d048be9bd13ba7088d
+A	python	angr/angr	3804	Fix cyclic import from SwitchLowerer	b9919d175636a765287eecdd142e7a7c092eed9c	359aa36a56f7dd4bd725c273c994f3d2a2fec8fe
+A	python	pyro-ppl/pyro	2641	Fix cyclic import in DistributionMeta	d0ce9a854be557c4d4de6bdf7a2ab3d1a6dd9fe7	49e7f96b32ed270d39cefcba46b94e9b2fb05623
+A	python	Neywa-Labs/mlx-audio	836	Fix circular import by moving wired_limit to stt/utils.py	47f34bc7f0d96af765deb52c80800d347816e098	a3f439535db358913424c4e66108cdec3bc442c7
+A	python	openedx/openedx-platform	34051	fix: move BlockKey and derived_key to avoid cyclical import	d772ed1519d5bf7ced55c8bdafeb692d7c2704db	ef0fc97a2d56f95dbc0a3a9c70902d7ff7b4af6a
+A	python	Qiskit/qiskit	4245	Fix potential cyclic imports	d0a487bcacdafbc76cd4f1f43a3f6f6a71614095	b9daa624ffb5814ef5e00303f2427b3f260d32f0
+A	python	adbar/trafilatura	458	fix: remove cyclic imports	05a73de244dd12e9a04aee698be47fd9b685a960	b341138992c7e9fa74d54fb3435874f5e81131d2
+A	python	flwrlabs/flower	6011	refactor(framework): Fix cyclic import issue caused by account auth plugins when `ee` is available	188d8520ccbaea6f9c1aed5fddd83a46148dc651	34ff9fedd6ceae4cdb1005af1a2ce2a2aa3830e9
+A	python	pytorch/torchtitan	5744	[config] Remove the CP import cycle	b0b0a61982add66815b1314de5a74c459150f0b4	e7cc98ac9312766805392d7f812b775f68473ee9
+A	python	google/clusterfuzz	5247	Custom logger for Swarming & Removes circular dependency at logs.py	acf769176028c51adfdfb84f7a7b8731deb74b6a	6d171635a9c22d2cefeaea1af39118bb75798cd2
+A	python	astropy/astropy	20485	Import from defining modules to break circular imports	13c4c57c76120953cc48b5eba9767eb1767d3bfe	b7076653845ac4f99a4f44fefff59a3420fd510c
+A	python	googleapis/google-cloud-python	269	Resolving cyclic imports in storage package.	41f97e187173e9f36930258bfd9e54048d22fe97	a7b29a1fa9eb0f3f81db9a62430c464b5e6e9193
+A	python	Kiln-AI/Kiln	1696	fix(core): break latent circular import between open_ai_types and datamodel	1f94d1fa05908be46df0fd3314e11d1755fbf488	d6cc011e5eda78ca55452ae462a603336dee9bb1
+A	python	pytorch/executorch	24802	Break the exir backend_api <-> program import cycle	bc5bd6687964eff35e67e1f6588ceddb536ccf73	7d51b011f3084b4b48078124d0b3fa0adb3f709b
+A	python	pytorch/executorch	24799	Break the exir capture <-> program/verifier import cycle	02e0d3a00d72009145d016c94dc9302dd3a30c70	c3d2644e50ad3392784df646d60a5075532fc930
+A	python	spack/spack	52627	config: remove circular dependency with env	5817ab9613f211442a2747b304960c556797c40f	bd85d21e3b11c41d842c9a6744beddf342e3514c
+A	python	quantumlib/Cirq	2060	Break cyclic dependence and remove remaining lazy imports from protocols	bdc694298a7e8abf5963ef4a67eb8236879c4bbc	7891cbff4ede816cf8f78808b9f15b369dfe2c01
+A	python	strawberry-graphql/strawberry	50	Fix broken circular imports	b4c342a1b31283f5fb8257ade32aba7ded6887b7	48cbf9de3628a0f67fdae4e5f3f5b7414029de14
+A	python	TransformerLensOrg/TransformerLens	1805	Fix circular import when the architecture adapter factory is imported first	27576aff90638fe93f77c16d8f1c99b5f370bf55	46368044f5371d567993be91a91f97f0f62cddd8
+A	python	datamodel-code-generator/datamodel-code-generator	7310	Break the import cycle between reference and the model base	c3c41138d93d71c196ad405b030f49f8e703a735	966034821c0a9cc0397507522568089b8a58d3eb
+A	python	aws-powertools/powertools-lambda-python	613	chore(shared): fix cyclic import & refactor data extraction fn	0258400b83ab7bc61b0075ff2787829142c9ebd6	8930915303b5b59b154ad22716e1dde27a182903
+A	python	Lightning-AI/torchmetrics	296	fix cyclic import `_reduce_stat_scores`	03d682e63382dd1dca6188a50c86207134047712	513c004591062b7a51abd405de4666d849e3de01
+A	python	meltano/meltano	7493	chore: Remove cyclic imports in `meltano.cli`	f02ce37519bc2b086a237a39adeac07cbf52a6f4	6c394129434fd2039cc291c65d8bbd9f0bf245f8
+A	python	sagemath/sage	40891	Add script to record known cyclic imports, and fix cyclic imports	3a52291d63598f717d8fc877254489d895ba8c8b	1ae1f4593876d3fb67178638beb8783d613e20b4
+A	python	truenas/middleware	3839	Avoid cyclic imports	91284924b98af394e999b8ee02eb0c5d29f51c1c	260822d4bfab9046e3f425c7ef1fc745a661b286
+A	python	nautobot/nautobot	9579	Fix #9418: Prevent circular import during CircuitsConfig.ready by importing filter mixins	de70e256354308be1d27ad85bd6fda50fc4fe9c2	a1f2ea46b8fc9fab3c6038b380baa33c8400b91f
+A	python	pylint-dev/astroid	1054	Create a file for the global manager to prevent cyclic import	318227465c67f21354b1b8b885c415463d6073f5	11722b99525122ca7323fddc8b5791085b179399
+A	python	opsmill/infrahub	665	Move Schema Manager to get rid of cyclic imports	ea29d735ad0b628f709b0cbba2e5b46aa1d7c5dd	92166da53eba0c8a48f4c2489079873a341fde57
+A	python	stac-utils/pystac	1764	fix: circular imports for extensions	f0c30cce7985bc2a6c23d04d7a4bafe8256a8faa	c82570e6d4695b5c4d49ed80b422ab2fcfad5e94
+A	python	Ouranosinc/xclim	454	Use local imports and fix most cyclic imports	d6906b525e455e10aa6b7523c292dcfdb6bccfc1	cce95a3a9014a8a778162a0c94fb27dd1b4d741c
+A	python	useblocks/sphinx-needs	1443	🐛 Fix cyclic imports	97f9e89c7a481a0f912c3b19ce86cb68f8d6dee6	500a4486e32c37f6c6d85a67d257f6d5a97d9456
+A	python	rhinstaller/anaconda	2195	Fix payload module cyclic imports	6d638642fd0f9599724b1960b119f69772e1b676	ea93d5f53161a75939b554cc9c129634978abde3
+A	python	googleapis/google-auth-library-python	1942	fix: resolve circular imports	e5a28b590192d1280c5de3c023e221b70df5e26f	25c1b064545702cbef087cfcd15fbbb6ef1af74f
+A	python	lablup/backend.ai	2668	chore: Migrate rbac codes to models module to resolve cyclic import	17557a24ce4f05e69eea58e12208eeaad4cef496	614c7068a182423c2e474a3ad61fe06f92bf22bb
+A	python	patrick-kidger/lineax	233	refactor: move Abstract/AutoLinearOperator to separate files to avoid circular imports	c946048e97c5b904f6d3bd4cfa17b7bc8c212e21	2a4f6542984b5a66d6f3ffab15bcb1a22908d524
+A	python	rotki/rotki	3146	Fix packaging by removing etherscan cyclic import	853c9ce40db3816d5fd0f40ad845ad3db83b7f3c	bbf4c27bed842403200f4984d09ac416337c2880
+C	python	googleapis/google-auth-library-python	1557	docs: Update argument for Credentials initialization	dc17dfc3fb65c87f2912300f0d11f79781240e78	40b9ed91a6b01948561cfc71edaaabdd7f362f17
+C	python	zulip/zulip	40428	docs: Link self-signed certificate documentation	1f43fca491a861fc5725a9422acf1f18852f8ddc	f5f57d0e3c9f14f9b3a734dea53b222655d60716
+C	python	flwrlabs/flower	8320	docs(framework): Update `FleetAPI` references in documentation	3d5e1c62245052e56e6d96d1a217ce54cdfc9010	468eb4c8d9ed77261d663315b4d154fbf038e4d2
+C	python	Skyvern-AI/skyvern	10045	Docs: sync with production (2026-12-15)	97612c0d4ee9c0c3a82c6e146268496c5b403d93	f935b1469806a95994c1da1a1cb3a6cc3695316f
+C	python	Lightning-AI/pytorch-lightning	22288	docs: Add review guidance for Lightning PRs	a8eb545f2b30700ea2679abcf4383be0c19eb844	1728886abad2128b7500ddb5367626d5beeb5302
+C	python	Neywa-Labs/mlx-audio	1178	docs: fix the README documentation link	46e714893eed50eb83179798a2bda7c445ab5b6a	73ebf3036a4d8cd78ae16e489e993c28480a8f8d
+C	python	pyro-ppl/pyro	3396	Fix torch documentation link	eadf00a427e9491a7a52493691284da3f23470a1	c8b6020073224f2f24fcea84effd8174123c3612
+C	python	sagemath/sage	43262	Bump Python version numbers in README.md	958c621a93876c2a4c6a82c5f1636aabd59889bd	188e19ef82dac4f064ce63da8bd55c5e02a10b16
+C	python	getsentry/sentry	129757	docs(issue-detection): Update performance issue lifecycle README	84c75221b2de733facf56ecf7c942a0fd7d4d43c	e1003d73a3bc30bda3680b34e99ede2c5226cb48
+C	python	python/mypy	22548	[mypyc] Updates to native integer documentation	906e9c72f2fcaa1849673e541375f3074994bdfe	dd565a8767b1fac1476a8d79c074216bc347bfb6
+C	python	tinygrad/tinygrad	15691	add jitbeam to tinygpu docs	e706f408cb5e78f6a2eb5f4ef736889ce41e03f0	e9b2e156b4e4d12cd15b7c7179b67d60f6cfcf5c
+C	python	useblocks/sphinx-needs	2636	📚 sphinx-needs: a page-summary on every docs page but the changelog	75f943a9eea6ad7435a090b1dd8e96d38ae032c7	670d1867699c7e1c63e79d0a532be5d172abe21c
+C	python	Tracer-Cloud/opensre	7030	docs: remove Simplified Chinese README	b4ac80700940bea70328a0dcd641750ac22a71c6	55b00e08a66836f55526bfb8dbf320b5e9e85efe
+C	python	Lightning-AI/torchmetrics	3431	fix(docs): ignore NIST link causing intermittent linkcheck 504	33d25508c698019c25c639d8570467663a51bf57	0ca54b2be41bae2c85377ba0355d8f358dfc5391
+C	python	TransformerLensOrg/TransformerLens	1948	docs(tutorials): index the 4.x demo notebooks	11197c23fbcf7f4e4801e762c9a88c7abc70b2eb	2da37308de94200bb527519d1b551aaf107f5e15
+C	python	datamodel-code-generator/datamodel-code-generator	7773	Mention heki in the README and the docs overview	7252eed43a8dd64a89e44e48a9a0f0de74dde7c6	e7d92548d44b9fef5274460cba40b65554ab0847
+C	python	astropy/astropy	20510	DOC: Update extern readme file	62e141c41f9b6ed8f5a2913e4239aca1199472ca	e964606958d8b3c381d27084db092c91b6b3e3ac
+C	python	apache/airflow	78792	Fix typo in Google tests	88833fce1e073ad311d685ad7c4c2b8a2805857e	b44d1a9b651b8f03d49d8d1bbff7e053569a8d88
+C	python	BerriAI/litellm	58717	test: remove unused tests/_live_test_helpers.py	87a8ccd66251741b05e1cc3c1b4516ce4a5924f4	e75ff86cee49bbe1c96fb757b5b7ec02d5df17c0
+C	python	dask/dask	12862	Free-threading: fix flaky tests that use `NodeCounter`	a85f68cfff90617356858830efecacfcac84d63d	63d47084a2c20b73b1cf5aff521089c9dc1e6dbe
+C	python	scipy/scipy	26364	TST: sparse: avoid xslow for memory tests when `maxval_limit` is enough	4cf116dddc7c358bd86ec1a085b85cb4d15d35a4	42fe49561e3c2266122c2ef11135ef893d3dddf7
+C	python	statsmodels/statsmodels	11782	TST: Make two tests independent of macOS rounding	60b0037a5a940602985be6dc46575f5de521f854	7fa92ed0b9d70faed0ce3540f4aacea1a4a424d7
+C	python	jax-ml/jax	42660	[Tests] Speed up initializer and attention tests in `nn_test`.	caa5b4c4337e15085442b545ebc0dc636624da85	6aaac46cc87395574f74e2ce44ef3f65d8c770f8
+C	python	Qiskit/qiskit	17262	Add tests for T-counts in MCX synthesis tests	20a4faa84980771669232cd4365e81793fc4dd33	d7a006baf86ca6d1013abfda2ea9cb4bdc65ed54
+C	python	quantumlib/Cirq	8323	Small clean ups in the tests	d11efbdae22fdc624ef674f1d0e9075f116e07fc	8122be01fa4a2d226efd7c35e7d63aadbc94a38d

@@ -1,0 +1,67 @@
+A	typescript	eric-edouard/life	4451	Break host-platform <-> mac-access circular dependency
+A	typescript	microsoft/vscode-react-native	3187	refactor: remove circular dependency between mobile platform classes
+A	typescript	shunyakoide/jack-o-gen	5	fix(geometry): remove two circular dependencies (SHU-443)
+A	typescript	TETRAS-IIIF/mirador-multi-user	1084	refactor(settings): remove the circular dependency with auth
+A	typescript	digitalmf78-pixel/Stock-under-observation-	90	fix(fundamentals): break refresh candidate circular dependency
+A	typescript	Middle-Author-Bioinformatics/sample-amplify-storage-browser	2	Fix auth/storage circular dependency during upload deployment
+A	typescript	Hashir-dev95/SchoolManagementSystem	33	fix(backend): Resolve Startup Circular Dependency and Unblock Mobile Development Runtimefix(backend): resolve startup circular dependency and document isolat…
+A	typescript	carlos-camara/vscode-gherkin-powertools	603	refactor(architecture): eliminate circular dependencies and consolidate shared helpers
+A	typescript	SpiritAgents/spirit	551	refactor: break all 6 production static circular dependency groups
+A	typescript	Denys1209/PersonalWebsite	21	refactor: break circular dependency through main.ts & harden rendering
+A	typescript	heigvd-2026-pythonge2-a/projet-gazouza	570	refactor(store): break circular dependency between document and routing
+A	typescript	receptron/GUIChatPluginSpreadsheet	916	fix: break the engine's import cycles (scoria circular-dependency)
+A	typescript	3drepo/3drepo.io	6408	ISSUE #6407 - fix circular dependency due to template permissions
+A	typescript	adminmadusa/MAD-Entertrainment	796	fix(architecture): eliminate payment webhook circular dependency
+A	typescript	kp-97/FocusHUD	154	refactor(deps): break circular dependency chains across TS and Rust (#149)
+A	typescript	kubevirt-ui/kubevirt-plugin	5249	CNV-102854: Fix circular dependency crashing console on Module Federation init
+A	typescript	chetas-opsera/Backstage_Modern	23	[WO-022] Resolve circular dependency cycles (WO-012 consumers, phase 1)
+A	typescript	mygogocash/manut-ai	784	[rf] Break six isolated desktop circular dependencies (term images, lane files, activity/subagents, tasks)
+A	typescript	szubster/dexhelper	11215	fix(ui): resolve circular dependency in TacticalSelect
+A	typescript	vocsong/VocsCode	681	refactor(deps): break remaining circular dependencies and extract remote helpers
+A	typescript	arii/tech-dancer	4818	Resolve circular dependencies
+A	typescript	mooooorc/asset_db	129	circular dependencies cleared
+A	typescript	kubevirt-ui/kubevirt-plugin	5252	[release-5.0] CNV-102884: Fix circular dependency crashing console on Module Federation init
+A	typescript	um-dev-creative/directory-frontend	92	Fix build:ssr: invalid svg [alt] binding and NG0200 circular dependency
+A	typescript	versatica/JsSIP	788	Avoid circular dependency
+A	typescript	johnko/remote-swe-agents	194	fix: remove storage.addAllowedOrigins call causing circular dependency
+A	typescript	tiangong-lca/foundry	311	Eliminate Foundry R2.1 circular dependencies, fix src/* budget glob, and decompose foundry-facade
+A	typescript	KufuVampire/human-draft	49	refactor: eliminate circular dependencies in frontend and backend architectures (#18)
+A	typescript	huynth1801/myshop-astro	35	Fix/auth circular dependency
+A	typescript	kubernetes-sigs/headlamp	7848	frontend: Fix circular dependencies and re-enable Resource import tests
+A	typescript	ERP-Software-Kenya/core-apis	224	fix: import ERole directly to break circular dependency
+A	typescript	arii/tech-dancer	4820	Resolve circular dependencies in PageSkeleton and Skeleton
+A	typescript	three-types/three-ts-types	2450	Inspector: Remove Circular Dependency (#34592)
+A	typescript	alberto-rj/audiophile	470	refactor(backend): eliminate circular dependencies across modules
+A	typescript	school-guardian-project/GuardianEscolar	157	fix: break circular dependency between authService and RoleSwitcherCo…
+A	typescript	wepublish/wepublish	3121	fix(api): circular dependency
+A	typescript	KaotoIO/kaoto	2325	chore(DataMapper): fix circular dependencies
+A	typescript	elecodes/Conscious_tech	3	fix(domain): break schedule import cycle and prevent circular dependencies
+A	typescript	avgas-web/TQ	122	fix(mapParserBridge): break circular dependency, restore map loader (PR#117)
+A	typescript	JakeDot/jourwigo-react	1	Hoist media objects and resolve circular dependencies in Lua generator
+A	typescript	equinor/webviz-subsurface-components	2882	fix: break subsurface-viewer circular dependencies
+A	typescript	kipr/Simulator	714	Fix circular dependency that broke login
+A	typescript	didomi/iabtcf-es	22	Fix circular dependencies in core and cmpapi
+A	typescript	xavirodriguez/ArcadeGames	755	Resolve Circular Dependencies in Game Engine and Games
+A	typescript	Memento3D/Memento3D-Fronted-Web	7	fix(build): remove manualChunks to resolve circular dependency runtim…
+C	typescript	hayes/pothos	254	Fix typo in Docs
+C	typescript	browserbase/stagehand	3717	fix(docs): fix 42 404s links coming from browserbase docs
+C	typescript	DIYgod/RSSHub	2096	fix: typo in docs
+C	typescript	langchain-ai/openwiki	1248	docs: update OpenWiki
+C	typescript	Borewit/music-metadata	2405	Fix typo in docs
+C	typescript	tashfeenahmed/freellmapi	2544	Updating Readme
+C	typescript	langchain-ai/openwiki	1269	docs: update OpenWiki
+C	typescript	KevinVandy/material-react-table	803	fix typo in docs - virual to virtual
+C	typescript	prazdevs/pinia-plugin-persistedstate	113	Fix typo in docs
+C	typescript	invertase/react-native-firebase	2830	docs(in-app-messaging): fix typo in doc ios manual install
+C	typescript	better-auth/better-auth	281	fix typo in docs
+C	typescript	aws/aws-cdk	13305	chore(lambda-destinations): fix typo in docs
+C	typescript	lissy93/domain-locker	168	docs: fix dead GlitchTip documentation link
+C	typescript	open-cli-tools/concurrently	548	docs: fix typos in docs
+C	typescript	kody-hq/kody	6528	docs: refresh TLA+ model docs
+C	typescript	intlify/vue-i18n	2279	docs: fix typos in docs
+C	typescript	apollographql/apollo-client	13496	Improve documentation of cache redirects
+C	typescript	hayes/pothos	303	fix: typo in doc
+C	typescript	instantdb/instant	217	Fix typos in docs
+C	typescript	bokeh/bokeh	15983	DOC: fix typos in docs and docstrings
+C	typescript	KevinVandy/material-react-table	865	fix typos in docs
+C	typescript	agentvivekkumar/dontbemichael	851	docs: update contributors

@@ -1,0 +1,67 @@
+A	rust	volfpeter/htmy-rs	3	Avoid potential circular import between htmy and htmy-rs
+A	rust	rustls/rustls	2869	msgs: extract server_hello module, avoid circular imports
+A	rust	reproto/reproto	45	Fix circular imports (fixes #44)
+A	rust	team-blue-savery42/xe-bug-report	56	Remove the import cycles between bundle, sources and procio
+A	rust	freddy-jay/waterline	87	fix(architecture): keep edge function calls out of import cycles
+A	rust	original-solutions/foundry	1836	refactor: schedule leaves the daemon's import cycle, and wall owns the clock read
+A	rust	BrightBlock/hyprlayer-app	345	refactor(desktop): break cross-feature import cycles and isolate foundation modules
+A	rust	KjetilIN/kade	247	Add an architecture map, doc and skill, and remove the import cycles
+A	rust	ruliana/Teramim	48	M8: strings, Unicode and locales as libguile; import cycles without stock Guile
+A	rust	original-solutions/foundry	1899	refactor: workspaces leaves the daemon's import cycle, and the gateway owns a session's gateway env
+A	rust	martinffx/miso	45	refactor(ui): break the views-realm import cycle, harden tests, rename sync
+A	rust	GuilhermeGSousa/concerto	1047	Move the editor's property model, entity ids and link edits out of their import cycles
+A	rust	ClaudioMascaro/meada	421	fix(index): skip dependency caches, parse values up front, end static-import cycles
+A	rust	SuperSwinkAI/Swink-Agent	642	refactor(core): break types/stream import cycle
+A	rust	Scille/parsec-cloud	4386	Break Cyclic dependencies in `libparsec_types` (fixture mod)
+A	rust	im-knots/varda	144	DEBT: remove circular deps in domain modules
+A	rust	cristhofert/voxel-framework	242	refactor: remove every module dependency cycle (#234)
+A	rust	favcrm/cadence	2703	CAD-3328: Modularity A1: break store -> platform upward dependency cycle
+A	rust	mblua/AgentsCommander	5972	refactor: eliminate the 5-module Rust screenshot dependency cycle (refs #5971)
+A	rust	cc90202/DCC-esp32	26	More accurate RailCom decoding and modules without dependency cycles
+A	rust	maris-development/beacon	779	Break module cycles in beacon-core
+A	rust	NeuralNomadsAI/CodeNomad	3028	refactor(rune-app): eliminate launcher <-> shell module cycle
+A	rust	NeuralNomadsAI/CodeNomad	3023	refactor(rune-app): eliminate chat <-> shell module cycle
+A	rust	bevan-philip/tarang	33	Remove module cycles and the real clock from tests
+A	rust	msa-studio/logicodex	206	MOD-04: break module cycles and establish ABI/layout layers
+A	rust	mblua/AgentsCommander	6013	Reduce the largest Rust module cycle from 97 to 66 modules
+A	rust	bevan-philip/ostracon-rust	7	app: break the ui module cycles and stop the drag test sleeping
+A	rust	tomrford/mint	166	Refactor: break layout/output and layout/error module cycles
+A	rust	chrono-foundry/hya	576	refactor: share duplicated logic and break module cycles across backend, store and tests
+A	rust	edwardmanhattan/arcons-cc	323	#322 layering: the last first-party module cycle
+A	rust	lukewilliamboswell/roc-native-windows	12	Refactor host architecture, break module cycles, and harden tests
+A	rust	MathiasDevelopes/BeeHive	37	Follow the code rules: enums, no module cycles, one job per module, named timeouts
+A	rust	PyO3/maturin	3388	Break module cycles, split god modules, and split PythonInterpreter target ABI from host probe
+A	rust	plethu/recite	356	[REC-350] refactor(compiler): trim authoring edit API and module cycles
+A	rust	edwardmanhattan/arcons-cc	304	#303 ui: the 6-module cycle breaks into the parent
+A	rust	Quavon-dev/tarn-browser	100	refactor: split long functions and large modules, remove module cycles
+A	rust	IliasAlmerekov/aegis-shellguard	724	refactor(parser): break the aegis_parser module cycle by layering (#706)
+A	rust	ai-dynamo/frontend-crates	664	refactor(renderer): break the DeepSeek v4/v41 module cycle (DIS-3573)
+A	rust	ThinkersJournal/httpant	85	Break two module cycles (MOD-002; no behaviour change)
+A	rust	mzCommons/mzlab	3281	mzlab-feat: the attribution engine leaves the module cycle
+A	rust	tensor4all/tenferro-rs	2952	refactor: deslop #2731 module cycles, tangles, field leaks and layout (R1–R9, T1–T8, X1–X10)
+A	rust	IliasAlmerekov/aegis-shellguard	717	refactor(audit): break the logger module cycle and stop leaking ledger fields (#706)
+A	rust	FlyCockpit/skywrite	6	Break the audio/capture, sync/audio_sync and captions/export/timeline module cycles
+A	rust	agent-ix/filament-contract-codegen	853	Fix routed module cycle between capability and generic (refs QSL-2286)
+A	rust	PHPCraftdream/tor-socks5	94	refactor(proxy): cut the module cycles that block extracting the runtime
+C	rust	hickory-dns/hickory-dns	4150	Update documentation
+C	rust	hotpath-rs/hotpath	891	Update docs
+C	rust	rust-lang/cargo	8529	Fix typo in docs
+C	rust	testcontainers/testcontainers-rs	1024	docs: fix typos
+C	rust	libpnet/libpnet	323	Fix typo in docs
+C	rust	rust-lang/cargo	17711	Update documentation about adding new publishable crates
+C	rust	tokio-rs/axum	2080	Fix typo in docs
+C	rust	feldera/feldera	4122	Fix typo in docs link.
+C	rust	zama-ai/tfhe-rs	2127	chore(gpu): fix typo in doc
+C	rust	ClementTsang/bottom	2365	docs: update changelog
+C	rust	kanidm/kanidm	4781	Fix typos in oauth2 docs
+C	rust	trycua/cua	545	Fix typo in docs
+C	rust	nickel-lang/nickel	1737	Fix typo in doc/manual/syntax.md
+C	rust	agentclientprotocol/agent-client-protocol	3135	docs: update registry agents
+C	rust	autozimu/LanguageClient-neovim	711	Fix typo in doc snippet
+C	rust	VirusTotal/yara-x	783	docs: improve documentation for entropy function.
+C	rust	parseablehq/parseable	1900	update README.md
+C	rust	getzola/zola	1739	Fix typo in docs
+C	rust	rust-lang/rust-analyzer	4655	Fix typo in docs/dev/lsp-extensions.md: automagiacally -> automagically
+C	rust	nautechsystems/nautilus_trader	2426	Fix typo in docs/concepts/data.md
+C	rust	libracoder/kiri	1495	Docs: record 0.3.4 merged bug fixes in docs/fix-registry.md
+C	rust	oven-sh/bun	13727	fix: typo in docs and types for sqlite
