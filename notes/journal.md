@@ -2047,3 +2047,39 @@ hint names those folders, and `--exclude` then leaves out the program
 itself. It named a folder on 7 of the 10 trees that have nothing to read, and
 with that folder left out five of the seven got a score for what was left. The hint says "if a
 folder holds no source" and leaves the judgment to the reader.
+
+## 22 December 2026. A first look at repositories before and after coding agents
+
+This was measured on 17 December with ascore 0.7.0 and is written down now,
+because an article leans on it. The plan, the data and the script are in
+[`calibration/agents-pilot`](calibration/agents-pilot/README.md).
+
+What was asked. Did the score of popular repositories fall in the year when
+coding agents became common? The plan was written before any score was
+computed, and it expected a fall.
+
+What was found. Of the 200 most starred TypeScript and Python repositories,
+140 had a score and at least 50 connected files in all four Decembers from
+2023 to 2026. The median change of the score in a year was 0, then 0, then
+15.5 points up. In the 81 repositories that hold a file of instructions for
+an agent in December 2026 it was 6 down, 7 down and 89 up. In the 59 without
+one it was 0, 1 up and 0. The expectation failed.
+
+What it does not show. It does not show that agents improve the import
+graph. The repositories with an agent file grew faster in the last year, by
+27 % of connected files at the median against 4 %, so the groups differ in
+more than the file. With the growth of each repository in the regression,
+the third year stands 79 points above the first, with an interval from −47
+to +199, so it cannot be told from the first. Stars counted today favour
+survivors. A file of
+instructions says little about who writes the commits. And the formula has
+changed since 0.7.0.
+
+Measured again with 0.10.0 on 22 December, the picture is the same: 0, 0 and
+13 points up for the 139 repositories that could still be downloaded, 78 up
+in the last year for the 80 with an agent file and 0 for the 59 without. With
+growth in the regression the third year stands 85 points above the first,
+from −24 to +191.
+
+What is next. A proper study needs repositories where the share of agent commits is known, every
+commit measured, and the rules written first.
