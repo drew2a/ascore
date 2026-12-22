@@ -35,6 +35,11 @@ smaller ones. It prints their weighted mean as a number from 0 to 10,000.
 into a model. `ascore compare` fails a pull request that adds a cycle or
 drops the number by more than a margin.
 
+The name promises more than that. An import graph is one side of an
+architecture. ascore does not see how data is laid out, what happens at run
+time, or whether a boundary is in the right place. A score of architecture is
+where I want to take it. Today it is a score of the import graph.
+
 You should know one thing about it before the numbers. The first commit is
 from 14 December 2026, so it is days old, not years.
 
