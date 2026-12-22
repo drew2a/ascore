@@ -1,0 +1,124 @@
+A	rust	4LPH7/Hive_Mind	13	refactor(layering): break module cycles (F3)	f5e59ef6ba2cb38c44b32ee156115d5913444301	4e55288caf2afc4ccc4024c979b17c317a1966b6
+A	rust	AbeCoull/prism-q	808	refactor: extract leaf modules to break core src dependency cycles	2af109148a9f2022cb325e8f76eb9063b3590358	463c3007790a982b1c4823c493b57eb092258907
+A	rust	AlphaCompute/confidential-platform	264	refactor: break module cycles and trim shared helpers across the workspace	946749860c77a336bdfc54c8c4eeb305e250d20d	03eb6235645fb8bdd2760e7aee288443a36e8a84
+A	rust	AraneaDev/daedalus	125	refactor: break the UI import cycle and split oversized UI and daemon modules	6e556211c8333844cc887e2369c763fb8a19269e	62d9ca2a784f18879d1e0aa6d1f938635f152604
+A	rust	AraneaDev/daedalus	127	refactor: break the UI module cycle, split oversized modules and fix listener resilience	62d9ca2a784f18879d1e0aa6d1f938635f152604	f47a317b202a2051e95d39b77b1fa133e637885b
+A	rust	AuroBreeze/NexusLauncher	8	Refactor handle_java location to resolve circular import issue	e14ef54471b4cf51b9f1752e97bc9f2fb30c2257	ea501fc05fb86610cd51d73c050252a6c0133ff7
+A	rust	Chaim12345/webprobe	420	Break the send_group/h2_group module cycle (#38)	5a36d4065dcf48d2a7dcec0ee926755202eb14f4	d29a95bdf5171ead0c19b74076ee71c8d486caac
+A	rust	Chaim12345/webprobe	430	Break the last module cycle (#38)	5b0ba48ce977caaec10ae00f92b7cbc98e5dac3e	5440fcf93dadf09ab9929fc8da13725b55dc7923
+A	rust	D0ubleD0uble/rust-j2k	696	refactor: break the pipeline decode and incremental module cycle	3032f95e1bb9d1fce874299c80cbd22677afc891	e7f90b1dfae884af736aeb37426e073716632615
+A	rust	Farhad-Shabani/aria	144	refactor(aria): remove module import cycles	12564be14a09e5d7b2f46b3b2977594c97ebe257	d51845c1c9a834501452bc699bdd9c2d6bbf9b18
+A	rust	FerroHEALTH/FerroUI	592	refactor(gallery): no forwarders, three pages split, and no import cycle (#582)	1a0eadf26f3147118e1aa6872272ff0b5cf0558c	47ba4650ab8676dadaec7557ecf41c15c029f4d3
+A	rust	JimmyMederos/grapt	115	CRAFT-4: eliminate remaining grapt-runtime and grapt-cli module cycles	1dacf91856d6bb9cfa9ed3a40297f3d3b53688a1	cbe4369dccb67136516d7559a2496e5eda41fe9e
+A	rust	JimmyMederos/grapt	174	refactor(api): layer grapt-api modules so no module cycle remains	2f0cecaf1864442c1f9c43a2e860e97f29d78239	c5a9d6b6cf6f3f2310d6fb5d14e45e1f1f7809cc
+A	rust	JimmyMederos/grapt	180	refactor(foundation): remove module cycles in seven crates	df53effad5b2ab5053c17eacb3aea2276b8f29bc	070615d04a444293733025bbaae06a07c72b6177
+A	rust	ROCm/rocm-cli	888	refactor(rocm): break the chat and freeform-planner import cycle with three leaf modules	23324b1f74a9003ea5d8a9912736ad886ae1673a	c3df31d35d07e62b4d12a93a6092a311479b1aad
+A	rust	RingoPipe/strmflow	97	refactor(backend): decouple cyclic modules and unify metadata transfer pipeline	c1338931b71d6162cb32d36f6f938f41f98c0865	ab40c372c987b4ad90af7c2eae0418f8b7d90117
+A	rust	Rock-lang-org/Rock	272	refactor(arch): break 6 reverse-layer module cycles in rock-lib (#240)	0e55b5b5f29f5c6843ea3f301dbfed267692c57d	d74a0237fff1ab920ddcff9be82886b37fc87a42
+A	rust	Siin0pe/jarvis-assistant	82	refactor: split by dependency, no module cycle, no file past 500 lines	cecb2f2e6ed52263cb3d84734d5836062f852daf	cfb3538806fc546a5dbc73e4c84ff0bfb77b20af
+A	rust	StateEngine/grapt	36	refactor(product): break module cycle drift across product and IPC	26038a51a409b763e1b9be92df8919dddcaa2580	d29f5851a5ada071f625a8452c8b16563a9823d0
+A	rust	StateEngine/grapt	49	refactor(workspace): zero module cycles across ten small crates	68ffe1f7180e3add87dd6022e04fdc8a8e5838ee	390d82eaa4c800d5862196d840bc9e5bbdfc8ca2
+A	rust	TRAPD-CLOUD/TRAPD-Agent	252	refactor(agent): break paths/http/telemetry module cycles	dd2b745a39a81903aea99eabdb2e086d1d1a23a2	bb400c53e38ee6219636d15de47aa595fe991382
+A	rust	ThinkersJournal/vulkane	228	Break the expr/scope and bf16/ops module cycles (ROADMAP 9d)	035b4dc48ea781b5db606114fa25e46d57cf0150	745a603a832023ad38dbe71abd03283276d57df1
+A	rust	TrogonStack/trogonai	1599	fix(sandbox): break the contract crate's module cycles	92606e4c32b05056552f907b29c154fe8b65a7c5	6cfb5b4a5161530d782e50c7e3031ec2935b390c
+A	rust	TrogonStack/trogonai	2142	fix(harness): break the module cycle between the Responses reducer and stream	5101fde1e29c2757a51b31ea4cfe93a332658a9f	3586b507085d3617625a9dcbce213ef53f65eb1a
+A	rust	UnknownAlienHuman/eliot-swarm-controller	1613	Dissolve the eliot-plugin module cycle	eb656eaf77e862e36fc21b0252589a9b99d19473	18eb9da136469ee3208bd55cb764e153cbcbbcb5
+A	rust	UnknownAlienHuman/eliot-swarm-controller	1617	Dissolve the eliot-core module cycle	28a33b66a1a5a8943f8c766bd9954a34f065769a	af16a7228fe49444efb30baffe016387e46a02af
+A	rust	UnknownAlienHuman/eliot-swarm-controller	1618	Dissolve the eliot-client module cycle	125594ff521938f0d167b6ac42cd2a8d42fb0a98	28bdec9067b9ba31db63ea965a404b96a9f163e4
+A	rust	VVF2245/outmark	22	refactor: remove module cycles in the PDF reader	2bfc9462c169e3dcb7ff850741f7938d8aca178b	e4787a5f788af67e48aaec82d659ec3ef70a8602
+A	rust	aduverger/lumiere	152	refactor(vcs,diff): deepen VcsBackend and break diff module cycles	17b4286445af5147ceb22eab441db6ab24bb75eb	cd0ea94bf919714bba0b24d93d2d709513c97f57
+A	rust	autumn-foundation/AletheiaDB	1151	🗺️ Atlas: Enforce acyclic module graph by breaking circular dependencies	6ab50a89aa681ed78a941adbeef5c5eb6ef0477b	0db29be8c3430fa2b891f8f5c9d0110baa740967
+A	rust	autumn-foundation/autumn	257	🗺️ Atlas: [architectural change] Break circular dependency between state and actuators	25abfdd3659b8c9329b18e25d2b903488b169223	ec1e7d6bf0a985d42237fa6f07ba05d1d9cef4c7
+A	rust	autumn-foundation/autumn	570	🗺️ Atlas: [architectural change] Remove AppState circular dependencies	06a4ea766bc53edc2050328739fb971d81d76468	88646344943f4b2c7aa6cf94a4708b66afa5ee87
+A	rust	awaterma/phronesis	188	refactor: break import cycles and clear audit defect hits	49d80584cfe5661a619c724e6cb2a904d1ded4d2	51f869359ddfb895edec4249fa3001ca53b6f5f7
+A	rust	camunda/spm-cli	169	refactor(arch): break the module dependency cycles	3cecfbee1a32b902168d805877eea671d22cd822	1b5fe009b5e7c95c0cbd983b941027493d301e8f
+A	rust	chnlich/charlie-bot	6610	fix(host-auth): drop the failure-triage dependency and the debug/rows module cycle	0003817c26d07e4a01eeea81a1f891a85576e373	d2d07ca19912b7df9254ce68a0eff969efd7d743
+A	rust	ciresnave/lightbulb	379	refactor: break the remaining five module cycles (ROADMAP G3, G7-G9)	e7870ff855c8ec3c8f02d7b6fe9e85dbd88503f8	73d054f3426c73ee52f9978fe27de0200fb4e170
+A	rust	constellation-works/orbit	12650	Break the orbit-agent module dependency cycle	be24b9b60a1e43be7ce7ecc55d27b61a9d038458	9f1b2543004708a427b6d52acb2c55be4c7b2137
+A	rust	constellation-works/orbit	12892	Break the plugin MCP result module import cycle	ce680ab88142dab7743172142fd63490020e16b5	bc8ab4f15a8b51bdbc106b472df8d158ddf00d63
+A	rust	constellation-works/orbit	12897	Remove circular dependencies between final recovery modules	409620039dbf686128eb505f52190a2b4da3bbac	cfc58e9f32f8f96feac6b8afe59e95f028aa291c
+A	rust	constellation-works/satellites	75	Break cw-git five-module dependency cycle	3f664171bc2bdba03026f911af6225c78f6e05ba	7be7baed8181edb652dc1e9d30ec64f6ab1eae7c
+A	rust	constellation-works/satellites	76	Break cw-fs five-module dependency cycle	df06f3f148e3903d9f9a54ae3b1be560de55e07b	a7251330162166ec72795cb340d4c5f3fd30d68f
+A	rust	constellation-works/scribe	396	refactor: break scribe-core's module import cycles [ORB-27707]	fd21640b795ec1d40758bdfa2d0ac8c08baa78aa	3d8aa6abf85ea377c98989ace70575d9cc2bc229
+A	rust	dariodaddamio/concordia	209	Remove the three module cycles	6b26704eaea82445e5cabc477c4595e396c0f605	a3006130dff2eb48eea775086cb32fc519e543df
+A	rust	dyxushuai/quepaxa	335	refactor(quepaxa): break module cycle and enforce acyclic layers	3310c79c66bd8c880bbb6ede0961ed2e0c36ca58	7de38c5a06f6beef7984d97b7620e003aeaa32ad
+A	rust	fdkevin0/agy-statusline-rs	68	refactor: break module dependency cycles and tighten stats TUI encapsulation	11c64e1ce4f1741d9bd8c7f4b2432a3edc71f716	9fe82a84be07a1c0457a3ec01d9a2585fa29873c
+A	rust	gabrielkoerich/orch	4171	refactor: break the five small module cycles	35a02915bf955f637cc281392a6e2561d7601f79	75c734fcce16c5f9823381d0aa7e4a585cd25df7
+A	rust	gabrielkoerich/orch	4173	refactor: break the top-level module cycle	270234beaff7d35d5393c2417d58bac7d96bb8cf	88c1568970a8197c080928b8ba8ffb1c9f1f40c9
+A	rust	gabrielkoerich/orch	4174	refactor: break the engine module cycle	a362f8d196aa050f51b5f941ff9ade16720e41b1	d97c73072bc8b4b8f81b9a6b26c2630eb079ace3
+A	rust	gatorcse/psbt	169	refactor(workspace): eliminate all intra-crate module cycles	5981080d31d9f24c048750219d67b7c115c42172	bf6b270a0902f4f4dca664a0550745351bf6c2ab
+A	rust	getkono/bx	227	refactor: break the plan and update import cycle	2ca250f4f762790a7dccc2b92adb391ab89715cb	8a5a6d0cac3384852bc8b28587d8c0f48fa768b2
+A	rust	gilbertorconde/ogeom-rs	1299	refactor: break the rolled/carried and obj/mesh_formats import cycles	a335af74e378f7448106b62559dc89f02ca7cddf	d8a8517a49f013f1fb6b998cce8b6d0ca986b666
+A	rust	gominimal/minimal	2341	refactor(minimal-client): move AskWatch into ask_dialog to break an import cycle	8d4e7c514c77a50b83eb80b9341f2ffaaff70d28	21adc79d78574a91e1f30437578e6b97530bfd62
+A	rust	gominimal/minimal	2343	refactor(op): break the materialize/oci_image import cycle	21adc79d78574a91e1f30437578e6b97530bfd62	0c146d9193dc3a8bf9182b4ecbea76a8ebb13e33
+A	rust	gregwebs/agent-vm	346	Break the egress policy/hostname import cycle	e35ec5dfa782035768d6542db3ecb126daeaf7b5	87f453a6a275e9a770b36c27100b8bbdb3d38fcd
+A	rust	ianjamesburke/PLEXI	3403	refactor(model): cut the host-model import cycles (stint 1814, part A)	f4d42c4bbc99624e82af7ec319e5ef7ff2d82570	be461fce7ccf1f53f60243fcd24c8d5f9faceef2
+A	rust	idea90/linewright	1	Break the import cycles between modules	4f531852234c4ebae6b6e152cc75231972b8ed21	a6f424f82cbe13b68b7fa7643ad996d12e4be6cb
+A	rust	krsna1729/restream	706	refactor: break the four smallest deslop module cycles	824360b861e5bc03d3fe15d15ffbc4621052ef87	8ad8e0d65f929b654f5ce6c68840a45fe85dedbe
+A	rust	krsna1729/restream	747	refactor: break five small module cycles	26d907aea63a2786a3d300723b1def31265647ab	647f84d7b483cd14f8d16737fce348d40a39e981
+A	rust	kryptamine/postal	266	refactor: encapsulate InboxView and break three small module cycles	7dffebbc76107b6cb91889a88bce82b8018b0c00	d007458c67c60e53e2436957a84db299ff922aaa
+A	rust	kvcache-ai/AgentENV	383	refactor: break the module dependency cycles and enforce layering	87c1df3b38b3921542fb0e6a8b3e8729371aee85	f9a39636caa3d234bbb96d2406685d7a6d3dabc4
+A	rust	leaperone/vibeface	837	refactor: unify shared contracts and remove client import cycles	1bbde27bb8d1b51fdfb12dad48c39ccf65af794c	6ec4ede78956cb2fba6b61d3c76a0d91bd9949ed
+A	rust	maconsw/macon-engine	67	A4: split GPU out of render.rs, remove the last module cycle	d8295f4dc284171f61e00130eef1c01ddea48bf3	542e3d7c6835d23bdc6e5060b72454effde6bfca
+A	rust	madmax983/force-rs	439	🗺️ Atlas: [architectural change] Extract generic QueryStream to remove circular dependency	4bb6571e9c51d5634fca482f10c6302e5182e10f	841fa23d8021382bd6b695f7ade531ab2a9402e3
+A	rust	madmax983/glossa	456	🗺️ Atlas: Break semantic module dependency cycle	078447e5481dd9ec9886bd02146694e8c11e4ce3	3e5aa55fd7bcce4b623b62470cb8d1ce5723f3ce
+A	rust	madmax983/scale	3047	🗺️ Atlas: [architectural change] fix core layer circular dependencies	df99eecca62192fa317a17f69252a7209e9fe42d	a56b69bf0b2838a8b7623cf117b544e1553d68db
+A	rust	madmax983/scale	3873	🗺️ Atlas: fix circular dependency between core spatial and architecture building	695a2e74e8aa84f44a30c75cc96e42932b230a49	ff596ddb0c6a3f70a2705e38411c9746b200d368
+A	rust	makekosmos/dictation	28	refactor(gpui): break the pill/pill_wave import cycle	47f0ecdbc4fb03991e6da64a85ca2aba8761a028	b0fc07cdc02d8b527ff2b7d735fbaf059faf5ed5
+A	rust	megaeth-labs/salt	169	refactor: resolve deslop-please module cycles, tangles, and field leaks	ff7afcb81a82d11b36d8a6977d242f934d57099e	4194976ada51150d5d6bc31cea3dd71099d4dce6
+A	rust	milocaetano/quantick	1926	fix(trading): break the events/position module cycle	630f873fb3e6b0c69346b91966a4b43b77cffe18	a1dfc85924c036a3bee681a0fc9325262c647cb2
+A	rust	milvus-io/talon	721	enhance(worker): break residency and observability module cycles	a30c7aad03c4d770e2e4262d70a5808a475fe513	aaaf153bba50c8695059b3b8439976061eccbf31
+A	rust	milvus-io/talon	723	enhance: break peripheral crate module cycles	1e08942de30760a1c19a92a48832a6a2ecb49eff	49be077c51c050ace1a29dfb32e54bf81245397d
+A	rust	milvus-io/talon	724	enhance(worker): break remaining module cycles	b4c0948fbf3f04836f679a57bb718427fdb42c7d	1e08942de30760a1c19a92a48832a6a2ecb49eff
+A	rust	nexuss0781/Soul	43	fix(meta-cognition): C3b break the mps<->kernel module cycle	b3a72a1acc78e1daf65ae787d95ab02bbcf74aca	0c5232d32d83a80dc99f8649419608836bdf24ef
+A	rust	pablof7z/nmp	1684	Remove two module dependency cycles and the core->runtime edge	9b8403dad47c2202caef3d49f67e63f2e03ecec9	e3b336661d40d0f9cf63ad10ca744369071be347
+A	rust	partypeopleland/art-term	59	refactor(core): phase 1 — layer-0 primitives, break cycles, retire catalog/preview modules	9e1c158be3a806ba9a5ca5aab566c954775576ea	9d31c2e7ef7b8257e85e38e7c368eedd84843f03
+A	rust	pneuma-io/sylvia-gm	640	sylvia-owner: untangle the 15-file import cycle; split commands/campaigns.rs and sessions.rs (#634)	f57d9fa58519e5f502932c8fd2c282d5283d8584	7ad2cc1e7e510ef7a9f1b86ae55910cf20988f2f
+A	rust	rapiddweller/archkeel	1900	Remove the observed Rust body scanner module cycle	47de0df9efbb0cc82a886428fd34954e9e0f29b8	611b60148a6b2e84858d556fc1148e09280b0259
+A	rust	rchiofalo/rustgate	1915	refactor: break the five module cycles and reject new ones in cargo xtask	5a7694e2186a5b2c9644b97c657aca74db380fd6	b473f46e569c2b0cc2ca69c8b53b0cd65c22b875
+A	rust	seongheum-choi/mothership	115	SH-420: Move shared value types into a leaf module to break the dependency cycle	2a988f6d4c4be16ffd51ef344627adff9edcefb2	35629a976f91f5bb04b8f7ccf5904699d642ce6b
+A	rust	sevki/jetstream_distributed	79	Break the compute/scheduling import cycle	d6318f35ce9489527f9c6ecc18b0987925e1ba5c	4c646da556e71e48a2301282f84ca574169c38c7
+A	rust	static-web-server/static-web-server	823	refactor: break circular dependency between handler and the modules it calls	894eb64294ad8095d09bf61966b3012ca7d2db59	3b22196497a95de8e7d19031060186a765c4ce5d
+A	rust	strf0x1/construct	409	arch: cut seven contained 2-3 module cycles (#407)	43244f2698ec907e5bbc7ef4d82b3051b1bae4af	6b7b29ea05747b8e4af8a898748f15c8d48518e6
+A	rust	strf0x1/construct	410	tools: break 15-module cycle and narrow Ctx (#402)	d66b70f3e56e1fb15fcc47a333c5d93242d5f11d	785e5ba71055b6d56b854c645fa7e46ca5cddc36
+A	rust	taktloft/taktloft	419	Break the graph ⇄ automation module cycle in crates/audio	b4e4a87d242fd1a5c45a26d7ab8b4f3fc0de689e	817e8d11cf3503c9cadc1db4e8692e730e310e9e
+A	rust	thulasi-ram/scarab-ci	247	refactor(server): break the scarab-server module cycle	7e622dad9035809792e494aab74d624384ef94c4	c3e0ff2c21e583f10487f8c2d9d45c78b80d7802
+A	rust	thulasi-ram/scarab-ci	249	refactor: break the remaining module cycles in every crate	2d22ed893e4c18398f7a4f1bb16faf611500b1b0	a29d2ebbd38ccdafae79909fef176a7cd7a0d6e0
+A	rust	v0id-user/hermitbox	87	Move: break protocol module cycle	66008889e8684f68664b9ee742c253efacea0348	687337e8a2e7a99de0f0304fa132e6c0bcd8bdaa
+A	rust	vrykolakas166/protunel	8	Break the ssh/tunnel and netstack driver import cycles	4fa64cd18e51795b9ba4c867ea4bd9ef663cf001	8552d47d5e1b57d56098c4c5e808439df4542dd5
+A	rust	woud420/git-ai	506	refactor: break nine module cycles that hung on one misplaced item	336bc85a2b2e2947bd79da2d57cbaef191977312	e4c32c9bfa07c4a0cb52c2e702372791288751f3
+A	rust	woud420/git-ai	517	Remove two module cycles and five duplicated code blocks	51ac560ffaa6c688643eee2415a70fa747d4305d	7a79902c2a9e3df0a748d0c5bf9aee5d3a407e91
+A	rust	yangkx1024/cat-mail	391	Break catmail-gui's module cycles (#383 item 3)	0f6ad458b5e68334570b33044f1694989a9c29e9	4cf12b44c206b35c9af62d6b6cc40d133caac5e4
+A	rust	zed-industries/gpui	604	gpui: Break dependency cycles between core modules and their consumers	aea29ddad49b46bfffa04f205d00bbfc36eed187	dfd2230cf7a3071f6490f90c3504683fe6266a32
+C	rust	googleapis/google-cloud-rust	6501	docs(gax): improve documentation for streaming types	fa85fc763236e51be32502a26f8e3bd30e4ba3b8	4084332a3680bf359368f50cd671034301907bb2
+C	rust	ansromanov/mantis	792	docs: clarify mandatory worktrees	7e1bbc858f06553ea051e996b7073fe013aefa0c	2a985ae04dbb22f94beb3762b7104965035cebc0
+C	rust	SFilinsky/bevy-godot-bridge	39	Improve documentation	fb8dadec6caae985104ad2bd5f43a3c1b5c86c0c	be8f0a86f606e53e15dc94ef320610042e0f1a56
+C	rust	xberg-io/xberg	617	docs: fix typo in documentation for FPDFAvail_IsLinearized	18cf18dd3ec4eec96c99b86ffac34902f3695e72	c42635eab174edf2e2478aec4855635201b09e20
+C	rust	zip-rs/zip2	818	docs: fix typos in tests/aes_encryption.rs	04531fce5eebd2fd886869cbbb55a228e9dfaea5	efdeab92ed28a7a575ac0f2847191f3db2952ee0
+C	rust	atuinsh/atuin	3292	docs: fix typo in FAQ alternatives section	2ef3d38ab316e67ae57f24c281dfe8614f8670d6	cf4e5145664eb7839a52245c198da9cce85de5ba
+C	rust	glzr-io/zebar	91	docs: Update readme.md to add the date provider's config properties	724c3f5d05f5a8938fdeec0da6a96b8853b5c14f	6ade9b8070e7625db8dfb85c99276a3ae174ea46
+C	rust	salvo-rs/salvo	1419	Improve documentation examples	fd8286aa765941bf6bdc8af25f0418f835f6accc	d7ec782ce4e2832cc138cb4761a2674248f67478
+C	rust	RefinedStone/akra-desktop	185	docs: clarify app-server approval api status	a0430832d61b5988f9da40e73a2c093957a9ce42	e8b03f71399123bff6cef174f6d7a0bfed800082
+C	rust	cube-js/cube	2031	docs: fixes typo on apiToken param description	39e95f0347e068012e5e7d60060168c271edab98	0db9aeb88313de2332c457e8d450fe920da43a53
+C	rust	jdx/fnox	472	docs: clarify mise env plugin status	fd9a3ef5fddfdc113788ef81c5186c165cd1125b	87c39cbbbe038f499390bca735b3d369d513dea1
+C	rust	AprilNEA/OpenLogi	182	docs: update README for Linux support	bcf38df6663ea5f8ba1ba21c7590f35c1808cab5	2c4231dff98f5afdc9429edd5a649d91c567cc28
+C	rust	eigenwallet/core	1023	docs: fix typos in comments and doc comments	f727c97e3e80a44bf0c9e5354e3d3026b331e97b	e30e8ac49dd6b0af91ab132e7c79808bd2e4bb21
+C	rust	hyperfinitism/enact-rs	3	docs: clarify README container note	6c46cb330322797d3cb5f812577a5a21930e1e00	f1b11f79f482b1b0a93408acedde21539531959d
+C	rust	MystenLabs/sui	23123	docs: fix typos	34c76fe36f412bad060b4ed58a67da928d8f156c	285babf1f31627364dcf99868dd0de3298e67a01
+C	rust	ProjectZKM/Ziren	290	docs: fix typos in developer documentation	e975a119a32ab48b7d1247d1aec0fee13410b3c6	ec9bbb0efcfc7a0edf221fccb51f926e5b2b3552
+C	rust	ai-dynamo/dynamo	3588	docs: Fix typos and remove incomplete section from vllm multinode doc	8dd104d41989fd160f5306100602a7b9579431bd	d4ff6f0a7eb1c4f1925378fa883aa694ea11fff7
+C	rust	EffortlessMetrics/perl-lsp	1818	docs: improve documentation site pipeline visualization	28ee72e860eebb445188946cffda86001855d418	aa08f59db00fd5c6fe4c250396df13ef7d4c45fd
+C	rust	tensorbase/tensorbase	213	DOCS: fix typo in docs/get_started_developers.md	d2163199fb93d5d532be0945ab752b49769a332c	8c19bb45bc0a33bf8d1e1198f17a0e5fc5180747
+C	rust	ahrav/Gossip-rs	307	docs: improve documentation rigor for PR #304	28b7c1495509c37f06492fa3bd9b9f11cd1c0dfe	a1201575dfe4c1621faf9f2ecaa5f47d7cd3728f
+C	rust	DominguesM/llama-crab	15	docs: update README and changelog	d6779f8e08f3b66cf90615920666110e5cb0bf6f	0c1c096fd1c27822bb4d070fcf71e23cd866ca63
+C	rust	superradcompany/microsandbox	1480	chore(docs): fix typos and grammar	f4ce63d1b82a2f01c3d684a7e845551767cb057a	4c4cece9f4d0025c513c12006807da99f2d01937
+C	rust	iced-rs/iced	252	Update and improve documentation	2fa6edf7a8b2a6e06b42ff9879fe81cbd1a957c6	3aafd2c1f7539806449b116fa98d6bf0fff94de8
+C	rust	KooshaPari/Civis	627	docs: update README -- work-state header + complete feature inventory	5ac27a49c0c671831fbe8492ce9515d3f7a567c6	23b1980e6f158164e782676a6b458b9647db0742
+C	rust	Mjoyufull/fsel	110	docs: update README artwork	77c6ba5bdf1dd24331337830b20a2cb961dfd559	27c2f9ec483f8c0666ec0a61656e4d5bfc430c94
+C	rust	pola-rs/polars	14585	docs: Fix typo of "Cartesian" product	ae4ea669132058de6e092068909ea528a72bd180	e283bca1c9a1887958bdb55937b93b7f55ee4ef9
+C	rust	megaeth-labs/mega-evm	320	docs: clarify precompile table and limit hot-path comments	3918c822db47025f6cbb56ca1edfc3943c970f2a	b783a4fc22c86bba05102fd3c07af625ddce55b5
+C	rust	rust3ds/ctru-rs	134	Improve documentation and examples	54c6359ac383adbe45dde085faceb7811a1abce2	3e89922f9ff54062c009888cb63819651240f4c9
+C	rust	web-infra-dev/rspack	15995	docs: clarify compilation hash properties	9cb2c23def492f08d5b2ed2d74c43e1c8b96cc94	b8b4ad3f2c07c08e82cbc8524684563ad0c8180d
+C	rust	liquidos-ai/AutoAgents	244	docs: fix typo in AGENTS guide	4a233c6aa7391771a6409ac2cf897f152d203d32	bbe30056de2947ba645c7df9bf5e86668a6512b1
+C	rust	longbridge/gpui-kit	3225	docs: expand GPUI core guides and improve documentation UI	62966c99dffad79b6d76647d80f03f071f95349e	4d745da8b8fab5c0dfcdc3a2353b7e546b5117e9
+C	rust	apache/datafusion	10035	Improve documentation on `TreeNode`	f5ab3121651b1b1090abb1b038572588a8cf7789	16369d861270e2093567bb8818e7f636529f9947

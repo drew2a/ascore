@@ -1,0 +1,67 @@
+A	python	kendomi0/ml-classifier-comparison	86	fix: remove benchmarking circular dependency
+A	python	dedalodaelus/home-assistant-allpowers-ble	526	refactor(validation): remove circular dependencies between repository validators
+A	python	gmanldn/smoothcast	4187	fix(art): remove cover module circular dependency (Refs #4186)
+A	python	oqtopus-team/qdash	2245	refactor(common): remove circular dependencies and upper-layer leaks (#2228)
+A	python	dynamite-systems/napoln	135	refactor: break circular dependency between store and resolver
+A	python	jjert9070/PACS	95	refactor(core): break circular dependencies, isolate legacy Streamlit UI, and enforce Python boundaries (PR 1)
+A	python	bachiep/orderops-agent	15	fix(db): resolve cold-import circular dependency for seed_demo_db CLI
+A	python	giahao1609/my-agent	15	feat(memory): decouple legacy adapters and eliminate circular dependency
+A	python	elviskahoro/native	130	Break circular dependency between registry, engine, and templates
+A	python	adafruit/Raspberry-Pi-Installer-Scripts	408	Remove circular dependency from pi eyes
+A	python	ns-ylmz/personal-ats-agent	30	refactor: resolve circular dependencies and standardize imports
+A	python	LurigeLars/trade-alert	60	refactor: break tray/notifier circular dependency without changing notifications
+A	python	DataDog/dd-trace-py	13191	chore(asm): remove circular dependencies
+A	python	coralnet/coralnet	663	Resolve models.py circular dependencies
+A	python	unicef/giga-maps-backend	261	fix: circular dependency
+A	python	google/ffn	131	Resolve circular dependency.
+A	python	nbhansen/VerbatimPapers	31	refactor: break circular dependency between TimingEngine and AudioEngine
+A	python	MLB-LED-Scoreboard/mlb-led-scoreboard	784	Fix driver partial initialization and circular dependency
+A	python	BTLzdravtech/account-financial-tools	78	fix: accounting - journal security - circular dependency
+A	python	Hindawi44/opportunity-engine	831	Fix MIND FORGE clean-import circular dependency
+A	python	joeplattenburg/music	70	Remove circular dependencies and extract modules
+A	python	tenstorrent/tt-metal	5061	#4003: fixed circular dependencies in ttnn
+A	python	tenstorrent/tt-metal	5052	#4003: fixed circular dependency in decorators
+A	python	BehindTheMusicTree/the-music-tree-genre-graph	16	fix(track): remove circular-dependency-inducing Track.playlists field
+A	python	idergunoff/geovel_1.0	316	Fix regression candidate well log preview (lazy import to avoid circular dependency)
+A	python	lightspeed-core/lightspeed-stack	2280	LCORE-3184: Resolved circular dependencies
+A	python	damien-robotsix/robotsix-modules	256	mill: Resolve circular dependency between `_findings.py` and `registration.py` (20260731T111304Z-resolve-circular-dependency-between-find-2f56)
+A	python	kallany0103/DB_Explorer_V1	158	added local imports to avoid circular dependency
+A	python	lavvennddeerr/knowledge-base-agent	7	Refactor import to avoid circular dependency
+A	python	fworks-tech/arxiv-manager	11	refactor(ai-draft): split into 5 sub-modules, fix circular dependency
+A	python	dpmaturana/AWS-email-agent	8	Fix/waiver circular dependency
+A	python	LearningCircuit/local-deep-research	2898	fix: resolve circular dependency between settings service and routes
+A	python	CodeCrazeCodeCrazeDev/tradingbot	32	Fix Multi-Agent Coordination and World Model Circular Dependencies
+A	python	shi00/qTrading	132	refactor(core): decouple ConfigHandler from core i18n to fix circular dependencies
+A	python	jacobcy/vibe-coding-control-center	2669	refactor(services): eliminate all subpackage circular dependencies
+A	python	rabbitvcs/rabbitvcs	440	fix: Resolved circular dependency issue (function get_home_folder was duplicated into helper.py and settings.py)
+A	python	RonanB96/bluetooth-sig-python	210	Resolve circular dependency: translator ↔ characteristics (custom.py TODO)
+A	python	jacobcy/vibe-coding-control-center	2261	feat: Eliminate L3 circular dependencies for issue #2001
+A	python	damien-robotsix/robotsix-mill	2603	mill: Consolidate modules agents, runners: break the circular dependency by merging runners into agents (20260724T202846Z-consolidate-modules-agents-runners-break-08ae)
+A	python	HomericIntelligence/Hephaestus	1009	refactor(automation): break circular dependency in implementer chain
+A	python	python-cmd2/cmd2	1639	Moved rich-argparse classes from argparse_utils to rich_utils to eliminate circular dependencies.
+A	python	getsentry/snuba	514	feat(dataset) Split more circular dependencies
+A	python	blakenp/WiSAR-Simulator-513	33	Fix circular dependency
+A	python	shevron/cadder	59	No circular imports
+A	python	Kymelios/Kallimetra	1	Fix/circular import issue
+C	python	0xsline/awesome-deepseek-harness	977	docs: add goo-yyh/deepseek-harness-docs
+C	python	python/cpython	129121	[3.12] Docs: fix typo in `Doc/howto/mro.rst` (GH-129095)
+C	python	converge-ai-labs/agent-foundation	2372	docs(docs): add Japanese core documentation
+C	python	feyninc/chonkie	421	docs: fix typo in docs/common/open-source.mdx
+C	python	MinishLab/model2vec	441	docs: Update logo
+C	python	python/cpython	137355	[3.14] Fix typo in Doc/extending/extending.rst (GH-136890)
+C	python	Farama-Foundation/Metaworld	561	Fixes typo in docs
+C	python	pypa/pip	14201	Fix typo in docs
+C	python	readthedocs/readthedocs.org	13632	Docs: fix the ePub build
+C	python	Kludex/starlette	3221	Fix typo in docs index
+C	python	MinishLab/model2vec	440	docs: Update logo
+C	python	MinishLab/semble	349	docs: Update logo
+C	python	PrimeIntellect-ai/prime-rl	1258	fix typos in docs
+C	python	mlco2/codecarbon	835	Fix typos in doc
+C	python	vllm-project/vllm	32741	[Documentation] Fix typo in `docs/design/torch_compile_multimodal.md`
+C	python	vacanza/holidays	4600	Update documentation: clarify parsing of incomplete date strings
+C	python	aden-hive/hive	4800	doc: Fix typos in docs/roadmap.md
+C	python	mem0ai/mem0	3348	docs: fix typo in docs/platform/advanced-memory-operations.mdx
+C	python	krea-ai/krea-2	8	Fix typos in docs/prompting.md (eamples, upto)
+C	python	TrenTorch/TrenTorch	900	docs: update contributors sections
+C	python	Project-MONAI/MONAI	9012	fix typos in docs: lazy_resampling, modules, whatsnew_1_5
+C	python	vega/altair	3029	Fix typo in docs causing code blocks to not render

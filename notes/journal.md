@@ -1813,3 +1813,87 @@ Conclusion. The sentence about dependency-cruiser and madge now carries
 numbers: 110 and 52 seconds. On these four repositories ascore is 4 to 15
 times faster than the nearest tool by its default run, and 4 to 7 times with
 the test files read.
+
+## 22 December 2026. Beside similar tools on pull requests with a known effect (issue 60)
+
+Yesterday the tools were timed. Speed does not say who is right. The owner
+asked for reference cases to check the tools against, or at least to see
+whether they show the same trends.
+
+ascore already had such cases: pull requests whose authors say that they
+removed an import cycle, pull requests on documentation, and ten large
+clean-ups. The other tools had not been run on them. ascore's rules were also fitted
+to them, so a new set was collected, 201 pull requests from repositories that
+the calibration had not used.
+
+What was run. Thirteen tools, ascore among them, each on the languages it
+reads, on the tree before and the tree after, with a limit of 600 seconds for
+a run. The lists hold 477 pull requests and cases: 10 reference cases, 201 new
+and 266 old. 476 were measured. The repository of one old one,
+dariodaddamio/concordia, is gone from GitHub. The rules were written before
+the measurement, in `calibration/similar-tools/protocol.md`. A number has
+moved when it changed by more than a quarter of one percent of its scale. A
+count of cycles has moved when it changed at all.
+
+What came out on the new set. Twelve pull requests have fewer than 20 source
+files and were left out, so 189 remain.
+
+- Documentation, 61 pull requests: every tool held its number on every one
+  that it read.
+- Removed cycles, TypeScript, 43: ascore got better on 27, madge on 25,
+  sentrux on 24.
+- Removed cycles, Python, 41: ascore got better on 18, codeint on 11,
+  deslop-please and smackdebt on 10.
+- Removed cycles, Rust, 44: ascore got better on 23, deslop-please on 22,
+  smackdebt on 18.
+
+On the reference cases ascore got better on 7 of the nine that should get
+better, and stayed the same on two. fallow, madge, dependency-cruiser and
+codeint got better on 6. No tool got better on the two where ascore stayed.
+
+Do the tools show the same trend? Partly. On the new pull requests that remove
+cycles ascore and another tool seldom moved in opposite ways: at most 4 times
+with any tool but archy, where it was 7 of 34. But often one moved and the
+other stayed. ascore went the same way as madge on 32 of 41, as codeint on 27
+of 37 in Python, and as deslop-please on 27 of 40 in Rust. The choice of tool
+is not only a choice of speed.
+
+Where another tool did better than ascore.
+
+- ascore gives no score when fewer than half of the scanned files import
+  another scanned file or are imported by one. That cost it 12 of the 189 new
+  pull requests, 7 of the 265 old ones and one reference case. Among them are
+  python/cpython, saleor/saleor, rust-lang/rust-analyzer and spack/spack.
+  sentrux, codeint and smackdebt gave a number on every one of those trees.
+- The reference case it lost is microsoft/TypeScript, the one that should get
+  worse. Six tools showed the fall and ascore could not.
+- In Python ascore's own count of cycles fell on 6 of the 41 new pull
+  requests. For codeint it fell on 11, and for archy, deslop-please and
+  smackdebt on 10, and for sentrux on 7. On 13 of the 18 where the score got better the count did
+  not change, so something else moved the score.
+- ascore got worse on 2 new pull requests in Python that say they remove a
+  cycle: tenstorrent/tt-metal 5061 and idergunoff/geovel_1.0 316.
+  deslop-please got worse on none.
+- In Rust the lead over deslop-please is one pull request. Among those that
+  were read it is 23 of 43 against 22 of 41, which is no lead. On 12 of the 44
+  ascore's count of cycles fell and the score stayed within the margin.
+- On the old Rust set, which ascore's rules were fitted to, smackdebt got
+  better on 63 of 91, codeint on 55 and ascore on 51. On the old TypeScript
+  set, of 35, unknot got better on 20, madge, dependency-cruiser and codeint
+  on 19, and ascore on 18.
+
+What this does not show. The sets are about import cycles. A tool that weighs
+complexity or duplication may be right and still not move. The titles were
+believed and the changes were not read, so some pull requests may remove no
+cycle that a reader of imports can see. The tools ran with no dependencies
+installed.
+
+What was not done. The causes were not looked for: neither why ascore missed
+what others saw, nor why some tools failed on some trees. The failures are
+counted at the end of the protocol. No rule of ascore was changed.
+
+Conclusion. On pull requests it had not seen, ascore got better more often
+than any other tool in TypeScript and Python, and about as often as deslop-please
+in Rust. It gave no score where three others gave a number, and in Python its
+count of cycles fell less often than that of five others. The tables are in
+`similar-tools.md`, under "On pull requests with a known effect".
