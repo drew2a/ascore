@@ -42,7 +42,7 @@ what happens at run time, or whether a boundary is in the right place.
 
 Why it is worth having anyway: the import graph is the side that can be
 measured exactly. The same tree gives the same number, with no model and no
-network, in five languages, in under a second. And it is the side that
+network, in five languages, in about a second or less. And it is the side that
 maintainers themselves clean up and announce, so the number can be checked
 against what they say they did.
 
