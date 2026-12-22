@@ -15,7 +15,8 @@ shared among the others.
 A tree in which fewer than half of the files import or are imported by
 another scanned file is not measured. Its `score` is `null` in the JSON, and
 plain `ascore` prints `not measured` and says why on standard error. It also
-names up to three folders that hold most of the files without imports. When
+names up to three folders, when they hold most of the files without
+imports. When
 such a folder is not source, as with test data or the migrations of a Django
 project, `--exclude` leaves it out. The sub-metrics and counts are still
 reported. A tree with no imports between its

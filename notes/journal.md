@@ -2019,9 +2019,14 @@ and it names the one before it in a string, not in an import.
 What was decided. The rule stays. The owner chose one change of the four that
 were put to him: when a tree is not measured, ascore now names up to three
 folders that hold most of the files without imports, and says that
-`--exclude` leaves a folder out. A folder is named when nine in ten of its
-files are without imports and no folder above it is so; folders of one name
-are joined as `**/name/`. On the eight trees above it names the folder of the
+`--exclude` leaves a folder out. A folder is named when four in five of its
+files are without imports and no folder above it is so. Folders of one name
+are joined as `**/name/` when four in five of the files in all folders of
+that name are without imports. Any other folder is written from the root, as
+`/bench/tasks/`, because a bare `tasks/` given to `--exclude` would also
+match a folder of that name deeper in the tree. Nothing is named when the
+folders hold fewer than half of the files without imports, so
+python/cpython and the 22 scripts of adafruit get no hint. On the eight trees above it names the folder of the
 table first, or one inside it, and for the four Django projects it says
 `**/migrations/`. With the first folder it names left out, each of the eight
 gets a score. No
@@ -2032,6 +2037,13 @@ out by default, and nothing is done about `Lib`. Each would change scores and
 needs the calibration sets run again. `compare` still shows no score when
 one side is not measured. The names of the folders are not in the JSON.
 
-What was not checked. On a tree of independent scripts the hint names
-folders too, and there `--exclude` does not help; the hint says "if a folder
-holds no source" and leaves the judgment to the reader.
+What the review of the change found, and what was done. The first version
+printed `data/`, which `--exclude` matches at any depth; it joined folders by
+name when a connected folder shared the name; and it said "mostly in" of a
+folder with one file. All three were reproduced and fixed, as said above.
+
+What is still weak. Where the scripts of a tree lie in a few folders, the
+hint names those folders, and `--exclude` then leaves out the program
+itself. It named a folder on 7 of the 10 trees that have nothing to read, and
+with that folder left out five of the seven got a score for what was left. The hint says "if a
+folder holds no source" and leaves the judgment to the reader.
