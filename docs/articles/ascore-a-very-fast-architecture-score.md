@@ -1,4 +1,4 @@
-# Agents write the pull requests now. Who watches the shape of the code?
+# Ascore: a very fast architecture score for a repository
 
 *Andrei Andreev, 22 December 2026*
 
