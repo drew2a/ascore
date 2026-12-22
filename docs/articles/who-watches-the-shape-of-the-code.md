@@ -130,8 +130,9 @@ interchangeable.
 
 - It refused to give a number on 12 of the 189 pull requests. It does that
   when fewer than half of the files are connected by imports. sentrux,
-  codeint and smackdebt gave a number every time. I went through the 20
-  repositories behind this. In eight, one folder that is not the program was
+  codeint and smackdebt gave a number every time. With the older sets
+  counted, 20 repositories had a tree without a score, and I went through
+  them. In eight, one folder that is not the program was
   to blame, most often Django migrations. In two, ascore reads the imports
   badly, and that is a bug I have not fixed.
 - On an older set of Rust pull requests, two tools that simply count cycles
@@ -202,14 +203,15 @@ repositories that now hold a file of instructions for a coding agent, such as
 
 Do not read much into that. It was an older version of ascore. Repositories
 with the most stars today are the ones that survived. A file of instructions
-is a weak sign that agents write the code, and the repositories that have one
-also grew faster. [The plan, the data and the script](../../notes/calibration/agents-pilot/README.md)
+is a weak sign that agents write the code. And the repositories that have one
+also grew faster: with growth accounted for, the last year cannot be told
+from the first. [The plan, the data and the script](../../notes/calibration/agents-pilot/README.md)
 are in the repository. It is the only evidence I have, and it does not say
 that agents tangle code.
 
 The next step is to do it properly: repositories where the share of agent
-commits is known, every commit measured, the rules written down first. I have
-not done that. The tool is fast enough for it.
+commits is known, and every commit measured, not one tree a year. I have not
+done that. The tool is fast enough for it.
 
 ## Try it
 

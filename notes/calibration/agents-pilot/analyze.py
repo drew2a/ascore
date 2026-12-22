@@ -1,7 +1,7 @@
 # /// script
-# dependencies = ["matplotlib"]
+# dependencies = ["matplotlib", "numpy", "scipy"]
 # ///
-"""Reads trees.tsv, prints the yearly change of the score and draws the chart.
+"""Reads trees.tsv, prints what the plan asked for and draws the chart.
 
 Run: uv run analyze.py
 """
@@ -11,6 +11,8 @@ from collections import defaultdict
 from pathlib import Path
 
 import matplotlib
+import numpy as np
+from scipy import stats
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -60,6 +62,64 @@ print(f"repositories measured: {len(trees)}, kept: {len(kept)}")
 for name, repos, _ in groups:
     medians = [statistics.median(c) for c in changes(repos)]
     print(f"{name}: {len(repos)} repositories, median change by year {medians}")
+
+
+# The main measure of the plan: is the change of the third year lower than
+# that of the first, paired within a repository?
+first, _, third = (np.array(c) for c in changes(list(kept)))
+print(f"third year minus first, median: {np.median(third - first)}, "
+      f"Wilcoxon p = {stats.wilcoxon(third, first).pvalue:.3f}")
+
+# The second measure: the same difference in the two groups.
+diff = {}
+for name, repos, _ in groups[1:]:
+    a, _, c = (np.array(x) for x in changes(repos))
+    diff[name] = c - a
+    print(f"{name}: third year minus first, median {np.median(diff[name])}")
+print(f"between the groups, Mann-Whitney p = {stats.mannwhitneyu(*diff.values()).pvalue:.3f}")
+
+
+def growth(repos):
+    """For each year, the log growth of the count of connected files."""
+    return [[np.log(int(kept[r][b]["connected_files"]) / int(kept[r][a]["connected_files"]))
+             for r in repos] for a, b in zip(YEARS, YEARS[1:])]
+
+
+for name, repos, _ in groups:
+    medians = [f"{np.expm1(np.median(g)):+.1%}" for g in growth(repos)]
+    print(f"{name}: median growth of connected files by year {medians}")
+
+# The control for size: the yearly change against the year and the growth,
+# with a 95 % interval from 3,000 resamples of the repositories.
+change = np.array(changes(list(kept))).T
+grown = np.array(growth(list(kept))).T
+
+
+def fit(rows):
+    n = len(rows)
+    x = np.column_stack([np.ones(3 * n), np.tile([0, 1, 0], n), np.tile([0, 0, 1], n),
+                         grown[rows].ravel()])
+    return np.linalg.lstsq(x, change[rows].ravel(), rcond=None)[0]
+
+
+rng = np.random.default_rng(1)
+n = len(kept)
+resampled = np.array([fit(rng.integers(0, n, n)) for _ in range(3000)])
+for name, value, (low, high) in zip(
+        ["first year", "second year, beside the first", "third year, beside the first", "log growth"],
+        fit(np.arange(n)), np.percentile(resampled, [2.5, 97.5], axis=0).T):
+    print(f"regression, {name}: {value:.0f} points, from {low:.0f} to {high:.0f}")
+
+# The measures without a claim.
+for name, value in [
+    ("share of files in cycles", lambda t: int(t["files_in_cycles"]) / int(t["connected_files"])),
+    ("propagation cost", lambda t: float(t["propagation_cost"])),
+    ("modularity", lambda t: float(t["modularity_q"])),
+]:
+    m = np.array([[value(kept[r][y]) for y in YEARS] for r in kept])
+    d = np.diff(m, axis=1)
+    print(f"{name}: medians by December {np.median(m, axis=0).round(4)}, third year against "
+          f"first, Wilcoxon p = {stats.wilcoxon(d[:, 2], d[:, 0]).pvalue:.3f}")
 
 fig, ax = plt.subplots(figsize=(9, 4.4), facecolor="white", layout="constrained")
 ax.axhline(0, color="#888888", lw=0.6)

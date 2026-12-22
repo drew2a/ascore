@@ -2068,7 +2068,10 @@ one it was 0, 1 up and 0. The expectation failed.
 What it does not show. It does not show that agents improve the import
 graph. The repositories with an agent file grew faster in the last year, by
 27 % of connected files at the median against 4 %, so the groups differ in
-more than the file. Stars counted today favour survivors. A file of
+more than the file. With the growth of each repository in the regression,
+the third year stands 79 points above the first, with an interval from −47
+to +199, so it cannot be told from the first. Stars counted today favour
+survivors. A file of
 instructions says little about who writes the commits. And the formula has
 changed since 0.7.0.
 
