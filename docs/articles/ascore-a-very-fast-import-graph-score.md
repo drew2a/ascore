@@ -1,4 +1,4 @@
-# Ascore: a very fast architecture score for a repository
+# Ascore: a very fast score for a repository's import graph
 
 *Andrei Andreev, 22 December 2026*
 
@@ -35,10 +35,20 @@ smaller ones. It prints their weighted mean as a number from 0 to 10,000.
 into a model. `ascore compare` fails a pull request that adds a cycle or
 drops the number by more than a margin.
 
-The name promises more than that. An import graph is one side of an
-architecture. ascore does not see how data is laid out, what happens at run
-time, or whether a boundary is in the right place. A score of architecture is
-where I want to take it. Today it is a score of the import graph.
+What it is today: a score of the import graph. The "a" in the name stands
+for architecture, and that promises more than the tool does. An import graph
+is one side of an architecture. ascore does not see how data is laid out,
+what happens at run time, or whether a boundary is in the right place.
+
+Why it is worth having anyway: the import graph is the side that can be
+measured exactly. The same tree gives the same number, with no model and no
+network, in five languages, in under a second. And it is the side that
+maintainers themselves clean up and announce, so the number can be checked
+against what they say they did.
+
+Where I want to take it: a score of architecture. That needs measures an
+import graph cannot give, and each one will have to pass the same kind of
+check before it gets a weight.
 
 You should know one thing about it before the numbers. The first commit is
 from 14 December 2026, so it is days old, not years.
@@ -169,8 +179,8 @@ line jumps. MetaMask did the same work over sixteen months and the line
 climbs the whole way.
 
 <p>
-  <img src="../trends/clean-ups/cornerstone3D.svg" width="49%" alt="Architecture trend of cornerstonejs/cornerstone3D: the score jumps when the circular dependencies are removed">
-  <img src="../trends/clean-ups/metamask-extension.svg" width="49%" alt="Architecture trend of MetaMask/metamask-extension: the score climbs through sixteen months of removing circular dependencies">
+  <img src="../trends/clean-ups/cornerstone3D.svg" width="49%" alt="Score trend of cornerstonejs/cornerstone3D: the score jumps when the circular dependencies are removed">
+  <img src="../trends/clean-ups/metamask-extension.svg" width="49%" alt="Score trend of MetaMask/metamask-extension: the score climbs through sixteen months of removing circular dependencies">
 </p>
 
 The same picture for six more repositories that many people know: Grafana,
@@ -181,18 +191,18 @@ clean-up, and orange marks it. There are [more of them](../trends/README.md),
 the flat ones too.
 
 <p>
-  <a href="../trends/clean-ups/grafana.svg"><img src="../trends/clean-ups/grafana.svg" width="49%" alt="Architecture trend of grafana/grafana"></a>
-  <a href="../trends/clean-ups/playwright.svg"><img src="../trends/clean-ups/playwright.svg" width="49%" alt="Architecture trend of microsoft/playwright"></a>
+  <a href="../trends/clean-ups/grafana.svg"><img src="../trends/clean-ups/grafana.svg" width="49%" alt="Score trend of grafana/grafana"></a>
+  <a href="../trends/clean-ups/playwright.svg"><img src="../trends/clean-ups/playwright.svg" width="49%" alt="Score trend of microsoft/playwright"></a>
 </p>
 
 <p>
-  <a href="../trends/clean-ups/excalidraw.svg"><img src="../trends/clean-ups/excalidraw.svg" width="49%" alt="Architecture trend of excalidraw/excalidraw"></a>
-  <a href="../trends/clean-ups/xterm.js.svg"><img src="../trends/clean-ups/xterm.js.svg" width="49%" alt="Architecture trend of xtermjs/xterm.js"></a>
+  <a href="../trends/clean-ups/excalidraw.svg"><img src="../trends/clean-ups/excalidraw.svg" width="49%" alt="Score trend of excalidraw/excalidraw"></a>
+  <a href="../trends/clean-ups/xterm.js.svg"><img src="../trends/clean-ups/xterm.js.svg" width="49%" alt="Score trend of xtermjs/xterm.js"></a>
 </p>
 
 <p>
-  <a href="../trends/python-clean-ups/mypy.svg"><img src="../trends/python-clean-ups/mypy.svg" width="49%" alt="Architecture trend of python/mypy"></a>
-  <a href="../trends/core.svg"><img src="../trends/core.svg" width="49%" alt="Architecture trend of vuejs/core"></a>
+  <a href="../trends/python-clean-ups/mypy.svg"><img src="../trends/python-clean-ups/mypy.svg" width="49%" alt="Score trend of python/mypy"></a>
+  <a href="../trends/core.svg"><img src="../trends/core.svg" width="49%" alt="Score trend of vuejs/core"></a>
 </p>
 
 Then I asked the question this post began with. I took the 200 most starred
