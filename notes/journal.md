@@ -2083,3 +2083,23 @@ from −24 to +191.
 
 What is next. A proper study needs repositories where the share of agent commits is known, every
 commit measured, and the rules written first.
+
+## 22 December 2026. The number is called a score of the import graph
+
+No metric changed. The words did.
+
+The README, the package description and the charts called the number an
+architecture score. It is not one yet. It reads imports, so it scores the
+import graph: cycles, modularity, coupling, fan-out. It does not see how data
+is laid out, what happens at run time, or whether a boundary is in the right
+place. And of its seven sub-metrics only acyclicity has been checked beside
+other tools.
+
+So the texts now say three things. What it is today: a score of the import
+graph. Why that is worth having: it is exact, it needs no model and no
+network, and it can be checked against clean-ups that maintainers announced.
+Where it is going: a score of architecture, with each new measure checked the
+same way before it gets a weight.
+
+The name ascore stays, and so does the name of the pull-request check,
+`architecture`, because branch protection refers to it.

@@ -8,9 +8,16 @@
 [![downloads](https://img.shields.io/pypi/dm/ascore)](https://pypistats.org/packages/ascore)
 [![license: MIT](https://img.shields.io/github/license/drew2a/ascore)](LICENSE)
 
-ascore reads the imports of a code base and gives its architecture one
+ascore reads the imports of a code base and gives its import graph one
 number. Watch the number over the years, or let it stop a pull request that
 tangles the code.
+
+The number is not a score of architecture yet. It scores one side of it:
+which file imports which, how many files are caught in cycles, whether
+imports stay inside modules. That side can be measured exactly, with no model
+and no network, and the result can be checked against clean-ups that
+maintainers announced. A score of architecture itself is where the project
+is going.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/demo/demo-dark.gif">
@@ -48,8 +55,8 @@ maintainers [removed the cycle](https://github.com/shelljs/shelljs/pull/1204),
 recorded by [a script](docs/demo/make.sh).
 
 <p>
-  <a href="docs/trends/clean-ups/cornerstone3D.svg"><img src="docs/trends/clean-ups/cornerstone3D.svg" width="49%" alt="Architecture trend of cornerstonejs/cornerstone3D: the score jumps by 1445 points when the circular dependencies are removed"></a>
-  <a href="docs/trends/clean-ups/metamask-extension.svg"><img src="docs/trends/clean-ups/metamask-extension.svg" width="49%" alt="Architecture trend of MetaMask/metamask-extension: the score climbs through sixteen months of removing circular dependencies"></a>
+  <a href="docs/trends/clean-ups/cornerstone3D.svg"><img src="docs/trends/clean-ups/cornerstone3D.svg" width="49%" alt="Score trend of cornerstonejs/cornerstone3D: the score jumps by 1445 points when the circular dependencies are removed"></a>
+  <a href="docs/trends/clean-ups/metamask-extension.svg"><img src="docs/trends/clean-ups/metamask-extension.svg" width="49%" alt="Score trend of MetaMask/metamask-extension: the score climbs through sixteen months of removing circular dependencies"></a>
 </p>
 
 The black line is the change in points since the first month. Both teams set

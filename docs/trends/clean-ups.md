@@ -21,59 +21,59 @@ The clean-up is the largest move on the chart, or close to it, for cornerstone3D
 
 ## cornerstonejs/cornerstone3D
 
-![Architecture trend of cornerstonejs/cornerstone3D](clean-ups/cornerstone3D.svg)
+![Score trend of cornerstonejs/cornerstone3D](clean-ups/cornerstone3D.svg)
 
 The step is two months after the line: the commit was made on the branch of the next major version and reached the default branch in October 2024.
 
 ## toeverything/blocksuite
 
-![Architecture trend of toeverything/blocksuite](clean-ups/blocksuite.svg)
+![Score trend of toeverything/blocksuite](clean-ups/blocksuite.svg)
 
 The repository was a few dozen files at the start of the chart, and the early months swing for that reason.
 
 ## MetaMask/metamask-extension
 
-![Architecture trend of MetaMask/metamask-extension](clean-ups/metamask-extension.svg)
+![Score trend of MetaMask/metamask-extension](clean-ups/metamask-extension.svg)
 
 The repository grew by more than half during the work.
 
 ## xtermjs/xterm.js
 
-![Architecture trend of xtermjs/xterm.js](clean-ups/xterm.js.svg)
+![Score trend of xtermjs/xterm.js](clean-ups/xterm.js.svg)
 
 With `score_version` 3 this clean-up lost 203 points, because the longest chain grew when the cycle was cut. That is why depth has no weight now.
 
 ## grafana/grafana
 
-![Architecture trend of grafana/grafana](clean-ups/grafana.svg)
+![Score trend of grafana/grafana](clean-ups/grafana.svg)
 
 Much of the work is marking type-only imports with `import type`.
 
 ## excalidraw/excalidraw
 
-![Architecture trend of excalidraw/excalidraw](clean-ups/excalidraw.svg)
+![Score trend of excalidraw/excalidraw](clean-ups/excalidraw.svg)
 
 ## microsoft/playwright
 
-![Architecture trend of microsoft/playwright](clean-ups/playwright.svg)
+![Score trend of microsoft/playwright](clean-ups/playwright.svg)
 
 The rules came with a month up and a month down. The large fall in April 2021 is a later change.
 
 ## KittyCAD/modeling-app
 
-![Architecture trend of KittyCAD/modeling-app](clean-ups/modeling-app.svg)
+![Score trend of KittyCAD/modeling-app](clean-ups/modeling-app.svg)
 
 More than half of the files in cycles had left them five months earlier, in April 2025, and that step is the largest on the chart.
 
 ## n8n-io/n8n
 
-![Architecture trend of n8n-io/n8n](clean-ups/n8n.svg)
+![Score trend of n8n-io/n8n](clean-ups/n8n.svg)
 
 A small move of a few files; no change was expected.
 
 ## microsoft/TypeScript
 
-![Architecture trend of microsoft/TypeScript](clean-ups/TypeScript.svg)
+![Score trend of microsoft/TypeScript](clean-ups/TypeScript.svg)
 
 Before the move the files saw one another without imports, and 20 files of 658 were joined by an import. ascore gives such a tree no score, so the chart begins after the move.
 

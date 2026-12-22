@@ -647,7 +647,7 @@ L 399.138843 476.335539
    </g>
   </g>
   <g id="text_27">
-   <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="6.48" y="18.81" transform="rotate(-0 6.48 18.81)">grafana/grafana: architecture trend, 2025-01-31 to 2026-12-14</text>
+   <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="6.48" y="18.81" transform="rotate(-0 6.48 18.81)">grafana/grafana: score trend, 2025-01-31 to 2026-12-14</text>
   </g>
   <g id="text_28">
    <text style="font-size: 7px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #888888" x="641.52" y="498.96" transform="rotate(-0 641.52 498.96)">ascore 0.3.1, score_version 4, one point per month, change since the first point</text>

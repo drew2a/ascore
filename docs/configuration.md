@@ -18,7 +18,7 @@ It skips these by default:
   `test`, `tests`, `e2e`, `fixtures`, for JavaScript and TypeScript files
   `cypress` and `playwright`, and for
   Python `test_*.py`, `*_test.py`, `conftest.py`. Tests import
-  the application on purpose, and that says nothing about its architecture.
+  the application on purpose, and that says nothing about its structure.
   They are still read for the names they import, so that an export only a
   test uses is not reported as unused. They are never counted or scored.
 

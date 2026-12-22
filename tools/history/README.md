@@ -1,4 +1,4 @@
-# Architecture trend charts
+# Score trend charts
 
 This tool draws how the ascore number of a repository moved over its git history.
 
