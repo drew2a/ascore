@@ -2047,3 +2047,31 @@ hint names those folders, and `--exclude` then leaves out the program
 itself. It named a folder on 7 of the 10 trees that have nothing to read, and
 with that folder left out five of the seven got a score for what was left. The hint says "if a
 folder holds no source" and leaves the judgment to the reader.
+
+## 22 December 2026. A first look at repositories before and after coding agents
+
+This was measured on 17 December with ascore 0.7.0 and is written down now,
+because an article leans on it. The plan, the data and the script are in
+[`calibration/agents-pilot`](calibration/agents-pilot/README.md).
+
+What was asked. Did the score of popular repositories fall in the year when
+coding agents became common? The plan was written before any score was
+computed, and it expected a fall.
+
+What was found. Of the 200 most starred TypeScript and Python repositories,
+140 had a score and at least 50 connected files in all four Decembers from
+2023 to 2026. The median change of the score in a year was 0, then 0, then
+15.5 points up. In the 81 repositories that hold a file of instructions for
+an agent in December 2026 it was 6 down, 7 down and 89 up. In the 59 without
+one it was 0, 1 up and 0. The expectation failed.
+
+What it does not show. It does not show that agents improve the import
+graph. The repositories with an agent file grew faster in the last year, by
+27 % of connected files at the median against 4 %, so the groups differ in
+more than the file. Stars counted today favour survivors. A file of
+instructions says little about who writes the commits. And the formula has
+changed since 0.7.0.
+
+What is next. The same trees are being measured again with 0.10.0. A proper
+study needs repositories where the share of agent commits is known, every
+commit measured, and the rules written first.

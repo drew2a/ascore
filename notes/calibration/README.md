@@ -27,6 +27,7 @@ again.
 | Popular repositories a year apart | `split-files/year-commits.tsv` | 779 trees of 200 repositories, December 2023 to 2026 | issue 51 |
 | Files judged to hold one subject or several | `split-files/judge-key.json` | 120, judged by Claude Sonnet | issue 51 |
 | Pull requests that remove import cycles or change only documentation, for comparing tools; TypeScript, Python, Rust | `similar-tools/new/*.tsv` | 201 by title: 45 and 22 in each language, 189 with at least 20 source files; commits in `similar-tools/results/new.jsonl` | ascore beside twelve similar tools (issue 60); no rule of ascore was chosen on it |
+| The most starred TypeScript and Python repositories, one tree each December from 2023 to 2026 | `agents-pilot/trees.tsv` | 200 repositories, 777 trees, 140 repositories kept; measured with ascore 0.7.0 | A first look at whether the score fell as coding agents came; no rule of ascore was chosen on it |
 
 Elsewhere in the repository:
 
