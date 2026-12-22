@@ -42,13 +42,15 @@ what happens at run time, or whether a boundary is in the right place.
 
 Why it is worth having anyway: the import graph is the side that can be
 measured exactly. The same tree gives the same number, with no model and no
-network, in five languages, in about a second or less. And it is the side that
+network, in five languages. The four large repositories I timed take from
+half a second to two seconds with their tests. And it is the side that
 maintainers themselves clean up and announce, so the number can be checked
 against what they say they did.
 
 Where I want to take it: a score of architecture. That needs measures an
-import graph cannot give, and each one will have to pass the same kind of
-check before it gets a weight.
+import graph cannot give. Each one should be checked against pull requests
+with a known effect before it gets a weight. Of the seven measures ascore
+has now, only the one for cycles has been.
 
 You should know one thing about it before the numbers. The first commit is
 from 14 December 2026, so it is days old, not years.
