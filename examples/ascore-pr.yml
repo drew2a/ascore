@@ -1,5 +1,5 @@
 # Reference pull-request check for ascore: fails a pull request that lowers
-# the architecture score by more than the margin, or adds a dependency cycle.
+# the score by more than the margin, or adds a dependency cycle.
 #
 # To use it, copy this file to .github/workflows/ascore.yml in your repository.
 #
