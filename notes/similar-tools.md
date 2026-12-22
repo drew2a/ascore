@@ -294,8 +294,8 @@ agreements are pull requests where neither tool moved. All pairs are in
 ascore's rules were fitted to these pull requests, so its result on them
 proves little, and it is kept apart. Even here it does not lead everywhere:
 of 91 in Rust that remove cycles, smackdebt got better on 63, codeint on 55
-and ascore on 51, and of 35 in TypeScript unknot got better on 20 and ascore
-on 18. In Python ascore had the most, 25 of 59, and got worse on 2. The tables are in
+and ascore on 51, and of 35 in TypeScript unknot and madge got better on 20 and
+ascore on 18. In Python ascore had the most, 25 of 59, and got worse on 2. The tables are in
 [`calibration/similar-tools/results/old.md`](calibration/similar-tools/results/old.md).
 
 ## Adding a tool

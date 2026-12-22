@@ -191,6 +191,15 @@ was written before, but for its date, which first said 22 December. This is what
   no longer on GitHub, so 91 pull requests of the old Rust set A were measured
   and not 92. In all, 476 of 477 were.
 
+- **madge was measured twice.** The first run told it to read `.ts` and `.js`
+  files only, so a cycle between two `.tsx` files did not exist for it. A
+  review found this after the tables were made. madge was run again on every
+  TypeScript tree with all eight extensions that `measure.py` counts as
+  source, and its first lines were replaced. Its count of cycles changed on 37
+  of 270 trees. Its direction changed on one pull request, in the old set,
+  where "better" went from 19 to 20 of 35; no row of the new set or of the
+  reference cases changed.
+
 Why tools did not read a tree. The counts are of trees, over the new set, the
 old sets and the reference cases together, before the rule of 20 source files.
 The causes were not looked into further than the message of the tool.

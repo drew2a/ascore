@@ -14,7 +14,7 @@ The tool's number:
 | trellis | 35 | 2 | 33 | 0 | 0 | 33 |
 | unknot | 35 | 20 | 9 | 2 | 4 | 9 |
 | unknot, grade | 35 | 5 | 26 | 0 | 4 | 26 |
-| madge, cycles | 35 | 19 | 15 | 1 | 0 | 15 |
+| madge, cycles | 35 | 20 | 14 | 1 | 0 | 14 |
 | dependency-cruiser, cycles | 35 | 19 | 14 | 1 | 1 | 14 |
 | deslop-please, cycles | 35 | 6 | 25 | 3 | 1 | 25 |
 | codeint, cycles | 35 | 19 | 16 | 0 | 0 | 16 |
@@ -70,7 +70,7 @@ The count of cycles, where a tool with a number gives one too:
 | ascore, fallow | 34 | 26 | 13 | 0 | 13 | 0 | 8 |
 | ascore, trellis | 35 | 19 | 2 | 0 | 17 | 0 | 16 |
 | ascore, unknot | 31 | 20 | 13 | 0 | 7 | 2 | 9 |
-| ascore, madge | 35 | 26 | 14 | 0 | 12 | 1 | 8 |
+| ascore, madge | 35 | 25 | 14 | 0 | 11 | 1 | 9 |
 | ascore, dependency-cruiser | 34 | 25 | 14 | 0 | 11 | 0 | 9 |
 | ascore, deslop-please | 34 | 15 | 2 | 0 | 13 | 3 | 16 |
 | ascore, codeint | 35 | 24 | 13 | 0 | 11 | 0 | 11 |
@@ -79,7 +79,7 @@ The count of cycles, where a tool with a number gives one too:
 | sentrux, fallow | 34 | 19 | 7 | 0 | 12 | 3 | 12 |
 | sentrux, trellis | 35 | 19 | 1 | 0 | 18 | 0 | 16 |
 | sentrux, unknot | 31 | 17 | 8 | 1 | 8 | 4 | 10 |
-| sentrux, madge | 35 | 20 | 8 | 1 | 11 | 3 | 12 |
+| sentrux, madge | 35 | 21 | 9 | 1 | 11 | 3 | 11 |
 | sentrux, dependency-cruiser | 34 | 15 | 6 | 0 | 9 | 5 | 14 |
 | sentrux, deslop-please | 34 | 24 | 4 | 3 | 17 | 0 | 10 |
 | sentrux, codeint | 35 | 19 | 8 | 0 | 11 | 3 | 13 |
@@ -87,33 +87,33 @@ The count of cycles, where a tool with a number gives one too:
 | architect, fallow | 33 | 18 | 3 | 0 | 15 | 0 | 15 |
 | architect, trellis | 34 | 27 | 0 | 0 | 27 | 0 | 7 |
 | architect, unknot | 30 | 12 | 3 | 1 | 8 | 0 | 18 |
-| architect, madge | 34 | 18 | 4 | 0 | 14 | 1 | 15 |
+| architect, madge | 34 | 17 | 4 | 0 | 13 | 1 | 16 |
 | architect, dependency-cruiser | 33 | 17 | 4 | 0 | 13 | 1 | 15 |
 | architect, deslop-please | 33 | 22 | 0 | 1 | 21 | 0 | 11 |
 | architect, codeint | 34 | 19 | 4 | 0 | 15 | 1 | 14 |
 | architect, smackdebt | 34 | 17 | 3 | 1 | 13 | 0 | 17 |
 | fallow, trellis | 34 | 19 | 2 | 0 | 17 | 0 | 15 |
 | fallow, unknot | 30 | 21 | 14 | 0 | 7 | 0 | 9 |
-| fallow, madge | 34 | 23 | 12 | 0 | 11 | 1 | 10 |
+| fallow, madge | 34 | 22 | 12 | 0 | 10 | 1 | 11 |
 | fallow, dependency-cruiser | 33 | 22 | 12 | 0 | 10 | 0 | 11 |
 | fallow, deslop-please | 33 | 18 | 4 | 0 | 14 | 2 | 13 |
 | fallow, codeint | 34 | 23 | 12 | 0 | 11 | 0 | 11 |
 | fallow, smackdebt | 34 | 18 | 9 | 0 | 9 | 2 | 14 |
 | trellis, unknot | 31 | 11 | 2 | 0 | 9 | 0 | 20 |
-| trellis, madge | 35 | 17 | 2 | 0 | 15 | 0 | 18 |
+| trellis, madge | 35 | 16 | 2 | 0 | 14 | 0 | 19 |
 | trellis, dependency-cruiser | 34 | 14 | 1 | 0 | 13 | 0 | 20 |
 | trellis, deslop-please | 34 | 25 | 1 | 0 | 24 | 0 | 9 |
 | trellis, codeint | 35 | 16 | 1 | 0 | 15 | 0 | 19 |
 | trellis, smackdebt | 35 | 17 | 2 | 0 | 15 | 0 | 18 |
-| unknot, madge | 31 | 21 | 13 | 0 | 8 | 2 | 8 |
+| unknot, madge | 31 | 20 | 13 | 0 | 7 | 2 | 9 |
 | unknot, dependency-cruiser | 30 | 20 | 13 | 0 | 7 | 1 | 9 |
 | unknot, deslop-please | 30 | 15 | 5 | 1 | 9 | 2 | 13 |
 | unknot, codeint | 31 | 21 | 13 | 0 | 8 | 1 | 9 |
 | unknot, smackdebt | 31 | 21 | 12 | 1 | 8 | 3 | 7 |
-| madge, dependency-cruiser | 34 | 27 | 15 | 0 | 12 | 2 | 5 |
-| madge, deslop-please | 34 | 18 | 4 | 1 | 13 | 2 | 14 |
-| madge, codeint | 35 | 28 | 16 | 0 | 12 | 0 | 7 |
-| madge, smackdebt | 35 | 26 | 14 | 0 | 12 | 3 | 6 |
+| madge, dependency-cruiser | 34 | 26 | 15 | 0 | 11 | 2 | 6 |
+| madge, deslop-please | 34 | 17 | 4 | 1 | 12 | 2 | 15 |
+| madge, codeint | 35 | 27 | 16 | 0 | 11 | 0 | 8 |
+| madge, smackdebt | 35 | 27 | 15 | 0 | 12 | 3 | 5 |
 | dependency-cruiser, deslop-please | 33 | 14 | 3 | 0 | 11 | 3 | 16 |
 | dependency-cruiser, codeint | 34 | 27 | 15 | 0 | 12 | 1 | 6 |
 | dependency-cruiser, smackdebt | 34 | 19 | 10 | 0 | 9 | 4 | 11 |

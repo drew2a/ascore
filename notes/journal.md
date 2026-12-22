@@ -1879,8 +1879,8 @@ Where another tool did better than ascore.
   ascore's count of cycles fell and the score stayed within the margin.
 - On the old Rust set, which ascore's rules were fitted to, smackdebt got
   better on 63 of 91, codeint on 55 and ascore on 51. On the old TypeScript
-  set, of 35, unknot got better on 20, madge, dependency-cruiser and codeint
-  on 19, and ascore on 18.
+  set, of 35, unknot and madge got better on 20, dependency-cruiser and
+  codeint on 19, and ascore on 18.
 
 What this does not show. The sets are about import cycles. A tool that weighs
 complexity or duplication may be right and still not move. The titles were

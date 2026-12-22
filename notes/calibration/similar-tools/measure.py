@@ -131,7 +131,7 @@ TOOLS = {
     "fallow": (("typescript",), fallow, [f"{T}/fallow/node_modules/.bin/fallow", "health", "--no-cache", "--format", "json"], {"exits": (0, 1)}),
     "trellis": (("typescript",), trellis, [f"{T}/bun/node_modules/.bin/bun", f"{T}/trellis/src/cli/main.ts", "audit", "{repo}", "--json"], {}),
     "unknot": (("typescript",), unknot, [f"{T}/unknot/node_modules/.bin/unknot", "--score", "--json", "{repo}"], {}),
-    "madge": (("typescript",), madge, [f"{T}/madge/node_modules/.bin/madge", "--extensions", "ts,js", "--no-spinner", "--circular", "--json", "."],
+    "madge": (("typescript",), madge, [f"{T}/madge/node_modules/.bin/madge", "--extensions", "ts,tsx,js,jsx,mts,cts,mjs,cjs", "--no-spinner", "--circular", "--json", "."],
               {"exits": (0, 1)}),
     "dependency-cruiser": (("typescript",), dependency_cruiser, [f"{T}/dependency-cruiser/node_modules/.bin/depcruise", "--config", CYCLE_RULE,
                                                                  "--output-type", "json", "."], {}),
@@ -164,7 +164,9 @@ def write(line):
 
 
 def run(*command):
-    r = subprocess.run(command, capture_output=True, text=True)
+    # Without a prompt and with a limit, so that a repository that is gone cannot hold a worker for ever.
+    r = subprocess.run(command, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=LIMIT,
+                       env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
     if r.returncode:
         raise RuntimeError(f"{command[0]} {command[-1]}: {r.stderr.strip()[:200]}")
     return r.stdout
@@ -209,8 +211,12 @@ def run_tool(name, repo, out):
     # The output goes to files: Node drops what is left in a pipe when it exits.
     with open(f"{out}/stdout", "wb") as stdout, open(f"{out}/stderr", "wb") as stderr:
         with lock:
-            process = subprocess.Popen([fill(c) for c in command], cwd=repo, env=env, stdin=subprocess.DEVNULL,
-                                       stdout=stdout, stderr=stderr, start_new_session=True)
+            try:
+                process = subprocess.Popen([fill(c) for c in command], cwd=repo, env=env, stdin=subprocess.DEVNULL,
+                                           stdout=stdout, stderr=stderr, start_new_session=True)
+            except OSError as error:
+                # A tool that is not installed is that tool's failure, not the pull request's.
+                return {**result, "status": "failed", "detail": f"not started, {error!r}"}
             running.add(process)
         try:
             code = process.wait(LIMIT)
