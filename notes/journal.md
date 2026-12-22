@@ -1897,3 +1897,64 @@ than any other tool in TypeScript and Python, and about as often as deslop-pleas
 in Rust. It gave no score where three others gave a number, and in Python its
 count of cycles fell less often than that of five others. The tables are in
 `similar-tools.md`, under "On pull requests with a known effect".
+
+## 22 December 2026. Why the score and the count of cycles parted (issue 95)
+
+The comparison of issue 60 left three things without a cause. ascore was run
+again on both trees of the 27 pull requests, and this time every metric and
+count was kept, not the score and one count. Six of the pull requests were
+read.
+
+**Python: the score rose on 13 pull requests where the count of cycles stood
+still.** On 10 of them a cycle was removed, and ascore saw it. It was a cycle
+through an import inside a function. ascore reports such a cycle apart, as a
+potential cycle, and it costs half. The comparison recorded `counts.cycles`,
+which holds only the cycles of imports at the top of a file. On all 10 the
+count of files in potential cycles fell, on 6 of them to nothing. So the line
+"its count of cycles fell on only 6 of 41" measured the field that was
+recorded and not what ascore knows. The fault was in `measure.py`.
+
+The other three did not remove a cycle that ascore can see. In
+ns-ylmz/personal-ats-agent 30 and jacobcy/vibe-coding-control-center 2261 the
+score rose through coupling: files came to depend on fewer other files. In
+fworks-tech/arxiv-manager 11 one module was split into five, modularity rose,
+and the files in potential cycles went from 15 to 17. Of the seven other tools
+that read this last one, five did not move and two got worse.
+
+**Rust: the count fell on 12 pull requests where the score stayed within the
+margin.** These trees hold from 44 to 7,055 cycles, and the pull requests
+removed from 1 to 40 of them. Acyclicity is made from the share of files that
+are in a cycle, not from the number of cycles. On 6 of the 12 that count of
+files did not change at all: a cycle was cut inside a tangle and the tangle
+held together. On 4 it fell by 2 to 5 files, and on 2 it rose. The score moved
+by less than 25 points on every one. This is the formula doing what it says.
+It also means that ascore does not reward the first cuts into a large tangle
+in Rust, where deslop-please, which counts cycles, got better on 4 of these
+12.
+
+**Python: the score fell on two pull requests that say they remove a cycle.**
+Both add one.
+
+- tenstorrent/tt-metal 5061, "fixed circular dependencies in ttnn". Before,
+  the files of `ttnn/operations` began with `import ttnn.core as ttnn`. After,
+  they begin with `import ttnn`, and `ttnn/__init__.py` imports each of them.
+  That is a cycle of 12 files at the top of the files. Python runs it, because
+  the package is half made when the import comes back. ascore's count of
+  cycles went from 1 to 12. pyscn got worse too, and the other six tools did
+  not move.
+- idergunoff/geovel_1.0 316, "lazy import to avoid circular dependency". It
+  adds four lines and removes none. The new import is inside a function, and
+  it closes a potential cycle of 4 files where there was none. sentrux,
+  codeint and smackdebt got worse as well.
+
+The titles were believed when the list was made. These two show the cost.
+
+What was not done. The other 5 of the 18 Python pull requests, where the score
+and the count both moved, were not looked at. Nor were the 3 of the 7 Rust
+pull requests where deslop-please got better and neither ascore's score nor
+its count of cycles moved.
+
+Conclusion. None of the three is a fault in ascore's reading. One is a fault
+in the comparison, corrected in `similar-tools.md`. One is the price of
+counting files and not cycles, and it is worth a thought for Rust. One is two
+titles that say the opposite of the change. No rule was changed.
