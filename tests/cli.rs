@@ -213,6 +213,52 @@ fn a_mostly_unconnected_tree_is_not_measured() {
 }
 
 #[test]
+fn a_tree_that_is_not_measured_names_the_folders_of_its_unconnected_files() {
+    let dir = common::tree(&[
+        ("shop/views.py", "import shop.models\nimport users.models\n"),
+        ("shop/models.py", "B = 1\n"),
+        ("users/models.py", "B = 1\n"),
+        ("shop/migrations/0001_initial.py", "A = 1\n"),
+        ("shop/migrations/0002_more.py", "A = 2\n"),
+        ("users/migrations/0001_initial.py", "A = 1\n"),
+        ("data/sample.py", "A = 1\n"),
+        ("data/deep/other.py", "A = 1\n"),
+    ]);
+    let out = run(&[dir.path().to_str().unwrap()]);
+    let said = String::from_utf8_lossy(&out.stderr);
+    assert!(said.contains("are in: **/migrations/ (3), /data/ (2). If a folder holds no source"), "{said}");
+}
+
+#[test]
+fn a_tree_of_scripts_side_by_side_gets_no_folders_named() {
+    let dir = common::tree(&[
+        ("a.py", "A = 1\n"),
+        ("b.py", "A = 1\n"),
+        ("c.py", "A = 1\n"),
+        ("d.py", "A = 1\n"),
+        ("old/e.py", "A = 1\n"),
+    ]);
+    let said = String::from_utf8_lossy(&run(&[dir.path().to_str().unwrap()]).stderr).into_owned();
+    assert!(said.contains("not measured") && !said.contains("--exclude"), "{said}");
+}
+
+#[test]
+fn a_name_shared_with_a_connected_folder_is_not_made_a_pattern() {
+    let dir = common::tree(&[
+        ("p1/util/a.py", "A = 1\n"),
+        ("p1/util/b.py", "A = 1\n"),
+        ("p1/util/c.py", "A = 1\n"),
+        ("p2/util/a.py", "A = 1\n"),
+        ("p2/util/b.py", "A = 1\n"),
+        ("p3/main.py", "import p3.util.a\nimport p3.util.b\n"),
+        ("p3/util/a.py", "A = 1\n"),
+        ("p3/util/b.py", "A = 1\n"),
+    ]);
+    let said = String::from_utf8_lossy(&run(&[dir.path().to_str().unwrap()]).stderr).into_owned();
+    assert!(said.contains("are in: /p1/util/ (3), /p2/util/ (2). If"), "{said}");
+}
+
+#[test]
 fn compare_with_an_unmeasured_base_skips_the_score_rule() {
     let base = mostly_unconnected();
     let head = fixture("layered");
