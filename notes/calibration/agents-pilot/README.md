@@ -80,7 +80,8 @@ groups differ with p = 0.027. With growth in the regression the third year
 stands 85 points above the first, from −24 to +191.
 
 The trees are in [`trees-0.10.0.tsv`](trees-0.10.0.tsv), and
-`uv run analyze.py trees-0.10.0.tsv` prints these numbers.
+`uv run analyze.py trees-0.10.0.tsv` prints these numbers and draws
+[the chart](../../../docs/articles/agents-pilot.svg).
 
 ## What is not here
 
@@ -97,6 +98,5 @@ commit of every tree, so the measurement can be repeated without that script.
   agent file was found.
 - [`measure.py`](measure.py): downloads every tree of `trees.tsv`, runs ascore
   on it and looks for agent files.
-- [`analyze.py`](analyze.py): prints the numbers above and draws
-  [the chart](../../../docs/articles/agents-pilot.svg). Run it with
+- [`analyze.py`](analyze.py): prints the numbers above. Run it with
   `uv run analyze.py`.

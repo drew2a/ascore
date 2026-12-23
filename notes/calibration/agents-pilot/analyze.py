@@ -1,11 +1,11 @@
 # /// script
 # dependencies = ["matplotlib", "numpy", "scipy"]
 # ///
-"""Reads trees.tsv, prints what the plan asked for and draws the chart.
+"""Reads a table of trees and prints what the plan asked for.
 
-Run: uv run analyze.py
-Give it another table of trees to print the numbers for that one: it draws
-no chart then.
+Run: uv run analyze.py                    for trees.tsv, measured with ascore 0.7.0
+     uv run analyze.py trees-0.10.0.tsv   for the same trees measured again
+The chart is drawn from trees-0.10.0.tsv, and only then.
 """
 import csv
 import statistics
@@ -125,7 +125,7 @@ for name, value in [
     print(f"{name}: medians by December {np.median(m, axis=0).round(4)}, third year against "
           f"first, Wilcoxon p = {stats.wilcoxon(d[:, 2], d[:, 0]).pvalue:.3f}")
 
-if len(sys.argv) > 1:
+if Path(TABLE).name != "trees-0.10.0.tsv":
     sys.exit()
 
 fig, ax = plt.subplots(figsize=(9, 4.4), facecolor="white", layout="constrained")
