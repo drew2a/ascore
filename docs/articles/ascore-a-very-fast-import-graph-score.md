@@ -56,8 +56,8 @@ too.
 Coding agents open pull requests faster than people read them. I wondered
 what that did to the import graphs of popular projects. So I took the 200
 most starred TypeScript and Python repositories and measured one tree each
-December, from 2023 to 2026. 139 of them had enough connected files in all
-four trees.
+December, from 2023 to 2026. 139 of them could be measured in all four and had
+enough connected files.
 
 I expected the number to fall in the last year. It rose. The median change
 was 0 in the first year, 0 in the second and 13 points up in the third.
@@ -88,7 +88,7 @@ and the next tool took 4.2.
 The tools do different work, and some do more than ascore in their seconds.
 What matters here is the arithmetic. Sixteen years of Flask, one point a
 month, took 43 seconds with the clone. Flask is small. A thousand trees of
-vscode would take ten minutes.
+vscode would take ten minutes of measuring, with the checkouts left out.
 
 ## How far to trust the number
 
