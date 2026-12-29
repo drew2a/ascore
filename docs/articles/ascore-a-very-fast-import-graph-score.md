@@ -10,9 +10,6 @@ The tool came out fast. It reads microsoft/vscode in half a second. So I ran
 it on every month of a repository's history and drew the line. Then I drew
 more of them. This post is those pictures.
 
-It is an experiment. The tool is nine days old. The number scores the import
-graph. Architecture is a larger thing, and the tool does not score it.
-
 ## The pictures
 
 Each chart shows how the number changed since the first measured month. The
@@ -80,10 +77,10 @@ are in the repository.
 
 A tree costs a fraction of a second. I
 [timed fifteen tools of this kind](../tooling.md#beside-similar-tools) on one
-laptop. On microsoft/vscode, with the test files, ascore took 0.57 seconds
-and the next tool took 4.2.
+laptop. Twelve of them ran on microsoft/vscode. With the test files ascore
+took 0.57 seconds there, and the fastest of the twelve took 4.2.
 
-<img src="speed-vscode.svg" width="100%" alt="Bar chart of the time thirteen tools take to read microsoft/vscode: ascore 0.57 seconds, the next tool 4.2 seconds, dependency-cruiser 114 seconds">
+<img src="speed-vscode.svg" width="100%" alt="Bar chart of the time ascore and twelve other tools take to read microsoft/vscode: ascore 0.57 seconds, the next tool 4.2 seconds, dependency-cruiser 114 seconds">
 
 The tools do different work, and some do more than ascore in their seconds.
 What matters here is the arithmetic. Sixteen years of Flask, one point a
