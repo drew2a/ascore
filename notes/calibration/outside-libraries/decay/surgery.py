@@ -45,7 +45,7 @@ if __name__ == "__main__":
         table.writerow(["change", "set", "repository", "sha", "packages", "libraries", "library", "importers",
                         *[f"{n}_{side}" for n in NAMES for side in ("before", "after")]])
         for r in newest_trees():
-            path = f"{sys.argv[1]}/reports/{r['set']}-{r['repository'].replace('/', '_')}-{r['number']}.json"
+            path = f"{sys.argv[1]}/reports-decay/{r['set']}-{r['repository'].replace('/', '_')}-{r['number']}.json"
             with open(path) as report:
                 tree = json.load(report)[2]["per_package"]
             imports, uses = {p: v["imports"] for p, v in tree.items()}, {p: v["uses"] for p, v in tree.items()}

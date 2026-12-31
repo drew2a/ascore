@@ -17,7 +17,7 @@ ASIDE = re.compile(r"(^|/)_?(examples?|samples?|demos?|tests?|e2e|integration|te
 
 
 def graphs(row):
-    with open(f"{sys.argv[1]}/reports/{row['set']}-{row['repository'].replace('/', '_')}-{row['number']}.json") as file:
+    with open(f"{sys.argv[1]}/reports-decay/{row['set']}-{row['repository'].replace('/', '_')}-{row['number']}.json") as file:
         return [({p: v["imports"] for p, v in side["per_package"].items()}, {p: v["uses"] for p, v in side["per_package"].items()}) for side in json.load(file)[1:3]]
 
 
