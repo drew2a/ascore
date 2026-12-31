@@ -297,14 +297,16 @@ It does not show that one structure is better than another.
 Gong, Rajbahadur, Hassan and Jiang (2022, *IEEE TSE*, full) asked whether
 measures of the dependency graph add to code metrics that include size, on 9
 projects and 30 versions. They helped in 5 of 9 ways of predicting defects,
-sometimes by little. In 11 projects, with the effort to inspect the code
-counted, network measures improved on code metrics for most projects in cross-
-validation, did better than them on a later release, and were not superior
-across projects (Ma and others 2016, publisher's preview). The result on a
-later release disagrees with Premraj and Herzig. In two industrial systems
-call structure added nothing once history was known (Shin and others 2012,
-abstract; the 2009 conference version, on one system, had reported a marginal
-gain).
+sometimes by little. Ma and others (2016) studied 11 projects and counted the
+effort to inspect the code. We saw only the publisher's preview, which gives
+the conclusions and not the method or the numbers. It says that network
+measures improved on code metrics for most projects in cross-validation, did
+better on a later release, and were not superior across projects; the abstract
+adds that few of the measures were notably related to faults. Premraj and
+Herzig found no gain on a later release, but they did not count effort, so the
+two are not like for like. In two industrial systems call structure added
+nothing once history was known (Shin and others 2012, abstract; the 2009
+conference version, on one system, had reported a marginal gain).
 
 **Size again.** Zhang (2009, ICSM; figure from the author's slides, paper not
 read) found that the largest 20% of the files of Eclipse 3.0 held about 60% of
@@ -631,7 +633,7 @@ stands for. Our own checks are in `notes/journal.md`.
 | Fan-out: imports above 15 per file | 13% | 3 and 5 | Indirect. It is close to coupling between objects, which predicts faults mostly through size, and to the hub-like smell. In one direct comparison file size beat fan-out. In 17 Java applications one standard deviation of fan-out went with 35.3% more defects, size controlled. | Never alone. The journal does not say why the budget is 15. |
 | Boundaries: edges that break declared rules | 11% | 6 | The idea is sound: it is the reflexion model, and the only way to measure erosion as defined. No study of outcome was found. | None against real pull requests. |
 | Dead code: unused exports and unreachable files | 11% | None of the seven. It is a measure of upkeep, not of structure. | This search did not cover it. One link turned up: 40% of two-class cycles that developers broke were broken by removing unused code. | None against real pull requests. |
-| Main sequence: distance from Martin's line | 9%, 0% in Python | 4 | The weakest. In 1,141 Java projects the share of defects left open was lowest at a distance near 0.3 and higher on both sides, the ideal of zero included (Hansen, Jónasson, Neukirchen 2009, full). In four Java systems, comparing components of similar size, defective ones lay farther from the line in three; the size of the effect ranged from several times more defects to fewer (Petrić and others 2020, full). On Eclipse, models built from a selection of Martin's package metrics, the number of classes among them, predicted faults better than two other suites (Elish and others 2011, full; one system, size not controlled). Distance from the line was in none of the pre-release models, was used in post-release ones, and alone correlated 0.09 and 0.12 with faults, against 0.49 and 0.45 for the number of classes. | It fell more often than it rose in Python, 23 against 16, and it is zero in Python. |
+| Main sequence: distance from Martin's line | 9%, 0% in Python | 4 | The weakest. In 1,141 Java projects the share of defects left open was lowest at a distance near 0.3 and higher on both sides, the ideal of zero included (Hansen, Jónasson, Neukirchen 2009, full). In four Java systems, comparing components of similar size, defective ones lay farther from the line in three; the size of the effect ranged from several times more defects to fewer (Petrić and others 2020, full). On Eclipse, models built from a selection of Martin's package metrics, the number of classes among them, predicted faults better than two other suites (Elish and others 2011, full; one system, size not controlled). The pre-release models kept the number of classes and efferent coupling; the post-release ones added instability and distance. Alone, distance correlated 0.09 and 0.12 with faults, against 0.49 and 0.45 for the number of classes. | It fell more often than it rose in Python, 23 against 16, and it is zero in Python. |
 | Depth: longest chain against a budget | 0% | None with evidence | None found. | Removed from the score on 15 December 2026. |
 
 Three things follow.
