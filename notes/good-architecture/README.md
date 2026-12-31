@@ -2,7 +2,10 @@
 
 The note is `../good-architecture.md`. It is the corrected text. The files
 here are what it was built from, kept so that the search can be repeated or
-continued. Where a file here and the note disagree, the note is right.
+continued. Where a file here and the note disagree, the note is right. Where
+two reading files speak of the same paper, the later one read more of it:
+`reading-browser-*` came after `reading-full-text-*`, and those after the
+rest.
 
 | File | What it is |
 | --- | --- |
@@ -10,6 +13,13 @@ continued. Where a file here and the note disagree, the note is right.
 | `reading-architecture-measures.md` | Second keyword search: design structure matrices, anti-patterns, smells, erosion, co-change, organisation, delivery, and tests against known refactorings. |
 | `reading-citation-walk.md` | The first 22 papers found by walking the citation graph, each with its design and level, and four more found while reading them. |
 | `reading-citation-walk-2.md` | Twenty more from the walk, read after the walk was repeated in full. |
+| `reading-full-text-1.md` | Third pass, batch 1: size as a confounder, network measures, cycles and Martin's metrics. Twenty papers, 11 read in full. Like the four below, it ends with what the note had to change, and those changes are applied. |
+| `reading-full-text-2.md` | Batch 2: smells, erosion, co-change, ownership, architecture recovery and the 2017 DORA report. 22 sources, 12 read in full. |
+| `reading-full-text-3.md` | Batch 3: organisation and structure, architectures confirmed by engineers, code decay and measures of history. 22 papers, 14 read in full. |
+| `reading-full-text-4.md` | Batch 4: cycles, refactoring, prediction of defects and effort, and reviews. 23 papers, 11 read in full. |
+| `reading-full-text-5.md` | Batch 5: degradation, violations of declared rules, how smells evolve, and coupling between whole applications. 24 papers, 16 read in full. |
+| `reading-browser-1.md`, `-2.md`, `-3.md` | Fourth pass: the 48 papers still unread, tried through the owner's browser, open copies and the Internet Archive. 16 read in full, 32 not reached. Each file ends with what the note had to change, and those changes are applied, and with what stopped each route. |
+| `wanted.md` | The 32 papers whose full text is still not reached, for a person to fetch, with what in the note rests on each. |
 | `pull-request-motives.md` | What 134 pull requests from `../calibration` say they were for, sorted into themes, with quotes and the full list of pull requests read. |
 | `citation-walk/seeds.txt` | The 46 titles the walk started from. |
 | `citation-walk/seeds-matched.txt` | The OpenAlex record each title was matched to, and on the last line the count of works that passed. |
