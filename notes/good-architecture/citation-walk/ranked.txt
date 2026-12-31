@@ -69,7 +69,7 @@
   6 (cited by 5 seeds, cites 1) | 1999 | conference-paper | 264 | Investigating quality factors in object-oriented designs: an industrial case study | ACM/IEEE International Conference on Sof | https://doi.org/10.1145/302405.302654
   6 (cited by 3 seeds, cites 3) | 2008 | conference-paper | 291 | Can developer-module networks predict failures? | ACM Joint European Software Engineering  | https://doi.org/10.1145/1453101.1453105
   6 (cited by 1 seeds, cites 5) | 2011 | article | 78 | Using structural and textual information to capture feature coupling in object-oriented software | Empirical Software Engineering | https://doi.org/10.1007/s10664-011-9159-7
-  5 (cited by 0 seeds, cites 5) | 2026 | dissertation | 0 | (title not in Latin script) | Електронний архів наукових та освітніх м | None
+  5 (cited by 0 seeds, cites 5) | 2026 | dissertation | 0 | (title not in Latin script) | (venue not in Latin script) | None
   5 (cited by 0 seeds, cites 5) | 2026 | article | 0 | Package-Level Co-Change Analysis for Maintainability Assessment of Evolving Java Software Systems | Journal of King Abdulaziz University-Com | https://doi.org/10.64064/1658-6336.1032
   5 (cited by 0 seeds, cites 5) | 2026 | preprint | 0 | How Python Audio Libraries Change Across Releases: Module Structure and Documentation | arXiv | https://doi.org/10.48550/arxiv.2611.06947
   5 (cited by 0 seeds, cites 5) | 2026 | preprint | 0 | Architectural Degradation: How to Measure and to Remediate | arXiv | https://doi.org/10.48550/arxiv.2610.01611
@@ -154,7 +154,7 @@
   5 (cited by 5 seeds, cites 0) | 1996 | conference-paper | 352 | Evaluating the impact of object-oriented design on software quality | IEEE International Software Metrics Symp | https://doi.org/10.1109/metric.1996.492446
   5 (cited by 4 seeds, cites 1) | 1998 | conference-paper | 61 | Predicting fault-prone classes with design measures in object-oriented systems | Proceedings/Proceedings - International  | https://doi.org/10.1109/issre.1998.730898
   5 (cited by 3 seeds, cites 2) | 2007 | preprint | 88 | The Impact of Component Modularity on Design Evolution: Evidence from the Software Industry | SSRN Electronic Journal | https://doi.org/10.2139/ssrn.1071720
-  4 (cited by 0 seeds, cites 4) | 2026 | dissertation | 0 | (title not in Latin script) | Електронний архів наукових та освітніх м | None
+  4 (cited by 0 seeds, cites 4) | 2026 | dissertation | 0 | (title not in Latin script) | (venue not in Latin script) | None
   4 (cited by 0 seeds, cites 4) | 2026 | preprint | 0 | A Structural Parameter of Realization | SSRN Electronic Journal | https://doi.org/10.2139/ssrn.7799720
   4 (cited by 0 seeds, cites 4) | 2025 | dissertation | 0 | Historical analysis of architectural violations in Clojure systems: a longitudinal quantitative study | BDTD (Federal University of Rio Grande d | None
   4 (cited by 0 seeds, cites 4) | 2026 | article | 0 | A comparative evaluation of architectural smell detection tools for Java systems | Journal of Systems and Software | https://doi.org/10.1016/j.jss.2026.113193

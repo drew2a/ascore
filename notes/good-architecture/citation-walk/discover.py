@@ -69,7 +69,10 @@ for n, k in cand:
     src = ((m.get("primary_location") or {}).get("source") or {}).get("display_name") or ""
     refs = sum(1 for a,_ in paths[k] if a=="ref"); cits = n - refs
     title = m.get('title') or ''
-    # The repository is in English only, so a title in another script is not copied.
+    # The repository is in English only, so a title or a venue in another
+    # script is not copied.
     if any(c.isalpha() and ord(c) > 0x24F for c in title):
         title = '(title not in Latin script)'
+    if any(c.isalpha() and ord(c) > 0x24F for c in src):
+        src = '(venue not in Latin script)'
     print(f"{n:3d} (cited by {refs} seeds, cites {cits}) | {m.get('publication_year')} | {m.get('type')} | {m.get('cited_by_count')} | {title[:110]} | {src[:40]} | {m.get('doi')}")
