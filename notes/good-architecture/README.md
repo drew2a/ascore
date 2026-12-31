@@ -19,7 +19,8 @@ rest.
 | `reading-full-text-4.md` | Batch 4: cycles, refactoring, prediction of defects and effort, and reviews. 23 papers, 11 read in full. |
 | `reading-full-text-5.md` | Batch 5: degradation, violations of declared rules, how smells evolve, and coupling between whole applications. 24 papers, 16 read in full. |
 | `reading-browser-1.md`, `-2.md`, `-3.md` | Fourth pass: the 48 papers still unread, tried through the owner's browser, open copies and the Internet Archive. 16 read in full, 32 not reached. Each file ends with what the note had to change, and those changes are applied, and with what stopped each route. |
-| `wanted.md` | The 32 papers whose full text is still not reached, for a person to fetch, with what in the note rests on each. |
+| `reading-browser-4.md` | Seven of the unread papers, opened by hand in the browser first. Three read in full, four seen as a publisher's preview or abstract. |
+| `wanted.md` | The 29 papers whose full text is still not reached, for a person to fetch, with what in the note rests on each. |
 | `pull-request-motives.md` | What 134 pull requests from `../calibration` say they were for, sorted into themes, with quotes and the full list of pull requests read. |
 | `citation-walk/seeds.txt` | The 46 titles the walk started from. |
 | `citation-walk/seeds-matched.txt` | The OpenAlex record each title was matched to, and on the last line the count of works that passed. |
