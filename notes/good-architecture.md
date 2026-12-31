@@ -468,8 +468,8 @@ the two. On six systems, co-changes that cross the border between modules went
 with more defects than co-changes inside one module, and the effect held with
 lines of code controlled. It held under recovered modules and fine-grained
 packages, but not under top-level packages in two of the systems, OpenJPA and
-Camel. This is the one outcome study found by the walk that controls for size,
-and it needs both the modules and the history. In the first author's
+Camel. It is a study of co-change that controls for size, and it needs both
+the modules and the history. In the first author's
 dissertation, with modules drawn at random in five projects, crossing
 co-changes still went with more defects than inner ones in two, HBase and
 Cassandra, and with fewer in three (Kouroshfar 2016, full).
@@ -552,7 +552,7 @@ Against, or mixed:
   agreed better with shared vocabulary than with calls between them (Bavota and
   others 2013, full).
 
-Three of the studies against are at the level of classes, not of the system.
+Four of the studies against are at the level of classes, not of the system.
 
 Two readings of Paixão's 40% are possible and the study cannot choose
 between them: the developers were wrong about their changes, or cohesion and
