@@ -15,7 +15,7 @@ continued. Where a file here and the note disagree, the note is right.
 | `reading-full-text-3.md` | Batch 3: organisation and structure, architectures confirmed by engineers, code decay and measures of history. 22 papers, 14 read in full. |
 | `reading-full-text-4.md` | Batch 4: cycles, refactoring, prediction of defects and effort, and reviews. 23 papers, 11 read in full. |
 | `reading-full-text-5.md` | Batch 5: degradation, violations of declared rules, how smells evolve, and coupling between whole applications. 24 papers, 16 read in full. |
-| `wanted.md` | The 47 papers whose full text was not reached, for a person to fetch, with what in the note rests on each. |
+| `wanted.md` | The 47 papers whose full text was not reached and one that was not tried, for a person to fetch, with what in the note rests on each. |
 | `pull-request-motives.md` | What 134 pull requests from `../calibration` say they were for, sorted into themes, with quotes and the full list of pull requests read. |
 | `citation-walk/seeds.txt` | The 46 titles the walk started from. |
 | `citation-walk/seeds-matched.txt` | The OpenAlex record each title was matched to, and on the last line the count of works that passed. |

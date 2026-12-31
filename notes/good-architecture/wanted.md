@@ -1,9 +1,9 @@
 # Papers still to fetch
 
-These are 48 papers whose full text the third pass of reading did not
-reach, listed for a person to fetch. The ones on which a claim in
-`../good-architecture.md` still rests come first, then those that stand only
-in its register, then the rest.
+These are the 47 papers whose full text the third pass of reading did not
+reach, and one more that the pass did not try, listed for a person to fetch.
+The ones on which a claim in `../good-architecture.md` still rests come
+first, then those that stand only in its register, then the rest.
 
 | Authors and year | Title | Link | What in the note rests on it | Why not reached |
 | --- | --- | --- | --- | --- |

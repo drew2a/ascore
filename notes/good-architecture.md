@@ -87,7 +87,8 @@ A study drops one level, and the reason is written beside it, when it has no
 control for size where it links a measure to an outcome, when it rests on one
 system or one company, when its authors own or sell the tool that is
 measured, when the outcome is partly inside the measure, when it rests on
-what people report of themselves, or when it measures no outcome at all. No study rises above the level its design
+what people report of themselves, or when it only describes code and ties
+nothing to an outcome or to a judgement by people. No study rises above the level its design
 starts at. A source read at the abstract only cannot carry a strong claim
 whatever its level.
 
@@ -99,7 +100,7 @@ whatever its level.
 
 The register at the end of this note gives the design and level of every
 source. Of its 136 rows, eight are at level A and none of the eight is about a
-measure of the whole graph. 39 are at B and 89 at C.
+measure of the whole graph. 37 are at B and 91 at C.
 
 ## Seven meanings of "good"
 
@@ -720,19 +721,20 @@ and the script of the citation walk.
 
 Four readers on a mid-sized model searched and read the literature and one
 sorted the pull requests. About half of the sources were at first checked at
-the abstract only. Five more readers then tried 111 papers in full, read 64 and
-did not reach 47. Of the 133 rows of the register, 17 still rest on an abstract
-alone, and each is marked. `good-architecture/wanted.md` lists the 47 that are
-still unread. A further reader checked seventeen of the claims that carry the
-most weight against the papers and corrected five. A model of another family
-reviewed the conclusions, and its nine objections changed the short answer, the
-table of what ascore covers and the order of the candidates. The first walk of
-the citation graph was cut short by a limit of the service and nobody saw it; a
-review of the pull request did, and the second walk is the one described above.
-The levels in the register were set by one reader. The counts of pull requests
-by motive come from one reader with no second. The searches were wide and not
-systematic, so "we found none" is the most this note can say of any absence.
-They did not cover dead code, duplication or complexity inside functions.
+the abstract only. Five more readers then tried 111 papers in full, read 64
+and did not reach 47. Of the 136 rows of the register, 20 still rest on an
+abstract alone, and each is marked. `good-architecture/wanted.md` lists the 47
+that are still unread. A further reader checked seventeen of the claims that
+carry the most weight against the papers and corrected five. A model of
+another family reviewed the conclusions, and its nine objections changed the
+short answer, the table of what ascore covers and the order of the candidates.
+The first walk of the citation graph was cut short by a limit of the service
+and nobody saw it; a review of the pull request did, and the second walk is
+the one described above. The levels in the register were set by one reader.
+The counts of pull requests by motive come from one reader with no second. The
+searches were wide and not systematic, so "we found none" is the most this
+note can say of any absence. They did not cover dead code, duplication or
+complexity inside functions.
 
 ## Register of sources
 
@@ -766,7 +768,7 @@ memory. A level followed by a reason was lowered for that reason.
 | Zimmermann and others 2005 | Co-change to guide changes | CASE | B | F |
 | Sosa, Mihm, Browning 2013 | Cycles, fan-out and defects, size controlled, 17 applications | MULTI | B | F |
 | Gong and others 2022 | Graph measures added to code metrics | CASE | B | F |
-| Feng and others 2024 | How developers break two-class cycles | MULTI | B; no outcome | F |
+| Feng and others 2024 | How developers break two-class cycles | MULTI | C; no outcome | F |
 | Zhang 2009 | Lines of code and defects | CASE | B | A |
 | Oyetoyan, Cruzes, Conradi 2013 | Defects in cycles | CASE | B; size handled only by defects per line, mixed | F |
 | Cui and others 2020 | Architectural changes in commits | MULTI | B | A |
@@ -785,7 +787,7 @@ memory. A level followed by a reason was lowered for that reason.
 | Chowdhury and others 2022 | Method metrics and maintenance after size, 47 projects | MULTI | B | F |
 | Ouellet, Badri 2024 | Graph centrality added to class metrics | CASE | B | F |
 | Eaddy and others 2008 | Scattered concerns and defects, size controlled | CASE | B | F |
-| Logemann and others 2026 | How file trees change, 94,247 repositories | MULTI | B | F |
+| Logemann and others 2026 | How file trees change, 94,247 repositories | MULTI | C; no outcome | F |
 | Li, Liang, Avgeriou, Wang 2026 | Finding violation comments automatically | CASE | B | F |
 | de Silva, Balasubramaniam 2012 | Controlling erosion, a survey | ARG | C | A |
 | Oyetoyan and others 2015 | Cycles and change | MULTI | C; no size control | F |
