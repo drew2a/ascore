@@ -2251,7 +2251,8 @@ code was counted. And folders are often not the components: in four systems
 whose engineers confirmed the architecture, 33% to 92% of components did not
 match a package or directory, which bears on modularity, scored over the
 folder tree. A fourth pass tried the 48 papers still unread, read 16 in full
-and did not reach 32. Two of its corrections matter most for modularity: a
+and did not reach 32; three more were read after the owner opened them by
+hand, and 29 are left. Two of its corrections matter most for modularity: a
 pilot on nine systems, with no control for size, found correlations of both
 signs between the Modularization Quality of packages and bug counts, and in 100
 Java libraries the package structure was mostly far from optimal cohesion and

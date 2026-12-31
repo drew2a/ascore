@@ -1,6 +1,6 @@
 # Papers still to fetch
 
-These are the 32 papers whose full text four passes of reading did not reach,
+These are the 29 papers whose full text four passes of reading did not reach,
 listed for a person to fetch. The ones on which a claim in
 `../good-architecture.md` still rests come first, then those that stand only in
 its register, then the rest.
@@ -11,9 +11,7 @@ its register, then the rest.
 | Zhang 2009 | An investigation of the relationships between lines of code and defects | https://doi.org/10.1109/ICSM.2009.5306304 | Size: the largest 20% of the files of Eclipse 3.0 held about 60% of its defects | IEEE asks for a sign-in; only the author's slides are open; ResearchGate refused access |
 | Ma, Chen, Yang, Zhou, Xu 2016 | Empirical analysis of network measures for effort-aware fault-proneness prediction | https://doi.org/10.1016/j.infsof.2015.09.001 | Network measures add almost nothing across projects and something within one | ScienceDirect showed a CAPTCHA; no open copy found |
 | Shin, Bell, Ostrand, Weyuker 2009 and 2012 | Does calling structure information improve the accuracy of fault prediction? | https://doi.org/10.1109/MSR.2009.5069481 (2009); https://doi.org/10.1007/s10664-011-9165-9 (2012) | Call structure adds nothing once history is known | IEEE asks for a sign-in; Springer is behind a paywall; the DiVA repository returned 503; no archived copy. Worth retrying: the journal version is listed as open at https://mdh.diva-portal.org/smash/record.jsf?pid=diva2:680229 |
-| Elish, Al-Yafei, Al-Mulhem 2011 | Empirical comparison of three metrics suites for fault prediction in packages of object-oriented systems: A case study of Eclipse | https://doi.org/10.1016/j.advengsoft.2011.06.001 | Main sequence: Martin's package metrics predicted faults better than two other suites | ScienceDirect is closed by a CAPTCHA; the university (KFUPM) showed a bot check |
 | Isong, Ekabua 2013 | A systematic review of the empirical validation of object-oriented metrics towards fault-proneness prediction | https://doi.org/10.1142/S0218194013500484 | The short answer: the reviews that link structure to faults are about the metrics of classes | World Scientific says "No Access"; no open copy found |
-| Melton, Tempero 2007 | An empirical study of cycles among classes in Java | https://doi.org/10.1007/s10664-006-9033-1 | Register only: how common cycles are | Springer is behind a paywall; the Internet Archive answered 429. Worth retrying (content not checked): http://web.archive.org/web/20220403194857/https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.141.5362&rep=rep1&type=pdf |
 | Korson, Vaishnavi 1986 | An empirical study of the effects of modularity on program modifiability | https://dl.acm.org/doi/10.5555/21842.28893 | Register only: modular against monolithic programs | ACM has a record with no full text; no open copy found; only secondary accounts were read |
 | Le, Link, Shahbazian, Medvidovic 2018 | An Empirical Study of Architectural Decay in Open-Source Software | https://doi.org/10.1109/ICSA.2018.00027 | Register only: smells, issues and effort | IEEE asks for a sign-in; no open copy found |
 | de Silva, Balasubramaniam 2012 | Controlling software architecture erosion: A survey | https://doi.org/10.1016/j.jss.2011.07.036 | Register only: controlling erosion | ScienceDirect is closed by a CAPTCHA; St Andrews showed a bot check |
@@ -37,5 +35,4 @@ its register, then the rest.
 | Zhang, Shen, Wan, Wang, Lo, Yang 2027 | A comparative evaluation of architectural smell detection tools for Java systems | https://doi.org/10.1016/j.jss.2026.113193 | None | Closed; no abstract, preprint or repository copy found |
 | Mo, Yin 2020 | Exploring software bug-proneness based on evolutionary clique modeling and analysis | https://doi.org/10.1016/j.infsof.2020.106380 | None | Closed; a web search found abstracts only |
 | Oizumi, Garcia, Colanzi, Ferreira, von Staa 2014 | When Code-Anomaly Agglomerations Represent Architectural Problems? An Exploratory Study | https://doi.org/10.1109/SBES.2014.18 | None | IEEE asks for a sign-in; no copy on the author's page or by search. The extended version of 2015 was read in part |
-| Vidal, Oizumi, Garcia, Díaz Pace, Marcos 2019 | Ranking architecturally critical agglomerations of code smells | https://doi.org/10.1016/j.scico.2019.07.003 | None | Free to read by hand at the publisher, where ScienceDirect showed the reader a robot check; the CONICET copy is restricted; the Internet Archive refused the request |
 | Rao, Chimalakonda 2024 | Towards Connecting Bugs and Architecture in Software Systems: A Perspective | https://doi.org/10.1109/ICSA-C63560.2024.00025 | None | IEEE asks for a sign-in; no arXiv or author copy |

@@ -50,24 +50,26 @@ The method is borrowed from a book project of the same author, where every
 claim has an address in a paper and a paper may carry only as strong a claim
 as its design allows.
 
-**Finding.** Two searches by keyword came first, on the topics the issue names.
-Keywords find only what is called what one thought to ask for. So a third
-search walked the citation graph in OpenAlex around 46 of the sources already
-found: what they cite, and what cites them. A work was ranked by the number of
-our sources that lead to it. 352 works had four or more such paths. The 156
-with five or more were screened by title, and 42 that bear on the question were
-read, in two batches. A third pass took the sources that had been checked at
-the abstract only and the works from the walk that bear on the question but had
-not been opened, 111 in all, and tried to read each in full. It read 64 in
-full. The full text of the other 47 was not reached. A fourth pass tried the 48
-papers still unread, those 47 and one not tried before, through the owner's
-browser, open copies and the Internet Archive; it read 16 in full and did not
-reach 32. The browser reached the publishers that show an article as a web page
-to any reader, and the paid journals showed what they show everyone. The
-Internet Archive refused the requests as too many, and a search of arXiv by
-title found none of the papers. The walk found seven studies that change this
-note. The best evidence there is for cycles was among them, and no keyword had
-found it.
+**Finding.** Two searches by keyword came first, on the topics the issue
+names. Keywords find only what is called what one thought to ask for. So a
+third search walked the citation graph in OpenAlex around 46 of the sources
+already found: what they cite, and what cites them. A work was ranked by the
+number of our sources that lead to it. 352 works had four or more such paths.
+The 156 with five or more were screened by title, and 42 that bear on the
+question were read, in two batches. A third pass took the sources that had
+been checked at the abstract only and the works from the walk that bear on the
+question but had not been opened, 111 in all, and tried to read each in full.
+It read 64 in full. The full text of the other 47 was not reached. A fourth
+pass tried the 48 papers still unread, those 47 and one not tried before,
+through the owner's browser, open copies and the Internet Archive; it read 16
+in full and did not reach 32. The browser reached the publishers that show an
+article as a web page to any reader, and the paid journals showed what they
+show everyone. The Internet Archive refused the requests as too many, and a
+search of arXiv by title found none of the papers. The owner then opened seven
+of the 32 by hand in the same browser. Three more were read in full, two of
+them from copies their authors had posted, and 29 are still not reached. The
+walk found seven studies that change this note. The best evidence there is for
+cycles was among them, and no keyword had found it.
 
 **Reading.** Each source carries a mark of how far it was checked.
 
@@ -295,11 +297,14 @@ It does not show that one structure is better than another.
 Gong, Rajbahadur, Hassan and Jiang (2022, *IEEE TSE*, full) asked whether
 measures of the dependency graph add to code metrics that include size, on 9
 projects and 30 versions. They helped in 5 of 9 ways of predicting defects,
-sometimes by little. In 11 projects, network measures added almost nothing to
-code metrics across projects and something within a project (Ma and others
-2016, abstract), and in two industrial systems call structure added nothing
-once history was known (Shin and others 2012, abstract; the 2009 conference
-version, on one system, had reported a marginal gain).
+sometimes by little. In 11 projects, with the effort to inspect the code
+counted, network measures improved on code metrics for most projects in cross-
+validation, did better than them on a later release, and were not superior
+across projects (Ma and others 2016, publisher's preview). The result on a
+later release disagrees with Premraj and Herzig. In two industrial systems
+call structure added nothing once history was known (Shin and others 2012,
+abstract; the 2009 conference version, on one system, had reported a marginal
+gain).
 
 **Size again.** Zhang (2009, ICSM; figure from the author's slides, paper not
 read) found that the largest 20% of the files of Eclipse 3.0 held about 60% of
@@ -626,7 +631,7 @@ stands for. Our own checks are in `notes/journal.md`.
 | Fan-out: imports above 15 per file | 13% | 3 and 5 | Indirect. It is close to coupling between objects, which predicts faults mostly through size, and to the hub-like smell. In one direct comparison file size beat fan-out. In 17 Java applications one standard deviation of fan-out went with 35.3% more defects, size controlled. | Never alone. The journal does not say why the budget is 15. |
 | Boundaries: edges that break declared rules | 11% | 6 | The idea is sound: it is the reflexion model, and the only way to measure erosion as defined. No study of outcome was found. | None against real pull requests. |
 | Dead code: unused exports and unreachable files | 11% | None of the seven. It is a measure of upkeep, not of structure. | This search did not cover it. One link turned up: 40% of two-class cycles that developers broke were broken by removing unused code. | None against real pull requests. |
-| Main sequence: distance from Martin's line | 9%, 0% in Python | 4 | The weakest. In 1,141 Java projects the share of defects left open was lowest at a distance near 0.3 and higher on both sides, the ideal of zero included (Hansen, Jónasson, Neukirchen 2009, full). In four Java systems, comparing components of similar size, defective ones lay farther from the line in three; the size of the effect ranged from several times more defects to fewer (Petrić and others 2020, full). On Eclipse, a model using all of Martin's package metrics predicted faults better than two other metric suites (Elish and others 2011, abstract), which says nothing about distance alone. | It fell more often than it rose in Python, 23 against 16, and it is zero in Python. |
+| Main sequence: distance from Martin's line | 9%, 0% in Python | 4 | The weakest. In 1,141 Java projects the share of defects left open was lowest at a distance near 0.3 and higher on both sides, the ideal of zero included (Hansen, Jónasson, Neukirchen 2009, full). In four Java systems, comparing components of similar size, defective ones lay farther from the line in three; the size of the effect ranged from several times more defects to fewer (Petrić and others 2020, full). On Eclipse, models built from a selection of Martin's package metrics, the number of classes among them, predicted faults better than two other suites (Elish and others 2011, full; one system, size not controlled). Distance from the line was in none of the pre-release models, was used in post-release ones, and alone correlated 0.09 and 0.12 with faults, against 0.49 and 0.45 for the number of classes. | It fell more often than it rose in Python, 23 against 16, and it is zero in Python. |
 | Depth: longest chain against a budget | 0% | None with evidence | None found. | Removed from the score on 15 December 2026. |
 
 Three things follow.
@@ -746,8 +751,8 @@ and the script of the citation walk.
 Four readers on a mid-sized model searched and read the literature and one
 sorted the pull requests. About half of the sources were at first checked at
 the abstract only. Five more readers then tried 111 papers in full, read 64
-and did not reach 47. Of the 144 rows of the register, 12 still rest on an
-abstract alone, and each is marked. `good-architecture/wanted.md` lists the 32
+and did not reach 47. Of the 144 rows of the register, 10 still rest on an
+abstract alone, and each is marked. `good-architecture/wanted.md` lists the 29
 that are still unread. A further reader checked seventeen of the claims that
 carry the most weight against the papers and corrected five. A model of
 another family reviewed the conclusions, and its nine objections changed the
@@ -845,7 +850,7 @@ memory. A level followed by a reason was lowered for that reason.
 | Garcia, Ivkovic, Medvidovic 2013 | Accuracy of six recovery techniques | CASE | C; authors' own technique among them | F |
 | Isong, Ekabua 2013 | Class metrics and fault-proneness, a review | SR | A | A |
 | Evanco 2003 | A comment on the control for class size | ARG | C | A |
-| Melton, Tempero 2007 | How common cycles are | MULTI | C; no outcome | A |
+| Melton, Tempero 2007 | How common cycles are | MULTI | C; no outcome | F |
 | Jin and others 2020 and 2022 | Dependencies that Python's typing hides | MULTI | C; authors' tools, no size control | F |
 | Lefever and others 2021 | Six debt tools disagree | MULTI | C; authors own one of the tools | F |
 | Lagerström and others 2017 | Coupling and vulnerabilities, Chromium | CASE | C; one system | F |
@@ -861,7 +866,7 @@ memory. A level followed by a reason was lowered for that reason.
 | Bouwers and others 2011 | Component balance and experts | CASE | C; one firm, 14 points | F |
 | Bijlsma and others 2012 | A vendor's rating and issue speed | MULTI | C; authors sell the model, no size control | F |
 | Tornhill, Borg 2022 | Code health, 39 code bases | MULTI | C; authors sell the tool | F |
-| Elish and others 2011 | Martin's metrics and defects, Eclipse | CASE | C; one system | A |
+| Elish and others 2011 | Martin's metrics and defects, Eclipse | CASE | C; one system, no size control | F |
 | Bird and others 2011 | Ownership and failures | CASE | C; one company | F |
 | Korson, Vaishnavi 1986 | Modular against monolithic, small programs; an external replication of one of its experiments did not reproduce the result (Daly and others 1994, abstract) | EXP | C; one small program per task | A |
 | Bass and others 2006; Nord and others 2009 | What ATAM evaluations find | CASE | C; the method's owner | F, A |
