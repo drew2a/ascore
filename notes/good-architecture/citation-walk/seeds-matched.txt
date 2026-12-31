@@ -1,0 +1,47 @@
+SEED 2006 cites=  855 | Exploring the Structure of Complex Software Design => Exploring the Structure of Complex Software Designs: An Empirical Stud
+SEED 2012 cites=  435 | Exploring the duality between product and organiza => Exploring the duality between product and organizational architectures
+SEED 2014 cites=  136 | Hidden structure: Using network methods to map sys => Hidden structure: Using network methods to map system architecture
+SEED 2016 cites=   79 | Technical debt and system architecture: The impact => Technical debt and system architecture: The impact of coupling on defe
+SEED 2015 cites=  128 | Hotspot Patterns: The Formal Definition and Automa => Hotspot Patterns: The Formal Definition and Automatic Detection of Arc
+SEED 2019 cites=   90 | Architecture Anti-patterns: Automatically Detectab => Architecture Anti-Patterns: Automatically Detectable Violations of Des
+SEED 2016 cites=  120 | Decoupling level: a new metric for architectural m => Decoupling level: a new metric for architectural maintenance complexit
+SEED 2015 cites=  147 | A Case Study in Locating the Architectural Roots o => A Case Study in Locating the Architectural Roots of Technical Debt
+SEED 2018 cites=  123 | An Empirical Study of Architectural Decay in Open- => An Empirical Study of Architectural Decay in Open-Source Software
+SEED 2021 cites=   13 | Architectural Decay as Predictor of Issue- and Cha => Architectural Decay as Predictor of Issue- and Change-Proneness
+SEED 2019 cites=   67 | Are architectural smells independent from code sme => Are architectural smells independent from code smells? An empirical st
+SEED 2022 cites=   48 | On the evolution and impact of architectural smell => On the evolution and impact of architectural smells—an industrial case
+SEED 2021 cites=   34 | An architectural smell evolution and its relation  => On the relation between architectural smells and source code changes
+SEED 2022 cites=  112 | Understanding software architecture erosion: A sys => Understanding software architecture erosion: A systematic mapping stud
+SEED 2021 cites=   37 | Understanding Architecture Erosion: The Practition => Understanding Architecture Erosion: The Practitioners’ Perceptive
+SEED 2011 cites=  263 | Controlling software architecture erosion: A surve => Controlling software architecture erosion: A survey
+SEED 1995 cites=  376 | Software reflexion models: bridging the gap betwee => Software reflexion models: bridging the gap between source and high-le
+SEED 2009 cites=  166 | On the Relationship Between Change Coupling and So => On the Relationship Between Change Coupling and Software Defects
+SEED 2009 cites=  333 | Software Dependencies, Work Dependencies, and Thei => Software Dependencies, Work Dependencies, and Their Impact on Failures
+SEED 2006 cites=  507 | Identification of coordination requirements: impli => Identification of coordination requirements: implications for the Desi
+SEED 2008 cites=  460 | The influence of organizational structure on softw => The influence of organizational structure on software quality: an empi
+SEED 2011 cites=  523 | Don't touch my code! Examining the effects of owne => Don't touch my code! examining the effects of ownership on software qu
+SEED 2014 cites=   81 | An empirical investigation of modularity metrics f => An empirical investigation of modularity metrics for indicating archit
+SEED 2016 cites=  135 | Using Cohesion and Coupling for Software Remodular => Using Cohesion and Coupling for Software Remodularization: Is It Enoug
+SEED 2013 cites=  239 | A comparative analysis of software architecture re => A comparative analysis of software architecture recovery techniques
+SEED 2015 cites=  117 | Comparing Software Architecture Recovery Technique => Comparing Software Architecture Recovery Techniques Using Accurate Dep
+SEED 2011 cites=   59 | Quantifying the Analyzability of Software Architec => Quantifying the Analyzability of Software Architectures
+SEED 2019 cites=   57 | A Longitudinal Study of Identifying and Paying Dow => A Longitudinal Study of Identifying and Paying Down Architecture Debt
+SEED 2025 cites=    9 | Understanding Architectural Complexity, Maintenanc => Understanding Architectural Complexity, Maintenance Burden, and Develo
+SEED 2018 cites=  106 | Improving Code: The (Mis)Perception of Quality Met => Improving Code: The (Mis) Perception of Quality Metrics
+SEED 2015 cites=  301 | An experimental investigation on the innate relati => An experimental investigation on the innate relationship between quali
+SEED 2008 cites=  664 | Predicting defects using network analysis on depen => Predicting defects using network analysis on dependency graphs
+SEED 2007 cites=   95 | Predicting Subsystem Failures using Dependency Gra => Predicting Subsystem Failures using Dependency Graph Complexities
+SEED 2011 cites=   90 | Network Versus Code Metrics to Predict Defects: A  => Network Versus Code Metrics to Predict Defects: A Replication Study
+SEED 2007 cites=  107 | An empirical study of cycles among classes in Java => An empirical study of cycles among classes in Java
+SEED 2013 cites=   47 | A study of cyclic dependencies on defect profile o => A study of cyclic dependencies on defect profile of software component
+SEED 2013 cites=   15 | Criticality of defects in cyclic dependent compone => Criticality of defects in cyclic dependent components
+SEED 2013 cites=  674 | Software fault prediction metrics: A systematic li => Software fault prediction metrics: A systematic literature review
+SEED 2001 cites=  491 | The confounding effect of class size on the validi => The confounding effect of class size on the validity of object-oriente
+SEED 1996 cites= 2052 | A validation of object-oriented design metrics as  => A validation of object-oriented design metrics as quality indicators
+SEED 2003 cites=  788 | Empirical analysis of CK metrics for object-orient => Empirical analysis of CK metrics for object-oriented design complexity
+SEED 2007 cites=   18 | An empirical study of the relationship of stabilit => An Empirical Study of the Relationship of Stability Metrics and the QM
+SEED 2011 cites=   51 | Faster issue resolution with higher technical qual => Faster issue resolution with higher technical quality of software
+SEED 2024 cites=   41 | Evolution patterns of software-architecture smells => Evolution patterns of software-architecture smells: An empirical study
+SEED 2022 cites=  102 | Code Red: The Business Impact of Code Quality - A  => Code red: the business impact of code quality - a quantitative study o
+SEED 2005 cites=  872 | Mining version histories to guide software changes => Mining version histories to guide software changes
+352 works have 4 or more paths; 352 are listed

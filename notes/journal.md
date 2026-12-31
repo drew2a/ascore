@@ -2206,3 +2206,34 @@ libraries, read package by package, do not go down.
 What is next. Nothing is added to the score. The commit that began this, the
 split in client-go, changes no build, so there was nothing in the import
 graph for the score to see.
+
+## 31 December 2026. What good architecture means: the reading (issue 103)
+
+No metric changed. This was reading.
+
+The question was what people mean by a good architecture and what of it a
+tool can measure. The answer is in `notes/good-architecture.md`. The sources
+use the word in at least seven ways, and source alone reaches three of them.
+
+The sources were found twice by keyword and once by walking the citation
+graph around 46 of them, and each was graded on two axes taken from a book
+project of the same author: the design of the study, and how strong a claim
+may rest on it. Of 81 rows in the register three are at the top level, and
+none of the three is about a measure of the whole graph.
+
+What it says of ascore. Acyclicity has the most weight, the most checks and
+the best evidence outside: in 17 Java applications a class in a cycle had
+58.3% more defects with size controlled (Sosa, Mihm, Browning 2013).
+Coupling and modularity hold 34% of the weight and were never checked alone,
+and modularity has no support in the literature either. The main sequence
+has the weakest evidence outside and the worst record in our data. Dead code
+holds 11% and belongs to none of the seven meanings.
+
+The nearest study to our calibration is by Paixão and others: in seven Java
+systems, 40% of changes meant as refactoring made package cohesion or
+coupling worse. We found none that takes clean-ups not chosen by the
+measure, in several languages, and tests several measures of the graph.
+
+What is next. The note lists six things to check, in order of how well each
+can be checked. The first is to test each part of the score alone on the
+sets already on disk.

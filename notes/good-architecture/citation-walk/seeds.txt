@@ -1,0 +1,46 @@
+Exploring the Structure of Complex Software Designs: An Empirical Study of Open Source and Proprietary Code
+Exploring the duality between product and organizational architectures: A test of the mirroring hypothesis
+Hidden structure: Using network methods to map system architecture
+Technical debt and system architecture: The impact of coupling on defect-related activity
+Hotspot Patterns: The Formal Definition and Automatic Detection of Architecture Smells
+Architecture Anti-patterns: Automatically Detectable Violations of Design Principles
+Decoupling level: a new metric for architectural maintenance complexity
+A Case Study in Locating the Architectural Roots of Technical Debt
+An Empirical Study of Architectural Decay in Open-Source Software
+Architectural Decay as Predictor of Issue- and Change-Proneness
+Are architectural smells independent from code smells? An empirical study
+On the evolution and impact of architectural smells - an industrial case study
+An architectural smell evolution and its relation to change-proneness
+Understanding software architecture erosion: A systematic mapping study
+Understanding Architecture Erosion: The Practitioners' Perceptive
+Controlling software architecture erosion: A survey
+Software reflexion models: bridging the gap between source and high-level models
+On the Relationship Between Change Coupling and Software Defects
+Software Dependencies, Work Dependencies, and Their Impact on Failures
+Identification of coordination requirements: implications for the Design of collaboration and awareness tools
+The influence of organizational structure on software quality: an empirical case study
+Don't touch my code! Examining the effects of ownership on software quality
+An empirical investigation of modularity metrics for indicating architectural technical debt
+Using Cohesion and Coupling for Software Remodularization: Is It Enough?
+A comparative analysis of software architecture recovery techniques
+Comparing Software Architecture Recovery Techniques Using Accurate Dependencies
+Quantifying the Analyzability of Software Architectures
+A Longitudinal Study of Identifying and Paying Down Architecture Debt
+Understanding Architectural Complexity, Maintenance Burden, and Developer Sentiment: A Large-Scale Study
+Improving Code: The (Mis)Perception of Quality Metrics
+An experimental investigation on the innate relationship between quality and refactoring
+Predicting defects using network analysis on dependency graphs
+Predicting Subsystem Failures using Dependency Graph Complexities
+Network Versus Code Metrics to Predict Defects: A Replication Study
+An empirical study of cycles among classes in Java
+A study of cyclic dependencies on defect profile of software components
+Criticality of defects in cyclic dependent components
+Software fault prediction metrics: A systematic literature review
+The confounding effect of class size on the validity of object-oriented metrics
+A validation of object-oriented design metrics as quality indicators
+Empirical analysis of CK metrics for object-oriented design complexity: implications for software defects
+An empirical study of the relationship of stability metrics and the QMOOD quality models over software developed using highly iterative or agile software processes
+Faster issue resolution with higher technical quality of software
+Evolution patterns of software-architecture smells: An empirical study of intra- and inter-version smells
+Code Red: The Business Impact of Code Quality - A Quantitative Study of 39 Proprietary Production Codebases
+Mining version histories to guide software changes
