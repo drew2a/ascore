@@ -5,7 +5,7 @@ Usage: measure.py SCRATCH OLD_SCRATCH... STEP
 STEP is one of
   stage1  reads ../isolation/results.csv and the named cases of ../isolation/results-old.csv, writes results-stage1.csv
   stage2  reads the four new lists, writes results.csv and skipped.tsv
-SCRATCH keeps the new clones and one report for each row in reports/, with the files and the libraries of every package.
+SCRATCH keeps the new clones and one report for each row in reports-direct/, with the files and the libraries of every package.
 OLD_SCRATCH are the scratch directories of the earlier runs, whose clones are used for stage 1. The clones of
 gitlab.com are looked for in OLD_SCRATCH/D/client-go."""
 import csv, json, os, shutil, subprocess, sys, tempfile
@@ -83,7 +83,8 @@ def fetched(kind, repo, number, before, after):
 
 def measure(row):
     kind, repo, number, before, after = row
-    path = f"{SCRATCH}/reports/{kind}-{repo.replace('/', '_')}-{number}.json"
+    path = f"{SCRATCH}/reports-direct/{kind}-{repo.replace('/', '_')}-{number}.json"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.exists(path):
         with open(path) as file:
             return json.load(file)

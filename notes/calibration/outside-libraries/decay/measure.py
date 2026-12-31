@@ -6,7 +6,7 @@ STEP is one of
   old     the sets of ../direct/results.csv and the named cases of ../direct/results-stage1.csv, writes results-old.csv
   trees   reads the graphs of the four new lists and writes isolated.tsv and skipped.tsv, without computing a candidate
   values  computes the candidates from the graphs that the step trees left, writes results.csv
-SCRATCH keeps the new clones, and one report for each row in reports/ with the imports of every package.
+SCRATCH keeps the new clones, and one report for each row in reports-decay/ with the imports of every package.
 OLD_SCRATCH are the scratch directories of the earlier runs, whose clones are used for the step old."""
 import csv, json, os, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -41,7 +41,8 @@ def scan(git_dir, sha, metrics):
 
 def measure(row):
     kind, repo, number, before, after, metrics = row
-    path = f"{SCRATCH}/reports/{kind}-{repo.replace('/', '_')}-{number}.json"
+    path = f"{SCRATCH}/reports-decay/{kind}-{repo.replace('/', '_')}-{number}.json"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.exists(path):
         with open(path) as file:
             return json.load(file)

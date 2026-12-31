@@ -6,7 +6,7 @@ STEP is one of
   old  reads ../excess/results.csv and writes results-old.csv
   gomod  finds the commits of listA3.tsv and writes gomod.tsv, the number of go.mod files on both sides
   new  reads the four new lists and gomod.tsv and writes results.csv and skipped.tsv
-Files are written next to this script. SCRATCH keeps the clones, one report for each row in reports/, and
+Files are written next to this script. SCRATCH keeps the clones, one report for each row in reports-exposure/, and
 packages.jsonl with needed and carried of every package of every tree."""
 import csv, json, os, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -100,7 +100,7 @@ def go_mods(clone, sha):
 
 def measure(row):
     kind, repo, number, before, after = row
-    path = f"{SCRATCH}/reports/{kind}-{repo.replace('/', '_')}-{number}.json"
+    path = f"{SCRATCH}/reports-exposure/{kind}-{repo.replace('/', '_')}-{number}.json"
     if os.path.exists(path):
         with open(path) as file:
             return json.load(file)
@@ -134,7 +134,7 @@ def listed(name):
     return rows
 
 
-for name in ("reports", "git"):
+for name in ("reports-exposure", "git"):
     os.makedirs(f"{SCRATCH}/{name}", exist_ok=True)
 with ThreadPoolExecutor(8) as pool:
     if STEP == "gomod":

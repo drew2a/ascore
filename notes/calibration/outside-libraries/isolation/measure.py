@@ -6,7 +6,7 @@ STEP is one of
   old  reads ../results.csv, ../excess/results.csv and ../exposure/results.csv and writes results-old.csv
   new  reads the four new lists and writes results.csv and skipped.tsv
 Files are written next to this script. The column "changed" is the number of packages, in both trees, that need another
-set. SCRATCH keeps the new clones, one report for each row in reports/, and
+set. SCRATCH keeps the new clones, one report for each row in reports-isolation/, and
 packages*.jsonl with the lines and the needed libraries of every package of every tree. OLD_SCRATCH is the scratch
 directory of ../exposure/measure.py, whose clones are used for the old sets."""
 import csv, json, os, shutil, subprocess, sys, tempfile
@@ -93,7 +93,7 @@ def fetched(kind, repo, number, before, after):
 
 def measure(row):
     kind, repo, number, before, after = row
-    path = f"{SCRATCH}/reports/{kind}-{repo.replace('/', '_')}-{number}.json"
+    path = f"{SCRATCH}/reports-isolation/{kind}-{repo.replace('/', '_')}-{number}.json"
     if os.path.exists(path):
         with open(path) as file:
             return json.load(file)
@@ -119,7 +119,7 @@ def listed(name):
     return rows
 
 
-for name in ("reports", "git"):
+for name in ("reports-isolation", "git"):
     os.makedirs(f"{SCRATCH}/{name}", exist_ok=True)
 if STEP == "old":
     rows = {}
