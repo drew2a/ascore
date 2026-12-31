@@ -2216,12 +2216,14 @@ tool can measure. The answer is in `notes/good-architecture.md`. The sources
 use the word in at least seven ways, and source alone reaches three of them.
 
 The sources were found twice by keyword and once by walking the citation
-graph around 48 of them, and each was graded on two axes taken from a book
+graph around 46 of them, and each was graded on two axes taken from a book
 project of the same author: the design of the study, and how strong a claim
-may rest on it. Of 67 rows in the register three are at the top level, and
+may rest on it. Of 81 rows in the register three are at the top level, and
 none of the three is about a measure of the whole graph.
 
-What it says of ascore. Acyclicity has the most weight and the most checks.
+What it says of ascore. Acyclicity has the most weight, the most checks and
+the best evidence outside: in 17 Java applications a class in a cycle had
+58.3% more defects with size controlled (Sosa, Mihm, Browning 2013).
 Coupling and modularity hold 34% of the weight and were never checked alone,
 and modularity has no support in the literature either. The main sequence
 has the weakest evidence outside and the worst record in our data. Dead code

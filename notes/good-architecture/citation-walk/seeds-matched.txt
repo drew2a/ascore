@@ -15,7 +15,6 @@ SEED 2022 cites=  112 | Understanding software architecture erosion: A sys => Un
 SEED 2021 cites=   37 | Understanding Architecture Erosion: The Practition => Understanding Architecture Erosion: The Practitioners’ Perceptive
 SEED 2011 cites=  263 | Controlling software architecture erosion: A surve => Controlling software architecture erosion: A survey
 SEED 1995 cites=  376 | Software reflexion models: bridging the gap betwee => Software reflexion models: bridging the gap between source and high-le
-SEED 2008 cites=   10 | An empirical study on the relationship between sof => The Impact of Social Netowrking on Software Design Quality and Develop
 SEED 2009 cites=  166 | On the Relationship Between Change Coupling and So => On the Relationship Between Change Coupling and Software Defects
 SEED 2009 cites=  333 | Software Dependencies, Work Dependencies, and Thei => Software Dependencies, Work Dependencies, and Their Impact on Failures
 SEED 2006 cites=  507 | Identification of coordination requirements: impli => Identification of coordination requirements: implications for the Desi
@@ -28,7 +27,7 @@ SEED 2015 cites=  117 | Comparing Software Architecture Recovery Technique => Co
 SEED 2011 cites=   59 | Quantifying the Analyzability of Software Architec => Quantifying the Analyzability of Software Architectures
 SEED 2019 cites=   57 | A Longitudinal Study of Identifying and Paying Dow => A Longitudinal Study of Identifying and Paying Down Architecture Debt
 SEED 2025 cites=    9 | Understanding Architectural Complexity, Maintenanc => Understanding Architectural Complexity, Maintenance Burden, and Develo
-SEED 2021 cites=    1 | An Empirical Investigation into the Nature of Test => State of Refactoring Adoption: Towards Better Understanding Developer 
+SEED 2018 cites=  106 | Improving Code: The (Mis)Perception of Quality Met => Improving Code: The (Mis) Perception of Quality Metrics
 SEED 2015 cites=  301 | An experimental investigation on the innate relati => An experimental investigation on the innate relationship between quali
 SEED 2008 cites=  664 | Predicting defects using network analysis on depen => Predicting defects using network analysis on dependency graphs
 SEED 2007 cites=   95 | Predicting Subsystem Failures using Dependency Gra => Predicting Subsystem Failures using Dependency Graph Complexities
@@ -42,7 +41,7 @@ SEED 1996 cites= 2052 | A validation of object-oriented design metrics as  => A 
 SEED 2003 cites=  788 | Empirical analysis of CK metrics for object-orient => Empirical analysis of CK metrics for object-oriented design complexity
 SEED 2007 cites=   18 | An empirical study of the relationship of stabilit => An Empirical Study of the Relationship of Stability Metrics and the QM
 SEED 2011 cites=   51 | Faster issue resolution with higher technical qual => Faster issue resolution with higher technical quality of software
-SEED 2025 cites=   30 | The Evolution and Impact of Architectural Smells i => An empirical investigation of the impact of architectural smells on so
+SEED 2024 cites=   41 | Evolution patterns of software-architecture smells => Evolution patterns of software-architecture smells: An empirical study
 SEED 2022 cites=  102 | Code Red: The Business Impact of Code Quality - A  => Code red: the business impact of code quality - a quantitative study o
-SEED 2019 cites=  127 | An empirical investigation into the relationship b => Empirical Study of Software Defect Prediction: A Systematic Mapping
 SEED 2005 cites=  872 | Mining version histories to guide software changes => Mining version histories to guide software changes
+352 works have 4 or more paths; 352 are listed

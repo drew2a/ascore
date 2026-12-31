@@ -27,7 +27,7 @@ controlled. Several results were never tested against size at all. We found
 no controlled study showing that lowering a measure lowers defects or cost.
 
 Graded by the design of the study, nothing that ascore measures rests on
-more than one or two observational studies. The only reviews of many studies
+more than a few observational studies. The only reviews of many studies
 are about the metrics of classes, and they say that change history predicts
 faults better than structure does.
 
@@ -46,12 +46,13 @@ as its design allows.
 
 **Finding.** Two searches by keyword came first, on the topics the issue
 names. Keywords find only what is called what one thought to ask for. So a
-third search walked the citation graph in OpenAlex around 48 of the sources
+third search walked the citation graph in OpenAlex around 46 of the sources
 already found: what they cite, and what cites them. A work was ranked by the
-number of our sources that lead to it. The 70 works with four or more such
-paths were screened by title, and 22 that bear on the question were read.
-The walk found four studies that change this note, and one of them was found
-only while reading the others.
+number of our sources that lead to it. 352 works had four or more such
+paths. The 156 with five or more were screened by title, and 42 that bear on
+the question were read, in two batches. The walk found seven studies that
+change this note. The best evidence there is for cycles was among them, and
+no keyword had found it.
 
 **Reading.** Each source carries a mark of how far it was checked.
 
@@ -88,8 +89,8 @@ whatever its level.
 | C | An illustration or a pointer, never evidence |
 
 The register at the end of this note gives the design and level of every
-source. Of its 67 rows, three are at level A and none of the three is about
-a measure of the whole graph. Twenty-one are at B and 43 at C.
+source. Of its 81 rows, three are at level A and none of the three is about
+a measure of the whole graph. 25 are at B and 53 at C.
 
 ## Seven meanings of "good"
 
@@ -203,6 +204,32 @@ related to cycles in six applications. Oyetoyan and others (2015, SANER,
 abstract) found that classes near cycles change more, and that the kind of
 cycle does not tell the harmful from the harmless.
 
+The best study of cycles came from the walk. Sosa, Mihm and Browning (2013,
+*Manufacturing and Service Operations Management*, full) took 17 Apache Java
+applications over 111 releases, 28,394 observations of classes, and
+controlled for size. A class in a cycle had 58.3% more defects, and 79.7%
+more in a sample matched on the other variables. One standard deviation of
+fan-out went with 35.3% more. Larger cycles, more central ones and ones that
+cross modules were worse. Propagation cost, in the same model, had a
+negative coefficient.
+
+Lagerström, Baldwin, MacCormack, Sturtevant and Doolan (2017, ESSoS, full)
+found in Chromium that almost 70% of the files with a known vulnerability
+sat in the largest cycle, which held 44% of the files.
+
+Cycles are seldom broken. Oyetoyan's thesis (2015, NTNU, full in part)
+followed four systems across releases, and between 0% and 0.59% of the
+components in a cycle ever left one. He could not answer whether leaving
+helps, for want of cases. Feng, Liu, Ji, Ma and Liang (2024, *Empirical
+Software Engineering*, full) read 587 cases in 38 projects where developers
+did break a cycle of two classes. In 40% they did it by removing unused or
+deprecated code, and in 23% by moving code to a third class. They measured
+no outcome.
+
+Tools do not agree on what a cycle is. Lefever, Cai, Cervantes, Kazman and
+Fang (2021, ICSE-SEIP, full) ran six tools on 10 projects, and the lists of
+worst files barely overlapped, on cycles and even on size.
+
 We found no controlled study showing that breaking cycles reduces defects
 or effort. The nearest is one start-up's refactoring, described below, where
 cliques fell together with other flaws and the effort to fix a bug fell
@@ -216,7 +243,13 @@ input was which names are imported, not the shape of the graph, and size was
 not controlled. It shows that imports say what kind of work a package does.
 It does not show that one structure is better than another.
 
-**Size again.** Schwanke, Xiao and Cai (2013, ICSE, full) ranked the files of
+Gong, Rajbahadur, Hassan and Jiang (2022, *IEEE TSE*, full) asked whether
+measures of the dependency graph add to code metrics that include size, on 9
+projects and 30 versions. They helped in 5 of 9 ways of predicting defects,
+sometimes by little.
+
+**Size again.** Zhang (2009, ICSM, abstract) found that the largest 20% of
+the files of Eclipse 3.0 held about 60% of its defects. Schwanke, Xiao and Cai (2013, ICSE, full) ranked the files of
 one industrial system against their bugs. File size correlated at 0.58, the
 count of changes at 0.66, fan-out at 0.45 and fan-in at 0.09. Size beat both
 measures of the graph.
@@ -292,7 +325,9 @@ and they usually notice it by symptoms.
 Li, Liang and Avgeriou (2023, *Information and Software Technology*, full)
 found the intent where it is spoken: in code review. Of 21,583 review
 comments in four OpenStack and Qt projects, 606 named a violation of the
-architecture, and about 90% of those were then fixed. Baabad, Zulzalil,
+architecture, and about 90% of those were then fixed. An earlier study by
+the same group of two OpenStack projects (Li, Soliman, Liang, Avgeriou 2022,
+ICSA, full) found cyclic dependency in 11.9% of such threads. Baabad, Zulzalil,
 Hassan and Baharom (2022, *IEEE Access*, full) mapped 43 papers and nearly
 100 metrics of erosion. Coupling by dependency is the largest group, 24%.
 The mapping counts whether a metric was validated, not how well.
@@ -462,23 +497,23 @@ stands for. Our own checks are in `notes/journal.md`.
 
 | Part | Weight | Stands for | Evidence in the literature | Our own checks |
 | --- | --- | --- | --- | --- |
-| Acyclicity: share of files in cycles | 22% | 3 and 5 | Fair. Cycles between files or binaries go with failures and fix work in Windows and at Google. Cycles between packages showed nothing in the one large study that looked. The best level is not settled, and no study shows that removing cycles helps. | The widest. 81 TypeScript, 84 Python and 92 Rust pull requests, ten known restructurings, and a comparison beside other tools. |
-| Coupling: one minus the root of propagation cost | 17% | 3 | The best of any whole-graph measure: MacCormack and Sturtevant, Sturtevant, Google. But it is sensitive to size, and it stood still through one refactoring that developers valued. | Never alone. Only the test of removing one part at a time. |
+| Acyclicity: share of files in cycles | 22% | 3 and 5 | The best of the seven. In 17 Java applications a class in a cycle had 58.3% more defects with size controlled. Cycles go with failures and fix work in Windows and at Google. Cycles between packages showed nothing in the one large study that looked. The best level is not settled, and no study shows that removing cycles helps. | The widest. 81 TypeScript, 84 Python and 92 Rust pull requests, ten known restructurings, and a comparison beside other tools. |
+| Coupling: one minus the root of propagation cost | 17% | 3 | Mixed. For it: MacCormack and Sturtevant, Sturtevant, Google. Against: it is sensitive to size, it stood still through one refactoring that developers valued, and in the 17 Java applications its coefficient was negative once cycles and fan-out were in the model. | Never alone. Only the test of removing one part at a time. |
 | Modularity: Newman's Q over the folder tree | 17% | 4 | None found. No study links Q or a like measure to defects or effort, and developers do not divide code by cohesion and coupling alone. In seven Java systems 40% of intended refactorings made package cohesion or coupling worse. It is a stand-in for meaning 4 with no outcome behind it. | Never alone. |
-| Fan-out: imports above 15 per file | 13% | 3 and 5 | Indirect. It is close to coupling between objects, which predicts faults mostly through size, and to the hub-like smell. In the one direct comparison, file size beat fan-out. | Never alone. The journal does not say why the budget is 15. |
+| Fan-out: imports above 15 per file | 13% | 3 and 5 | Indirect. It is close to coupling between objects, which predicts faults mostly through size, and to the hub-like smell. In one direct comparison file size beat fan-out. In 17 Java applications one standard deviation of fan-out went with 35.3% more defects, size controlled. | Never alone. The journal does not say why the budget is 15. |
 | Boundaries: edges that break declared rules | 11% | 6 | The idea is sound: it is the reflexion model, and the only way to measure erosion as defined. No study of outcome was found. | None against real pull requests. |
-| Dead code: unused exports and unreachable files | 11% | None of the seven. It is a measure of upkeep, not of structure. | This search did not cover it. | None against real pull requests. |
+| Dead code: unused exports and unreachable files | 11% | None of the seven. It is a measure of upkeep, not of structure. | This search did not cover it. One link turned up: 40% of two-class cycles that developers broke were broken by removing unused code. | None against real pull requests. |
 | Main sequence: distance from Martin's line | 9%, 0% in Python | 4 | The weakest. In 1,141 Java projects the share of defects left open was lowest at a distance near 0.3 and higher on both sides, the ideal of zero included (Hansen, Jónasson, Neukirchen 2009, full). In four systems the relation came and went (Petrić and others 2020, abstract). | It fell more often than it rose in Python, 23 against 16, and it is zero in Python. |
 | Depth: longest chain against a budget | 0% | None with evidence | None found. | Removed from the score on 15 December 2026. |
 
 Three things follow.
 
-The part with the most weight is the part with the most checks. That is in
-order.
+The part with the most weight is the part with the most checks and the best
+outside evidence. That is in order.
 
 Two parts with 34% of the weight between them, coupling and modularity, were
-never checked alone. Coupling has outside evidence. Modularity has none, here
-or in the literature.
+never checked alone. The outside evidence for coupling is mixed. Modularity has
+none, here or in the literature.
 
 Dead code holds 11% of a number that is called a score of the import graph,
 and none of the seven meanings covers it. Either the search missed the
@@ -495,6 +530,7 @@ our own data. Whether it stays is a question for an issue of its own.
 | Whether the system fits its purpose | The purpose is not in the code | People |
 | Whether the code keeps to its boundaries | The graph shows edges, not which were meant | The intent, written as rules. `ascore.toml` takes it, and then the graph is enough. |
 | Whether the boundaries themselves are well chosen | Rules say what was meant, not whether it was wise | People |
+| Dependencies that dynamic typing hides | In Python a file can use an object whose module it never imports. In 499 projects, 20.47% of dependent pairs of files were of this kind only (Jin and others 2022, *IEEE TSE*, full) | Source, with types inferred |
 | Coupling that leaves no import: files that change together | No edge joins them | Git history |
 | A file that is too long or holds several subjects | It is inside one node | Source, read below the level of imports |
 | Duplicated code | Copies do not import each other | Source, by comparing text or syntax trees |
@@ -572,19 +608,21 @@ when nobody wrote down where that is.
 ## Working material
 
 The folder `good-architecture/` beside this note holds what it was built
-from: the three reading lists with a link for every source, the 134 pull
+from: the four reading lists with a link for every source, the 134 pull
 requests with their quotes, and the seeds, the ranked list and the script of
 the citation walk.
 
 ## Limits of this note
 
-Three readers on a mid-sized model searched and read the literature and one
+Four readers on a mid-sized model searched and read the literature and one
 sorted the pull requests. About half of the sources were checked at the
 abstract only, and each is marked. A further reader checked seventeen of the
 claims that carry the most weight against the papers and corrected five. A
 model of another family reviewed the conclusions, and its nine objections
 changed the short answer, the table of what ascore covers and the order of
-the candidates. The levels in the register were set by one reader. The
+the candidates. The first walk of the citation graph was cut short by a
+limit of the service and nobody saw it; a review of the pull request did,
+and the second walk is the one described above. The levels in the register were set by one reader. The
 counts of pull requests by motive come from one reader with no second. The
 searches were wide and not systematic, so "we found none" is the most this
 note can say of any absence. They did not cover dead code, duplication or
@@ -621,6 +659,10 @@ memory. A level followed by a reason was lowered for that reason.
 | Amaral and others 2020 | Co-change and defect density | MULTI | B | A |
 | Candela and others 2016 | How developers modularise | MULTI | B | A |
 | Zimmermann and others 2005 | Co-change to guide changes | CASE | B | A |
+| Sosa, Mihm, Browning 2013 | Cycles, fan-out and defects, size controlled, 17 applications | MULTI | B | F |
+| Gong and others 2022 | Graph measures added to code metrics | CASE | B | F |
+| Feng and others 2024 | How developers break two-class cycles | MULTI | B; no outcome | F |
+| Zhang 2009 | Lines of code and defects | CASE | B | A |
 | MacCormack, Rusnak, Baldwin 2006 | Propagation cost, Linux and Mozilla | CASE | C; two systems, no outcome | F |
 | Sturtevant 2013 | Complexity, defects, turnover | CASE | C; one firm | F |
 | Zimmermann, Nagappan 2006 and 2008 | Cycles and network measures, Windows | CASE | C; one system, no size control | F, A |
@@ -647,6 +689,16 @@ memory. A level followed by a reason was lowered for that reason.
 | Sharma, Singh, Spinellis 2020 | Design and architecture smells | MULTI | C; no outcome | A |
 | Oyetoyan, Cruzes, Conradi 2013 | Defects in cycles | CASE | C; size not checked | A |
 | Melton, Tempero 2007 | How common cycles are | MULTI | C; no outcome | A |
+| Jin and others 2020 and 2022 | Dependencies that Python's typing hides | MULTI | C; authors' tools, no size control | A, F |
+| Lefever and others 2021 | Six debt tools disagree | MULTI | C; authors own one of the tools | F |
+| Lagerström and others 2017 | Coupling and vulnerabilities, Chromium | CASE | C; one system | F |
+| MacCormack and others 2007 and 2015 | Coupling, survival of files, cost of change | CASE | C; one company each | F |
+| Oyetoyan 2013 and 2015 | Cycle size and defects; how seldom cycles break | CASE | C; no size control | F |
+| Yang and others 2016; Zimmermann and others 2011; Cui and others 2019 | Dependence clusters, neighbourhoods, several structures | CASE, MULTI | C; no size control | F |
+| Pisch and others 2024 | M-score, a modularity measure | MULTI | C; authors' measure, no size control | F |
+| Wu and others 2018 | A smell index at Huawei | MULTI | C; one company, authors' tools | F |
+| Li, Soliman, Liang, Avgeriou 2022, ICSA | Erosion named in code review | CASE | C; one organisation | F |
+| Jolak and others 2025; Roveda and others 2018; Cui and others 2020 | Smells and maintainability; a debt index; architectural commits | CASE, ARG, MULTI | C; abstract only | A |
 | Gall, Hajek, Jazayeri 1998 | Co-change in one system | CASE | C; one system | F |
 | Bouwers and others 2011 | Component balance and experts | CASE | C; one firm, 14 points | F |
 | Bijlsma and others 2012 | A vendor's rating and issue speed | MULTI | C; authors sell the model | A |
