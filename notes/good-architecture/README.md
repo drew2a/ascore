@@ -2,9 +2,10 @@
 
 The note is `../good-architecture.md`. It is the corrected text. The files
 here are what it was built from, kept so that the search can be repeated or
-continued. Where a file here and the note disagree, the note is right. Where two reading
-files speak of the same paper, the later one read more of it:
-`reading-browser-*` came after `reading-full-text-*`, and those after the rest.
+continued. Where a file here and the note disagree, the note is right. Where
+two reading files speak of the same paper, the later one read more of it:
+`reading-browser-*` came after `reading-full-text-*`, and those after the
+rest.
 
 | File | What it is |
 | --- | --- |
