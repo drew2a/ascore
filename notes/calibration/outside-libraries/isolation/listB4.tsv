@@ -1,0 +1,84 @@
+B4	1Panel-dev/1Panel	7114	perf: remove go cache
+B4	CodeYourFuture/immersive-go-course	124	Remove cobra from cli-files
+B4	FairwindsOps/polaris	1035	FWI-5820 - remove packr in favor of go:embed
+B4	FollowTheProcess/spok	196	Replace fatih/color and ansiterm with hue
+B4	FranOis/machinery	1	Remove opentracing in favour of opencensus.
+B4	GeldNetworkMVP/GeldMVPBackend	7	deploy test 1 by removing godotenv
+B4	Karolinskis/MarkovChain-Chatbot	17	chore: remove `go-isatty` usage
+B4	Kunde21/markdownfmt	11	Remove blackfriday residues
+B4	OffchainLabs/prysm	12973	Remove go-playground/validator from Beacon API
+B4	SongStitch/song-stitch	402	remove alice dependency and refactor constants
+B4	TheHipbot/hermes	48	Remove go git
+B4	VKCOM/statshouse	1378	removed fsnotify from env
+B4	YaleSpinup/ecr-api	12	remove gokit from the deps, tidy modules
+B4	Zweih/qp	351	Refactor: Remove xerror dependency
+B4	alexfalkowski/go-signal	23	feat(lc): remove errgroup for predicatibility
+B4	alpstable/gidari	349	remove uuid dependency
+B4	andreychuk/postrabbit	2	Feat: Remove kingpin
+B4	apache/skywalking-swck	64	Replace go-bindata with embed lib
+B4	arp242/goatcounter	30	Remove squirrel dependency
+B4	ashirt-ops/ashirt-server	1194	Remove go-kit and switch to slog
+B4	aws/amazon-cloudwatch-agent	282	Removed runc dependency
+B4	caraml-dev/mlp	29	Remove envconfig from sentry and newrelic
+B4	carapace-sh/freckles	5	remove go-homedir dependency
+B4	ceph/ceph-csi-operator	105	remove controller runtime dependency
+B4	checkmarble/marble-backend	648	chore(go.mod): remove mergo from go.mod
+B4	cheshir/go-mq	5	Removed viper as a required dependency.
+B4	cockroachdb/vendored	48	Remove go-bindata-assetfs
+B4	compose-spec/compose-go	757	Remove x exp
+B4	containers/storage	2242	Remove hashicorp dependencies
+B4	databricks/databricks-sdk-go	59	Remove `homedir` dependency
+B4	davetashner/stringer	177	perf: parallelize blame and replace go-git commit walk in lotteryrisk
+B4	denisvmedia/inventario	502	Major refactor: Remove BoltDB, enhance PostgreSQL support, and improve code quality
+B4	dgraph-io/badger	885	Remove ristretto code from badger repository.
+B4	edgexfoundry/go-mod-configuration	165	feat!: Remove consul dependency
+B4	erraggy/oastools	90	chore(deps): migrate from gopkg.in/yaml.v3 to go.yaml.in/yaml/v4
+B4	evolocal/inferyard	836	refactor(deps): replace BurntSushi/toml, go-isatty, and redaction regexp2 with stdlib
+B4	fluxcd/image-automation-controller	468	Remove libgit2 and git2go from codebase
+B4	gldraphael/redis-stream-exp	8	Replace echo with chi+huma
+B4	google/cadvisor	2428	Drop dependency on operatingsytem package in docker/docker
+B4	grafana/grafana-aws-sdk	258	Remove aws-sdk-go v1 entirely
+B4	hashgraph/solo-weaver	111	feat: remove containerd dependency from system packages
+B4	iawia002/lux	1048	Remove gjson in favor of gojq
+B4	influxdata/nifikop	57	chore: replace dgrijalva/jwt-go with golang-jwt/jwt/v4
+B4	iotexproject/iotex-core	1401	removed badger implementation of db #1394
+B4	ipfs/fs-repo-migrations	36	ipfs-1-to-2: remove golang-lru submodule
+B4	kopia/kopia	5657	refactor(repository): remove Azure SDK dependency for Locked retention mode
+B4	kubernetes/test-infra	5320	🎡 Remove k8s.io/kubernetes dependency
+B4	kubewarden/sysctl-psp-policy	29	refactor: remove easyjson
+B4	kudobuilder/kudo	1150	Remove logr and use log for now in manager.main
+B4	linzhengen/hub	41	fix(domain): remove grpc dependency from token domain errors
+B4	livekit/livekit-cli	365	feat(cmd+deps): remove promptui dep and move inputs to charm/huh
+B4	lodastack/models	14	fix report by remove ffjson
+B4	lvluu/webhook-notifier	81	refactor(db): migrate from lib/pq to pgx/v5 + pg_notify broadcaster fixes
+B4	lyft/atlantis	565	Add middleware for logging and remove negroni usage.
+B4	mattermost/mattermost-plugin-confluence	116	Remove go-funk dependency
+B4	metal-stack/firewall-controller	175	Migrate to slog
+B4	metap-org/metap	75	httpserver: replace chi with the kit router (roadmap 118, phase 2)
+B4	mfridman/tparse	136	Use charmbracelet/lipgloss and remove tablewriter
+B4	mosajjal/routedns	1	Migrate from logrus to slog
+B4	noobaa/noobaa-operator	2143	Migrate aws-sdk-go to v2
+B4	openllb/hlb	232	Remove direct dependency on containerd/console
+B4	openshift-kni/resource-topology-exporter	19	Remove docopt
+B4	openshift/openshift-state-metrics	62	Bug 1885249: Replace glog with klog v2
+B4	percona/proxysql_exporter	150	PMM-13915 Replace `go-kit/log` with `slog` and update dependencies
+B4	pingcap/tidb-operator	4987	*: remove juju/errors dep (#4983)
+B4	prometheus-junkyard/tsdb	142	replaced cobra with kingpin for the tsdb cli tool
+B4	rancher/webhook	705	Remove golang.org/x/exp
+B4	rookie-ninja/rk-entry	21	Remove pkger dependency, use native go embed instead
+B4	sawadashota/encrypta	10	chore: remove x/crypto/openpgp
+B4	sentriz/gonic	773	Remove Sprig dependency from admin templates
+B4	skycoin/skycoin	2757	Replace boltdb with bbolt
+B4	sqlc-dev/sqlc	4566	Fix govulncheck failure by removing lib/pq from default builds
+B4	stackrox/acs-fleet-manager	2389	ROX-30023: Remove helm dependency
+B4	superduck-ai/open-managed-agents	209	Complete Yourbatis migration and remove sqlx
+B4	tailscale/tailscale	17394	control/controlclient: remove x/net/http2, use net/http
+B4	u-root/u-root	3436	cleanup: remove pflag usage from cmd/flash
+B4	vmware/pinniped	395	Remove multierror package and migrate callers to k8s.io/apimachinery/pkg/util/errors.NewAggregate
+B4	weaveworks/pipeline-controller	144	removed cockroachdb errors
+B4	xakepp35/pkg	31	fix: remove grpc-gateway dependency and update fiber tool version
+B4	xebialabs/blueprint-cli	55	S-120494 Remove AWS SDK v1 Support
+B4	ysomad/answersuck	98	Replaced Gin with Fiber
+B4	zmap/zcrypto	199	deps: remove govalidator dep by adopting IsURL.
+B4	zmskv/feed-service	3	fix: data race, added cursor relation with connction, added go env and replace deprecated libraries
+B4	zoumo/mass	162	fix(github): remove Resty from the Trigger client

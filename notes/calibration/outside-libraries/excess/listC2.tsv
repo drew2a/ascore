@@ -1,0 +1,60 @@
+C2	Asymptote-Labs/agent-beacon	1969	docs: remove the Beacon Blog section
+C2	Azure/azure-sdk-for-go	25938	[documentation] fix link
+C2	DIYgod/pinky	454	docs: add Arabic README
+C2	DNSControl/dnscontrol	962	DOCUMENTATION: Fix powerdns config keys using camel case
+C2	DingTalk-Real-AI/dingtalk-workspace-cli	40	docs(readme): combine redirect URLs into single line for easier copy-pasteFeat readme typo
+C2	JuliusBrussee/caveman	1527	fix(readme): stop GitHub clipping the Caveman Code banner
+C2	PatchMon/PatchMon	792	Update Integrations.jsx page for documentation fix
+C2	TencentCloud/CubeSandbox	2885	docs: add sandbox guides
+C2	absmach/magistrala	3651	NOISSUE - Fix README logo and remove broken badges
+C2	ajvb/kala	29	README typo fix: Continious -> Continuous
+C2	aquasecurity/trivy	12074	docs: clarify the scope of vulnerability reports
+C2	argoproj/argo-cd	30979	docs: fix typos and clarify wording in docs/proposals (#30977)
+C2	bpg/terraform-provider-proxmox	2475	fix(docs): clarify documentation workflow for FWK resources
+C2	charmbracelet/lipgloss	629	docs: fix README typo
+C2	cilium/cilium	44642	Documentation: fix CI to catch untracked generated files
+C2	cloudwego/netpoll	398	docs: update CONTRIBUTING.md to change PR base branch to main
+C2	coredns/coredns	8803	docs: fix typos
+C2	cortexproject/cortex	2953	Clarify documentation on series endpoint
+C2	determined-ai/determined	593	docs: clarify documentation for agent startup script
+C2	distribution/distribution	929	Add some clarifying documentation for pull through cache configuration
+C2	elastic/cloud-on-k8s	2931	Clarify documentation about ECK support and licensing (#2747)
+C2	etcd-io/etcd	23108	Update `CONTRIBUTING.md` and `dependency_management.md` to cover regular CVE bump work
+C2	external-secrets/external-secrets	7477	chore: update docs for next release
+C2	fxamacker/cbor	862	Update CONTRIBUTING.md to reduce risks
+C2	github/gh-aw	27352	[docs] Self-healing documentation fix: byok-copilot COPILOT_MODEL default - 2026-04-20
+C2	gofr-dev/gofr	3647	Update CONTRIBUTING.md
+C2	gokcehan/lf	2066	Update CONTRIBUTING.md for the updated gen/doc.sh
+C2	google/go-github	4341	docs: Update `CONTRIBUTING.md`
+C2	googleapis/google-cloud-go	20531	fix(storage): minor documentation fixes
+C2	grafana/mimir	15777	docs: Update contributing readme for signed commits
+C2	grafana/pyroscope	6095	docs: fix typo in Java auto-instrumentation README
+C2	grpc/grpc-go	8674	documentation: fix typos in benchmark and auth docs
+C2	guacsec/guac	3356	docs: fix typo in metrics README
+C2	hashicorp/terraform-provider-aws	46451	Enhanced Region Support documentation fixes
+C2	hashicorp/terraform-provider-azurerm	34026	streamanalytics, synapse - add documentation descriptions to schemas
+C2	hashicorp/terraform-provider-google	1554	Clarify documentation around JSON credentials file
+C2	infiniflow/ragflow	21828	fix: README.md
+C2	kovetskiy/mark	1339	docs: fix a typo in templates.md
+C2	kubernetes-sigs/external-dns	3963	Clarified documentation for Pi-hole DNS provider
+C2	kubernetes-sigs/kueue	20461	[website] Fix typos in site docs and KEPs
+C2	kubernetes/minikube	13033	Clarify documentation for using ingress-dns plugin on Linux with Network Manager
+C2	kubetail-org/kubetail	1202	📜 Update contributing guide and PR template checklist
+C2	lerd-env/lerd	3178	docs: improve Hindi translations on the landing page
+C2	linagora/cozy-stack	5737	docs: document the rabbitmq contract for external document pointers
+C2	linkerd/linkerd2	12827	Clarifies documentation on connectAddr (helm chart)
+C2	maximhq/bifrost	2980	SCIM entra documentation fixes
+C2	mvanhorn/printing-press-library	2712	docs(granola): correct panel and workspace availability
+C2	neilotoole/sq	2183	Improve the docs and CHANGELOG for v0.58.0
+C2	onsi/ginkgo	1692	docs: fix typo in GinkgoT drop-in replacement comment
+C2	openai/openai-cli	1074	docs: clarify trust assumptions for API responses
+C2	prometheus-operator/prometheus-operator	8022	chore: clarify documentation on metadataConfig
+C2	rabbitmq/amqp091-go	335	Update CONTRIBUTING.md and .gitignore files
+C2	siderolabs/talos	13296	fix: clarify documentation for image verification pattern
+C2	sqldef/sqldef	520	Fix README typo
+C2	stashapp/stash	7357	docs:Fix typo in SECURITY.md
+C2	superplanehq/superplane	10240	docs: Remove obsolete Azure AKS runbook
+C2	syumai/workers-go	273	docs(exp/cloudflare): correct Hyperdrive connection guidance
+C2	temporalio/sdk-go	2454	docs: update contributing guide
+C2	thomiceli/opengist	857	Update docs deps
+C2	woodpecker-ci/woodpecker	2578	Adjust github scopes and clarify documentation.

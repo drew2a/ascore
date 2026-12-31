@@ -1,0 +1,55 @@
+C5	DisposaBoy/GoSublime	878	README improvements	4e31abc3a59ab2a4ca26d698db13cdd35567a5df	0ee5f5b60e462c857e5105d400bbeb5573b56434
+C5	Gaurav-Gosain/tuios	2901	docs(readme): link the newest release, Rex and TRP	9a329d3f4df62fda5b2246a0e2ff545baf05330b	c2e05f78b92d6cd9415b38323a745c786746caf3
+C5	GoogleCloudPlatform/golang-samples	1852	docs(CONTRIBUTING): fix spelling of amending	859d988dbf45c7747b85279e0e2f12d598d12331	da9a62d94dfe2e99a02c2dda267cc7e20bd479e0
+C5	OliveTin/OliveTin	1243	docs: indent YAML examples with spaces, not tabs	3e75b61a426cfa4510d0817a7e8040dcde4089ae	24516cdb6d13540b4d0924f0ec43ba5ab36d759e
+C5	Oudwins/zog	84	docs: fixed minor typo in documentation	52a90eb197b5380499319c1e29cf61ae1665e3e1	2202cb328c3c4e7b91d64c13ff04776e5e360b3e
+C5	SeleniumHQ/docker-selenium	1098	Readme improvements	ac5701e0324ace622c8ce6ec38b96c1507d323e2	d794af0b2d26f6a91bcb299a52ff56b6072e15a4
+C5	ankitpokhrel/jira-cli	1092	chore(docs): Update skill and readme	a39ffa04fa4c49fd2a13f6220c109c6fcfd8d7e1	1ea858fcf66c7d5538db55cdd1ae8ed374c862e6
+C5	argoproj/argo-workflows	14589	docs: Added doc for GC directory	b05068ba3e1f394d1c96982e8d00d06822858c5c	aa1ea6a646d772bf7e78c048fa468500a306ae9d
+C5	authelia/authelia	4534	Docs: spelling correction	c93e3bc95fc8347eca44fe6a472f4b28de6d2126	93c0d658306dfb910473d7a8d8b49a6a4c7479f7
+C5	avelino/awesome-go	6973	docs: clarify who to mention in removal pull requests	2e17989775c349ab4b569a59f9861ccdd1a5ed7a	14b01a6011229ebefda5bf93d7c4fd5999f76954
+C5	bakito/adguardhome-sync	1054	docs: explain VirusTotal false positives for Windows binaries	adb6d32611cbe7caf6c08f5efcd9c722b39d09c1	bf1d2815e0d32bb82971e15ca54b0ee395043f70
+C5	bits-and-blooms/bloom	127	README: fix the murmurhash link	2cd6eb21d02a251d18c6640314ee022745d59b15	180f632f814b23900cdb91be2fa59bd48c8884a2
+C5	botlabs-gg/yagpdb	2153	Fix typos in documentation	73ef5c5e25a436588d2b5e7a59cc86fc6c848d48	5a9134b7329479b4aecf22d3d1789fd7f7a9723e
+C5	brianvoe/gofakeit	505	docs: fix source imports and constructor examples	1e2df7ebd47dd04ccee8e3ebfaf82c31b29e193a	75b3a5206609744a10515102704544a7c132db6e
+C5	charmbracelet/glow	1121	docs: fix broken LICENSE link in README	6340ce1262af1bf1a388835f8528e7e437285765	b0691193f1a44eee02c62d07670cfd624a72abfe
+C5	cloudflare/pint	173	Fix a typo in documentation dir structure	ca4cfa760437cea61b7f4ca27bfadcb9eebc6a4f	74556da0d55fcb661ff7a76de15052588a1f4cc3
+C5	dagucloud/dagu	5816	Fix bugs found by the documentation audit	93e4e5d0ed086a56f375a82afd0e5e8b31575d7a	b7412526e9d7e68f4e4420c0f862de6fd027a628
+C5	danielgtaylor/huma	596	docs: fix typos in docs, comments, and tests	ea829aecca7f70cf135fa0fb8aa5d35f4bcee251	4866d9c10a9b991b1e3f625db51b51a9d1a730f6
+C5	flannel-io/flannel	2249	doc: document flag --iptables-forward-rules	cf342d377f5920c74c2cc880d0d9ea05e0a93886	1f99acd9f1895284375272b3ff1c5269d6a71215
+C5	gabriel-vasile/mimetype	881	readme: update link	944c438e0f413bdc207043ed2ba33cd384ed6d91	0e1d0674a51642adbbcca518988d7bc9898fd585
+C5	github/github-mcp-server	1972	Improve Copilot CLI installation doc	121d50af0510491d3b1e40a4db6e6d1a4a40f08c	46680db04b51cb450930b90df14112412bbab9cc
+C5	gizak/termui	369	docs: add auto-scrolling list example	b3ad5f281e3df210e0c2d627d22b5a21790bac72	e4f02e724ee955fa8ee47c4410689d18c5a34bf6
+C5	go-chi/chi	834	Fix GoDoc link to lead to the v5 module documentation	99bc99e0bf0edc147e82765f2848167922a5c644	bfe33938e68ffc28181c3e81a2734c244471a074
+C5	go-kit/kit	765	Rename "package log" to "log package" to fix godoc link handling.	b9362c60d23d03d765ad9235f29aeeb59da3e3d2	8fc5e5630e6273b1df6a51bc6b79b7253a7902e1
+C5	goby-lang/goby	851	fix(CONTRIBUTING): Fix dead links in CONTRIBUTING.md	ae9f2fb02dc673bb03000d8c27792b711722cad5	8ab7178208598140a65d5e08d00126aedfb9ac78
+C5	grafana/alloy	7851	docs: General cleanup to fix links, link text, and aliases	9c91facf0123b1bf5d2fd658196dc36aedfb8707	27be74fb979152491c4ba0465614f4f6da02b195
+C5	hatchet-dev/hatchet	4575	feat: Add docs for enterprise features (SSO & User groups)	ab3640e70559047f8602c1870f249a663e4ba842	d0dccb62f124e0cfb9f98063529eaacb53d54a65
+C5	jetify-com/devbox	3210	docs(examples): add Python uv example	577795c4077d8ba1c278472c64a74b69d6a630ce	ebafc7e7faa4c879def57c94c0dba167ad7f8777
+C5	kenn-io/agentsview	4013	fix(sidebar): make deep-linked session reveal and docs captures deterministic	6af83fe6f67056d8c7fd36fd1e59eb225a5ae750	d3bb6af994541f247842165b8dc42397c230bda6
+C5	kenn-io/msgvault	3382	docs: update user documentation and changelog since v0.28.0	3eb7902433df104a5cba6dbb311f8b531afe9457	c9d4278a0bcdfed0b369b1ba9179eaea71d7803a
+C5	kserve/kserve	1268	Fix: Update readme docs, broken links	cb2c6e7727350c1c8bd328ebfb3b59a14d81613c	c1078ff6cd9d42b212720fb709d981797aa227eb
+C5	kuberhealthy/kuberhealthy	675	docs: add Jenkins X to the adopters list	54448ab4f4c8638da766aca1ffddfafe634e6037	bce75b063326ca4e8afb7de1b7098fb9459fb6af
+C5	kubernetes-retired/kube-batch	149	update tutorial doc for kube-batchd/kube-quotalloc	ab038677006c46fccb0f74a64407ee629e22f853	3e5a26541c4709b361c370ea91601ccfe268108b
+C5	kubernetes-sigs/metrics-server	1945	Fix typos in docs and comment	a9c344538f95d3b69bfb444911ed36c5067f440e	21d9ab914b7993f88663bc84a2074ee215bdfa60
+C5	kubeshop/testkube	855	docs: add general README improvements	6df927f34f254fcc3bfc6795739474c4dec6b60c	a627d8ea7b661e8892c6b19ba1fe334a3e0fa808
+C5	microsoft/typescript-go	3211	Fix typo in README definitions section	16ed5f60faa5c931e0afadd21bebf83e14ec31dd	b4ba5f677d6082522828e7d6f879cf55542b19a1
+C5	minishift/minishift	1330	Issue #1329 Remove outdated doc on installing minishift beta in macOS	c90260b08f9cf7c65002afd253e35f77cfd3e919	016fc50269f213e6a1490d1eccc4bb7a4dc91dd8
+C5	ogen-go/ogen	1690	feat(gen): render Markdown in godoc comments	93467352ca860df220f5fcf1d778fb0d613cc7ad	b095a8cfddc995328b61a3ae8d722420cc3e27c3
+C5	olekukonko/tablewriter	432	Fix broken license links in README	ed997f30e2364e3f2610ee42f740862c0cc0969a	a076f176cde8e184d60e6c3f94d23869de5a7aef
+C5	ollama/ollama	11528	CONTRIBUTING: fix typo in commit message example (clairity → clarity)	80b538e312c173d124fdcb91d40285b32e80d0a9	b72e5adb14338f78937b103f0c8c668d5f4c4006
+C5	open-feature/flagd	1071	docs: fix a typo in `docs/featureflagsource.md`	b096c344187b6905793bc0ef8b29070e13f9cd7d	1b56c3facc2571a99557558ba82dca982a9def83
+C5	opencloud-eu/opencloud	633	fix: web dev docs broken links	6386dd4e18b9fbb0c31edf0cd546f212f77d04f5	a4164da9eddf53c622c4feaf9d85f116c48b9b1d
+C5	openfga/openfga	1155	docs: document usage as library (#871)	05909926d01e5f9919a5ba601b392f3ee7c26a5a	1869b32896510e521b6404a82c17bb78df7eb9c7
+C5	openriti-platform/openriti	4985	docs: add SLTMobiltel to the adopters list	62e51d381914a0c214dd9b49810d90d4736dbf9c	0f4ee0c118617070a8ba68123c115839e3e2bedd
+C5	operator-framework/operator-sdk	4395	Updates to the tutorial docs	0c9eafd55079e705d3f259fc4c11729f8db14c56	160cd9f63318b2fcc8bf6a581f55082f55d46421
+C5	ory/kratos	356	fix: docs: spelling in quickstart	58c38aa6934ba981c3c4993daedc1230f042b919	3ce6b4a1b0722a96bcbae79b7261616f20741494
+C5	rclone/rclone	8121	Add docs for gomobile	3342e34f583d470136608e763e87f5fb9fc4ad60	8fafc08dd116c31047fa7d0b1f9af1130133c02e
+C5	rs/zerolog	785	Fix doubled word in godoc comments	9c53f4ea79c89f42478eb1e0c0414e4d68594506	d4a3afdfaa852159e487c55d53f42b750079807d
+C5	smallstep/cli	1580	Fix typo in README.md	cd3c4a91ae623dbc433e79309d5a79064d450f60	e9bb3cd1186129e5314a9b8b9b3ce21d2e94f26f
+C5	sql-machine-learning/sqlflow	1760	Fix imdb tutorial doc SQLs	86f719e25a4c765568f1320ae9698d7c295b3090	e9903ae9e9f93d2c69505d7610f5f405cbfd2287
+C5	srl-labs/containerlab	2493	Fix some typos in docs/manual/vrnetlab.md	1bc67fa558e8bf968cb1fc8d5e6bdb547ca279d3	b7be4e7bf570ec799b77486de9bd27caa484a462
+C5	usbarmory/tamago	95	Fix typo in doc comment	91e08435ca1a555df018a322d7512b97599c5bc7	01f85c6e732f499789e49039efb13e2ed9ab094c
+C5	version-fox/vfox	71	Improve README for Powershell	4bd73cee01bf22b42467a02a7f79129aef83c361	1da7b83eb31a5254ff0aaeabb9719328c178880c
+C5	vllm-project/aibrix	3894	[Docs] Fix the vLLM-Omni StormService sample link on the Integrations page	bf288a4eaf7acee9f24effdb28aa9119dc960971	c0a6ff630a590d6e13476e0b28e5a1f374ddac39
+C5	wavetermdev/waveterm	3246	fix typo in docs, set disablewebgl to true to disable	6316093533d0b012c8b2e549827b674d8295bd02	c2a17e7eb2ac44b867277e8ca9da2a9fbff843c5

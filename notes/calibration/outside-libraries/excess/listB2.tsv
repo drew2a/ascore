@@ -1,0 +1,110 @@
+B2	99designs/gqlgen	2866	Remove archived dependency appdash
+B2	Azure/aad-pod-identity	1205	chore: upgrade various packages to remove jwt-go v3.2.0 dependency
+B2	Dynatrace/dynatrace-operator	5665	Remove afero
+B2	GoogleCloudPlatform/microservices-demo	1088	chore: Remove OpenCensus
+B2	NETWAYS/check_system_basics	71	Remove testify
+B2	ObolNetwork/charon	2089	beaconmock: remove backoff dependency
+B2	SaveTheRbtz/zstd-seekable-format-go	226	pkg: remove zap dependency from the lib
+B2	TheMightyGit/rssole	102	use slog instead of log (getting ready for go 1.21)
+B2	ThreeDotsLabs/watermill	550	Remove hashicorp/go-multierror
+B2	XenitAB/pkg	7	Remove multierr dependency
+B2	ahobsonsayers/twigots	18	Remove lo dependency
+B2	apache/servicecomb-service-center	372	[SCB-647] Remove third party libraries from vendor
+B2	auth0/go-jwt-middleware	120	SDK-2965 Remove jwt-go validator
+B2	autobrr/autobrr	1973	refactor(config): remove mapstructure from OIDC
+B2	ayakovlenko/zit	46	refactor: remove spf13/afero dependency
+B2	blevesearch/geo	37	MB-75360: Replace json-iterator with encoding/json
+B2	catalystcommunity/app-utils-go	10	fix: remove zerolog and update go version
+B2	cilium/ebpf	116	Drop support for go 1.12, and remove golang.org/x/xerrors
+B2	clambin/solaredge-monitor	123	build: move to Go 1.22 + use std lib router (remove chi dependency)
+B2	containerd/console	54	Stop using pkg/errors
+B2	cortexproject/cortex	7011	Upgrades weaveworks-common to remove aws-sdk-go dependency
+B2	cybozu-go/etcdutil	16	replace yaml library
+B2	daangn/accesslog	11	fix(http): remove chi dependency when check ignore paths
+B2	darvaza-proxy/core	63	add standard constraints and SliceCopy() to drop golang.org/x/exp dependency
+B2	dell/karavi-authorization	115	Removing jwt-go from mod file
+B2	dgraph-io/ristretto	350	remove glog dependency
+B2	docker/cli	3852	vendor: gotest.tools/v3 v3.4.0, github.com/google/go-cmp v0.5.9, remove golang.org/x/xerrors
+B2	docker/cli-docs-tool	22	remove test-dependencies in favor of stdlib
+B2	dtan4/k8sec	286	deps: Get rid of pkg/errors
+B2	einride/supervisor-go	21	chore(deps): remove zap dependency
+B2	elastic/elastic-agent	5310	refactor: replace logrus with log/slog in mage scripts
+B2	fabiante/swaggerui	1	BREAKING CHANGE: Remove gin dependency and document usage for gin and fiber - #27⁠
+B2	fluxcd/flagger	561	remove unnecessary dependency on k/utils
+B2	fortio/dflag	70	Switch minimum go version to go1.21 - through sets update; drop x/exp; bump fsnotify to 1.8.0
+B2	furiousassault/tc-cli	6	Get rid of pkg/errors in project, cleanup errors
+B2	gardener/external-dns-management	201	stop using pkg/errors
+B2	gmlewis/go-fonts	18	cmd/font2lua: remove golang.org/x/exp usage
+B2	gnolang/gno	4458	chore(deps): remove golang.org/x/exp dependency
+B2	go-language-server/jsonrpc2	4	error: remove xerrors dependency
+B2	google/exposure-notifications-server	12	remove opencensus
+B2	grafana/pyroscope	5223	chore: Remove github.com/pkg/errors in favor of stdlib errors
+B2	gravitational/teleport	39255	Convert api to use slog instead of logrus
+B2	hatappi/gomodoro	213	Replace xerrors with errors
+B2	int128/kubelogin	1112	Remove golang.org/x/net/context
+B2	int128/listener	2	Replace xerrors with Go errors
+B2	iotaledger/hive.go	521	Cleanup error modules (remove xerrors etc)
+B2	jedib0t/go-pretty	37	 remove unnecessary dependency on fatih/color
+B2	jkaninda/okapi	162	refactor(router): replace gorilla/mux with njia/muxcompat github.com/gorilla/mux is archived
+B2	joschahenningsen/TUM-Live-Worker-v2	16	Remove gin dependency
+B2	jxskiss/gopkg	101	Feat/remove jsoniter
+B2	kastenhq/stow	24	Remove satori/uuid and dgrijalva/jwt
+B2	knative/serving	2124	Remove spf13/cobra from dependencies (not used)…
+B2	kolide/launcher	2716	Remove go.uber.org/atomic direct dependency
+B2	kubernetes-sigs/promo-tools	1760	Replace xerrors with stdlib errors
+B2	kubernetes/autoscaler	1992	Remove glog completely from VPA
+B2	lamkaka/invisible-ms	2	refactor: replace gorilla/mux with chi/v5
+B2	lima-vm/sshocker	24	Remove github.com/pkg/errors, Go 1.16 CI; bump up go.mod
+B2	matzefriedrich/cobra-extensions	20	Removes google/uuid package dependency
+B2	maxmind/mm-network-analyzer	20	Stop using pkg/errors
+B2	metal-stack/go-ipam	122	Build with go-1.21 and use slog instead of zap for logging
+B2	micromdm/micromdm	773	Remove gogo/protobuf
+B2	mmcdole/gofeed	280	Remove jsoniter; use standard library encoding/json
+B2	moonD4rk/HackBrowserData	178	chore: upgrade go mod, remove json iterator dep
+B2	msales/logged	6	[TASK] TRK-770 Remove xerrors
+B2	mvisonneau/s5	824	logs: replaced logrus with uber-go/zap
+B2	mysteriumnetwork/go-openvpn	35	remove urfave cli since it's not used here anymore
+B2	nebius/soperator	1002	Migrate from pkg/errors to standard library and enable depguard linter
+B2	newrelic/newrelic-cli	989	refactor(install): eliminate dependency on open-install-library
+B2	nictuku/dht	65	remove glog completely
+B2	nspcc-dev/neofs-sdk-go	703	Drop x/exp dependency
+B2	nutanix-cloud-native/cluster-api-provider-nutanix	267	remove klog dependency
+B2	nxthdr/mmdb-to-clickhouse	6	deps: move to maxminddb-golang v2, drop golang.org/x/exp
+B2	nyaruka/courier	658	Replace logrus with slog in rapidpro backend
+B2	onsi/ginkgo	1493	remove golang.org/x/net/context in favour of stdlib context
+B2	open-telemetry/opentelemetry-collector-contrib	27835	[chore][exporter/fileexporter] use errors.Join instead of go.uber.org/multierr
+B2	openconfig/featureprofiles	2133	Replace uber atomic with sync/atomic
+B2	ovn-kubernetes/ovn-kubernetes	231	vendor: Remove Sirupsen logrus.
+B2	ozontech/file.d	991	replace uber atomic with sync/atomic
+B2	pelletier/go-toml	483	Remove go-spew dependency
+B2	pion/dtls	635	Remove testify dependency
+B2	podman-container-tools/container-libs	1090	Remove go-spew + go-difflib dependencies
+B2	prometheus/common	453	model: Remove json-iterator usage (again)
+B2	pubgo/errors	4	remove zerolog
+B2	pulumi/pulumi	25978	Replace multierror with errors.Join
+B2	rancher/rancher-metadata	12	Remove ghodss/yaml and switch to go-yaml fork that caches aliases
+B2	rapidpro/mailroom	124	🚂 Update to goflow v0.38.3 and remove satori/uuid dependency
+B2	rsksmart/liquidity-provider-server	1021	Replace gorilla/mux routing with net/http.ServeMux
+B2	runatlantis/atlantis	2866	chore(deps): remove urfave/cli
+B2	sablierapp/sablier-proxywasm-plugin	7	fix: remove jsoniter
+B2	samber/slog-multi	13	chore: upgrading some deps to remove golang.org/x/exp
+B2	sensu/sensu-go	4681	Remove json-iterator from the project
+B2	shapestone/shape-core	44	refactor(tokenizer): remove google/uuid dependency
+B2	siderolabs/gen	31	chore: update Go modules, replace YAML library
+B2	siderolabs/go-talos-support	11	chore: update dependencies, replace YAML library
+B2	sigstore/rekor	2650	remove archived dependency and use stdlib slices
+B2	skalnik/file-cloud	36	Remove chi in favor of stdlib
+B2	stackitcloud/stackit-sdk-go	337	Remove backoff dependency and deprecate RetryOptions
+B2	stackql/stackql	157	remove-go-spew
+B2	staxfur/authfox	10	removed color dependency
+B2	suzuki-shunsuke/ghtkn-go-sdk	359	chore: remove afero dependency
+B2	syncromatics/kafmesh	29	Remove gogo/protobuf dependency.
+B2	synnaxlabs/synnax	6744	SY-5151: Drop `golang.org/x/exp/constraints` from `x/set`
+B2	testcontainers/testcontainers-go	262	Remove gin dependency
+B2	tier4/x-go	198	refactor(zstdx): migrate from pkg/errors to fmt.Errorf
+B2	trimble-oss/tierceron	197	Clean up build to remove testify.
+B2	vocdoni/vocdoni-node	1385	drop x/exp, update two indexer deps
+B2	wetware/casm	60	Remove go.uber.org/atomic usage
+B2	woodpecker-ci/woodpecker	384	Remove ghodss/yaml
+B2	yext/edward	187	Upgrade docker/docker dep & remove Sirupsen/logrus dep
+B2	zjutjh/User-Center	24	chore: remove gogo/protobuf

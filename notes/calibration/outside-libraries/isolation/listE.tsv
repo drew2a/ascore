@@ -1,0 +1,76 @@
+E	24DSO-lab/kubron	22	refactor: Platform interface decouples core from Wails (ticket 0.3)
+E	AndreZiviani/aws-fuzzy	43	refact: Reduce dependency on Granted
+E	ClaraVnk/lazypodman	14	refactor(port)!: Phase 1d.5 — drop Docker client from pkg/commands, isolate SDK
+E	Ethernal-Tech/blade-legacy	112	Introduce `ECDSAKey` and decouple from `ethgo` lib transactions signing logic
+E	Fantom-foundation/Aida	648	Reduce dependencies on Carmen implementation details
+E	FeatureBaseDB/featurebase	1148	put GCNotify behind an interface
+E	Hyperledger-TWGC/tape	158	Avoid importing Fabric pkgs as dependencies #24
+E	Kuper-Tech/work	5	Using Pool interface instead of the *redis.Pool
+E	OpenDiablo2/OpenDiablo2	409	Abstract away remaining ebiten references
+E	Statiko-dev/Statiko	12	Store certs in state and reduced dependency on AKV
+E	Tei1988/cderun	302	Isolate Docker SDK Dependency via Adapter Layer (P-7)
+E	TheThingsArchive/go-account-lib	32	Use ttn/go-utils log interface instead of apex/log
+E	ThreeDotsLabs/watermill-firestore	2	Use interface instead of a concrete type `*firestore.Client`
+E	USTC-vlab/sshmux	29	Reduce dependency on `x/crypto/ssh` internals with stale cleanup
+E	VKCOM/statshouse	1754	moved dependencies out of data_model
+E	ZJU-SEL/capstan	16	Move prometheus out of capstan
+E	anchore/grype	224	Decouple from syft objects where possible
+E	apache/iceberg-go	2635	refactor(io)!: hide gocloud types in blobfs and gcs behind interfaces
+E	aws/karpenter-provider-aws	2681	chore: break dependency on aws-sdk-go for neutral libraries
+E	baetyl/baetyl	30	move all sdk code into module folder; wrap logrus into logger; revert #27
+E	bryanl/sheaf	37	Break dependency on duffle
+E	catgoose/porter	14	Decouple from Echo, use standard net/http middleware
+E	chainguard-dev/terraform-provider-imagetest	38	partially wrap docker client with concurrency safe DockerClient
+E	chihaya/chihaya	340	pkg/log: create wrapper around logrus
+E	containerd/stargz-snapshotter	2411	fusemanager: remove direct imports of logrus
+E	containernetworking/cni	396	pkg/ip: do not leak types from vendored netlink package
+E	d0ugal/graith	1218	refactor(pty)!: replace unmaintained vt10x with charm/x/vt behind an interface
+E	datarobot-oss/cli	460	feat: wrap viper to narrow the usable interface; allowlist only certain fields during writes
+E	dotvezz/mak-cache	15	Decouple from caddy
+E	emoss08/Trenova	781	Hold LRU caches behind an interface so importers stop compiling them
+E	entertainment-venue/sm	65	feature: wrap zap logger in log util as a package function
+E	eschercloudai/unikorn	19	Abstract Away Vcluster
+E	extism/go-sdk	44	feat: abstract away Wazero's api.ValueType and api.EncodeXX/api.DecodeXX
+E	flowernotfound/google-workspace-mcp-inhouse	24	[refactor] abstract Google API clients behind interfaces
+E	getlantern/replica	76	Decouple from flashlight
+E	gobuffalo/buffalo	1145	Reduce dependency on pop
+E	gogpu/ui	210	refactor(widget): decouple from gg/scene with SceneCache interface (ADR-036)
+E	gork-labs/gork	2	feat: abstract away from router libs
+E	grafana/tanka	914	Hide the Jsonnet Go implementation behind an interface
+E	hashicorp/nomad-pack	157	deps: remove direct import of Nomad core codebase.
+E	hugelgupf/p9	46	Break dependency on u-root
+E	iabyzov/crypto-telegram-notificator	41	refactor(handlers): depend on AlertsRepository interface instead of concrete Firestore repository
+E	kai-scheduler/KAI-Scheduler	707	feat: decouple from kueue
+E	keptn-contrib/dynatrace-service	457	reduce dependencies on cloud events in event handlers
+E	kibou-tools/kibou	175	refactor(logx): Reduce dependency on charmlog.Logger
+E	kubernetes-sigs/azuredisk-csi-driver	1023	chore: Abstract release and beta CSI Proxy behind interface
+E	kubernetes-sigs/gcp-filestore-csi-driver	932	Break dependency on k/k and remove replace statements in go.mod file
+E	kubernetes/perf-tests	3275	Reduce dependencies on kubernetes repo
+E	mini-maxit/backend	180	Refactor: Use database.Database interface instead of *gorm.DB in services and repositories
+E	minio/m3	313	Move Prometheus out of Setup
+E	mudler/LocalAI	12395	refactor(distributed): put the NATS-only paths behind interfaces
+E	observatorium/opa-openshift	17	Decouple from observatorium/api go module
+E	openvex/vexctl	2	Break dependency on old chainguard/vex module
+E	outscale/packer-plugin-outscale	246	🚸 ux: wrap sdk logger
+E	ppc64le-cloud/powervs-utils	11	Avoid importing upstream k8s packages
+E	projectriff/cli	87	Decouple from Knative FieldError type
+E	rancher/kube-api-auth	97	Decouple from rancher/rancher
+E	rancher/steve	607	Refactor HelmData formatter to avoid importing helm dependencies
+E	reaper47/recipya	141	Reduce dependency on SendGrid
+E	rusq/slackdump	493	Abstracting away slack.Client
+E	scroll-tech/scroll	186	feat(viper): wrap viper
+E	sglre6355/sgrbot	38	refactor(modules/music_player): decouple domain from Discord, introduce PlayerService, and decompose into layered subpackages
+E	shibbybird/eazy-ci	3	Abstracted docker behind interfaces to support other runtimes
+E	short-d/short	167	Move cobra out of Short
+E	shortcut/go-vipps	1	Breaking change: Replace "go-kit/kit/log" with own logger-interface
+E	smartcontractkit/chainlink-stellar	118	remove direct usage of go-ethereum in production usage
+E	sourcegraph/cdktf-provider-gen	7	chore: decouple from private sourcegraph/lib
+E	topfreegames/eventsgateway	9	Remove logrus from API and use a generic logger interface instead
+E	travis-ci/artifacts	9	Abstracting out upload to decouple from S3
+E	u-root/iscsinl	11	Break dependency on u-root
+E	united-manufacturing-hub/umh-utils	4	add wrapper around zap loggers Sync method
+E	writer/cerebro	160	Refactor SecurityTools to use Warehouse interface instead of Snowflak…
+E	xgo-dev/llgo	2369	internal/packages: eliminate //go:linkname and decouple from x/tools internals
+E	zeevdr/decree	3	Make storage layer pluggable: decouple from PostgreSQL
+E	zilliztech/milvus-backup	1439	log: inject console writer to decouple from progressbar
+E	zon/ralph	183	Abstract beeep behind an interface in internal/notify and unify the Client API

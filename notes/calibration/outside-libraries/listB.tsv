@@ -1,0 +1,60 @@
+B	Azure/Guest-Configuration-Extension	186	Removing Dependency on Logrus
+B	Azure/azure-storage-azcopy	29	Minor cosmetics + Remove viper dependency
+B	Icinga/icinga-notifications	181	Use standard library instead of x/exp/slices
+B	Kong/kubernetes-ingress-controller	765	refactor: replace pkg/errors with %w
+B	Notifiarr/mysql-auth-proxy	248	Remove gorilla mux, replace with stdlib.
+B	Pimmr/rig	14	Removing external dependency github.com/pkg/errors
+B	ProjectMeru/sumeru_addons	3	replace Zap with slog
+B	andrzejressel/pulumi-rust	8	Remove pkg/errors library
+B	apigee/apigee-remote-service-golib	64	remove go-multierror lib
+B	aquasecurity/harbor-scanner-trivy	391	refactor: replace logrus with slog
+B	arwoosa/vulpes	1	remove pkg error, use fmt.Errorf indead
+B	authzed/authzed-go	387	chore: remove samber/lo dependency
+B	bluedavis/linear-cli	2	remove cobra, replace with stdlib flag package
+B	buildkite/agent	3210	Kill exp/maps and replace with stdlib maps
+B	canonical/authd	617	Replace logrus with slog
+B	cdarwin/rollback	1	Use stdlib instead of third party wrapper lib
+B	container-registry/harbor-satellite	83	Remove Cobra Dependency
+B	danielxxomg/bak-cli	12	refactor: inject io.Writer to actions, remove cobra dependency
+B	ddev/ddev	7390	build: remove go-homedir, fixes #7366
+B	decred/dcrwallet	1060	Remove testify dependency
+B	eksctl-io/eksctl	8195	Replace `golang.org/x/exp/slices` with `slices`
+B	elastic/go-libaudit	101	all: remove use of pkg/errors and replace with standard library
+B	equinor/radix-cicd-canary	177	Remove logrus
+B	fortio/fortio	582	removing testify dependency
+B	freifunkMUC/pg-events	39	Drop pkg/errors, move the example to gorm v2, and lint in CI
+B	gkampitakis/ciinfo	2	fix: drop testify and update gh actions
+B	go-joe/http-server	6	Remove dependency on pkg/errors
+B	google/go-sev-guest	125	Remove dependency github.com/pkg/errors, minor improvements
+B	home-operations/external-dns-unifi-webhook	152	Migrate to stdlib logging and remove external dependencies
+B	hyperledger/fabric-lib-go	52	[dependencies] Remove unmaintained dependency "github.com/mitchellh/m…
+B	hyperledger/fabric-lib-go	54	[dependencies] Remove unmaintained dependency "zap-logfmt"
+B	imabg/onboard	2	refactor(server): replace gorilla/mux with net/http ServeMux
+B	justinas/alice	31	Refactor tests to remove dependency 'github.com/stretchr/testify/assert'
+B	k8snetworkplumbingwg/multus-cni	986	This removes gorilla/mux from multus
+B	kgateway-dev/kgateway	10722	remove go multierror for stdlib. 
+B	kinbiko/bugsnag	13	[feat] Remove dependency on pkg/errors
+B	kolesa-team/go-webp	44	vp8enc: ErrTooManyTokens instead of an int32 overflow panic; drop testify
+B	kumahq/kuma	7387	fix(sec): get rid of dependency on containerd
+B	legnoh/hc-http-switch	6	remove logrus, add hc/log
+B	lima-vm/lima	2356	Replace golang.org/x/exp/slices with slices
+B	linode-obs/latr	10	Remove Viper dependency
+B	mackerelio/golib	27	use stdlib instead of pkg/errors
+B	min0625/tz	15	test: drop testify in favour of standard library helpers
+B	minuk-dev/otelcol-config-lint	130	refactor: remove samber/lo and samber/mo dependencies
+B	nexus-rpc/sdk-go	15	Remove gorilla mux dependency
+B	notaryproject/notary	1333	Remove go-homedir dependency
+B	opcotech/elemo	368	refactor: replace zap with slog
+B	opencontainers/runc	3011	Improve error reporting, add errorlint, fix its warnings; drop pkg/errors
+B	oracle-cne/ocne	171	Remove third party dependency on github.com/go-logr/logr
+B	oussama4/goose	1	remove dependency on pkg/errors
+B	pinheirolucas/peace-breaker-bot	26	Replace pkg/errors with stdlib errors and fmt.Errorf
+B	plivo/plivo-go	95	Remove dependency on logrus
+B	podman-container-tools/skopeo	1698	Error handling cleanups, and drop pkg/errors
+B	rancher/fleet	4717	Replace gorilla/mux with net/http ServeMux
+B	rudderlabs/analytics-go	40	refactor: drop dependency on github.com/tidwall/gjson
+B	telepresenceio/telepresence	2320	Get rid of dependency to k8s.io/kubernetes in Telepresence's go.mod
+B	tikv/pd	2644	*: unify error handling by removing pkg/errors
+B	uber-go/config	114	Drop dependency on golang.org/x/lint
+B	vansante/go-sysinfo	1	Make disabled CGO work, replace pkg/errors usage
+B	wazero/wazero	462	Removes testify dependency

@@ -1,0 +1,55 @@
+C6	BenedictKing/ccx	317	docs: fix broken Gin docs link	bdbbd479fa9eb9451f25eed03699a46a6ba65893	bdba0230fa04c205a3918ff40b2b05a5beda90f9
+C6	Downvid/downvid	122	docs: add Japanese README	46137a388cceea2d12a05c50c690201950b71b19	318503dcc8b71f06b16b256ec30a7e0713e05aee
+C6	GreenmaskIO/greenmask	610	docs: fix readme	ec732f5107920873e2bdbdbb02c44752200e031d	f0612523061a780a4cbb503fd4f67289e26470a6
+C6	KusionStack/karpor	676	docs: grammar fix	f81655a657b3757cdb977e0b19f54c826fb1989b	5cc1043c39806d7d199bc2d52df1a201ffc22ee2
+C6	RoaringBitmap/roaring	506	Fix typo in README	2d93a7e7a75f576b755bce49609df0fc1f7ce3ac	97741272a7e113d59a1a9a82a51f0fba0128f143
+C6	agentrq/agentrq	2066	docs(audit): drop the debug-line note from the audit note	1d9c236a6c63d5ae570affd6232a92529b30f3ab	645cf6a3acb1e879c347b0148cd4f81768116d90
+C6	aquasecurity/trivy-operator	92	docs: update main doc broken links	e16df204be5bbe6e8c4872ff4d850c7d78b835ee	e57378ee78428bb453a4a53d95f588776cfe86c9
+C6	ccfos/huatuo	233	docs(pkg): add package-level godoc comments	e277eea16422fa0d4ec297b7edd42fa7a743beaa	7dca07328b29561599e41282b74bc61101683095
+C6	cel-expr/cel-go	1127	Fix godoc formatting for Lists and OptionalTypes functions	9a4b48b7ba3ccb20ffe70d24d30aef8d8fe8db49	b7c14faa5d55dc6e7a7890be5a9cdddfd13eedf1
+C6	chaos-mesh/chaos-mesh	605	chore: fix typos in doc	c12c3c3462b611f4a178522e95140c70991c482b	ba14bc0a53c2789fcb3c115746d52e1590446e8e
+C6	charmbracelet/bubbletea	448	docs: readme improvements	d0f3e1e052f36672c397544e51b42a1508237e2f	bf3996256b44b8a70e1b56a7c6fdbd5b2bb425b9
+C6	chubin/wttr.in	1274	docs: fix typo in README	788a4046422b0ed7373df84e81fb3175c7543b42	4407135c822c5dbfc8d0551adfcfec49f53ce030
+C6	coroot/coroot	976	add metricsTTL to the installation docs	911b1968550c637c31627768fb9be4de65e1eb0d	381a492b8a48f5534e269de25932c1b037be45f0
+C6	cpamp-hq/cpamp	1623	docs(release): add v2.0.1 release notes	c3d00b5cb984b71eb9990f5f18ba24a215b71767	9828658ee81f0348835ba31daa6c24dcdee0caad
+C6	d2lang/d2	3326	docs: fix a typo and the signing link in CONTRIBUTING.md	e8d1ff714328b199915b255d75795768a2a23e68	99724770e2baeb6dfa645afa2047ee9ebef69ae7
+C6	datazip-inc/olake-go	1591	docs: add agent-notes folder	5b5ad319c66ec63d799c96fc913e220a598f730c	72bd815ece2729f77a358df3272a8b97482ad285
+C6	destel/rill	87	fix: correct typos in doc comments (batch.go, reduce.go)	4e1b9322d9a72c6c5d943f146dd3e031da252957	5b6d1ecec30cc0de407a705b2f14528e18fa195e
+C6	dexidp/dex	5336	docs: update SAML refresh token support in README	4d8b90edbf675a5be66532d55a11360f87cad47a	7746c51a68ac79fbeb5e463788665f0461c6dc18
+C6	ent/ent	2467	doc/md: document usage of atlas supported migration tools	cb6e0e063dbc88664a0377e7fde4796b593f9469	89dc83887c651f4da1042e76b5ec18762a49e786
+C6	fagongzi/manba	155	JWT tutorial docs updated	116623bbb98203901a16ac868124f318b371501d	d508193eb0bc67f43ac45de1d4d0b4bb427ad4f3
+C6	go-swagger/go-swagger	3600	doc: updated usage documentation following new CLI additions	a6cf221992101a00d6eff2d2077db813c5cd0efd	351fcd59cb598e0a06835fc7af751a2c4de662d4
+C6	go-webauthn/webauthn	869	docs: fix typo	e247522cc8ebe4ffdda9152bb6344edc47756db7	c51079ffa5cc7ae83581d7333e20bb827d804fcb
+C6	google/certificate-transparency-go	1659	Fix godoc formatting	2ceb816bb102219d460f41e493362ffbadcf4c66	0c0d3fc9b6fdf4de6910abc2254bd7f25537d55c
+C6	heartleo/zlib	108	docs(readme): update badges and star history	7e15f42120c30a53991b04b7450061ac54afb955	fdc27fa595ed7a08e29d652ef5934d0bf947151d
+C6	hyperjumptech/grule-rule-engine	498	Fix typo in docs	9564ed9b66f5f916ef598e2f14d4224ec6aff4c3	3683cc6b89c39da51dc32af62e5dc92b909322bc
+C6	hyperledger-archives/fabric	2259	Fix issue 2256 - doc grammar and typos in protocol-spec.md	5dd93a6464a85af9e9a9a0037b73e25ec837a3d0	cca26e6d9aa9e6fab2b5c17d311709130b52c46e
+C6	joerdav/xc	130	fix: typos in docs and var name	56ebe4950a90d672f469aff44bc3f56ed5000f74	3c9604b6e43785e13d44dd23f92b8b663f0a301e
+C6	juanfont/headscale	3998	Fix OpenBSD install from source docs	69349bdcd3f301592a8c364491109876859ac257	ac28cfd7085906970a515b2c8b81a84e33017535
+C6	kubernetes-sigs/kro	433	chore: fix typos in documentation	22a3c2e076f7f5d1a2751649c1147129ae799783	c72dcc17af78d79755eeb432a465b6f10dd54e32
+C6	kubernetes-sigs/kubebuilder	6199	📖 Fix typos in docs and design docs	916653a55b170386e79eeafa19823b970e45591d	9d0f6d0959861473730bbd19e9fcf2f47a3a44ae
+C6	kubernetes-sigs/kwok	310	[doc] Add adopters list	1423efbb9b0015dd14d5d71f6c005738b323c1c2	be626797ba5af2fccfc90ea095cd44377ebedbf5
+C6	kubernetes-sigs/sig-storage-local-static-provisioner	82	Add operations/faqs docs and layout change	ab2f755b3534be5ea54153dafc5c71b0d588ceec	0f25c4f2872e9a6911c90294e0a3f640c11e0732
+C6	lestrrat-go/jwx	2141	jwk: fix phantom ContinueParseError refs and unmarshaler typo in docs	b6f7a3c71b1c9d4e591e2e3ee71f3e4c3dca2c14	6a5fa3378b871b85d90dc1f8dacfa98417077bf1
+C6	litmuschaos/litmus	5367	Fix typos in documentation	82fb2e514fcc0f7b373ccf23ddeabbfe810a47e1	eea3422e1ba9ba1845be448f9a05239930e2da2d
+C6	lmorg/murex	971	Fix typo in README.md	106de4c74f8cff2940dfc51d6c9b1b1ff9db8cfa	5a5f183af8125f727d4a878e03a7216db1b83975
+C6	maxlerebourg/crowdsec-bouncer-traefik-plugin	424	Fix typos in documentation	0f7ee2e42b15e90d7e823f158bc2f378f4aa1a2f	0ceb2301f6dfd8a1b0039a4ce33d8bf55361c78c
+C6	metallb/metallb	397	Add FAQ doc	0d9e191843f2267070d43f627a8b15b1dddd7ff7	0d5727462bf6b26ae97833f74e8ca9aadf5fa871
+C6	moby/buildkit	6784	Add docs for `HTTP_AUTH_HEADER_` and `HTTP_AUTH_TOKEN_` secrets.	36a2933d632ade237acb99ae41d3a05e2328fb9e	9857b6c86c335fe8d155432e7e95fa0ade5bf8fa
+C6	mozilla-ai/cq	552	docs(cli): document flags alongside environment variables	aacdb02882dc3629289f32d81a875fba426f3e3d	fd55b5927045423ed4e190dc2924226899c637d6
+C6	nginx-proxy/docker-gen	822	docs: fix a typo in the README	0975272817dd521fcf5f130a6bf9a40196cbef99	37507bc085595969577d3fee543edeeb3f21bd0c
+C6	nitrictech/nitric	951	fix(docs): address vulnerabilities in docs tooling	9f2c46a4331752255090b3560ab98dbe71993875	f6832fdbde664dbc10d4dc2bcac216b81e84054e
+C6	openclaw/wacli	660	fix: use patched Node 26 in CI and documentation builds	78c5713a5283f366122e1a1aa810e72eb99b05b2	770cee06f4e1d5e6bb89847968db7dd1629fb1f9
+C6	passteque/gluetun	3652	docs(agents): mention `gomock.InOrder` for ordered mock calls	63d63f0cceb1c66508b19a2a215fda3c193e4285	6c1a31d35a363371cf2f95e0291ef4c92f6f8574
+C6	pipe-cd/pipecd	6729	docs(fix): typos in script-run.md and installation docs	5f74072f43e88d265a6850a7f770eb41dace44d8	d9f2cb5f49909c5e1208695079da4cd2166bb0fd
+C6	prometheus-community/postgres_exporter	1431	Fix typo in README.md	ca91d761411f9079be3df78a947eb0de1b1eb00b	955aa98e9e48d33f78b2c5cddd595910155701d8
+C6	puzpuzpuz/xsync	209	fix: correct typos and wrong field names in MapStats godoc comments	880af082a85efbffc2c704d63d978019c9656c8f	34300af5642db9350cc00d8fad464b609d87392d
+C6	schachmat/wego	266	docs: mention config_test.go and 0600 wegorc permissions	cebbdccfc024813448decc465742a1c4a49eaa9a	e420f2c4ff87872495ec4ab757ffca9cb5780bf4
+C6	spiffe/spire	6521	Fix typos in documentation	3e3603cefc3e652c00295f16d93ba2ce58658434	3d7a4a70218c4dc685dca3e3416b8e3e48ad6b57
+C6	stephenafamo/bob	644	Add docs for plugins	10c241a5a445b61d14bb435d93b9bcac0250e8af	50353154d23970235c43264d6c704f56b246b254
+C6	sundowndev/phoneinfoga	827	Fix godoc link in documentation	4f7e4648cb7e04db25e647cfaa4470a8cb710f7b	0aa6f14415d744c65926e7ec7c5fb9417eaacc52
+C6	terraform-linters/tflint	2739	docs: Note local plugin directory scope	7f29c5bab050bdcafe7ffa3f2065fa30e4748b4a	091a202c7bfa332fdaabddb7025886fef5011977
+C6	xyc999-ai/go-bot	5	docs(readme): link to the Android release	2fedc4f428e39b853e9369ecb5b17c8e8a82a2f7	f169e9fac3967378a7ad8757dde99a18eae04847
+C6	yunionio/cloudpods	11329	fix: README improvement	516837ab22ce2697a1d6d043830a2146da865fc8	a459586e4363d39fdeaec85ca0807dd6996acd1d
+C6	zalando/postgres-operator	2978	Fix typo in README.md regarding bootstrap phase	8e629c5d6d84450f4d73eb4e2f6a45d954d9f504	744372b09bad91ca11b8f2bb9b4799f7be8f7e49
+C6	zzet/gortex	3317	docs: fix a dead link, a wrong flag name and an unused reference	9a0e15b312b2aebe6191f8912a6669eefd6ce028	d0f7250e324d33ee60c5a7bce504b59995432652

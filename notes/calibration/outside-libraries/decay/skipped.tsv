@@ -1,0 +1,68 @@
+E3	AmoabaKelvin/docker-reverse-proxy	3	fewer than 20 Go files
+E3	BALLUUNN/authStartGrowingUp	4	fewer than 20 Go files
+E3	Bugs5382/go-log	4	fewer than 20 Go files
+E3	Hochfrequenz/btpingo	3	fewer than 20 Go files
+E3	Kuzuru/codesync	3	fewer than 20 Go files
+E3	LumeWeb/httputil	9	fewer than 20 Go files
+E3	Ryanair/gofrlib	23	fewer than 20 Go files
+E3	TaranpreetNatt/Discord-AI-Bot	11	fewer than 20 Go files
+E3	XJCO2913/API_Backend	2	fewer than 20 Go files
+E3	aws/amazon-ecs-agent	1338	no go.mod
+E3	canonical/identity-platform-login-ui	32	fewer than 20 Go files
+E3	coopnorge/go-logger	35	fewer than 20 Go files
+E3	fujiwara/s3fault	13	fewer than 20 Go files
+E3	giantswarm/clusterclient	49	no go.mod
+E3	grafana-cold-storage/xk6-grpc	58	fewer than 20 Go files
+E3	insolar/insolar	246	no go.mod
+E3	kauatwn/go-k8s-observability-platform	11	fewer than 20 Go files
+E3	luizalabs/teresa	397	no go.mod
+E3	mediusfy/modulex	43	fewer than 20 Go files
+E3	ncr-devops-platform/nagiosfoundation	63	no go.mod
+E3	neitomic/aws-lambda-httpapi-go	3	fewer than 20 Go files
+E3	ninnemana/tracelog	1	fewer than 20 Go files
+E3	redgoose/daikin-one	4	fewer than 20 Go files
+E3	remind101/pkg	10	fewer than 20 Go files
+E3	soulteary/audit-kit	10	fewer than 20 Go files
+E3	thisissoon/gokit	4	fewer than 20 Go files
+E3	tpyle/log-middleware	9	fewer than 20 Go files
+E3	yarpc/yarpc-go	1151	no go.mod
+B6	FollowTheProcess/tag	137	fewer than 20 Go files
+B6	Nikurasuu/raetsel-backend	9	fewer than 20 Go files
+B6	RedCommand/flatpak-alias	1	fewer than 20 Go files
+B6	containers/ocicrypt	14	fewer than 20 Go files
+B6	cuotos/receptionist	37	fewer than 20 Go files
+B6	danroc/geoblock	272	fewer than 20 Go files
+B6	docker-archive/engine	60	no go.mod
+B6	edgexfoundry/go-mod-registry	174	fewer than 20 Go files
+B6	equinor/radix-github-webhook	85	fewer than 20 Go files
+B6	facebookincubator/nvdtools	98	no go.mod
+B6	frain-dev/disq	9	fewer than 20 Go files
+B6	getfider/fider	136	no go.mod
+B6	google/trillian	669	no go.mod
+B6	gorilla/csrf	114	fewer than 20 Go files
+B6	ikawaha/kagome-dict-ipa-neologd	9	fewer than 20 Go files
+B6	ipanardian/lu-hut	9	fewer than 20 Go files
+B6	kleister/go-forge	2	fewer than 20 Go files
+B6	kleister/go-minecraft	4	fewer than 20 Go files
+B6	kubernetes-retired/dashboard	2282	no go.mod
+B6	kubewarden/strfmt	2	fewer than 20 Go files
+B6	siutsin/heartbeats	21	fewer than 20 Go files
+B6	spacelift-io/graphql	1	fewer than 20 Go files
+B6	spegel-org/spegel	395	fewer than 20 Go files
+B6	stevecallear/healthy	5	no Go source file changed
+B6	suzuki-shunsuke/go-graylog	16	no go.mod
+B6	tenox7/wrp	97	fewer than 20 Go files
+B6	tongson/taarr	43	fewer than 20 Go files
+B6	u2takey/ffmpeg-go	29	fewer than 20 Go files
+B6	wesen/ppa-control	3	fewer than 20 Go files
+C6	hyperledger-archives/fabric	2259	no go.mod
+C6	joerdav/xc	130	fewer than 20 Go files
+C6	kubernetes-sigs/sig-storage-local-static-provisioner	82	no go.mod
+C6	maxlerebourg/crowdsec-bouncer-traefik-plugin	424	fewer than 20 Go files
+C6	nginx-proxy/docker-gen	822	fewer than 20 Go files
+C6	puzpuzpuz/xsync	209	fewer than 20 Go files
+S5	brandonyoungdev/tldx	1c31b9ec	fewer than 20 Go files
+S5	brandonyoungdev/tldx	08a10669	fewer than 20 Go files
+S5	brandonyoungdev/tldx	b29b33fa	fewer than 20 Go files
+S5	brandonyoungdev/tldx	730e4739	fewer than 20 Go files
+S5	brandonyoungdev/tldx	d98ec000	fewer than 20 Go files

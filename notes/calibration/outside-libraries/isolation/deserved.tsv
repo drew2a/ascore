@@ -1,0 +1,10 @@
+after_sha	deserved	repository	what
+167772ec898dd64e3536ff6ec6e07fd516bd5012	down	djylb/nps	the session code begins to use a new library, shapebundle, in place of a table of its own; four packages need it
+1f2763fd87f22c4909c310d8cef4824324b69ea0	down	djylb/nps	the session package begins to import lifecycle and timeshim, four packages need more
+3f2e0de733b3150304ed18a4ab2857107c021f1e	down	djylb/nps	an install ID comes in a new package that uses x/sys, and instancekey hands its file writing to lifecycle; six packages need more
+94febc0feefa344e5959c7124199b726280abf9b	down	djylb/nps	several libraries come to 18 packages, and one compression library is replaced by another
+b9bfddd2373166c4a1589a16177276de31372330	down	djylb/nps	the server package begins to import shapebundle, four packages need it
+cc2532fdfe08cac70bf56aec13431011364195dc	down	marvinvr/docktail	the docker package begins to import image-spec, four packages need it
+2b393b6b38df5bee3e30ec1b98d6d066f9c376ae	neither	ory/fosite	golang/mock is replaced by uber/mock in 11 packages, and a new handler comes with the libraries of the others
+a02ae42d478577839cd383c3b79fe797860db874	up	root-gg/plik	unused code goes from the client, and osext with it
+cb3864efadad3b9fd1dc331f5763bb960bc79bad	down	suyashkumar/dicom	two packages begin to import x/exp, three need it
