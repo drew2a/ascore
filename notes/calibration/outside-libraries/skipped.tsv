@@ -1,0 +1,42 @@
+A	DATA-DOG/go-txdb	72	fewer than 20 Go files
+A	EchoTools/tape	1	fewer than 20 Go files
+A	cloudengio/keyctl	3	fewer than 20 Go files
+A	gorse-io/goat	51	fewer than 20 Go files
+A	kubernetes-sigs/dra-driver-topology	5	fewer than 20 Go files
+A	percona/mongodb-orchestration-tools	62	no Go file belongs to a module before or after, so there is no footprint
+A	relux-works/swarma-keyvault	1	fewer than 20 Go files
+A	shantanu200/quelon	1	fewer than 20 Go files
+A	strata-io/service-extension	47	fewer than 20 Go files
+A	sylr/go-libqd	5	fewer than 20 Go files
+A	twpayne/go-kml	41	fewer than 20 Go files
+A	wandrs/session	1	fewer than 20 Go files
+B	Azure/Guest-Configuration-Extension	186	fewer than 20 Go files
+B	Azure/azure-storage-azcopy	29	no Go file belongs to a module before or after, so there is no footprint
+B	Notifiarr/mysql-auth-proxy	248	fewer than 20 Go files
+B	ProjectMeru/sumeru_addons	3	only go.mod changed
+B	andrzejressel/pulumi-rust	8	fewer than 20 Go files
+B	bluedavis/linear-cli	2	fewer than 20 Go files
+B	cdarwin/rollback	1	fewer than 20 Go files
+B	decred/dcrwallet	1060	no Go file belongs to a module before or after, so there is no footprint
+B	equinor/radix-cicd-canary	177	only go.mod changed
+B	freifunkMUC/pg-events	39	fewer than 20 Go files
+B	gkampitakis/ciinfo	2	fewer than 20 Go files
+B	go-joe/http-server	6	fewer than 20 Go files
+B	home-operations/external-dns-unifi-webhook	152	fewer than 20 Go files
+B	imabg/onboard	2	fewer than 20 Go files
+B	justinas/alice	31	fewer than 20 Go files
+B	kinbiko/bugsnag	13	fewer than 20 Go files
+B	legnoh/hc-http-switch	6	fewer than 20 Go files
+B	linode-obs/latr	10	fewer than 20 Go files
+B	mackerelio/golib	27	fewer than 20 Go files
+B	min0625/tz	15	fewer than 20 Go files
+B	nexus-rpc/sdk-go	15	fewer than 20 Go files
+B	notaryproject/notary	1333	no Go file belongs to a module before or after, so there is no footprint
+B	pinheirolucas/peace-breaker-bot	26	fewer than 20 Go files
+B	plivo/plivo-go	95	no Go file belongs to a module before or after, so there is no footprint
+B	uber-go/config	114	fewer than 20 Go files
+C	FairwindsOps/pluto	631	fewer than 20 Go files
+C	moby/moby	17722	gh repos/moby/moby/commits/84140bcc090aea75a29debeaf3d128167f93f5cc: gh: No commit found for SHA: 84140bcc090aea75a29debeaf3d128167f93f5cc (HTTP 422)
+C	goreleaser/goreleaser	650	no Go file belongs to a module before or after, so there is no footprint
+C	hashicorp/nomad	2204	no Go file belongs to a module before or after, so there is no footprint
+C	rancher/os	2033	no Go file belongs to a module before or after, so there is no footprint

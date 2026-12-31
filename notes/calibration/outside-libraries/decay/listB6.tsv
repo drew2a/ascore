@@ -1,0 +1,107 @@
+B6	3scale/3scale-operator	1146	Replace go-bindata with embed	c8a8c012121efbd3480e69540f8674385ac5b5ad	5201978f51f5296c8acfffc8bc6dd73fcb4d5d23
+B6	BitBoxSwiss/bitbox-wallet-app	1400	backend: replace go-bindata with embed	2a8e27a038739b0410a9d59cc69bbe3fb574c5c7	73aadc731a07164e40c53d982e015b499635ca7f
+B6	Code-Hex/vz	40	removed xid deps	158e10a3541aa8572daad20ffb7cca9c2a9cf554	0cfa3c671a318ae20ebccf91bcd22f993b7f6a62
+B6	FlanChanXwO/pixiv-cli	175	refactor(pixivapi): replace resty with net/http (G15)	a87a06620a7a443feea58e7784f64d522bfad809	72f6507f304da7f42ef5b67aefca246f86b36aab
+B6	FollowTheProcess/tag	137	Replace survey with charm/huh	2007e603ed373842d6de1e45275e01f1d60c1c32	027db2f45b2771b9e87d8468dac83d71b6853bbb
+B6	FoundationDB/fdb-kubernetes-operator	2411	Remove uuid dependency and use a simple approach to generate the uuid	b23acfa361af102e8e9f88a1af15d73fe3bbb589	a43ec9864fcc02074dc89611f50ac85b5ccb1024
+B6	HackIllinois/api	218	Remove Alice deps from services	3e437699d7579f3b17c788159a3bea9629c58524	3facccfc8f4c5b62af470ee9f685cf0b142adf4b
+B6	JanDeDobbeleer/oh-my-posh	269	fix: remove go-bindata module dependency	0e5e65d9e39fd2a1f0d54391c99ac038ad3ea1f7	e27b21bf2358fe4658fcaab2f56898521df8e84f
+B6	Nikurasuu/raetsel-backend	9	Replaced Gorm and SQLite with mgm and MongoDB	fac239564e8149a0043bf2b34aaf9d38d5bf094b	41639981182d7ca9bcec428816292a18fb7e37c7
+B6	NorskHelsenett/ror-agent	146	Feature/remove resty	dd5b2a47285df362a79d93eb05b0d338a1948b9e	646e9cc83c26408e876f685664236d12cf485c72
+B6	OranjSvensk/ezbx	5	Replaced BurntSushi/toml with ezbx's own parser	77df7b593e7fdd794ae1e56587dae4a8ae4fcab1	5061979795cd463517af4d9fafbf60698b55d8e7
+B6	RedCommand/flatpak-alias	1	Replace zerolog with slog	6af633396120e948b7c1e3f6991395077a28d013	8f7b3e95bd917e0dd2df5e042a576b20468ea588
+B6	RyanRedburn/flight-tracker	12	feat: Removed sqlx usage	50c023117331f1209775918177073b37fdcc8cfc	478f678d44bcd1be4882f100a8a16630a8302670
+B6	TykTechnologies/tyk-identity-broker	249	Merging to release-1.3: [TT-8265] Replace satori/go.uuid lib with gofrs/uuid (#247)	c8f36bbbd347c42b6a6b03dee1aed4676b16588c	5f3cae2bc285e7c91b8823ad406e81c164d1c846
+B6	anacrolix/torrent	600	Remove xerrors dependency	3b4d4a64ff691ec51af9442c50a1b34305b1bd3c	1bb67240205327be2e46744e64a260a0c4eb3ab7
+B6	analog-substance/carbon	84	remove viper	514d5bdf567a89c254a9a5a74f5bc97b27d1c3eb	eace521e89e2a8be33c8570bc3cbc566fe250d2d
+B6	asano69/notes-cli	2	Migrate CLI from kingpin to kong and remove kingpin usage	9128e397829f45035ec2024ce5e1d5de93b75109	bcca85d10562327a3aace364a7f0261687901675
+B6	aws-controllers-k8s/bedrockagentcorecontrol-controller	55	chore: remove aws-sdk-go (v1) dependency	c0e3dd235c06053191797eda1781935405094120	f53543bdec3ec5e02fdd0196f9fe1992b957b7fc
+B6	awslabs/amazon-eks-ami	1887	chore(nodeadm): remove aws sdk v1 refs	958d6fc427b45a0fb0ef8ff740504b2c91b43424	8755e2e760fc25d93d70950fe31d34c5a7775e3e
+B6	cadence-workflow/cadence-go-client	1308	Replace JWT library for signing tokens	9cc8453f6d6d6a5135c4db4523ad1e374c651e8a	49851004e242b87ec60fd220ac6115c038149c62
+B6	carapace-sh/carapace-bin	1172	go.mod: remove go-homedir dependency	4b5e8577d4dce8c8bda6082001fa26654d00b05a	34d92bbbc0dfa3fa41c04ef877108bceaf11ccc1
+B6	carvel-dev/ytt	639	remove cobra dependency from pkg/cmd/template package	9ffc1efd1f2fe5586db3fa17e766edf7cbe8bd5b	32c625a962ea19f2b84cef337fe6090363872d99
+B6	charmbracelet/huh	362	fix(deps): remove x/exp/term	01fd6be7450f3130f841b8d89c5add6b4b0ff7a1	0fd2415b4b304109180d5190e1d0069d37b4fd3e
+B6	cilium/little-vm-helper	107	remove hashicorp/packer-plugin-sdk	5cfa1990feb92697bc9278fd27d709cb645462a2	37431633085a30287fd94781fb35e418755a5e21
+B6	cloudfoundry-community/ocf-scheduler	8	Replaced robfig/cron with netresearch/go-cron	fa1abceb6952bc3c7978b978c8e523f13cc8d6dc	8b2a0b0bf8fe862ac4b314e5054d243098237df0
+B6	cometbft/cometbft	3988	chore(deps): replace gofrs/uuid with google/uuid	59f769eb758091fc4174804cee61a23687ec4dde	27494167448d4a61e45d8de008e201db456d19ad
+B6	containers/ocicrypt	14	Remove containerd dependency	fa4fc1bc11d5b0a9a87342f1dccab0f8181eea68	49bac9dd545374270a6af321f09f2f3fc7c15f83
+B6	cuotos/receptionist	37	removed pkger	253fd872345e3a1cdcbfce1cfd9a7c1071d341fb	a8c0457f9cf41ec0370eb217586bb1eb0f8df063
+B6	cuvva/cuvva-public-go	809	Remove go-git dependency from cdep, shell out to installed git	d0f8fff488a503a02b715d262911f2d395d69cdf	c5a00403135270871c7d1ecbeaca06fab67114d6
+B6	danroc/geoblock	272	refactor!: migrate from logrus to zerologs	30331ef20c85dc90891f53aae316234c60b3a92e	f7d7dcb9bc97d0acb4fef48c86fe86aef8437dac
+B6	dark-person/ComicInfo-Parser	195	Replace logrus with zerolog for logging	cf45840b567c29ed8a8b58cbb2c8c91b5c08c430	907773e2eddccf541d5bf0a533de6a4416ccb27a
+B6	docker-archive/engine	60	[18.09] Remove boltdb dependency	0a6866b8396d076765a2419e81e23c920c3a6a48	ccab60936554e7bbcc06d507b5d9217ed0f80f69
+B6	dogechain-lab/dogechain	282	[metrics] remove go-kit dependencies	2c217cb1a9089dd4b8570f70bfd69a66bb7a82cf	8b4141f839d9276780b59683b225f6929dfa679c
+B6	dvictor357/blockchain-gateway	1	Replace Gin with Blaze and harden gateway reliability	2d7cc5cc4bff07d17ce6d0b24647431477a1905a	fcd2f9b6cc08c9ebb7bd4ef6e50ebd941f857b74
+B6	edgexfoundry/go-mod-registry	174	feat!: Remove consul dependency	23630f85bbbdf20db2ae68af9adb0fd2f56e7050	8e2ef7b868e2ffeff00430ab7a2fcf44a0610ffe
+B6	effective-security/trusty	221	replaced juju/errors with pkg/errors	004d6910954732516c4f0316fbeefe54e4d8200f	f212e1ded403582d7e143508072be0b71cbd9a03
+B6	equinor/radix-github-webhook	85	Replace logrus with zerolog	565f310d3bb32a8628589948b1a8adccf418bf7a	2fc935c21ff4c9750445f3f16015c3f9912106a5
+B6	ergochat/ergo	1763	replace jwt library	ad61f9f21320d2135fe191e101983fcea4596365	326468780307b4c2a7bb790b397a3f43c60aa880
+B6	ethereum/hive	1182	all: use log/slog instead of log15	fe958735eb6ec51ebd4b3179d84ef07bf024666b	992af5097ffa686929765c1f973af17779b3a794
+B6	ezhdanovskiy/companies	8	fix: Update vulnerable dependencies and replace dgrijalva/jwt-go	d2a7a987c9cc2e68fae4f5b958e1bd1683779d04	229c1531a110ae49d5c38741ab1a2ef74a0d75b0
+B6	facebookincubator/nvdtools	98	Replace glog with flog	de08287e3bda2d7a75ff607d54948df00bc4850a	8ce05892973860002ebdb404f213113b58bf6382
+B6	fil-forge/piri	22	pdp: integrate Curio's PDP pipeline (harmonydb), remove GORM, adopt FSRegister/SettleTask	cdec15cec5b19076a2b45a629589d480fcb9ed2c	939de00ef387342d8baa99512bc857fc6cd72b49
+B6	fluxcd/source-controller	2116	Remove controller-runtime dependency from api	e182c47598667eec262fc11996dcb61ebc533b50	065d6efd74c243fbc179af9f47ed79fe2909f9bf
+B6	frain-dev/disq	9	remove msgpack encoding	507ae798a68d937489c1a27949f8b17bf46d8323	c0b051e0f11dba8e2f91d8c1202cb4758c4391c1
+B6	getfider/fider	136	[WIP] Replace echo with simple router	ad245b5f37df16e459c5cc661f26c4b0e0b7fe85	82ff02236392405af928067aac23d85231420bde
+B6	go-go-golems/clay	88	Replace lib/pq with pgx driver for better PostgreSQL connection handling	7cf5fa3aa35d8584d8595cc8cf0c4bb9024e0b18	9e916f31350d9931570d4707c1f9e7079845021d
+B6	golgoth31/gitcomm	17	feat(git): replace go-git with external git-cli commands	10906c263edca6f332c0dec6e0eee14afbe82537	906543e709ee389d8cc24e1a13862312a45a5d4d
+B6	google/platform-attestation	12	Remove gRPC dependency and clean up Go module	72bd83025ed4fcb1396e5d7053dfd1d9f50788ad	e0a33b1d328fbbc0c51840c7a52dad6e4dcd0e32
+B6	google/trillian	669	Replace gogo/protobuf/proto imports with golang/protobuf/proto	8b1388864d35cd200bf9dbf0278eb64472e5417b	0ce40dfbec26e2f63738a1e0deb100b5e32396b6
+B6	gophercloud/gophercloud	3607	replace gopkg.in/yaml.v2 with go.yaml.in/yaml/v3	e4836cad60303d9a69a85fa93f5be1f612761554	61ee52da707ef1724bd8a3cf63bc89ae6fa6a4e7
+B6	gorilla/csrf	114	Remove gorilla/context as part of pre-1.7 support	3719438df5e0d58eee6152cc5f73d2b417d279d4	38c9e4619f0d5d8ff3fb574fc6260901f2495776
+B6	gorse-io/gorse	1364	refactor: replace juju errors with pkg errors	3b55615f62aeab433ecaa12978af44440549d03d	725fe385e5af91c1f2c838ee12242c808c4ac3c7
+B6	grafana-cold-storage/xk6-browser	850	Remove multierror and refactor to Go errors.Join	e3fa370d4ef9fbbec5e3e4ee16a6c421e2d96e0f	028b4c191f9c27faa60e6d808f4381eaac8cb767
+B6	gsx64/microtrain	49	feat: replace httprouter with chi	25682548ef4063c91070d62bca1bf3ba30c16ac9	ecfcfac5c1f589758ebb769de85a91e98abb896b
+B6	gvisor/gvisor	5615	Remove dependency on golang.org/x/sys/unix	9c80bcf32d8db3749a57ef104c5c9bab9f57d9c1	cfd2c31962a4358d7d05a4bd04dde271dc238339
+B6	harvester/network-controller-harvester	216	Replace klog with logrus and support log level config	e52334ab2881c4c90807b45f18a830e646e303e4	b4784b76edca1967bb706a477e6c8ace5435d5e9
+B6	hashicorp/cap	62	Replace square/go-jose with go-jose/go-jose/v3	74bae9878eea3a63da7810abca4cf7cf05782685	a6e17b97b8e7a04512f6f56ce583a05037e25232
+B6	ikawaha/kagome-dict-ipa-neologd	9	Use embed instead of gobindata	611242c16b5bf307dd0fbf42bec84a1524a64f99	ebceefae1719034c8d121c71b59f031468b1a3c3
+B6	ipanardian/lu-hut	9	refactor: replace go-git with native git command for status queries	a897e967d02508c584f95e1d06b7c5353f5df33e	255544881d28301ed252cddf9b427a01673ec6a4
+B6	julian-alarcon/DoTheSplit	75	refactor: replace google/uuid with the Go 1.27 uuid package	cc7f8bb960bae805f6491e34e18a66c56d37595e	b8ef4812fd92837fba8a1ce55df0d6f7273425d6
+B6	k1LoW/runn	1088	Use goccy/go-yaml only	3c4a175821cde7a35d766b4681a01c544da32c9e	370f8747bf4d583690f7ae58566d8b8aac30643d
+B6	k3s-io/kine	179	Replace lib/pq with pgx	713915b09ded41cf8497c9d7837ea397c655c21c	0caa161721398f3c476c8e1059c58fb72692083f
+B6	kalbasit/ncps	123	treewide: replace log15 with zerolog	a55b2d01f3fa3b46cab8c7fb25cc932daf0b4595	e628d2db6f7e2e3db085a52e1d92f03b4e6600ca
+B6	kleister/go-forge	2	Replace jsoniter with stdlib json, switch to go modules	a94e73484f8e1b1d1fd7e4d932734e6c40fd66a0	96090ee6c5aacd0a4973786d5fec14c285d9266a
+B6	kleister/go-minecraft	4	Replace jsoniter with stdlib json, switch to go modules	ed344df2477aa4bdff514239f105e77f5b557261	83e7a40fd191ff05feaaa7ceb248a1c5181d1d9d
+B6	kubernetes-retired/dashboard	2282	Remove kubernetes dependencies from the project	a3c8d93a89823f1d1db62cc88cade46911fd1992	52f1828e17d2199d07d60ed0b4ae0d65754574e1
+B6	kubernetes/node-problem-detector	805	Remove direct dependency on google/cadvisor@v0.36.0	9ff6b0bde4413af2213e82704116d9a32bdb73e6	8b33e32e3d10cf697067e55555d379fec9fb9b6c
+B6	kubewarden/strfmt	2	refactor: remove easyjson dependency	e6c54e659bb247f207cab56d135e2be21f6e9db2	97dfce62df7d2aceaca4ffd707e20171e4e756b6
+B6	mahi160/flowd	9	fix(db): replace go-sqlite3 with modernc/sqlite for pure Go build	a6b01c6d11312a40bd5f040f4681cdec144e371e	64a121acf9553d73d9307a374f2f12b89f4952ae
+B6	matrix-org/dendrite	2138	Remove sarama/saramajetstream dependencies	532f445c4e31396fc3aa4f52e0e078cd499bc39a	9de7efa0b095f40457f0e348632c77326dcb4a42
+B6	matrixhub-ai/matrixhub	127	replace urfave/cli with cobra for CLI, replace configor with viper	354ffdb47a4b2dd3bf008bc0a44d61f96a1eb5c9	a27bd6d65ecd0c06936c739b7d72c34301bb0a96
+B6	metal-stack/gardener-extension-provider-metal	172	remove packr in favour of go:embed, requires go>=1.16	2a604fa8a82f9d3cc8e6eb4750c08e8a1de161ad	dc4d4fc54364a4df282e520d8569ea4c0525f42e
+B6	metal-stack/metal-hammer	78	replace log15 with zap	28c2784994e8cc34ac7d4d4d856a7abf85644ed4	a904d4f0002670e013463e6e66734be87b660f61
+B6	ministryofjustice/opg-sirius-lpa-frontend	647	Replace Chi with native Go router	3b014f667b71d5e7546d9754c92657424bc34482	772ed36f351d6bed1e50a1233aa7ae944d57c222
+B6	moonrhythm/parapet-ingress-controller	15	refactor: replace glog with slog	0eaabd964a32a0bc89643bed17e745c31d7e396e	9820d425454519b39639d1f849683d32d25b53a0
+B6	moov-io/customers	219	Replace go-kit/log with base/log	ef6be6d178d91ad8cd87caaaf315b2ef3f5bcaf7	e0ad1d55ed7b94cf04058bfe767b2b71e6321a38
+B6	nandemo-ya/kecs	386	feat: Replace klog with internal logging package	4f2533f24478739d5a7b1cbc48a9b641bc50d962	c1caf61064ae39dd997cc8449ca445777939937f
+B6	nhost/cli	667	feat: replace cobra with urfave/cli	255328b77dc5dacfc8a2445b304adc41493fa659	a333fee402e9f6f168f8d1825b7eabfbea6fa2f9
+B6	omec-project/ausf	215	Replace unmaintained dependency gopkg.in/yaml.v2 with go.yaml.in/yaml/v4	6a0df8935ecf822b376894703418b60bb8b4e3de	758a8c065e6091ecdfe4b083d60de05454bbaeff
+B6	omec-project/nas	51	Replace `logrus` with `zap` logger	d34455e0c9bd61c928336b52b7857a0bab87d573	77a9a4ce9c760f19ea96b4b5ed57e01fec770f34
+B6	oom-ai/oomstore	588	chore: replace yaml.v2 with yaml.v3	9bf3a0a0039acdd7443439572e2fd19109c3ce15	634690223f6c02e0a512818ab564327da7dad350
+B6	oszuidwest/zwfm-encoder	625	refactor: replace gorilla/websocket with coder/websocket	a7aa08d1b7569e3e698c6c7ef295321b38e3948a	1ff1e2840ecf08f8a271518ef161dcdf903deb87
+B6	pattonkan/sui-go	104	Replace gorilla/websocket with coder/websocket (#103)	81ab719ccf083f473d05195b12f57185a202b8c5	c6df5760dbd65972c07ccc212f01e2f2d1ff0d65
+B6	pentops/o5-runtime-sidecar	81	remove lib pq and be solely on pgx	5f3d402520827108afedac4c87a4dc5416c2f70e	7a5f6b2c180b058a3109069332239d1fd38db64b
+B6	projectcalico/calico	12624	Remove docopt from calicoctl	9544ac025906866c7ca11fb25defc48ff14733b3	f42989548e01ef46dfd804eb091aaf8668ba565e
+B6	rancher/charts-build-scripts	385	Replace gopkg.in/yaml.vN with go.yaml.in/yaml/vN and github.com/ghodss/yaml with sigs.k8s.io/yaml	83be24b2934be69f248596cf04558f6d13e6aed9	a53635a0ab22f95263630a03c34d5023fd7ae611
+B6	risingwavelabs/terraform-provider-risingwavecloud	118	feat: remove etcd dependencies	33718cb78526f6a10daa5129d9655839ff608c5e	fc0e630dfdb6e77bb70ad11f6bd05ff0527e39c5
+B6	sapcc/keppel	785	Go 1.27: replace gofrs/uuid with uuid	6c24feb6d0cf58960d68292df4d6142153919511	f4e9b71c17f2d61873b7eaa6c2c00eda56e0858a
+B6	shabatoily/govfs	31	refactor!: replace google uuid with standard library uuid	aac613495d673dad7f4b11bd21887e8549ecc37e	8fb727784162c567259865fe5cc51963993feb50
+B6	signalfx/golib	248	Remove juju/errors dependency	e9e3ac4091ae9aa4596c97459423f3e5cc4d4914	44b12bd7e34b5f036be5d99b4eb6df91a3981fdd
+B6	siutsin/heartbeats	21	chore: replace yaml.v3 with go-yaml	4fe52db87f2684531a6ab2b868fcb23fb2743a9b	613542d8e71867bbcc4e1500ee688d2a73f18e0e
+B6	soasurs/koda	28	refactor(store): replace go-sqlite3 with modernc.org/sqlite	707a0d6d31f7c6328605e065ee52edcee75716cf	1e8e189c1e9c42d190489a73692cbda24d8c2daa
+B6	spacelift-io/graphql	1	Remove `x/net` dependency	8129a33c525c710ac179ee326afd0dbbe069b512	7f7ca9d7d5ab37ae807f9805249cdb67d9381800
+B6	spegel-org/spegel	395	Replace Gin with standard lib HTTP handler	b370f175783b2e307542d094ce4f32b2b2d8a747	1fdf03febaec39c4a3dd4f4fa5586291ee5e22a2
+B6	stefanprodan/podinfo	555	Replace redigo with go-redis and support Redis Cluster, Sentinel and Valkey	a28d5d22fa2e1029ce2550a372f889441942fa0b	1c9ea97ffff1ac96592dad09ab49ca74c0b19c08
+B6	stevecallear/healthy	5	build: remove errgroup dependency
+B6	supabase/auth	1307	feat: remove opentracing	d0d5e5d7cc58be5fded8328aff9e6f71b7e5f203	93e5f82ced83c08799ce99020be9dea82fc56d24
+B6	suzuki-shunsuke/go-graylog	16	reafactor: replace httprouter into echo	2eb73e14c7c68baa509012028b2bbb702eecd88e	aa609f3b568bc913ecfbf21053db84f5387fb0da
+B6	temporalio/features	359	Replace gogo/protobuf with google/protobuf	ca7959c1fe2c8db06c7d0ae6632f24b80ac26f2f	6e7388c931bfd2a6b11f40fa34c725cbd765ab20
+B6	tenox7/wrp	97	Replace statik with embed	48c4ab825498d4061d9b913e5e1d49c41f6f4ba1	9e77aa7261a9dc61397ec1d74078b046110f7781
+B6	tongson/taarr	43	Remove tablewriter	0fc249bb9150ad6223734092d35e87b091d72953	5de1924f8f2ccefd94dff16eac2b6262591b015f
+B6	u2takey/ffmpeg-go	29	remove gjson to address security alert	a461c09705017ad05ed5702e2da05b34673bf9ad	56ea322523d4c237cba4ffcc92c05a25e8280c51
+B6	wabarc/wayback	390	Replace `fatih/color` with `gookit/color`	33e5522d9c4716a069b4fa601840b031516a298d	aacbef294983d633383bda150bcfc4f80b8fa932
+B6	wader/fq	1398	Migrate from gopkg.in/yaml.v3 to github.com/goccy/go-yaml	36e9cd62ecd47fea2974e427ff7c4ca15b83b582	1a71fbc588b3ad301f2110699f9abf778c13fe9a
+B6	wesen/ppa-control	3	:speaker: Replace zap with zerolog	5157090a59ba8d21d29188153613cc32fc0edbd3	ad783e2fe3c8654a6cf0a56f2db11b35845ac8ad
+B6	youta-t/its	109	remove dependency `golang.org/x/mod`.	a1fc35be6dced7ab7f526530e215fa65cd42ca36	8c28144dbd9bdc920b43e006e7106406e124d130
+B6	zmap/zlint	294	deps: update zcrypto, remove govalidator.	d9a29c3ddfb5b3b498dea53607b9c395267d3807	320c5961c17adf603bfceb77dca63752740f4527

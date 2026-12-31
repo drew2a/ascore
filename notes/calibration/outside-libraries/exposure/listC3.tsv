@@ -1,0 +1,60 @@
+C3	0xJacky/nginx-ui	2342	docs(readme): add Arabic translation
+C3	Agent-Field/agentfield	336	docs: add godoc comments to StorageProvider interface methods
+C3	BaaRai/ARTEX	2057	docs: explain ARTEX LLM data retention
+C3	Masterminds/semver	329	Fix typos in README
+C3	SeldonIO/seldon-core	6815	fix(docs): spelling and missing namespace attribute
+C3	SpecterOps/BloodHound	1455	BED-5276 typo in docs
+C3	VictoriaMetrics/VictoriaMetrics	8023	docs: cut new changelog doc for 2024
+C3	aldinokemal/go-whatsapp-web-multidevice	1151	docs(readme): update the VPSDime sponsor text
+C3	alecthomas/kong	492	Fix typo in README.md
+C3	appc/spec	96	*: fix godoc stanzas
+C3	celestiaorg/celestia-node	909	node: Fix godoc for two methods on Config
+C3	cloudnativelabs/kube-router	650	fix docs: broken links in contributing guide
+C3	cloudquery/cloudquery	12108	fix(website): Jira Docs broken links/linting
+C3	codenotary/immudb	698	WIP: More readme improvements
+C3	constabulary/gb	404	Fix godoc
+C3	crossplane/crossplane	5528	docs: Adding AlphaSense to Crossplane adopters list
+C3	digitalocean/doctl	350	README improvements regarding brew and tags/labels.
+C3	docker/docker-agent	5175	docs(examples): add Firecrawl MCP example
+C3	dunglas/mercure	1479	docs: fix dead API Platform GraphQL subscriptions link
+C3	elastic/apm-server	1872	[docs] Grammar fixes
+C3	encoredev/encore	2355	Add Deploy to Encore buttons to tutorial docs
+C3	github/gh-ost	251	fix doc spelling
+C3	go-acme/lego	3547	docs: fix links
+C3	go-pkgz/auth	321	Fix typo in README.md
+C3	gofiber/fiber	3778	📒 docs: Document usage of reverse proxies for SendEarlyHints
+C3	google/adk-go	3030	docs(examples): explain Responses console streaming defaults
+C3	grafana/tempo	7687	docs: Add docs for PR 7671
+C3	hanwen/go-fuse	214	nodefs: Fix godoc for NewReadOnlyFile
+C3	hyperledger/fabric	1190	Minor fixes to commercial paper tutorial doc
+C3	ipfs/kubo	10015	[skip changelog] docs: clarify contract of ipfs swarm connect
+C3	jaegertracing/jaeger	8786	docs: fix typos in README files
+C3	jesseduffield/lazygit	6343	README.md: Update Sponsors
+C3	joho/godotenv	197	Fix godoc formatting
+C3	juicedata/juicefs	8101	docs: fix typos in English docs
+C3	k0sproject/k0s	5933	Fix typos in docs and comments
+C3	kaito-project/kaito	1247	docs: update installation docs to support different cloud providers
+C3	kubernetes-sigs/cluster-api	12125	📖 Fix typos in documentation and code comments
+C3	kubernetes-sigs/controller-runtime	3306	📖 pkg/client/config: remove outdated doc comments
+C3	kubernetes/kubeadm	2238	fix typos comment and indentation in tests/e2e
+C3	minio/minio	2281	doc: Broken links fixed in the Explore further section.
+C3	netdata/netdata	17736	Collecting metrics docs grammar pass
+C3	nevalang/neva	1296	docs(analyzer): explain dependency checking
+C3	nginx/kubernetes-ingress	7178	Fixed typo in docker registry installation docs
+C3	obot-platform/obot	6646	docs: add docs for resource requests/limits for catalog entries
+C3	perber/leafwiki	1048	fix: typo in readme
+C3	php/frankenphp	2960	docs: update translations
+C3	projectdiscovery/subfinder	1591	Update installation doc
+C3	quic-go/quic-go	6594	README: link the performance dashboard
+C3	redis/go-redis	4328	docs(cmd): fix doc link definitions
+C3	rook/rook	16384	docs: add Sophotech to adopters list
+C3	rotisserie/eris	17	docs: readme improvements
+C3	serverless/event-gateway	293	README improvements
+C3	stretchr/testify	1850	require: fix godoc generation for assertions returning a bool
+C3	superdb/super	5732	Fix link to Installation doc in README
+C3	syncthing/syncthing	7713	contributing: fix GitHub format
+C3	theagentrouter/agent-router	3300	docs: explain when MergeBackends is useful
+C3	thomaspoignant/go-feature-flag	3991	docs: Add miro.com to adopters list
+C3	tsuru/tsuru	765	Docs spelling error: separeted -> separated
+C3	vitessio/vitess	15367	Add v20 changelog docs for PR #15030
+C3	zalando/skipper	2931	build: remove outdated docs hint

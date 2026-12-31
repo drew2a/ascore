@@ -1,0 +1,59 @@
+after_sha	deserved	binding	repository	what
+c65e9cff26a53ac4cf004eb038135c106fbcccd1	neither		cloudflare/cloudflare-go	three packages that import gjson already import it in one more file, and a clean package comes
+fb5595c0069f764c8103404d8082d80dbc7f2345	neither		cloudflare/cloudflare-go	a package that imports gjson already imports it in two more files
+2c4bcfdd12c842139455efae6eba25b2345ab8bb	up	old packages	cloudflare/cloudflare-go	two packages stop importing gjson, one begins to
+7e71a71098cefd4c25cce3a13ab7db77533b1f93	down	old packages	cloudflare/cloudflare-go	two packages begin to import gjson, and one with gjson is deleted
+d55ce36f262db59c8bdd4460a162a819c461546e	neither		cloudflare/cloudflare-go	two packages that import gjson already import it in one more file
+c6b8e562d93b30cb31490dfd118ef77c8e5d4ca8	down	old packages	cloudflare/cloudflare-go	a package begins to import gjson
+b48a98872e6a0d6b6aea41bf23a26f5560c50868	down	new packages only	cloudflare/cloudflare-go	two new packages come and both import gjson
+721f29be2bc4930881ecea3752688745ece85405	neither		cloudflare/cloudflare-go	two packages import gjson in one file less and keep it
+0ef9d1a2634883894ac5d956f754f2f6e0818e7b	neither		cloudflare/cloudflare-go	two packages import gjson in one more file and had it already
+3467654734ac86be2a9ca399c1bf0c2194ce770b	down	new packages only	cloudflare/cloudflare-go	a new package comes with gjson
+49b556ba29cc8816ffe91f09e0846151b2dc0810	down	new packages only	wasmerio/wasmer-go	an example brings the first outside library of the tree
+bd26efc6b4ed5813ef3466e88633223b8a7ad213	down	old packages	mongodb/mongo-go-driver	the package for DNS begins to import x/net
+726947817f0ed89443f1811f90ec2fccfc16d963	down	new packages only	mongodb/mongo-go-driver	an optional module for AWS comes, and three new packages import the AWS library
+4c0661303ffea375855eeaf2ac7e69a801807429	down	old packages	vmware/govmomi	a simulator begins to import yaml.v3
+0f8cf047359597454c51a62b71ae1f30b7e34d9e	down	old packages	vmware/govmomi	a simulator begins to import yaml.v3
+da396dd813f0bcd6d05fdbf09deab2ee6b161f01	down	old packages	aliyun/alibaba-cloud-sdk-go	the package of credentials begins to import ini.v1
+00336b72396d9caa2110d4c1075cf6844035a802	down	old packages	tbphp/gpt-load	the gateway begins to import jsonparser, its twelfth library
+3125d650462dccea7655f4117292e9d4e0ff9c54	down	old packages	tbphp/gpt-load	the package for the outbound proxy begins to import bifrost
+cfc6a6da810dd17b0e08f109e5999a2fc281c7ca	up	old packages	tbphp/gpt-load	the config package gives up x/net
+7fedd3d29fa6eae8d15c9fc3bf4761bf45c43bd4	down	old packages	tbphp/gpt-load	the config package begins to import x/net
+278d42511292c55b31b83e6c53eadb069abebcb4	neither		tbphp/gpt-load	one more file with bifrost in a package that had it
+463808f6a6d13143c7cd3066e87b9d9ec2ac36e0	neither		tbphp/gpt-load	one more file with three libraries that the package had
+43b2554fdde9211c5ec63d31f521541d7eb4bba8	down	old packages	tbphp/gpt-load	a package with eight libraries begins to import protobuf, and a clean package comes
+0fc4cbb47954918b3f7ced498452ab8bfead3a16	neither		tbphp/gpt-load	one more provider in a clean package, no package begins to import a library
+5d1d71c246d22bdf3578bbfd8dd1296e569454a7	down	new packages only	tbphp/gpt-load	a demo mode comes as a new package with four libraries
+44814181b44e2bee76c6bb79751b8d2b6b9ec350	neither		tbphp/gpt-load	one more file with bifrost in a package that had it
+1621d797ea3f7da8af81781de0fb481358e7d829	down	old packages	brandonyoungdev/tldx	two packages begin to import x/term and charmbracelet/x, a third gives one library for another, a new one imports go-keyring
+457f247d8c17eaad173c4bc1cdd3de508dd807d5	down	old packages	brandonyoungdev/tldx	lipgloss moves to its new path in one package, and the domain package begins to import it
+dd5b2516b2b68360e8b9c2266320751bb577a60c	up	old packages	brandonyoungdev/tldx	the package for validation gives up x/net
+14b184bab6f09c0d1755a7c3ba73a320a586fb81	down	new packages only	brandonyoungdev/tldx	a new package with mcp-go comes, the command keeps it as well, and a clean package comes
+81e8c3d59721bb4474832b2c151a0b2b1080e71d	neither		brandonyoungdev/tldx	a command is deleted, and the package keeps cobra in other files
+4a36e10006253a7ae78eff17a4337ed09e35b8a4	neither		Zen-Labs-Corp/hatamoto	one more file with uuid in a package that had it
+e26b6642296bdf7e5999a1f28dde5b143d2e9af5	neither		Zen-Labs-Corp/hatamoto	new files with uuid and pgx in packages that had them
+fdfd2b62fbacded557662ed6cadaf63c07a24158	neither		Zen-Labs-Corp/hatamoto	new files with uuid and pgx in a package that had them
+50265366271b70565f5118531d16d3c9dcafa8b5	neither		Zen-Labs-Corp/hatamoto	a new file with uuid and pgx in a package that had them
+beac9eafe43edf432d6434817dcb06b41ff863c5	neither		Zen-Labs-Corp/hatamoto	a new file with pgx in a package that had it
+d646a98effac3f84a9af61981aa56551577346e4	neither		Zen-Labs-Corp/hatamoto	a new file with uuid in a package that had it
+d7ea6583ff5ef5ab0bc9043b8edb024411a90e7f	neither		Zen-Labs-Corp/hatamoto	a new file with uuid in a package that had it
+d44acef03e70e5abf0a99e84007fe5e6e8bd7acb	neither		Zen-Labs-Corp/hatamoto	a new file with uuid in a package that had it
+c77c30c0ae7d311ef3bfe07fd5af0529bc5de798	neither		Zen-Labs-Corp/hatamoto	a new file with uuid in a package that had it
+34d8e5a3e57fb7741599e5071135ba51f62bcc53	neither		Zen-Labs-Corp/hatamoto	a new file with uuid and pgx in a package that had them
+028723ef92d62dbedb7781bd12f0fc7c6035bd6a	down	old packages	projectdiscovery/httpx	the package for the cloud begins to import x/net
+21018782ccae7913f2a88ab1f1578c6a0cd01e57	neither		projectdiscovery/httpx	one file less with gologger in a package that keeps it
+94d6f50a257c46f169c23655c1274b8500af3a12	neither		projectdiscovery/httpx	one more file with zcrypto in a package that had it
+dd119cec7d9f05c4ad027ef9f1dac8f6280e6702	neither		projectdiscovery/httpx	one more file with x/net in a package that had it
+43253cacb89b434ac3f1b581456859d8dea9d66f	neither		projectdiscovery/httpx	one more file with rawhttp in a package that had it
+571b26b5a646b472f208f689f9457f219459de9c	neither		projectdiscovery/httpx	a new file with two libraries that the package had
+165ae28e66a40583c2456ec70b226ffa78ac6873	up	old packages	projectdiscovery/httpx	the runner gives up gocsv
+ed4315d7f1d190692861a64898331ab8f667a67f	neither		projectdiscovery/httpx	two libraries are taken from their forks instead
+97eb5fe68946015e3ecbf182b0240db545bd2b62	neither		projectdiscovery/httpx	one library is taken from its new home instead
+b8d1bd0970891e155e99b6ad870010ec3f92a19c	neither		projectdiscovery/httpx	one file less with projectdiscovery/utils in a package that keeps it
+4a2b4d3ff82de0a31193521eeef2c83b157244fd	down	old packages	boyter/scc	the processor begins to import uax29
+de6aac04440809ad6d53c055a6984edd27b5166a	neither		boyter/scc	go-git moves from one file to another of the same package
+079f7b37f67b641a073afa4acab338de8de30839	neither		boyter/scc	a new file with two libraries that the package had
+27777ef09994ed35d4a00cf7c9854ff4da6824b4	neither		boyter/scc	one more file with json-iterator in a package that had it
+16266e31eda179e74eecf3df8a3acf7ad28f3edd	down	old packages	boyter/scc	the command begins to import gocodewalker
+1cc6998f3337d94f736d726d04d3efe13a4fb20c	neither		boyter/scc	new files with three libraries that the package had
+9090dca4ceb45153769b87590d5a798d92d7a29d	down	old packages	boyter/scc	the processor begins to import go-git and go-isatty

@@ -1,0 +1,100 @@
+E2	AJGherardi/ManageBot	40	Abstract discord api	23b39714542a72d14e626f7a6b7d35a73f9140ef	cc397f1efbdebacdd51ec6033c0c5190e13382e0
+E2	ActiveState/cli	1191	abstract viper configuration	2ef922b77b196fc7126aedd2e91250ca2f04500d	fa5cba5af62c515e9a04b66e0e0a58a25e73c8cc
+E2	BasaltDBHq/BasaltDB	44	refactor(engine): move postgres behind the store ports	9b177e6c1c8265ea8da9689a993e7d71371380ef	dbaca535fcb1384386b988a4b4688f1356d238fc
+E2	BasaltDBHq/BasaltDB	50	refactor(engine): move postgres behind store ports and model actions as types	d9b81f2a9155c4f5d1ee6d70a1f216e77feaf515	cc6d516cca0edf6e927d3f64cc3c4af3fbb59c25
+E2	BryceWayne/MemoryStore	26	Generalize PubSub interface, decouple pubsub/gcp module, clean up repo, and optimize hot paths	8aee3acdc8f9bf520b6bc6ab5032c0a4523f53fe	3331a1db31a68362b4f2c94bbe6e98b4e834d23c
+E2	C-Hipple/code-review-server	337	Put GitHub behind a forge interface, chosen per workflow	e045cd07667b9ccba89df1638f9249e53d48caa6	2141acf6e1c806d487a9370d8e4f590654803fc9
+E2	DanielNetzer/forgecell	295	refactor: forge interface with GitHub behind it (plugins slice 1b) (#293)	33dfa8f3530aae2057b668a6295be2ec2d2dd6aa	5780ead4409e3b1bddee7f0e04146d500d3e1cf5
+E2	DanielNetzer/forgecell	297	refactor: tracker interface with GitHub behind it, plus Issue display keys (plugins slice 1a) (#292)	d26c94b9c86b343d8e71451d03de66aae04bbe05	8b0a3cb561abafe129e04da177a056cde4a9b39f
+E2	Dankosik/nilshift	298	Unify telemetry cleanup, isolate OpenTelemetry SDK setup and redact config diagnostics	2b58f391e2f5f21285a07e3858622b81d58bd1fd	5f088b1ec8b04d107568071ce83a5bc036d09f1e
+E2	DevTimScott/Timterests	99	98 decouple s3 from storage	c18947b3efc2c2c97b51e8919c6f9d90e959ac8e	a965d56d6205eb2b738cf1419d18b8d0d9d93a2a
+E2	Kosench/golang-todoapp	10	refactor: abstract pgx pool behind repository interfaces	feae554d405d454f970e7b58e1c85d33009acfb8	e097bffa71b36fb9b63b3384b3ed67c03b598292
+E2	RoseWrightdev/oryx	148	refactor(core): decouple protobuf from storage and eliminate core/writer	00b1274ee51de2f575ca8eb61a580bcd1a3ea8b1	200e70ffc6223587ec989bd2d659f47cb41679c6
+E2	SchematicHQ/schematic-datastream-ws	5	abstract websocket references from public api	55a936f1efeb54eee0bbbd880b86e1a1dea69635	3ecb81944374c2e22fe9ae3287d88479a21a0b3d
+E2	StephanMeijer/whatsapp-mcp	63	refactor(wa): put whatsmeow behind an interface and test the client	c881d06b9bf603bc7f575977a678704de32305a1	db67a082aef5ad0465d767d611a5742df6bc3c8e
+E2	Vonage/gosrvlib	73	Abstract Prometheus library via new metrics package.	b3ad6d4e08175756fed1f1ec930de849169e2d2c	1966c62aea9056a4a144ae3209be404cdc57ce52
+E2	a8m/kinesis-producer	12	Decoupled logrus and added a logger interface	38d02428f70c9bbe43aaaf84017bee4e2f0acdf6	2b76ac68f594232c724b44643c6994768d5a5f35
+E2	abhinav/git-spice	140	refactor: Abstract GitHub client away	3cb0a735f6c5a2c39a9214aa8798966e2761d4dc	9331441508b8e8c02b099d7576bd34ace8febd1d
+E2	alferio94/lore	11	refactor(store): extract store interface and isolate SQLite backend	4afeeeb99ded34b5380779504a3cb933e7d77400	45d237c5cff9e8e82b68b895098b85fd96648964
+E2	alkshmir/go-openai-discord	80	refactor: decouple Discord bot and OpenAI client via Responder interface	3dff0b196bb3882338fbc39c02a191f2f33a2a5c	875adbccc9955efddc345323821308588c477585
+E2	app-sre/terraform-repo-executor	13	Refactor: decouple vault logic into separate package	ac9baed949ed30eedcd9b75a1224568361ba1430	3dda8a69410be03fec54f5313815b5df17b3673c
+E2	arran4/image-formula-find	31	Properly abstract Ebiten in watchMutateAndSelect with functional headless mode	8b9007db3fc238fff8b133040c2953bc5f794e60	076f2f5eaffde112fd22bf77271be47ab92088e9
+E2	authzed/spicedb	2734	fix(pkg): isolates dependency with github.com/odigos-io/go-rtml	5baadbd6f9203ab684866673109c665ca47f240a	ae8344742bd2aaf55c8b28da9490d4cbffb25ecc
+E2	bakku/easyalert	35	chore: Decouple postgres repos from server	51a3b52d67d8923e0d23a70c205ea673bc8ffc6d	9f756de474ffb83d1f474be58409f302426e9b4d
+E2	beatlabs/patron	1619	[codex] Wrap Kafka client options	d13432593333db1b6d57331bac4dc1475feb18dc	7688ba92b214dfb9313fdfa1a00a9879ac1d24ae
+E2	bigstack-oss/bigstack-dependency-go	81	abstract mongo interface	596a0a8b40f02ee3dcad0784c83afaa8344521db	b7ec8309afb76b81ca8b0d01878cbfb7a9e093db
+E2	bokwoon95/go-structured-query	4	Refactor sqgen-* to standalone library (decoupled from cobra), add lots of tests	4d045ef6de3e031f82e737d81290a9cab77cd47e	60f9951e1f86b57cf388094ced004761865e9471
+E2	botopsy/hclaro	211	M33.A: discovery provider interface, AWS behind it	e98c0fd83aff101fb3b2ec15d01eda9ea590b546	52989c8f3a947bfa73eb29fd1bf54257449b945b
+E2	cadence-workflow/cadence	1003	Abstract Kafka interface	122cad836e460fbea5f558d55ac7389d8e6bf4ce	6c68917f6a9708b5a340306894679161fec846b8
+E2	camptocamp/bivac	133	Abstract Docker as Orchestrator	375c9a9dea255659ac2933179998d70ec8725291	f57543e15046ce4cb8b2485e475df8aaa2ec5107
+E2	clambin/github-exporter	11	refactor: isolate github calls for easier upgrades of github.com/google/go-github	69254e63df387fdb4574f9b1ea38d84498fd7c7c	11fc8fc9d66b9351a06cc390ce58ee0689d63122
+E2	cloudnative-pg/cnpg-i-machinery	87	refactor: decouple `GRPC` server from viper	b7904969bda14f8e28ecfac0d694424f07d0c304	f93dd61feb6b077d952bf85d389d8f91efd12c89
+E2	conforma/cli	879	Isolate dependency on conftest	a00faf785e799d946156edbfcb80c3a1eda86e93	4c533b6ac91a638a6d7a682929afef2efa9b1216
+E2	covid19cz/erouska-backend	16	abstract firestore	9fea50d545e16d8c0c164a769f61cbe4ccbc44fa	734c4592f0c67b4da611b68a2d7f3afbb40addc9
+E2	cri-o/cri-o	664	Decouple kubernetes-dependent and non-dependent parts of server	2b18d58d6012108a2fbf42dd2f54a174a2b2823d	a82cc428a908313ebf63d158f2bac8a59c3983cb
+E2	cruxdigital-llc/CongaLine	23	Channel abstraction: extract Slack behind pluggable Channel interface (3 of 3)	9b707aeb7404b147abf53c372863ee0198854f5a	c51989a6cff3dffbbcaa1655ab2e6fdafba901ea
+E2	cryptopay-dev/yaga	19	[TS-168] improve logger, hide zap.Field, use map[string]interface{}	b2978c365bc6a0ce7936264472301841d0291aaa	0da9ca358fd6c76d06e9da8d9569998615cb85c7
+E2	cyrinux/ichor	786	refactor: the Helm release logic moves to go/kube/helm behind thin ichorgo wrappers	1c6a43a9cf2de5d3a34efcb2651dadf23e995891	4b2cee808a6673550a8633493749c5da57d141c6
+E2	czcorpus/cqlizer	2	Hide sqlite from users of the `stats` package	9e5b5cdf080a372fd0b8837bcab5aa078c624d58	00c883678b046de216e5497cf771987054fd370c
+E2	danilax86/mr-metrics	28	Isolate gitlab	5de6627767070e779ff8e21ffb7c60c82a460f27	152eb0f291cb1ed0c2112f4b143a8d22b45f7c6d
+E2	datvtph41107/bdspro	185	refactor(context): make Base framework-independent and isolate Gin adapter	364da0e89bb7d7a3f82445553f0bef422c23eb7e	0b5d4b60677735aadd730c7fabe2876c972a0d60
+E2	dervgen/solum	35	feat(solum): decouple redis from server, add httpserver/oidcsso-http/m2m/mcp-stdio and align modules to core v0.6.0 [gemini4-neon]	4fda9d867b2e3ea705b06ed73b885933b140fcdc	a08c37da9ab2e1eb714ec54faf7984dec062d91b
+E2	docker-archive/compose-cli	764	More unit tests with aws-sdk behind an interface + mocks	5b54816a1a26a1ab89d5a51270fffaadafc49eee	45bb05ee194b83440506b67c78052d2276649989
+E2	edgelesssys/constellation	2669	ref: decouple helm from config	8532d1ff02ad7ccded56d51c687dd7bf31d28b38	c2d1a7b7fbdbda3e40d3d30fd155bb1044a23f1c
+E2	edgexfoundry/edgex-go	856	Decouple Mongo types from core-data contract models	3546765cbc9275a8cfe46a9720551abfa8f0b940	c1176c36717ef6300818888aac69e5f0ae0abaf2
+E2	enes-alatas/rulo	218	refactor: move Telegram behind the Surface seam and write the contract down	0b9aa8fdccf3c10b53305768215b72bbe953a27b	f82064d363a55ceb1d4aa6959902befccc8aa46e
+E2	epoch-fresh-2026/LLMGateway	53	refactor: isolate OpenAI proxy adapter	5fa96f02153f5884be7403a2eaa7dcba94679a8c	e01b4c2dbdc1df619a5ff44f7db27f6ad3550115
+E2	erda-project/telegraf	87	refactor: plugins decouple docker	f9726d0b9435f3e828d7a65451b3bbdeb1ad5327	62df8b9a6869813b2e256a38733c28a74d02284a
+E2	ezbuy/redis-orm	28	abstract mysql to db	5cb13757873b3e65c297e65dc4de3d1dcf9c65ef	1d950378098968eb43814034f498748eb66d8c14
+E2	faabiosr/cachego	17	Update package dependencies and isolate redis commands	3cd821410d46234532a6ac3a4b18f237c1b5b2db	c2c7ebefae5b49b901f0fe2a4191dba06e44d736
+E2	gaborage/go-bricks	627	feat!: hide echo.* types behind go-bricks boundary abstractions	85fd79a9f45a286db82beed88bdef5f1f0281e62	b0ef71d1285b9a05eef93abc115f2a621786ba03
+E2	giantswarm/chart-operator	31	Decouple helm package from chartconfig CRD	cbde16b2356cfd8df0e407a4e927998e56c4052b	1e4d3cb4e58913f00831764cf6e9280a6ad521d6
+E2	gofiber/storage	1470	feat: Decouple NATS storage driver from gofiber/fiber	8b1d41dde35adbb2b74f9b2924697daee850fbff	920bb093a485829462d5b158c0499ab4a90e028e
+E2	googleapis/mcp-toolbox	2060	chore(tools/bigquery): decouple bigquery source from tools	ac60d9c6e542307763c4a8218ae4ee48edf89c76	0b876289afd94d6c70b3534aa882a7c05748ad51
+E2	grafana/cloudcost-exporter	534	Abstract aws client so it can be reused for RDS	18bbbe84176e456cdb0b03806bc083401adf7ea1	bb559badd18171b5ee302179b3d4f806c05cdb8c
+E2	hanzhad/self-hosted-ci-runners	83	refactor(forge): add forge registry and isolate GitHub adapter	db14433e274a902877982a2b065d4bbdd239d343	e5a5ea728dc8c0e911dc5aa4f8fc3535b5b89c77
+E2	hdac-io/simulator	10	Added 3rd party Library Wrapper Package - github.com/herumi/bls	64df8d46b5fe1d3db696e706a51a8476d57977ee	12feb2d9768b02d634ec3a570147a3db54039d2f
+E2	heawoodhq/heawood	4	Put AWS behind a cloud provider interface	258bafa768503a8de977385b7f59480b41e5cb51	c3dbc5c9f720f79a8b6b0939f886cc8a9062ab35
+E2	ikafly144/au_mod_installer	222	refactor(client): isolate discord_social_sdk from client/ui packages	722bf9a5bcd98acfa9b8cfa4676ab217b592c89d	3725fe3a9565ab601c6e4cae73c9820c32bd673e
+E2	ionorg/ion-sdk-go	66	abstract GRPC implementation so alternative signalling methods are possible	1ee43f3e8c202e909959a0652505a82483cdb224	5373ebf54caf5f2f99104696b16e1c4533038eed
+E2	javorszky/envsecrets	11	Isolate viper into internal/config package	ae55425feac36a92314a74702138a6882e9849ac	138811a8a4f4cd3c546e5f594b5f87048cec9842
+E2	jhoblitt/claude-notify	16	refactor: make the core provider-neutral, with GitHub behind a provider interface	faa6284f916c04154881c4ab9461345e97f2f549	e57f813e166da41b1c02b40b43058d35780c4852
+E2	kagent-dev/kagent	2274	refactor: hide pgx errors behind database.ErrNotFound	9f5c1d32e4f81d5e7f9f3b2fe7f5c281011a7d70	41279fd567380a1b424bcaadd890e71cbf5059cb
+E2	kkohtaka/kubernetesimal	313	Put SSH and etcd behind interfaces, and add an envtest harness	9b234a74e239ea3f3d8663c09bd9278410bbdc90	5107568d4ee0a0759e76c1c8df3ce54bf18ad3cc
+E2	koding/kite	52	kontrol: decouple etcd store and use etcd as a remote backend	95db5e003b12ac3383dc0d8917c4651844e7efe4	84baa76a34a73ae747e69cee3e24113078afaa1c
+E2	kubernetes-sigs/karpenter	1801	Abstract prometheus metrics into interfaces	d22742d579885a226d144fc6824dc73a5720e5da	2f8035457601f19eda657bb8c4598f48fcabdeab
+E2	kubescape/storage	267	Add interfaces abstracting SQLite and file storage	7c9c083d83a46dcb10d66551922cb525a73c8d90	f7f9b7dcaf43ea3e595f6f48b6291953c644f768
+E2	leg100/otf	61	Wrap github client	6be43760b4af721d029a66b396993b9927d87d87	cd87e6b70f6b5ce3d27560153fac1882ed373e7f
+E2	liu1700/orlop	11	Hide Postgres behind a storage interface (#4)	97e8fb7dfbf67f60a8fbc302de30b152beb790a7	57a9e602669a0358ea4f7b77082fbaae2fc4cf7f
+E2	matthewsong18/prediction-platform	3	Decouple discord from domain	3a2c68bfb6a8673ef5cc8591b9ce77f7aeb5b2f7	3da773087db65c489a7879379e03f9f09755112f
+E2	meooow25/cfspy	12	Decouple Discord stuff from Codeforces stuff	c8a446bfffd2142083469c269b2960453523af1d	24bddf8a6b1ee2de3be7fe41b10af9b783b1430c
+E2	mholtzscher/hearth	114	refactor(devices): isolate sqlite persistence in its own package	b3df1632caa0162744db5c9329f7b639f932ab19	5097ab02cbdd724fde6f21cc4b7c0fd4e7b890b2
+E2	mholtzscher/hearth	505	refactor(adapters): isolate Discord and WhatsApp	72b23325e0410c2b2b35aa9e987843d69a9c034f	0113b66e28a7a9e1fa438bad811577ce43876bbc
+E2	michalbencur/machinist	2	refactor(forge): put GitHub behind a forge interface	6465fd031cabdfd2ed661790b9dd57da8729e489	8704f80b140eae257e1f033fc307ea1cb66bcfb9
+E2	migalabs/goteth	39	isolate pgx batching logic to specific file and improve debugging	59cfc493f09456e77b0121e761e882167ebe8f48	fb149c26ecfe1d0365a2c4daea551b2116fe80be
+E2	mioxin/kartg	13	refactor: isolate GORM storage and make cartridge history atomic	09e753323c93c21d84255ad05d16ee07c7ea040a	fbb81b2a2314a1a70bdae521a0b93d1d52fa868e
+E2	miqdadyyy/flaggo	1	refactor: convert fiber-coupled feature flag library to framework-agnostic Go library	9c13159257fac495288758e2c9dafc380b1ba6b3	2c95ad32f2315803a790de507786fd7ef77484a0
+E2	muesli/coral	2	Decouple cobra from viper	e04ec725508c760e70263b031e5697c232d5c3fa	7f8a57a93789bfb281db69a4e3749f64889b6f8d
+E2	myzkey/gh-repo-settings	6	refactor: wrap external dependencies in infra layer
+E2	raystack/optimus	294	refactor: decouple postgres adapter from plugin service	8cd179531037633eacd0bff60502eb968200f1ac	7d196006dce9055ca1e2a6389c627c739ec32461
+E2	runvoy/runvoy	16	Abstract aws service implementation to app.aws package	415e9febf70130c6cf65c4a380f624d8652b5cfe	3faefee793593aa85ceaf1a8f121b7a06fec4ace
+E2	seqsense/aws-iot-device-sdk-go	46	Hide mqtt.ClientOptions from OnConnectionLost callback argument	6c8dbd01c52866bae17ee59d946df15a5ec9f15a	a36a53f68dcabbfc65a80ce6d103a5ed43994deb
+E2	sestrella/iecs	11	feat: Wrap AWS clients into custom implementations	4f16880447254b8489bb088f0fec0893607ed3ae	3075d426859ed58ddba52818a45adec0fffcc385
+E2	shanbay/gobay	557	feat: abstract redis	fc414fd184387ba2b4c70e7df9000018f004dda0	b52089ada394885598c2cff02d283390427dfa83
+E2	simon-fredrich/function-gitlab-importer	3	Decouple gitlab client	b2c3d2c89ee952003ef597043c66a6bd8c269145	2cd6c1f0615ef618aa573fdf8278f3500dea888e
+E2	skycoin/skywire	3198	feat(dmsg)+tinygo: extract QUIC behind an interface; fix two latent QUIC stream bugs	f16b68c9f684a2bcb2562bff7f5f9a7109037d89	f721f48f1b291d564e303743532310420342197f
+E2	spacelions/zhongkui	156	refactor(github)[SPA-289]: put everything zk does with GitHub behind one front door	e7fbe89d5a587cee45c66f920b1a37889abeb21b	8f9245f68506ac12144906b17dda1999dccf5c1b
+E2	srl-labs/containerlab	416	Moved docker behind a new runtime interface	169c8bdb33d78a6bb5006d568dbc396561af8eb9	b9c0c26ed6b91bf9b3c1b2f2b9f2911207686a64
+E2	stakwork/sphinx-tribes	7	decouple mqtt	1812508c63268348272c8bd80b3d556bb3bdcc1b	c1ff627c1f79456427342cbc2b51e3d7697f97d0
+E2	supertylerc/sre-portfolio	5	feat: decouple redis client instantiation from pkg/leader.NewRedisLeader	a65c90705a51ea62ef0c6061fa7d7be0c09c28df	16b95b125c10b0b2bfd2eceb33929dc1b94ec144
+E2	toshi0607/pse	4	decouple pubsub client	8080bbc511d06f360bc27a73a344ec74372a554e	8475419cca8133979fba30eb1bfbc0f715968ac6
+E2	toshi0607/release-tweeter	23	:recycle: decouple GitHub Client	0366fb02b09178eee6fe10dd42896a7ec09ed6fb	49d799a5ea761ce45f21d275daede23bb5596fb2
+E2	tta-lab/ttal-cli	271	refactor(daemon): extract Telegram behind Frontend interface	53f292c3540a752cb32a8c1942a6e18a87d31bb5	91b14a9a64dede31d4fe531c6b3c242fc0e35afe
+E2	why444216978/gin-api	16	abstract rabbitmq queue	b96df1c788a6212e44a46630d4fa465d14a4ba89	9deb566acc45a67afe776bb4ab0fd14aba718caf
+E2	x2d7/interlude	7	Refactor/4 decouple OpenAI	459d0a2c4bd2181f4d2207c5b187990aa2e2132e	c03289638f25f31cb5286aedeea56a59b131be91
+E2	x4b1/messenger	65	Abstract postgres queries	04869cb1d19e51a9a3792c383bec747b8a9d821f	2efe4780ef19b4236fed14521a852f574f93f658
+E2	xmidt-org/argus	35	Abstract Dynamodb dependendy	5da527fd9ba45e62dfdb09902c487cb5be56056d	eb8ae4008075abe7be1d801d7b96875761009907
+E2	xraph/loomplane	3	Put Postgres behind a database gateway	47a33df4d9c8f8f746a67bbfa091a3afd0ec0448	43510382e0f9952a32a774927a74f7a79224236a
+E2	y-writings/driftline	27	refactor: isolate GitHub adapter and gitignore boundaries	f370e2e9a035f7f63472879e398b1c1345f0a9e7	87322a6af78694932d7275d3673a930a1745ef8b
+E2	your-ko/link-validator	293	Wrap GitHub client and use interface in handlers	653a2a96c02f078bcd67ea62b6313ec6e8585134	2020edbb7e95f34fa98be862bd4149767ded822a
+E2	zalando-incubator/cluster-lifecycle-manager	652	abstract kubernetes clients	f308f732b925a69d88d2ed13d04275315650a8f4	ebc2a81e84c9a1c149cd09484815fd13e34d2d1d

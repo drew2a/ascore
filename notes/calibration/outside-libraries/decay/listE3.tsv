@@ -1,0 +1,96 @@
+E3	0xmanhnv/corvid	72	otel: OpenTelemetry adapter for the tracing seam (separate module)	40a997f152ba87efb264888eea7b4639838c2e3f	ae1214bc1c7520f97e010ace26e04c0d17052a4e
+E3	AR-IMMS/telemetry-agent	24	PR-04b: Extract enrollment SQLite adapter	4bdfff72ea1bcc6b344ced4fdc65f5d0b3df3301	bdc656acc8f6c6cfa3fb09f8cf4cc3d3a8e8e9cc
+E3	AR-IMMS/telemetry-agent	25	PR-04c: Extract Discovery SQLite adapters	bdc656acc8f6c6cfa3fb09f8cf4cc3d3a8e8e9cc	7bec19a5dae675778e1670037a8770b8285d5a86
+E3	AmoabaKelvin/docker-reverse-proxy	3	encapsulate Docker client and event handling in a Client struct	f14f251e30e30862de1c94c14b1aa6f351c6b30e	f8f056d72acb4dfe5bba3fca1f8cb505e9f7ff44
+E3	Aur0ra-m/APIKiller	4	delete old package & add logrus wrapper	98e19d685f77c11dd6ebf96a80ffa768a23fa85d	57cb97566438033c2e68a75e7c494f84a08cfdc1
+E3	BALLUUNN/authStartGrowingUp	4	feat(logger): add zap wrapper and config package	d09c3af106b7022490163d6802f653b003bc26f4	94124b6da6fde9704f09ae3af791feff19d101f5
+E3	Blocktunium/gonyx	13	Separating the GORM wrapper in 'internal/db' package to the new packa…	2fec6ecefa99546bed11b4d469b84ca14cbd6a40	e62df82b051617ad0396bf8ead2ea7c258a6573b
+E3	Bugs5382/go-log	4	feat(log): add neutral Logger so consumers avoid a direct zerolog dependency	2309918c94d368cfd25e70f35b22954c718b3116	131e410ea8c81e3b10ba8b800defb07fb8594cef
+E3	BullionBear/mftiko	559	sym: move NATS out of the root package into symnats (E22-03)	95b8fb245a7d8cbd1f3e230b229b11a4824f4ad8	4c3158f1318830893fa0a2a927bf7cbd9e91b1bc
+E3	CefasDB/cefasdb-core	373	refactor(storage): extract Pebble I/O into storage/adapter/pebble	3684bf52e715a530dca9d4008209ccbe3f88dec1	64afb5f75fb6787b8bc1310b96c430458d4bf559
+E3	Cloudstic/cli	391	refactor: keep the AWS SDK out of pkg/crypto and pkg/keychain (RFC 0022)	25a37589a69808038f0941f151c648227b5b4057	1b7f7f9a59e833f18db24beed17cbd0fbecd7585
+E3	EBWi11/AgentSmith-HUB	17	Replace direct Redis client calls with wrapper functions	009ad8d302006f1b7834785c4c5211eabe72727b	a6345673479b5b850a16c0cbb3fe6c36abb5b459
+E3	GoCodeAlone/workflow	744	refactor: drop direct AWS SDK use from workflow core	9792944f42ffe876846d755e1ed4efcec805f465	87b73b5659e8ee2d4d074bc9697efba349d38525
+E3	Hochfrequenz/btpingo	3	feat!: move the gin adapters into ginpingo	aee119075ee605f3cea0f0a5fabf24329437b16f	4b4dbf8a1b08b61dfaf5ddc6a96b78227805927a
+E3	Kuzuru/codesync	3	Implemented Zap wrapper	8c7dc3515609da115b52f356797fe5e73c171be3	116daf4f8451add021236f7f905b24d73c90dc26
+E3	LumeWeb/httputil	9	refactor(router): simplify route registration by removing direct mux.Router dependency	16556797e53ca667ce35692a83f131f08c1a01b6	13cddf14cc4f4573a3fdc71f8e8aff267234747a
+E3	OpenNSW/nsw-srilanka	560	refactor(database): upgrade core/database to v0.3.0 behind a local GORM wrapper	35fc03dfa959d98d2ec9fe50937abba3c30097b2	1782d0adb70203c81ecb01611dc2686966e4356a
+E3	Ryanair/gofrlib	23	Otel wrapper	b7e20c12e7665d18775ae36fee992297e83a0f46	953375aca13f0fa3700cf3e50297b4a98d28d887
+E3	TaranpreetNatt/Discord-AI-Bot	11	Created new logger interface with Zap wrapper for interchangability, also added to main	e864652ce653f536d386f3b0b6330c2cd7f4806a	0d73d30273d498548b9d42c59c3fa511caaea169
+E3	TheCaptiansLedger/purser	361	feat(ports): introduce StorageAdminPort; wrap SQLite; refactor api/da…	3a47daa48af013b5ad9d696fd4ba0f87c0242866	035def2e9f4f2ccb8337bb2349abef3ccf75b6ca
+E3	Velocidex/velociraptor	2824	Refactor code to wrap gopsutils	9ca0ff0ebbe012761dcbfc2a19e81c4a63653c05	eff645275d27c51ad54591ae3581df1ff0f9466d
+E3	VitaliiLazebnyi/soft-serve-plus-sha1	458	refactor(db): db.DB wraps sqlx; db and migrate take their config and logger explicitly	6e17a7f671bce1999abd1d2776bcde916116fdfc	3026c88d72e7b539be96940b010577b2fb2d7e85
+E3	VrncQuentin/harness	80	feat: M3 Track B - internal/git go-git wrapper	1ad9abf1de8b466a375988f7945d680122e150b6	b521b1b61a69782b45665441e1eb50fa5dbc3c0d
+E3	XJCO2913/API_Backend	2	feat: encapsulate zap logger for production	5fe5a3e6b6613563a217fc6b26f3932fff2cafc7	9156b8afc07690b7435940faf3653fce5fcb355a
+E3	YawDev/todo-web-api	36	Logrus Wrapper Functions added	52afe4dd495394abfe0d46dea17118815bbe032d	0485c0f9a4387eed6546840e075528741dd164be
+E3	alexfalkowski/go-service	2495	feat(http): hide negroni behind chained aliases	7d0a249f6a63deddfd5ceb26886861b7082e077a	e61f56da791755beb3a3aaf620185eb0ad66ffd8
+E3	altalune-id/template	3	feat(httpclient): add safe outbound HTTP client, resty wrapper, prober	4b77953515d30f5206e178929433233d4c49d0f9	67051c47944b8e71c452cd75293694985bd644c8
+E3	avakarev/go-util	39	gormutil: extract zerolog into pluggable optional pkg	d3508e58760e51e63ffa80876bc60cd92e32175f	6f8de05222d116b58f3c88481f1dfa48ca9d915f
+E3	aws/amazon-ecs-agent	1338	Moving docker interfaces out of agent/engine into agent/dockerclient package	ee074bc45445f7f1c4543238a1647fad964cd5d0	de09007fc332baaed0ced3a98e754ae0f729c61b
+E3	backtesting-org/kronos-sdk	36	feat(sdk) wrap decimal library	181df18cdbddc45c7f880a5c1806a508c180eabe	ef28ee70244d19dc01fbfd88638347904023d15a
+E3	canonical/identity-platform-login-ui	32	IAM-308-Implement Prometheus Wrapper	bce75df4862952f2c28ec13d380fb6fe1bca12df	f9174f2a2022ea69c9a5eda78ea28eb784cd32bc
+E3	choria-io/ccm	28	(misc) Adds a logrus wrapper for choria	988e46176a86cb11d7e98a558b410900ea20f561	2be270144845fd8cf3865fe8b05a3f8be7ad8090
+E3	clusternet/clusternet	43	add client-go wrapper and example codes	41e40008d7ce9d5f39f9159e3b65925355058fae	5590f9078a2af1df3c1eb7e084cc4be4e66d22e3
+E3	coopnorge/go-logger	35	Wrap Echo framework logger that could be used in microservices	47663d57c1a71c9018cfcab4a79c50d1b59c1ff5	0f6feb6f21838b227c8c8f949c40e7d197ab50e3
+E3	distroy/ldgo	6	ldgorm: wrap *gorm.DB	c50244f77e0346a6d31c22366d4cf00bc8d7db3d	34daaa04e88b82c29d8ff88a80eff043a9eb56d6
+E3	elevran/stern	85	refactor: encapsulate go-github types behind internal/github boundary (closes #8, #75)	bb05f76fc2bb6ba9b8f5cbd5fb2907443ab98dfe	4fc5bd6f46e81a92ad03c0f423b7ec243ab47565
+E3	eshu-hq/eshu-collector-kubernetes-live	5	Port the live cluster backend (client-go adapter) behind the ClientFactory seam	61b07b7deed7f75ac0b69d4d86897741c32d03aa	cf0747ef6fc415c2634de475893f29b0f9d1d48c
+E3	fujiwara/s3fault	13	Keep the AWS SDK out of the main module's go.mod	38151cd49e06d375cfc1517cff8de20d577f780e	f82d70d09fde3fd5f43e296c5f36ff146446889d
+E3	gardener/docforge	186	add go-git wrapper interface and ginkgo+gomock to the repository	94bc9819bfac67fa0d4f93caa8b0bd8b4014b27c	3274a33edb9cd638f1f2168c061235164e8588f8
+E3	giantswarm/clusterclient	49	Wrap resty calls with microclient	8c568b4d18ff30b37b8e1d60504a71e70b8dc6f6	a3981fadac4f136d39d2ef9391e1906ab3efb12e
+E3	gke-labs/gke-labs-infra	884	ap logging: rewrite direct klog calls outside pkg/tool to scoped.Log(ctx)	fa0ac28c850c9829ab3cd0c414d41f13b3b883bd	3855b71adac0eca08098342a906a49ffc2c1a696
+E3	gke-labs/gke-labs-infra	892	ap logging: move direct klog calls in ap/pkg/tool to scoped.Log(ctx)	e1efd3aab2a0f7ffd4acaec0f1a8558a82a73194	88bff7c9028c65f06937cb1fd89abd03af70e32d
+E3	goforj/scheduler	34	perf: keep go-redis out of default Scheduler builds	0639e6dd68c1e640afca30f980164ebbc1880bca	f291888a13864dfb5ce27443a639b6424f66b980
+E3	goichi-dev/goichi	69	Keep gRPC out of apps that do not use it	8e44313b52799df7fc3e859208905a3f184c28e2	ec1729b72f10075219a57a43609cc34326868645
+E3	grafana-cold-storage/xk6-grpc	58	Switching from direct afero usages	49f12acc0aea7fb0d7ef1b6c64db7c2c5427e3b2	0822277043cf7471ee0a02848b120ce74050e0d9
+E3	grafana/k6	3025	Hide afero behind fsext package	e7b1c62872b3b4aeb8890a770ac1f7ad65c5f564	ec094ce6b9bb41d5b3e4667283e3754e1121ec43
+E3	gritive/GrainFS	753	v0.0.568.0 refactor: Phase 6.5 S3 — inject MetadataStore from the composition root, badger out of cluster	da01402082e5f937b9c476c495d313c80791c174	a64958b8ee314b2eba9eee9a7af102e9025e9023
+E3	hop-top/aps	81	refactor(tui): adopt kit/console/tui AppShell, drop direct bubbletea imports (T-0465)	944f762673db79dde7fa3e0adda63c090448c3ff	948b98c8f5df5480f501f91aaf6eedaf3f9c62d4
+E3	insolar/insolar	246	INS-421: use our log adapter instead of direct logrus usage	53a6e18f2152c09bfff3ddc0495fc19658ac7f72	9b8b60045cc513cef3029bb9dc603453cec19f6c
+E3	ivorscott/saas-core	21	DP-4 Use NATS wrapper from msg package	525b33285586f31eef20f0b3f5430006001d4ca6	d7a6679e70b92109c0e56542867004a94515e033
+E3	kauatwn/go-k8s-observability-platform	11	refactor(api): encapsulate prometheus metrics and isolate health probes	02988589cdf7223d07b40e50ec9327af1c053640	a76a0ef08299bf416c557b139c158be650e6eea2
+E3	kcp-dev/kcp	2842	🌱 Remove direct klog usage	64341429a9d79085bb8f43973ccc71268f039018	771cfc8ac15407290c3a4f50a0d65d2511ad0cb6
+E3	kipit-labs/kipitiny	561	refactor: docker adapter in infrastructure, depguard keeps adapter libraries out of use cases	d6439e65c8a0507d06f26df758291fca9d4d7d07	ae807c385f4d78125cda2ed4c6319b99d9694933
+E3	kivutar/goro	19	Decouple glog from config package	5fb863fd6b5f940aeadc64b00667d2346fa4ed05	3f8c3335470644cbd2950f5879b6cfa07852c0e4
+E3	krobus00/IoT-BE	12	[ADD] sqlx wrapper	352b8ef788265011222903b19872232a7195f97a	a473ecd217ab922d077c4d97e835aa57aa665810
+E3	leguminosa/kestrel	1	Wrap mux router implementation	90ea8d8015d01544e2249826106ec782d1da84c5	c52c5ee2a9d8bca117500b899f5f5fe74bb7368d
+E3	lhns/remote-docker	48	Take Docker out of the packages that do not need it	790edc741730c3a48df2cc3793ba83e46da9ccfa	b765f96179fff65ba0a7dbc003d097264a8a444e
+E3	luizalabs/teresa	397	Decouple k8s client interface from the domain ones	714c38064f72eabde5ee8ca159c84ffc5f877a42	4ddcfd46dc2d2f1af3085ac7f4c22da9015ec431
+E3	mediusfy/modulex	43	feat(pkg-1): extract Chi and OpenTelemetry adapters from core	96073276a900407cef921c059ced20cf259b14f9	5bdbfb4728c0e204fad0e140acbd27b28c1d4ede
+E3	mogenius/mogenius-operator	224	feat: exterminate direct logrus usage	6703a591a8ebc2993c540bb650354abf4dad1499	848804844fff16fc75ea13ea4e139b26a15cfb98
+E3	mogenius/mogenius-operator	227	feat: obliterate direct gin usage	e694aefa551ab1a7144db8b08ded663fbdddf7f9	fc06f56f8c01851c714370e196c13433a291aae0
+E3	muthuishere/cljgo	127	bri.db: opt-in linking — SQLite/pgx out of every db-less binary (ADR 0076)	8f33259903240b9c8b801455d3066bcf3e19b44d	4c0005b40631c0a253d0af8974a4886fec651734
+E3	nais/cli	546	Cobra wrapper	e504860830020f8a18c90ed05dd744a7b070dc71	2f9eace25666a1484838bb7f3b5142108bf41bcb
+E3	ncr-devops-platform/nagiosfoundation	63	wrap glog calls with v-functions	af0312df8314cced054f83304170d6c55c9f0ab7	7b5782d6cd5db48459731afd97619c72474f16ab
+E3	neitomic/aws-lambda-httpapi-go	3	feat: wrap mux router instead of new impl	06d3545f53e80c936ee895fad5850bb586237dbf	313f521d38b3325e1acb9a6adf0b52078f9bc839
+E3	newrelic/go-agent	808	move fasthttp out of core library, and into integration package	b3ce5df3994fabb8c7d1001970c7994c359c4772	c74d62cf8b6464136e94242a9738171c5e8dc96b
+E3	nicholas-fedor/go-remove	637	refactor(logger): keep zerolog out of the Logger interface	0d7eb5a9a6be055f185ab88e2cbdb41908740912	7a08359c3e712fc2fce7ed21c20b1300d0b53072
+E3	ninnemana/tracelog	1	Creates Zap Wrapper for Logging	bb42afa60c4c20de361e7f70ea68541ff4995175	719106b3615aed5567e708fed7b890012c2eac38
+E3	openpubkey/openpubkey	377	refactor: remove direct logrus usage	28324eb9384fb70ff4047d0e166ecf7aa185bc8d	47e643b3b925bd8f2f28978afa34ff77f3113120
+E3	openshift/installer	7488	CORS-2836: Refactor Stages, encapsulate terraform	c17143ecda68551690364e38e463d5d37b97ae99	6f73bb1edf2fe4f62f182c7b79fb2f773b550c62
+E3	orglang/go-engine	188	refactor: move ADT semantic Ent adapters into pool and proc	d2e03cc2130ce7f729fb9c8d31c7516e0d5ead1b	fa19e2bdc7d9e19b2764249b6a158d57cf5e72ba
+E3	panyam/agni	2358	C38: keep the OpenTelemetry SDK out of the browser engine	e14cf865577b92ca9cc04aec2d5f9ab624d3515f	a7233b2e52b064983a5c805a3ad069ab0226d31d
+E3	pax-beehive/paxm	24	Extract SQLite retrieval into an isolated module	acd4dc00ce412a73449576c59322deefb8c03d64	e6343d95d18c59c54da6ba2ac83423cd40b2590f
+E3	peiman/ckeletin-go	268	refactor: separate JSON rendering from the Cobra adapter	f53a57601b9ecc4b13046d4700d907d15cec88e7	aa1f6c3610f0284a8415e36529bacc7916419555
+E3	pion/webrtc	3652	Decouple public ICE mux interfaces from the ICE module	2ab0702e899b487e130796412694e951d99b9088	110ec25a16d666aa081cd23c9576b8840fe9a114
+E3	pokt-network/pocket	838	[Persistence] Update KVStore to use Badger wrapper functions	3d69a316b60f26ed799083fb2adf79291087b90d	0600ce7da6bf69cdb9a54d8e31a210d20ed4a67a
+E3	raphael-foliveira/chi-gorm	21	refactor: encapsulate gorm.DB instance in sqlstore package	e6c66572ca52a4ed6164b7665fa8aefc786b4f79	fb8043f87a21f6dff7aa3acf2323ba156632e12e
+E3	raralabs/pm5-emulator	12	added logrus wrapper	691b31895aae4a6c753d6fc94eb7afe528487f9b	10f576211db6898cba2f1a8b457e000a13542354
+E3	redgoose/daikin-one	4	Feature/3 factor viper out of daikindaikingo	07219121ba94b2543d36fda4e47b3302e18edcc0	c5be789ba976186f701ff1b8d87597c52974e295
+E3	reliant-labs/reliant	3852	perf(build): keep the Temporal SDK out of logging, errclass and db; one cel-go	a3c432b4a48352057bda274755605d75048c2338	641825ee34a257e7497667637c119b4c3be3ffbf
+E3	remind101/pkg	10	Wrap mux.Route.	3733adab07525482f0db2cc5eb167005c2d77040	114a70ffae9020b69c22cab4be60e7a9a189407c
+E3	rtylrs/rtylr	1485	refactor(onion): take chi out of every module with a legacy route table	f85a2b8ed0b5625306f265f957c749ae07a275d4	3c55a84cbccb45f186f583f36373f0c083bd40e6
+E3	soulteary/audit-kit	10	refactor!: keep drivers and go-redis out of the root package (v2)	eaa7883495ceca50a80edf5f9c5761a7d6a4c5fd	98ed5125db4c2ea9dd91d693181e8ab93dce8bbf
+E3	stacklet/terraform-provider-stacklet	222	chore: wrap graphql client in the API module	e63940829938dd30373fd04c1ddfca68b2b60c69	52d0a62a3c9a35aa79742187f738e250551a27c8
+E3	thisissoon/gokit	4	feat(Psql): Add migrator code which wraps golang-migrate package	75f87479f72f14dc512fe6b21668895741c56313	e6267055e8e1f650d5d542c519d42a5133da4f80
+E3	tpyle/log-middleware	9	Split zerolog/logrus adapters into separate modules; drop google/uuid	291051c9b8bf6233b8e0ee3988933c5b4790bbae	0e599d546c53379d748b6a5bddeb809e1508db8d
+E3	trick77/peeq	254	Make the unsafe zero values safe, and keep sqlite out of config	134dc0efaeec3d435288858b8c581806b36aff88	0e11906afdbf74b079f7cfd0b148df56165c5b42
+E3	trufnetwork/kwil-db	225	wrap cometbft logger	35feb7caeaed2372af169089cd97b849d543ead6	47a001551b0c2dfd5596ee2e03e7d989baa13ed0
+E3	trustwallet/go-libs	85	[Config] add Viper wrapper	ac2826c6c3b47af2fd052ea5c95c2eeb9f712419	81967bff2b2883a1fdbe8b5bd648eaffccadfc75
+E3	tuna-os/bluefin-cli	397	refactor(config): introduce typed accessors and encapsulate viper boundary	744d5d24f5b687d7466f98258263a889532aca53	1ae1d4471abce486851859a5d78c1a7a2a00998a
+E3	ukama/ukama	388	common/uuid: add uuid wrapper package around github.com/satori/go.uuid.	9e8795f0118878e1b578ed4e9b0bdb61f9324526	6b98871f575637a7e9e0d14c82c99c49299eecab
+E3	vegaprotocol/vega	3740	Add wrapped decimal	2ef44cf4d73a8548494c5eeb4a90e7e0fe45d942	b16d92abeec4f6af4bff4dcb0c7a84dad5b842b0
+E3	xallor-ai/xallor-remote	40	Separate SQLite adapters from Relay routing	31c67b84689536b874d733db18334fc9a1e628dc	1871e4d18d43c0e66a7146d2433272be690db32a
+E3	xy-planning-network/trails	105	[DEV-3502] Proposal: `postgres.DB` wraps GORM	3d1e189310901442c6df81d5e402d53d53c29831	007cd85e2fd2f3180eb2ea9c8579e86c0868a905
+E3	yarpc/yarpc-go	1151	Protobuf out of x	a34b22932cd97b1d6cf801f6344f5425742c1300	95493fa1abb17fe2eef79d0a574a0e8637d659e5
+E3	zoumo/golib	6	feat(log): add independent logging interface with logr adapter	95cdf3a3f3589c6e60f17666548c894eae32e63a	83ac0a4b377bf5948e34a7a69c879596c2da9cb6

@@ -1,0 +1,134 @@
+B3	0xsoniclabs/sonic	10	Replace library to obtain Total System Memory with simpler CGO call
+B3	9seconds/httransform	5	Remove juju/errors completely
+B3	BeZeroCarbon/auth	1	Remove bluemonday
+B3	ChainSafe/gossamer	1928	chore(logging): replace `log15` library
+B3	CnTeng/todoist-cli	16	refactor(cmd): replace urfave/cli with cobra
+B3	Ethernal-Tech/apex-bridge	12	Replace boltdb with bbolt
+B3	GunTour/Back-End	20	remove godotenv
+B3	HikaruEgashira/lm-suggester	7	fix: separate CLI module to remove cobra dependency from library
+B3	JHashimoto0518/ttlx	28	chore: migrate from gopkg.in/yaml.v3 to go.yaml.in/yaml/v3
+B3	MichaelSp/kswitch	75	fix(deps): replace abandoned libraries (godirwalk, logrus-easy-formatter, gotree)
+B3	Nivl/go-sqldb	2	Remove sqlx implementation
+B3	NorskHelsenett/ror-api	155	Feature/remove resty
+B3	SchwarzIT/go-template	167	refactor: replace fatih/color with muesli/termenv
+B3	Sea-Shell/gogear-api	411	feat: replace yaml.v3 with github.com/goccy/go-yaml
+B3	Thumbscrew/ecs-task-protection	23	feat: replace resty usage with default http module
+B3	adobe/koperator	413	refactor(kafka): replace Sarama with franz-go
+B3	aixolotls/wtx	79	Remove go-git adapter and use system git only
+B3	apache/superset-kubernetes-operator	238	chore(deps): replace robfig/cron with adhocore/gronx
+B3	apache/yunikorn-core	3	Replace glog with zap as logging library
+B3	appgate/sdpctl	647	[SA-24470] Replace Survey
+B3	ariary/quicli	14	refactor: remove golang-set dependency
+B3	authelia/oauth2-provider	605	feat: remove jose dependency
+B3	aws-controllers-k8s/elbv2-controller	99	chore: remove aws-sdk-go (v1) dependency
+B3	banzaicloud/pipeline	1439	Remove go-errors package
+B3	bradenrayhorn/beans-v1	675	Replace zerolog with slog
+B3	bucketeer-io/go-server-sdk	89	Remove grpc dependencies
+B3	buildpacks/pack	2617	chore: remove direct dependency on github.com/docker/docker
+B3	burningalchemist/sql_exporter	1178	deps!: remove lib/pq driver from the default bundle
+B3	canonical/snapd	17276	many: remove xerrors dependency
+B3	castai/kvisor	468	Remove golang-lru
+B3	charmbracelet/wish	311	fix(deps): update bubbletea, remove x/exp/term
+B3	cloudspannerecosystem/dynamodb-adapter	58	Removing gjson to fix the Dependabot alert
+B3	commKnightWeb/postgres-storage	1	feat: Migrate from lib/pq to pgx with multi-host support
+B3	companieshouse/penalty-payment-api	148	SAN-501 Replace deprecated libraries in the penalty-payment-api
+B3	confluentinc/cli	978	CLI-1054 Replace Sarama with a Confluent Kafka Library or API for Produce and Consume
+B3	crc-org/crc	1372	Remove go-isatty use
+B3	db-operator/db-operator	244	Replace logrus with zap
+B3	decentraland/world	105	replace logrus with zerolog + update webrtc + golang image 1.12.7
+B3	devchain-network/cauldron	68	remove jsonparser
+B3	dmoles/adler	13	Replace blackfriday with goldmark
+B3	ellogroup/ello-golang-salesforce	4	feat!: v2 — remove zap, ctx-aware constructors, Go-style names, token cache on ello-golang-cache v2
+B3	evilmartians/lefthook	813	chore: replace viper with koanf
+B3	fbsobreira/gotron-sdk	287	fix: handle homedir errors and remove go-homedir dependency
+B3	flanksource/canary-checker	1005	Remove aws sdk v1. Migrate to v2.
+B3	flightctl/flightctl	526	NO-ISSUE: agent: remove samber/lo as dep
+B3	form3tech-oss/f1	248	chore: remove avast/retry-go dependency
+B3	fortio/logger-bench	13	Switch to slog for go1.21 and use latest fortio log
+B3	fullstorydev/grpcurl	145	Remove golang/protobuf/jsonpbtest dep
+B3	gardener/gardener-extension-os-ubuntu	37	Update golang, replace packr with embed and vendor g/g@v1.22.3
+B3	go-generalize/api_gen	143	Replace  statik with embed.FS
+B3	go-mysql-org/go-mysql	356	replace juju/errors with pingcap/errors
+B3	go-vimto/vimto	32	drop dependency on u-root
+B3	goguardian/goguardian-go-kcl	12	Remove uuid dependency
+B3	googlecodelabs/tools	587	Remove Blackfriday Markdown parsing
+B3	gorilla/sessions	196	Update go.mod: removes gorilla/context
+B3	goss-org/GOnetstat	2	remove runc dependency
+B3	grafana-cold-storage/agent	2616	add multi label and remove fsnotify
+B3	grafana/grafana	140000	Alerting: Replace jsoniter with Go JSON v2
+B3	grafana/xk6	581	Replace go-git usage with system Git
+B3	gravitational/trace	120	Remove x/net dependency
+B3	hackathon-22-winter-01/hackathon-22-winter-01_backend	26	:recycle: replace gorilla/websocket with shiguredo/websocket
+B3	hairyhenderson/gomplate	1397	Remove BoltDB support
+B3	herzrasen/hist	9	replaced mattn sqlite with modernc
+B3	hiromaily/go-crypto-wallet	52	refactor: Replace BurntSushi/toml with spf13/viper for configuration management
+B3	huskyci-org/huskyCI	16	refactor: replace archiver library with standard library zip for security
+B3	imgproxy/imgproxy	1527	Migrate from logrus to log/slog
+B3	informalsystems/cosmos-sdk	15	chore: replace gogo protobuf imports
+B3	interlynk-io/sbommv	30	remove progressbar for now
+B3	italia/publiccode-parser-go	175	refactor: use slices.Contains() and remove go-funk
+B3	journeymidnight/yig	103	Update the usage in redis and replace redigo with go-redis. Use hashmap to cache the data.
+B3	jxsl13/backupfs	32	feat: remove afero dependency, only support os filesystems
+B3	k8stopologyawareschedwg/resource-topology-exporter	23	Remove docopt library
+B3	kaito-project/kaito	198	chore: Remove Azure SDK dependency
+B3	knative/pkg	1588	Remove ErrGroup from kubelogs altogether
+B3	kubernetes-sigs/cluster-api-provider-gcp	46	Remove ginkgo / gomega
+B3	kubernetes-sigs/dra-example-driver	154	Remove helm dependency which causes the Docker build to fail
+B3	kubernetes-sigs/kubebuilder-declarative-pattern	61	Replace yaml.v2 with sigs.k8s.io/yaml
+B3	kubernetes/ingress-gce	2297	Replace klog with context logging for NEG Controller
+B3	kyma-project/kyma	11623	Replace satori/go.uuid with google/uuid in Application Registry
+B3	leodip/goiabada	649	refactor: replace chi with the standard library's router and middleware
+B3	letsencrypt/boulder	6598	dependencies: Replace square/go-jose.v2 with go-jose/go-jose.v2
+B3	lewtec/gaderno	71	refactor(cli): replace cobra with lewkit x/cmd
+B3	lyft/gostats	88	settings: remove envconfig
+B3	mendersoftware/inventory	118	remove govalidator
+B3	minio/minio	565	Removing groupcache lru in favor of imported local version
+B3	mjs/juju	4	Remove x/crypto/ssh/terminal dependency that is in the same repo as x/crypto
+B3	muandane/goji	27	deprecate: removed survey pkg in favor of huh?
+B3	muriiloandrade/finsplitter	250	refactor: remove squirrel in favor of sqlc list card brands query
+B3	music-tribe/azadjwtvalidation	31	fix: :fire: Remove go-playground/validator/v10 as we can't run this i…
+B3	neosy/elengrab	562	Refactor: Replace Google UUID with built-in UUID [L181]
+B3	nickhstr/goweb	1	Replace httprouter with chi
+B3	noxecane/anansi	52	replace JWT library
+B3	nspcc-dev/neofs-node	581	Remove viper from storage node
+B3	num30/config	5	Remove homedir dependency
+B3	oinume/lekcije	406	Remove grpc gateway dependency
+B3	omec-project/amf	538	Replace unmaintained dependency git.cs.nctu.edu.tw/calee/sctp with github.com/ishidawataru/sctp
+B3	openGemini/openGemini	999	build: remove cockroachdb errors dependency
+B3	opencontainers/runtime-spec	363	Remove ffjson because of gccgo issues
+B3	openshift/assisted-service	10071	MGMT-23674: Remove controller-runtime dependency from api module
+B3	openziti/edge	242	Remove.packr.and.old.embed
+B3	oracle/oracle-db-appdev-monitoring	527	Remove kingpin
+B3	patrickdevivo/askgit	175	replace `zap` with `zerolog` for logging
+B3	pingcap/tiflow	3067	mod: replace dgrijalva/jwt-go with golang-jwt/jwt (#3011)
+B3	portapps/element-portable	58	remove go-bindata
+B3	prometheus/prometheus	3394	replace golang/protobuf with  gogo/protobuf
+B3	quay/clair	2453	Chore: Replace gopkg.in/yaml.v3 as it has been deprecated
+B3	ramalabeysekera/cognito-user-management	9	Remove promptui usage
+B3	rdimitrov/go-tuf-metadata	83	Remove logr dep
+B3	redhat-cne/hw-event-proxy	68	Replace fasthttp with http to support ipv6
+B3	revive-lint/revive	1351	Remove tablewriter dependency
+B3	ruslano69/tdtp-framework	94	refactor: replace go-sqlite3 with modernc.org/sqlite across entire pr…
+B3	sapcc/gatekeeper-addons	335	Go 1.27: replace gofrs/uuid with uuid
+B3	scionproto/scion	3934	cleanup: drop libraries used by old sig
+B3	shelltime/cli	120	feat: remove msgpack support and replace with JSON
+B3	signalfx/splunk-otel-collector	2924	remove set library
+B3	sksmith/go-micro-example	65	DSN-021c: Redis user cache (replace golang-lru)
+B3	sky-uk/kfp-operator	889	Remove dependency on golang.org/x/exp
+B3	smallstep/scep	20	Remove `go-kit` from being used in the core code
+B3	smith4040/clWeather	1	Remove pflag Dependency
+B3	smykla-skalski/klaudiush	80	chore(deps): replace gobwas/glob with doublestar
+B3	spidernet-io/spiderpool	1399	Remove moby dependency
+B3	stripe/stripe-go	2254	Remove golang.org/x/net/http2 dependency
+B3	ted-gould/xTeVe	417	Remove go-cmp for assert
+B3	tektoncd/pipeline	9553	Remove opencensus dependency from test files
+B3	terraform-linters/tflint-ruleset-aws	667	Migrate aws-sdk-go to v2
+B3	thelande/sdtd_exporter	4	Migrate to slog
+B3	trisacrypto/envoy	269	Remove ULID Package
+B3	unravelin/null	20	Remove easyjson support
+B3	upper/db	627	Replace lib/pq with pgx
+B3	uselagoon/lagoon-cli	315	chore: replace go-bindata with embed
+B3	xmidt-org/ancla	132	Remove `webpa common` and replace `go-kit/log` with `zap` & replace `go-kit/kit/metrics` with `prometheus/client_golang/prometheus`
+B3	xmidt-org/talaria	468	feat: upgrade to httpaux & touchstone (remove gokit metrics)
+B3	ys-ll/uniterm	1592	perf: replace go-redis with redigo, add redis tests, fix save toast
+B3	yuukanehiro/birthday-reminder	34	28 remove echo framework at controller

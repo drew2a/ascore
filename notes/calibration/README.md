@@ -28,6 +28,7 @@ again.
 | Files judged to hold one subject or several | `split-files/judge-key.json` | 120, judged by Claude Sonnet | issue 51 |
 | Pull requests that remove import cycles or change only documentation, for comparing tools; TypeScript, Python, Rust | `similar-tools/new/*.tsv` | 201 by title: 45 and 22 in each language, 189 with at least 20 source files; commits in `similar-tools/results/new.jsonl` | ascore beside twelve similar tools (issue 60); no rule of ascore was chosen on it |
 | The most starred TypeScript and Python repositories, one tree each December from 2023 to 2026 | `agents-pilot/trees.tsv` | 200 repositories, 777 trees, 140 repositories kept; measured with ascore 0.7.0 | A first look at whether the score fell as coding agents came; no rule of ascore was chosen on it |
+| Pull requests that move code to a Go module of its own, remove a third-party library, or put one behind a wrapper; documentation; and the last commits of popular repositories, Go | `outside-libraries/`: the `list*.tsv` of the folder and of `excess/`, `exposure/`, `isolation/`, `direct/`, `decay/` | Six runs, each on repositories the others did not use; the counts and the commits are in the `results.md` and `results.csv` of each folder | Five ways to give outside libraries a part in the score, computed by scripts and not by ascore. All five fell. A new measure of this kind needs repositories that are in none of these lists |
 
 Elsewhere in the repository:
 

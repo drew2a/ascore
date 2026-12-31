@@ -2103,3 +2103,106 @@ same way before it gets a weight.
 
 The name ascore stays, and so does the name of the pull-request check,
 `architecture`, because branch protection refers to it.
+
+## 30 December 2026. A count of outside libraries sees a module split
+
+No metric changed. A measure was tried outside ascore.
+
+The reason was one commit. In gitlab-org/api/client-go a contributor gave the
+`config` package and the GraphQL tests a `go.mod` of their own, and the root
+module's list of direct requirements went from 15 lines to 7. No import in any
+source file changed, so the score stayed the same. All 75 commits of that
+author in two GitLab projects moved the score by one point together. Most of
+them clean tests and comments, which ascore does not read, and that is as it
+should be. The split is another matter. It is a decision about structure, and
+ascore did not see it.
+
+The measure is called the footprint: the mean, over the Go files of a tree,
+of the number of outside libraries that the file's module imports. The
+protocol and the thresholds were written first, in
+`calibration/outside-libraries/protocol.md`.
+
+What it showed. In 48 pull requests whose title says that code moves to a
+module of its own, the footprint fell in 42 and rose in 1. In 35 that say a
+third-party library is removed, it fell in 25 and rose in none. In 40 about
+documentation it never moved. In the 75 commits of the one author it fell in
+the split, from 12.00 to 6.02, and stayed in the other 74. All four
+conditions of the protocol are met.
+
+What it does not show. In 12 of the 42 falls no module that existed before
+lost a library. The mean fell because some files now live in a new module
+with fewer libraries, and in one case the tree gained two libraries and the
+footprint still fell. So one number for the tree can improve when nobody
+carries less. The count of libraries of each module does not have that
+fault. The measure also leaves out the libraries that reach a module through
+another module of the same tree, and it does not see a split that moves test
+files only.
+
+How many trees it can speak of. Of the 40 documentation repositories, which
+were not chosen for their modules and have at least 1000 stars, 24 have more
+than one `go.mod`.
+
+What is next. Nothing is decided. The measure has no weight and is not in
+ascore. Go only.
+
+## 30 December 2026. Five numbers for outside libraries, and all five fell
+
+No metric changed. The footprint of the entry above could not be a part of
+the score: it is a count and not a number between 0 and 1, and it improved
+when files moved to a small new module. So five measures between 0 and 1 were
+tried, one after another. Each had its protocol written first, and each was
+checked by a separate agent that was told to look for where it fails, on pull
+requests the earlier ones had not seen. The folders are in
+`calibration/outside-libraries/`.
+
+1. **Excess** (`excess/`): what a package's module carries and the package
+   does not need. It rose when a package began to need more, because the gap
+   closes from both sides. And its premise was wrong. A package was imported
+   from an empty module with `go get`: the measure charged 122 libraries, and
+   the user's `go.mod` got one.
+2. **Exposure** (`exposure/`): what a package needs, plus a fraction for what
+   its module only carries. With the fraction it was the count of libraries
+   again (rank correlation −0.85). Without it, it did not see a split. And a
+   split turned out to change no build: packages left behind in five real
+   splits were built from the same modules before and after. Only the graph
+   from which versions are chosen shrank.
+3. **Isolation** (`isolation/`): the share of the lines of code that need no
+   outside library, followed along the imports of the tree. It did not see a
+   wrapper, since the packages behind it still need the library. Lines were
+   noise as large as the signal.
+4. **Direct imports** (`direct/`): a mean over packages of
+   `1 / (1 + libraries the package imports itself)`. The nearest of the four.
+   It stood still on documentation (47 of 48), rose when a library was
+   removed (35 rises to 5 falls of 58), did not repeat `coupling` (−0.14) or
+   `fan_out` (0.04) and spread well (quartiles 0.44, 0.60, 0.76). It failed
+   on the pull requests that say they isolate a library: 30 rises and 15
+   falls of 64, where half and two to one were asked, and in 13 of the 30
+   rises no package had fewer libraries. One package that re-exports every
+   library would lift argo-workflows from 0.405 to 0.994.
+
+5. **Exposure that fades with distance** (`decay/`): a library counts 1 for a
+   package that imports it, `α` through one package of the tree, `α²` through
+   two. It was derived from the third and the fourth, which are its two ends.
+   It stood still on documentation (49 of 49) and saw a wrapper made on real
+   graphs by script (54 of 54). On the pull requests that say they isolate a
+   library the best candidate rose in 31 and fell in 27 of 68, and no value of
+   `α` out of 21 met the condition. An empty package that only forwards
+   imports raised the number in 51 of 57 trees.
+
+   The protocol also claimed a proof that a number cannot be free of size,
+   never reward additions and still count every part. The checker found the
+   proof holds only for a tree that contains the same part twice, and gave a
+   counterexample. The conditions it was meant to excuse can be dropped on a
+   plainer ground: a new package moves a mean by its distance from the mean
+   over the number of packages.
+
+What was learned about the world, apart from the measures. A split of a Go
+module changes what a user's version graph holds and not what he builds.
+People who isolate a library remove direct imports of it. Titles that speak
+of isolation name a service as often as a library. And in a third or more
+of the pull requests that claim an isolation the direct imports of outside
+libraries, read package by package, do not go down.
+
+What is next. Nothing is added to the score. The commit that began this, the
+split in client-go, changes no build, so there was nothing in the import
+graph for the score to see.

@@ -1,0 +1,55 @@
+C4	0x2E/fusion	297	docs(readme): mention FUSION_OIDC_ALLOWED_USER in the SSO section
+C4	Azure/aks-engine	1337	docs: update tutorial docs to use kubernetes instead of swarm
+C4	Bearer/bearer	702	fix(docs): broken links
+C4	BishopFox/sliver	1762	fixed typos in docs
+C4	FeatureBaseDB/featurebase	1107	update CHANGELOG, docs and Dockerfile for v0.8.6
+C4	KunMoe/kun-galgame-forum	388	fix(sites): link the developer platform instead of a dead docs domain
+C4	OpenMind/OM1	862	fix: correct multiple typos in documentation and code
+C4	OpenNHP/opennhp	616	fixes doc spelling
+C4	TwiN/gatus	1520	docs: Fix typo in README concurrency section
+C4	WuKongIM/WuKongIM	1340	docs: update multilingual README release badges to v3.4.2
+C4	apache/apisix-ingress-controller	2491	fix: doc broken links
+C4	apache/trafficcontrol	7038	Fix GoDoc comment formatting in t3c-apply source
+C4	arduino/arduino-cli	3393	[skip changelog] Fix default Linux build_cache.path in documentation
+C4	caddyserver/caddy	4070	CONTRIBUTING: fix spelling
+C4	canonical/lxd	16370	doc: update UI setup and tutorial docs
+C4	ccfos/nightingale	3532	docs(readme): add Russian README and mention Flashduty
+C4	coder/coder	33955	docs: fix broken PingFederate link and ignore bot-blocking hosts in linkspector
+C4	crawlab-team/crawlab	1630	docs: fix Community Docker guide link
+C4	dlvhdr/gh-dash	452	docs: spelling
+C4	elazarl/goproxy	768	docs: add missing godoc comments to exported symbols
+C4	go-gorm/gen	1356	docs: fix typo in documentation
+C4	google/gopacket	286	fix typo in docs
+C4	hajimehoshi/ebiten	3374	Fixes godoc error for GraphicsLibraryPlayStation5
+C4	harness/harness	3715	Fix typos in documentation
+C4	hashicorp/terraform-ls	1184	Update changelog / docs about release assets
+C4	hetznercloud/cli	1193	docs: document flag usage for primary-ip better
+C4	istio/istio	44259	Add docs for Calico, set the annotation by default.
+C4	k3s-io/k3s	13411	Fix typos in documentation
+C4	kubeflow/pipelines	11537	Fix typo in documentation for contribution and developer guide
+C4	kubernetes-sigs/gateway-api	1116	Tweaks to HTTPRoute docs (spelling error, heading levels)
+C4	kubernetes/ingress-nginx	66	Start FAQ docs
+C4	kubescape/kubescape	7671	fix(cautils): link controls to their published documentation pages
+C4	lf-edge/ekuiper	1786	fix (doc): update edgex command messaging tutorial doc
+C4	lucaslorentz/caddy-docker-proxy	854	docs: fix broken TOC link in README
+C4	milvus-io/milvus	12124	[skip ci]Improve proxy doc grammar
+C4	mmcloughlin/avo	252	doc: Adopters list in README
+C4	nhost/nhost	4988	chore(docs): fix reversed markdown link and typos in docs
+C4	nsgo-dev/nsgo	2754	docs(readme): link NSGo Game
+C4	onsi/gomega	793	Fix some typos in docs
+C4	open-policy-agent/gatekeeper	3703	ci: gha to check for typos in docs
+C4	openai/openai-go	1371	docs: fix middleware timing and union tags in README examples
+C4	openbao/openbao	4045	Fix SecP384r1MLKEM1024 typo in docs
+C4	ostafen/digler	19	Code of conduct and README improvements.
+C4	owncloud/ocis	11081	[full-ci] add docs for generating the coverage report and setting report coverage on sonarcloud
+C4	prometheus-community/windows_exporter	2951	docs: fix query and alert examples
+C4	quii/learn-go-with-tests	347	Fix: godoc.org was replaced with pkg.go.dev
+C4	redpanda-data/connect	3433	fix typo in docs when mentioning @.kafka_key
+C4	rorkai/App-Store-Connect-CLI	5843	docs(auth): explain which stored credential is used
+C4	sandialabs/wiretap	93	README improvements and fixes
+C4	stackrox/stackrox	21126	ROX-33506: add docs for new migration process
+C4	sw33tLie/bbscope	86	Add docs for bulk download reports and fix pagination bug
+C4	tailscale/tailscale	11728	util/syspolicy: clean up doc grammar and consistency
+C4	wailsapp/wails	6844	docs(v3): fix dead GPUI Element trait link
+C4	will-moss/isaiah	37	Fix typo in README.md
+C4	xjasonlyu/tun2socks	586	Docs(readme): link to documentation site

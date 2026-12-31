@@ -1,0 +1,60 @@
+A	DATA-DOG/go-txdb	72	Move all tests to a separate module to reduce dependencies
+A	DataDog/dd-trace-go	2388	contrib: add go.mod to isolate contribs graphql-go, {IBM,Shopify}/sarama, k8s.io/client-go, olivere/elastic, redis/go-redis, segmentio/kafka, logrus, goleveldb, buntdb, twirp, & negroni
+A	EchoTools/tape	1	Extract nevrcap library as standalone Go module with high-performance telemetry processing
+A	Flockdeck/flockdeck	577	Move the front end into its own Go module, ui/
+A	M31-Labs/elio	16	refactor(deps): isolate GoSX adapter and examples in nested modules
+A	OdyseeTeam/odysee-api	364	chore: move tools dependencies to its own module
+A	SoundMatt/go-DDS	114	feat: Phase D — extract observability into its own Go module
+A	SoundMatt/go-DDS	115	feat: Phase E — extract examples into its own Go module
+A	authzed/spicedb-operator	243	move e2e into its own go module and remove the runtime dependency on controller-runtime
+A	cloudengio/keyctl	3	make pgp a nested module to break the main package's dependency on pgp
+A	cnuss/libetcd	80	build: make each example a standalone module (own go.mod + replace)
+A	contract-to-cash/core	139	build: isolate tests/e2e into a separate Go module to shrink library go.mod
+A	dcarrillo/whatismyip	56	Move integration tests to separate Go module
+A	denn-gubsky/loomcycle	2076	build: make internal/providers a nested Go module
+A	docker/sandbox-kit-spec	165	refactor(frontend): isolate buildkit in a separate go module
+A	eminwux/kukeon	662	build: split kukebuild into its own Go module to unpin BuildKit
+A	erigontech/erigon	2239	Move secp256k1 into a separate go module, hook up erigon-lib
+A	fullofcaffeine/beadshx-public	163	build(beadshx): isolate bdhx generated Go in dedicated Go module (ADR 0010, beadshx-93q9.11)
+A	go-jet/jet	586	Isolate tests into separate go mod
+A	go-kratos/kratos	1385	deps: middleware add separate go.mod and removes framework deps
+A	golangci/golangci-lint	736	Use separate go.mod/go.sum to manage tool deps
+A	google/go-containerregistry	904	Put k8schain in its own go module
+A	gorse-io/goat	51	Added `go.mod` to `tests` and separated the `github.com/stretchr/testify` dependency
+A	hibiken/asynq	89	Move tools to its own go module
+A	iotaledger/iota.go	424	Move chrysalis serializer to own go module
+A	kbind-dev/kbind	210	Split kcp to separate go module & clean deps
+A	kptdev/kpt	4537	Make API it's own go module
+A	kubernetes-sigs/aws-ebs-csi-driver	2471	Separate go.mod for E2E tests (don't import k/k in driver binary)
+A	kubernetes-sigs/dra-driver-topology	5	Use a separate go.mod file for golangci-lint dependency
+A	kubernetes-sigs/mcs-api	55	Move tool dependencies to a separate module
+A	kubernetes/kubernetes	90252	Separate go module for tools to avoid polluting root go.mod
+A	lfdt-ibc/ibc-go	1701	Separate go mod for e2e (E2E #4)
+A	lfdt-ibc/ibc-go	4341	Give callbacks its own go.mod
+A	microsoft/hcsshim	789	Add a separate go.mod for test/ directory to avoid dependency creep in root go.mod
+A	mittwald/harbor-operator	53	provide operator apis in separate module with less dependencies
+A	moby/swarmkit	3170	Move swarmd into its own Go module
+A	nodelabs-sdk/nodelabs	6	Split the repository into separate Go modules
+A	open-telemetry/opentelemetry-collector	2138	Add different go modules for cmd issuegenerator and mdatagen to remove unnecessary dependencies from core
+A	open-telemetry/opentelemetry-go	985	Make the SDK into its own Go module
+A	orkestra-cc/orkestra	31	Phase 5b: extract aimodels addon to its own Go module
+A	ossf/scorecard	974	:seedling: Moving tools dependencies to separate go.mod
+A	paulmanoni/nexus	24	refactor(ginrouter): extract to a separate module; drop gin from main go.mod
+A	percona/mongodb-orchestration-tools	62	Move common.NewApp() to submodule to reduce dependencies needed for importing 'common'
+A	rancher/gitjob	326	Use a separate Go module for pkg/apis
+A	redeyesecurity/iceberg-go	37	catalog/sql: move the SQL Server and Oracle integration suite into its own module so the drivers leave the root go.mod (part of caver-go#9678)
+A	relux-works/swarma-keyvault	1	Extract macOS keyvault into a standalone Go module
+A	shantanu200/quelon	1	Split pebble store into its own module (zero-dependency core)
+A	smartcontractkit/chainlink-common	1371	Separate pkg/chipingress into standalone Go module
+A	stackrox/go-grpc-http1	100	deps: move tools to separate module
+A	strata-io/service-extension	47	Isolate example-only dependencies into separate Go module
+A	submariner-io/submariner-operator	2926	Split tools dependencies into a separate module
+A	sylr/go-libqd	5	Have each packages have its own go.mod
+A	temporalio/temporal	3377	Move build proto dependencies to separate go.mod
+A	tinygo-org/tinygo	5039	chore: create separate go.mod file for testing dependencies for wasm tests
+A	trendvidia/protolsp	31	Move the private protocheck dependencies to a nested module
+A	twpayne/go-kml	41	Reduce dependencies by moving examples into separate module
+A	ubuntu/ubuntu-insights	144	refactor: Split components into independent go modules
+A	valon-technologies/gestalt	127	Extract sdk/pluginapi as a separate Go module
+A	vmware-tanzu/tanzu-framework	3343	Create login plugin a separate go module
+A	wandrs/session	1	Use separate Go modules for each backend

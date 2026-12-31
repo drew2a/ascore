@@ -1,0 +1,142 @@
+A3	4okimi7uki/pvvc	187	build: make pkg/pvvcsdk a separate Go module
+A3	AikidoSec/firewall-go	307	Split echo/v4 into separate go module
+A3	AikidoSec/firewall-go	308	Split pgx into separate go module
+A3	Azure/go-shuttle	144	🧹  move out e2e folder to reduce module dependencies
+A3	Edbert-S/simplesql	1	split into sub module
+A3	GameplanePanel/Gameplane	995	chore: split audit-syslog-bridge, tunnel and capture-sidecar into submodules; remove svcutil
+A3	GoogleChrome/webstatus.dev	27	cleanup: Move the lib/gen to its own Go module
+A3	KSpaceer/testctx	2	root package and module package as separate modules
+A3	KirillYuzh/Gobellim	13	refactor!: extract optional packages into separate Go modules
+A3	Mirantis/blueprint-operator	98	[BOP-1279] Move blueprint types to separate go module
+A3	NVIDIA/infra-controller-rest	187	feat: Add Go sub-module for SDK at sdk/standard/
+A3	NVIDIA/k8s-device-plugin	855	[no-relnote] Create a go submodule for tests/e2e
+A3	OneSignal/go-proto-validators	2	Create separate go mod for examples
+A3	OpenNSW/core	54	refactor: decouple payment into its own Go module
+A3	Someblueman/airc	62	gateway: its own Go module
+A3	VictoriaMetrics/operator	1007	returns back api to separate go module
+A3	XenitAB/go-oidc-middleware	110	Move packages into separate modules
+A3	a-kazakov/gomr	19	refactor: split s3backend into its own Go module
+A3	abemedia/go-don	53	refactor: move benchmarks into separate module
+A3	actions-gateway/github-actions-gateway	31	refactor: split broker and githubapp into separate Go modules
+A3	adnvilla/logger-go	37	build(zap): move the Zap bridge into its own Go module
+A3	agent-receipts/obsigna	407	refactor(hook): extract agent-receipts-hook into its own Go module
+A3	aiven/go-client-codegen	193	feat: move AlloyDB Omni APIs to separate module
+A3	ajcurley31/mtk	4	Refactor into submodules
+A3	apstndb/spannerplanviz	40	refactor: Spin out spannerplan into a separate module
+A3	banzaicloud/istio-operator	649	[v2] Add separate GO module for the API
+A3	boracomet/go-irmik	14	Split catalog heavies into nested modules; fix WS deadlock and header replace
+A3	browningluke/terraform-provider-opnsense	15	Extract OPNsense API into own module
+A3	celestiaorg/orchestrator-relayer	543	chore: use a separate go.mod for e2e
+A3	charmbracelet/fantasy	4	chore: make each package its own go module
+A3	childofemptiness/monitoring-system	6	refactor: extract event contracts to a separate module
+A3	cloudnative-pg/cloudnative-pg	5432	refactor: move barman-cloud support to a separate go module
+A3	cloudradar-monitoring/cagent	214	Re-implement the RAID monitoring as a separate module
+A3	codecrafters-io/grep-tester	77	Convert utils* files into a separate module
+A3	crewjam/saml	407	Move example packages to their own go module
+A3	crossplane-contrib/provider-aws	2189	refactor: Move generators into separate tools go.mod
+A3	dagger/dagger	3508	sdk: go: separate go module
+A3	dangrier/aws-embedded-metrics-golang	69	Move benchcompare into its own Go module
+A3	deckhouse/virtualization	20	feat(api): moved virtualization api structs to separated go mod
+A3	dnstapir/dnswire	3	Move comparative benchmarks into a separate module
+A3	docker/secrets-engine	97	feat(sdk): move engine into separate module
+A3	dolthub/dolt	176	go/gen/proto/dolt/services/eventsapi: Move to its own go module so we can override it in consuming repositories.
+A3	duynhlab/pkg	65	Split the repo into one module per package
+A3	edgelesssys/ego	52	split ego API and ego implementation in different modules
+A3	egladman/magus	1341	refactor(types): give shared types their own Go module
+A3	eko/gocache	183	Move each store into its own go module
+A3	eshu-hq/eshu	13525	refactor(arch): isolate non-runtime Go tooling into nested go/tools/go.mod
+A3	eventsalsa/encryption	20	refactor: isolate examples into sub-module to resolve govulncheck GO-2026-6865
+A3	eventsalsa/eventsalsa	37	feat(spectest): extract spectest into standalone root module
+A3	ewhauser/gbash	38	contrib: move sqlite3 into optional module
+A3	ewhauser/gbash	43	contrib: move jq into optional module
+A3	fredrikaverpil/multipr	20	ci(go): move tools to tools/go.mod
+A3	gallowaysoftware/murmur	9	Item C: split sparkconnect into its own Go module
+A3	gardener/cert-management	754	Introduce Go submodule for cert-management APIs
+A3	ghbvf/gocell	1814	refactor(corecells): extract platform cells into dedicated go.work module (#1560)
+A3	go-critic/go-critic	1162	Move tools into own module.
+A3	go-generalize/volcago	290	refactor: move Firestore code out of the root module
+A3	go-gitea/gitea	7127	Make modules/structs as a separate go mod
+A3	googleapis/mcp-toolbox-sdk-go	159	refactor!: Convert mcp-toolbox-go-sdk into multi-module repository
+A3	gopherium/gophenberg	337	refactor: Move the plugin SDK into its own Go module
+A3	iden3/go-rapidsnark	15	Put different wasm implementations into different modules
+A3	inada-s/zdxsv	248	zproxy: its own Go module, no server packages
+A3	iotaledger/wasp-legacy	1382	Move wasp-cli to go submodule
+A3	jaegertracing/jaeger	5509	Manage 3rd party tools via dedicated go.mod
+A3	johanix/tdns	128	* moved all EDNS(0) stuff into separate module
+A3	kaiizer777/go-auth	110	refactor(db): extract db/gorm and db/mongo into Go submodules
+A3	knative-extensions/kn-plugin-event	229	:broom: Move Mage stuff to Go sub-module
+A3	korrel8r/korrel8r	336	chore: make pkg/api into a separate go module
+A3	kubeflow/hub	2285	chore: make csi and controller commands into sub-modules
+A3	kubernetes-sigs/e2e-framework	546	fix: carve out examples/ as its own Go module
+A3	kubernetes-sigs/kind	514	move tools to their own go module
+A3	kubernetes-sigs/node-feature-discovery	1600	Move NFD api to a separate go mod
+A3	kubevirt/hyperconverged-cluster-operator	4715	CNV-100725: Split the API into a new go module
+A3	lance-format/lance-go	112	build: isolate maintainer tools in their own Go module
+A3	lexfrei/go-unifi	12	refactor(modules): split into independent versioned modules
+A3	linkdata/jawsauth	3	Isolate integration tests in a separate Go module
+A3	matzefriedrich/parsley	31	Moves registry convenience functions to a separate module
+A3	metal3-io/cluster-api-provider-metal3	800	⚠️ Introduce separate go modules for e2e tests to allow them to be imported independently
+A3	mkmccarty/TokenTimeBoostBot	2208	🔧 refactor(mention): extract mention parsing logic to separate module
+A3	mlange-42/ark	51	Move profiling to separate module
+A3	mohuganda/moh-sso-dashboard	324	Move report scheduler HTTP API into standalone module
+A3	mojatter/s2	66	feat: Split cloud backends into separate Go modules
+A3	mojatter/s2	68	refactor: Split cmd/s2-server into its own Go module
+A3	monasticacademy/httptap	21	Move experiments dir to separate Go module
+A3	mtlynch/whatgotdone	683	Split backend and test-data-manager into separate Go modules
+A3	multica-ai/multica	21	refactor: Extract ACP client factory into standalone module
+A3	nati011/b2b	150	+ extract catalogue into a separate module
+A3	nirmata/runtime	215	feat: split pkg/proto/finding into its own Go module
+A3	nucleuscloud/neosync	1337	Refactors worker init statement activity into separate module
+A3	numaproj/numaplane	400	chore: Break the controller module down into submodules
+A3	nuxencs/seasonpackarr	92	refactor: move torrent funcs into separate module
+A3	oapi-codegen/oapi-codegen	1257	Migrate middleware to their own Go modules
+A3	onosproject/discovery-agent	22	Separating production and test code into separate modules
+A3	open-rails/authkit	105	build: split adapters/gin and adapters/riverjobs into nested modules (ak#321)
+A3	open-rails/openrails	884	server becomes its own Go module; the embedded library requires no AuthKit
+A3	openctemio/sdk-go	237	feat(transfer)!: pkg/transfer becomes its own Go module
+A3	opendatahub-io/opendatahub-operator	3235	refactor: make clusterhealth a standalone Go sub-module
+A3	openexercise/open-exercise	46	feat(go): export openexercise library package and split LLM tools into submodules
+A3	openshift/hive	1292	Move hive apis to a go submodule
+A3	openshift/hypershift	9726	CNTRLPLANE-4335: Extract RBAC reconciliation into dedicated module
+A3	openziti/sdk-golang	274	Make examples with external dependencies into separate modules to avo…
+A3	operate-first/opfcli	10	Refactor api into separate module
+A3	orlandoburli/apiary	440	fix(sdk): publish the plugin SDK as its own Go module
+A3	osac-project/osac-operator	206	MGMT-24140: Extract API types into separate Go module
+A3	philippgille/gokv	138	Move proto codec to separate Go module
+A3	phoban01/cask	105	build(apiserver): make cmd/cask-apiserver its own Go module
+A3	pipelab-org/pipelock	202	feat: split enterprise features into dedicated module under ELv2
+A3	pluralsh/kubernetes-agent	45	feat: reorganize project structure, move dashboard api to a separate module, adjust dev pipepline to work with new structure
+A3	poyrazK/faas	321	feat(sdk): extract Go SDK into nested module sdk/go (#266, PR 2)
+A3	pumpingbytes/go-kit	1	Extract dberror/postgres to a separate module
+A3	rasatmaja/pgx-txpool	10	Separate go mod for integration test
+A3	retyc/retyc-cli	106	:recycle: Split the importable core into its own Go module
+A3	rook/rook	18837	build: move the tests into their own go module
+A3	rqlite/rqlite	1309	Factor Snapshot creation into own module
+A3	sarnas-it/api-gateway	96	refactor(xgate): move DNS modules into separate Go modules
+A3	sentinez/sentinez	571	refactor(defense): move core/modules to a module of its own
+A3	sethvargo/go-envconfig	5	move tools to separate go module
+A3	soaig-org/soaig-core	314	build(waf): give the comparison with Coraza its own Go module
+A3	sortie-ai/sortie	1153	refactor(qualification): migrate tooling into a separate module
+A3	team-loco/loco	961	build(cli): give the CLIs their own Go module
+A3	telekom/whereabouts	533	feat(api): publish the CRD types as a separate Go module
+A3	tetratelabs/proxy-wasm-go-sdk	265	Each example is an own go module
+A3	tidbyt/pixlet	132	Move secrets from schema to separate module
+A3	timmo001/system-bridge	2966	Move GUI into own module
+A3	tinh-tinh/sqlorm	91	feat: extract tenancy into standalone module
+A3	topicusonderwijs/htransformation	6	build: Move dev tools to tools/go.mod for plugin catalog
+A3	trpc-group/trpc-agent-go	291	lsc: downgrade to go1.21 with pdf/embedder/container as separate modules
+A3	truvity/audit-v1	68	Split the consumer SDK into its own Go module
+A3	tryemys/emys	30	refactor: split demo into a separate module and enforce monorepo boundaries
+A3	tuler/op-cartesi	10	Split wallet clients and chain definitions into separate module
+A3	tursodatabase/libsql-client-go	22	Make examples separate module
+A3	tweag/nix_gazelle_extension	12	split code into separate modules & improve logging
+A3	twpayne/go-geom	258	Move examples into a separate module
+A3	uber-go/cff	16	Move integration tests and examples into submodules
+A3	usetero/policy-go	75	feat: refactor to separate modules to enhance modularity
+A3	vegaprotocol/devopstools	73	feat: move getting list of bots to separate module
+A3	velero-io/velero	9943	Make pkg/apis its own Go module
+A3	vmware-tanzu/cartographer	494	go: separate tools go.mod from main go.mod
+A3	xDarkicex/libravdb	52	Isolate SIMD generation and PostgreSQL driver tests in separate Go modules
+A3	yj-40-56/FaaSTreams	59	split ingestor windower into separate modules & clean up
+A3	yuuki/tcpulse	40	refactor: separate printer functionality into dedicated module
+A3	zt4ff/gokue	77	build: move backend/mongodb into its own Go module (#30)
