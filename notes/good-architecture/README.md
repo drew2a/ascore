@@ -2,7 +2,9 @@
 
 The note is `../good-architecture.md`. It is the corrected text. The files
 here are what it was built from, kept so that the search can be repeated or
-continued. Where a file here and the note disagree, the note is right.
+continued. Where a file here and the note disagree, the note is right. Where two reading
+files speak of the same paper, the later one read more of it:
+`reading-browser-*` came after `reading-full-text-*`, and those after the rest.
 
 | File | What it is |
 | --- | --- |
@@ -15,7 +17,8 @@ continued. Where a file here and the note disagree, the note is right.
 | `reading-full-text-3.md` | Batch 3: organisation and structure, architectures confirmed by engineers, code decay and measures of history. 22 papers, 14 read in full. |
 | `reading-full-text-4.md` | Batch 4: cycles, refactoring, prediction of defects and effort, and reviews. 23 papers, 11 read in full. |
 | `reading-full-text-5.md` | Batch 5: degradation, violations of declared rules, how smells evolve, and coupling between whole applications. 24 papers, 16 read in full. |
-| `wanted.md` | The 47 papers whose full text was not reached and one that was not tried, for a person to fetch, with what in the note rests on each. |
+| `reading-browser-1.md`, `-2.md`, `-3.md` | Fourth pass: the 48 papers still unread, tried through the owner's browser, open copies and the Internet Archive. 16 read in full, 32 not reached. Each file ends with what the note had to change, and those changes are applied, and with what stopped each route. |
+| `wanted.md` | The 32 papers whose full text is still not reached, for a person to fetch, with what in the note rests on each. |
 | `pull-request-motives.md` | What 134 pull requests from `../calibration` say they were for, sorted into themes, with quotes and the full list of pull requests read. |
 | `citation-walk/seeds.txt` | The 46 titles the walk started from. |
 | `citation-walk/seeds-matched.txt` | The OpenAlex record each title was matched to, and on the last line the count of works that passed. |

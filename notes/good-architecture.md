@@ -16,8 +16,8 @@ boundaries were meant to be, and who works on what.
 The three that source can show are these: a change does not spread, the code
 has none of the structures known to cause trouble, and parts can be worked on
 apart. ascore measures the first two at the level of files. For the third it
-has a stand-in, modularity, that nobody has tied to an outcome. One part of
-the score, dead code, belongs to none of the seven.
+has a stand-in, modularity, that no study has shown to go with any outcome. One
+part of the score, dead code, belongs to none of the seven.
 
 The evidence is thinner than the confidence with which these ideas are taught.
 Almost every link between a structural measure and an outcome is a correlation.
@@ -59,9 +59,15 @@ with five or more were screened by title, and 42 that bear on the question were
 read, in two batches. A third pass took the sources that had been checked at
 the abstract only and the works from the walk that bear on the question but had
 not been opened, 111 in all, and tried to read each in full. It read 64 in
-full. The full text of the other 47 was not reached. The walk found seven
-studies that change this note. The best evidence there is for cycles was among
-them, and no keyword had found it.
+full. The full text of the other 47 was not reached. A fourth pass tried the 48
+papers still unread, those 47 and one not tried before, through the owner's
+browser, open copies and the Internet Archive; it read 16 in full and did not
+reach 32. The browser reached the publishers that show an article as a web page
+to any reader, and the paid journals showed what they show everyone. The
+Internet Archive refused the requests as too many, and a search of arXiv by
+title found none of the papers. The walk found seven studies that change this
+note. The best evidence there is for cycles was among them, and no keyword had
+found it.
 
 **Reading.** Each source carries a mark of how far it was checked.
 
@@ -99,8 +105,8 @@ whatever its level.
 | C | An illustration or a pointer, never evidence |
 
 The register at the end of this note gives the design and level of every
-source. Of its 136 rows, eight are at level A and none of the eight is about a
-measure of the whole graph. 37 are at B and 91 at C.
+source. Of its 144 rows, eight are at level A and none of the eight is about a
+measure of the whole graph. 34 are at B and 102 at C.
 
 ## Seven meanings of "good"
 
@@ -169,13 +175,16 @@ than static measures for faults after release.
 Then comes size. El Emam, Benlarbi, Goel and Rai (2001, *IEEE TSE* 27(7), full)
 took one C++ framework of 174 classes and found that the links between these
 metrics and faults vanish once class size is controlled. Evanco (2003) disputed
-the method, Subramanyam and Krishnan (2003, full) found some effect left after
-size in one company's code (706 classes), different in C++ and Java, and for
-coupling opposite in sign at average inheritance depth, Zhou and others (2014,
-abstract) confirmed the confounding on six open-source systems, and Tahir and
-others (2021, https://arxiv.org/abs/2106.04687, full in part) found that it
-does not hold for every metric. Against the view that size explains the link,
-on eight student systems a model of coupling and inheritance measures fitted
+the method, and Subramanyam and Krishnan (2003, full) found some effect left
+after size in one company's code (706 classes), different in C++ and Java, and
+for coupling opposite in sign at average inheritance depth. Zhou and others
+(2014, full) confirmed the confounding on six open-source systems, five of them
+from Eclipse: class size confounded 30% to 95% of 55 metrics, mostly inflating
+the link and for many accounting for all of it; removing the effect by
+regression still improved fault prediction. Tahir and others (2021,
+https://arxiv.org/abs/2106.04687, full in part) found that the confounding does
+not hold for every metric. Against the view that size explains the link, on
+eight student systems a model of coupling and inheritance measures fitted
 faults far better than a model of size measures (R-squared 0.53 against 0.14;
 Briand and others 2000, full). The dispute is open. What can be said: a large
 class has more coupling and more faults, and the part of the link that is not
@@ -288,14 +297,16 @@ measures of the dependency graph add to code metrics that include size, on 9
 projects and 30 versions. They helped in 5 of 9 ways of predicting defects,
 sometimes by little. In 11 projects, network measures added almost nothing to
 code metrics across projects and something within a project (Ma and others
-2016, abstract), and in one industrial system call structure added only
-marginally once history was known (Shin and others 2009, abstract).
+2016, abstract), and in two industrial systems call structure added nothing
+once history was known (Shin and others 2012, abstract; the 2009 conference
+version, on one system, had reported a marginal gain).
 
-**Size again.** Zhang (2009, ICSM, abstract) found that the largest 20% of the
-files of Eclipse 3.0 held about 60% of its defects. Schwanke, Xiao and Cai
-(2013, ICSE, full) ranked the files of one industrial system against their
-bugs. File size correlated at 0.58, the count of changes at 0.66, fan-out at
-0.45 and fan-in at 0.09. Size beat both measures of the graph.
+**Size again.** Zhang (2009, ICSM; figure from the author's slides, paper not
+read) found that the largest 20% of the files of Eclipse 3.0 held about 60% of
+its defects. Schwanke, Xiao and Cai (2013, ICSE, full) ranked the files of one
+industrial system against their bugs. File size correlated at 0.58, the count
+of changes at 0.66, fan-out at 0.45 and fan-in at 0.09. Size beat both measures
+of the graph.
 
 **Layers and depth.** We found no study that relates the depth of
 dependencies or the number of layers to defects, cost of change or delivery
@@ -349,10 +360,15 @@ classes and packages with smells changed more often in 82% of four-month
 periods. After a smell appeared, change became more frequent in 16 systems and
 less frequent in 12. Le, Karthik, Laser and Medvidovic (2021, ICSA,
 https://arxiv.org/abs/2102.09835, full) predicted which parts would draw issues
-and changes from 11 smells over 466 versions of 10 systems. Sas and others
-compare within groups of similar size: the link holds for larger classes and
-packages and is weak or reversed in small ones. The others do not compare
-clearly against size.
+and changes from 11 smells over 466 versions of 10 systems. Two studies compare
+within groups of similar size. Sas and others find that the link holds for
+larger classes and packages and is weak or reversed in small ones. Bochicchio
+and others (2025, *IST* 185, full; 118 Java and C# projects, an author from the
+company behind the detector) find that pairs of files that both have smells
+change together more than clean pairs in every size group, with a
+common-language effect size of 0.65 to 0.71, significant in 47% of testable
+projects for the smallest files and 76% for the largest. Size is that of the
+larger file of the pair. The others do not compare clearly against size.
 
 For code smells, a study that timed six developers on four Java systems found
 that none of 12 smells raised effort once file size and the number of changes
@@ -440,10 +456,12 @@ the logarithm of co-change dependencies multiplied the odds of failure by 2.27
 in both. Dependencies read from source were weak or dropped out once the others
 entered the model. D'Ambros, Lanza and Robbes (2009, WCRE, full) found on three
 systems that co-change correlates with defects more than class metrics do, and
-less than the plain number of changes. Oliva and Gerosa (2011, abstract) found
-some evidence that structural dependencies do not lead to co-change in most
-cases, and that 91% of co-change links join artefacts with no structural
-relation.
+less than the plain number of changes. Of 270,010 co-change pairs of Java files
+in the first 150,000 commits of the Apache repository, 91% had no direct method
+call between them, counting pairs that changed together even once (Oliva and
+Gerosa 2011, full). Their converse, that most structural dependencies produce
+no co-change, is an estimate from reference values of other projects, not a
+measurement.
 
 Kouroshfar, Mirakhorli, Bagheri, Xiao, Malek and Cai (2015, MSR, full) joined
 the two. On six systems, co-changes that cross the border between modules went
@@ -451,7 +469,10 @@ with more defects than co-changes inside one module, and the effect held with
 lines of code controlled. It held under recovered modules and fine-grained
 packages, but not under top-level packages in two of the systems, OpenJPA and
 Camel. This is the one outcome study found by the walk that controls for size,
-and it needs both the modules and the history.
+and it needs both the modules and the history. In the first author's
+dissertation, with modules drawn at random in five projects, crossing
+co-changes still went with more defects than inner ones in two, HBase and
+Cassandra, and with fewer in three (Kouroshfar 2016, full).
 
 There is a counter-result. Amaral and others (2020, ICSME, full) measured 29
 Apache projects and found a negligible to small correlation between co-change
@@ -506,13 +527,16 @@ Against, or mixed:
   more often than not quality metrics show no clear relation to where
   refactoring happens; lines of code was one of the better signals. 42% of
   refactorings touched code with a smell and 7% removed the smell.
-- Candela, Bavota, Russo and Oliveto (2016, *TOSEM*, abstract) asked whether
-  developers divide code by cohesion and coupling (29 developers, 100 systems);
-  we have not read the answer.
-- Garcia, Ivkovic and Medvidovic (2013, ASE, abstract) and Lutellier and
-  others (2015, ICSE, full) compared tools that recover an architecture from
-  source against architectures that the systems' own architects confirmed.
-  Even the best were inaccurate.
+- Candela, Bavota, Russo and Oliveto (2016, *TOSEM*, full) found that the
+  package structure of 100 Java libraries is mostly far from what would
+  optimise cohesion and coupling. Of 29 developers of such projects, 52% named
+  separation of layers as a mark of good modularity, 38% cohesion, 28% low
+  coupling and 21% files changing together (self-report, 11% response).
+- Garcia, Ivkovic and Medvidovic (2013, ASE, full) and Lutellier and others
+  (2015, ICSE, full) compared techniques that recover an architecture from
+  source with reference architectures, part of them confirmed by the systems'
+  own architects (in Garcia and others, four of eight). Even the best were
+  inaccurate: at most 59% mean agreement in Garcia's study.
 
 - Paixão, Krinke, Han, Ragkhitwetsagul and Harman (2021, *IEEE TSE* 47,
   full) are the nearest to what ascore does. Seven open-source Java systems,
@@ -598,7 +622,7 @@ stands for. Our own checks are in `notes/journal.md`.
 | --- | --- | --- | --- | --- |
 | Acyclicity: share of files in cycles | 22% | 3 and 5 | The best of the seven. In 17 Java applications a class in a cycle had 58.3% more defects with size controlled. Cycles go with failures and fix work in Windows and at Google. In 1,717 projects, files in file-level cycles drew a share of change close to their share of files (medians 7.98% and 6.31%), and so did files in package cycles (26.06% and 27.78%); size was not controlled and the outcome is churn, not defects (Liu and others 2024, full). The best level is not settled, and no study shows that removing cycles lowers defects or effort. One exploratory study of two Java systems, with its authors' own detector, saw method run time fall by up to 47% and memory by up to 20% after class cycles were removed (Fontana and others 2023, full). | The widest. 81 TypeScript, 84 Python and 92 Rust pull requests, ten known restructurings, and a comparison beside other tools. |
 | Coupling: one minus the root of propagation cost | 17% | 3 | Mixed. For it: MacCormack and Sturtevant, Sturtevant, Google. Against: it is sensitive to size, it stood still through one refactoring that developers valued, and in the 17 Java applications its coefficient was negative once cycles and fan-out were in the model. | Never alone. Only the test of removing one part at a time. |
-| Modularity: Newman's Q over the folder tree | 17% | 4 | None found. No study links Q or a like measure to defects or effort. In seven Java systems 40% of intended refactorings made package cohesion or coupling worse. It is a stand-in for meaning 4 with no outcome behind it, and its folders may not be the system's components: in four systems whose engineers confirmed the architecture, 33% to 92% of components did not match a package or directory (Garcia and others 2013, ICSE, full). | Never alone. |
+| Modularity: Newman's Q over the folder tree | 17% | 4 | No study links Q to defects or effort. One pilot, on nine systems with no control for size, set package Modularization Quality against bug counts and found correlations of both signs (−0.88 to 0.90), so no direction is known (Le and Medvidovic 2016, full). In 100 Java libraries package structure was mostly far from optimal cohesion and coupling, and most of 29 surveyed developers said other properties guide their packages too (Candela and others 2016, full; self-report). In seven Java systems 40% of intended refactorings made package cohesion or coupling worse. It is a stand-in for meaning 4 with no outcome behind it, and its folders may not be the system's components: in four systems whose engineers confirmed the architecture, 33% to 92% of components did not match a package or directory (Garcia and others 2013, ICSE, full). | Never alone. |
 | Fan-out: imports above 15 per file | 13% | 3 and 5 | Indirect. It is close to coupling between objects, which predicts faults mostly through size, and to the hub-like smell. In one direct comparison file size beat fan-out. In 17 Java applications one standard deviation of fan-out went with 35.3% more defects, size controlled. | Never alone. The journal does not say why the budget is 15. |
 | Boundaries: edges that break declared rules | 11% | 6 | The idea is sound: it is the reflexion model, and the only way to measure erosion as defined. No study of outcome was found. | None against real pull requests. |
 | Dead code: unused exports and unreachable files | 11% | None of the seven. It is a measure of upkeep, not of structure. | This search did not cover it. One link turned up: 40% of two-class cycles that developers broke were broken by removing unused code. | None against real pull requests. |
@@ -722,8 +746,8 @@ and the script of the citation walk.
 Four readers on a mid-sized model searched and read the literature and one
 sorted the pull requests. About half of the sources were at first checked at
 the abstract only. Five more readers then tried 111 papers in full, read 64
-and did not reach 47. Of the 136 rows of the register, 20 still rest on an
-abstract alone, and each is marked. `good-architecture/wanted.md` lists the 47
+and did not reach 47. Of the 144 rows of the register, 12 still rest on an
+abstract alone, and each is marked. `good-architecture/wanted.md` lists the 32
 that are still unread. A further reader checked seventeen of the claims that
 carry the most weight against the papers and corrected five. A model of
 another family reviewed the conclusions, and its nine objections changed the
@@ -747,13 +771,15 @@ memory. A level followed by a reason was lowered for that reason.
 | Soliman and others 2025 | Mining repositories for architecture, 151 studies | SR | A; maps what is studied, pools no effect | F |
 | Baabad and others 2022 | Metrics of erosion, 43 studies | SR | A; an inventory, silent on strength | F |
 | Li, Liang, Soliman, Avgeriou 2022 | Erosion, 73 studies | SR | A | F |
-| Mondal and others 2022 | Detecting architectural change, a survey | SR | A | A |
+| Mondal and others 2022 | Detecting architectural change, a survey | ARG | C | A |
+| Tiwari, Rathore 2018 | Coupling and cohesion metrics, mapping of 137 papers | SR | A; pools no effect | F |
 | Colfer, Baldwin 2016 | Organisation and technical dependencies, 142 studies | SR | A | F |
 | Baabad and others 2020 | Architecture degradation, 74 studies | SR | A; maps the field, pools no effect | F |
 | MacCormack, Sturtevant 2016 | Coupling and defect work, size controlled | CASE | B | F |
 | Cai and others 2025 | 1,252 projects at Google | MULTI | B; one company, kept at B for its size and controls | F |
 | Cataldo and others 2009 | Co-change against syntactic dependencies | CASE | B | F |
 | Kouroshfar and others 2015 | Co-change across module borders, size controlled | CASE | B | F |
+| Kouroshfar 2016, dissertation | Co-change across recovered and random module borders, size controlled | CASE | B | F |
 | Paixão and others 2021 | Refactoring intent against package metrics | CASE | B | F |
 | Pantiuchina, Lanza, Bavota 2018 | 1,282 commits against class metrics | MULTI | B | F |
 | D'Ambros, Lanza, Robbes 2009 | Co-change and defects | CASE | B | F |
@@ -762,24 +788,24 @@ memory. A level followed by a reason was lowered for that reason.
 | Tahir and others 2021 | Class size as a confounder | MULTI | B | F |
 | MacCormack, Baldwin, Rusnak 2012 | Organisation and modularity, matched pairs | CASE | B | F |
 | Hansen, Jónasson, Neukirchen 2009 | Martin's distance, 1,141 projects | MULTI | B; the outcome is a weak one | F |
-| Zhou and others 2014 | Class size as a confounder | CASE | B | A |
+| Zhou and others 2014 | Class size as a confounder | CASE | B | F |
 | Premraj, Herzig 2011 | Replication of network measures | CASE | B | F |
-| Candela and others 2016 | How developers modularise | MULTI | B | A |
+| Candela and others 2016 | How developers modularise | MULTI | C; self-report, no outcome | F |
 | Zimmermann and others 2005 | Co-change to guide changes | CASE | B | F |
 | Sosa, Mihm, Browning 2013 | Cycles, fan-out and defects, size controlled, 17 applications | MULTI | B | F |
 | Gong and others 2022 | Graph measures added to code metrics | CASE | B | F |
 | Feng and others 2024 | How developers break two-class cycles | MULTI | C; no outcome | F |
 | Zhang 2009 | Lines of code and defects | CASE | B | A |
 | Oyetoyan, Cruzes, Conradi 2013 | Defects in cycles | CASE | B; size handled only by defects per line, mixed | F |
-| Cui and others 2020 | Architectural changes in commits | MULTI | B | A |
+| Cui and others 2020 | Architectural changes in commits | MULTI | C; describes code, no outcome | F |
 | Bavota and others 2015 | Refactoring and class metrics | CASE | B | F |
 | Stroggylos, Spinellis 2007 | Refactoring commits and class metrics | CASE | B | F |
 | Petrić, Hall, Bowes 2020 | Martin's metrics and defects, four Java systems | CASE | B | F |
 | Zhan and others 2025 | Predicting how much a commit changes architecture | MULTI | B | A |
-| Rodrigues, Marques Neto 2026 | Smells in code written by language models | EXP | C; authors' tool, no size control | A |
+| Rodrigues, Marques Neto 2026 | Smells in code written by language models | EXP | C; authors' tool, no outcome, no size control | F |
 | Tosun and others 2009 | Network measures against code metrics | CASE | B | F |
 | Sjøberg and others 2013 | Code smells and timed effort, size controlled | CASE | B | F |
-| Oliva, Gerosa 2011 | Structural against logical dependencies | MULTI | B | A |
+| Oliva, Gerosa 2011 | Structural against logical dependencies | MULTI | C; no outcome | F |
 | Garcia, Krka, Mattmann, Medvidovic 2013 | Architectures confirmed by engineers, four systems | CASE | B | F |
 | Ma and others 2016 | Network measures and faults, 11 projects | MULTI | B | A |
 | Bacchelli, D'Ambros, Lanza 2010 | Classes discussed in e-mail and defects | CASE | B | F |
@@ -816,7 +842,7 @@ memory. A level followed by a reason was lowered for that reason.
 | Sas and others 2022, open source | Smells and change, 31 systems | MULTI | C; authors' tool | F |
 | Fontana and others 2019 | Smells of two kinds are independent | MULTI | C; authors' tool, no outcome | F |
 | Sharma, Singh, Spinellis 2020 | Design and architecture smells | MULTI | C; authors' tool, no outcome | F |
-| Garcia, Ivkovic, Medvidovic 2013 | Accuracy of ten recovery techniques | CASE | B | A |
+| Garcia, Ivkovic, Medvidovic 2013 | Accuracy of six recovery techniques | CASE | C; authors' own technique among them | F |
 | Isong, Ekabua 2013 | Class metrics and fault-proneness, a review | SR | A | A |
 | Evanco 2003 | A comment on the control for class size | ARG | C | A |
 | Melton, Tempero 2007 | How common cycles are | MULTI | C; no outcome | A |
@@ -829,8 +855,8 @@ memory. A level followed by a reason was lowered for that reason.
 | Pisch and others 2024 | M-score, a modularity measure | MULTI | C; authors' measure, no size control | F |
 | Wu and others 2018 | A smell index at Huawei | MULTI | C; one company, authors' tools | F |
 | Li, Soliman, Liang, Avgeriou 2022, ICSA | Erosion named in code review | CASE | C; one organisation | F |
-| Jolak and others 2025 | Smells and maintainability | CASE | C; authors' tool | A |
-| Roveda and others 2018 | A debt index | ARG | C | A |
+| Jolak and others 2025 | Smells and maintainability | CASE | C; no size control, preprint read | F |
+| Roveda and others 2018 | A debt index | MULTI | C; no size control, authors' tool | F |
 | Gall, Hajek, Jazayeri 1998 | Co-change in one system | CASE | C; one system | F |
 | Bouwers and others 2011 | Component balance and experts | CASE | C; one firm, 14 points | F |
 | Bijlsma and others 2012 | A vendor's rating and issue speed | MULTI | C; authors sell the model, no size control | F |
@@ -862,7 +888,7 @@ memory. A level followed by a reason was lowered for that reason.
 | Oyetoyan, Cruzes, Conradi 2014 | Components in cycles turning defective, four systems | CASE | C; no size control | F |
 | Oyetoyan, Cruzes, Thurmann-Nielsen 2015 | A tool that finds where to cut class cycles | ARG | C | F |
 | Pandini and others 2026 | Language models advising on cycles | ARG | C; opinion | F |
-| Shin and others 2009 | Call structure against history, one industrial system | CASE | C; one system | A |
+| Shin and others 2009 and 2012 | Call structure against history, two industrial systems, journal version 2012 | CASE | C; one company assumed | A |
 | Vasa 2010 | Incoming dependencies and change, 40 systems | MULTI | C; no size control | F |
 | Navas-Sú, González-Torres 2022 and 2023 | Metrics of indirect coupling | ARG | C | A, F |
 | Liu and others 2024 | Anti-patterns and churn, 1,717 projects | MULTI | C; authors' tool | F |
@@ -879,3 +905,9 @@ memory. A level followed by a reason was lowered for that reason.
 | Spinellis and others 2024 | Existing quality and later changes, 122 projects | MULTI | C; the outcome is a later value of the same measure | F |
 | MacCormack and others 2017 | Coupling between applications and their cost | CASE | C; no size control, one company | F |
 | Lagerström and others 2019 | Coupling between applications and cost of change | CASE | C; one company, self-report | F |
+| Bochicchio and others 2025 | Smells and co-change, 118 projects | MULTI | C; authors' tool | F |
+| Le, Medvidovic 2016 | Package Modularization Quality and bug counts, a pilot on nine systems | ARG | C; a proposal | F |
+| Roveda 2018, thesis | Detecting and indexing architectural smells | MULTI | C; authors' tool, no outcome | F |
+| Zazworka and others 2013 | Four ways to find technical debt, Hadoop | CASE | C; one system | F |
+| Mo and others 2018, ICPC | Feature decoupling level, 17 projects | MULTI | C; authors' measures, no outcome | F |
+| Lee and others 2021 | Shapes of the network of developers and functions, four systems | CASE | C; no size control | F |

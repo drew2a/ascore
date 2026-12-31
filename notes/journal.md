@@ -2239,7 +2239,7 @@ can be checked. The first is to test each part of the score alone on the
 sets already on disk.
 
 The sources were then read in full where they could be had: of 111 papers 64
-were read in full and 47 were not reached. The register now has 136 rows,
+were read in full and 47 were not reached. The register now has 144 rows,
 eight of them at the top level, and still none of the eight is about a
 measure of the whole graph. Four corrections matter most here. One small
 experiment on two Java systems removed class cycles and saw run time and
@@ -2250,4 +2250,9 @@ metrics in 700 projects, but the lead vanished when the effort to inspect the
 code was counted. And folders are often not the components: in four systems
 whose engineers confirmed the architecture, 33% to 92% of components did not
 match a package or directory, which bears on modularity, scored over the
-folder tree.
+folder tree. A fourth pass tried the 48 papers still unread, read 16 in full
+and did not reach 32. Two of its corrections matter most for modularity: a
+pilot on nine systems, with no control for size, found correlations of both
+signs between the Modularization Quality of packages and bug counts, and in 100
+Java libraries the package structure was mostly far from optimal cohesion and
+coupling.
