@@ -2257,3 +2257,71 @@ pilot on nine systems, with no control for size, found correlations of both
 signs between the Modularization Quality of packages and bug counts, and in 100
 Java libraries the package structure was mostly far from optimal cohesion and
 coupling.
+
+## 31 December 2026. Each part of the score beside plain counts (issues 108 and 113)
+
+Step 1 of issue 113: a yardstick, with no change to the formula. The protocol
+was written before the measurement and lies with the scripts and the tables
+in `notes/calibration/yardstick/`.
+
+What was done. The 419 pull requests already in the register were measured
+again with one build, ascore 0.10.0 and score version 10; the older runs had
+used four versions. 417 were measured and two Rust repositories are gone.
+For each part, the change over a pull request was compared between clean-ups
+and controls, and the same was done for the count of files and the count of
+edges, each count taking the direction that suited it. The gate: the part
+separates clean-ups from controls better than the better count, with the
+95 % interval of the difference above zero.
+
+What came out.
+
+| Part | Weight | Beats the counts on | Clean-ups that moved it and raised it |
+| --- | --- | --- | --- |
+| `acyclicity` | 22 % | TypeScript A, Python, Rust; not Go, not TypeScript B | 84 % to 100 % |
+| `coupling` | 17 % | none; on the four A sets the gain is between 0.000 and +0.059 and every interval holds zero, and on TypeScript B it is −0.333 | 61 % to 91 % |
+| `modularity` | 17 % | none | 33 % to 65 % |
+| `fan_out` | 13 % | none, with any budget from 5 to 30 | 46 % to 81 % |
+| `main_sequence` | 9 % | none | 44 % to 59 % |
+| `boundaries`, `dead_code` | 11 % each | not measured: the trees have no rules and no entry points | |
+
+The whole score beats the counts on TypeScript A and on Python. On Rust the
+interval touches zero, and on Go the score separates worse than the count of
+files, 0.601 against 0.674.
+
+`modularity` fell more often than it rose on the clean-ups of TypeScript A
+(7 up, 14 down), Rust (36 and 50) and Go (32 and 36). Its level follows the
+size of the tree: the rank correlation with the count of files is +0.53.
+The level of `fan_out` falls with size, −0.53 with files and −0.61 with
+edges, so two parts with 30 % of the weight between them follow size in
+opposite directions. No budget of `fan_out` gave a gain above zero on any
+set; 15 is as good as the others and as unsupported. The changes of
+`coupling` follow those of `acyclicity` with a rank correlation of +0.42,
+which fits the suspicion that it counts cycles a second time and does not
+prove it.
+
+Against the expectation. Right about `modularity` and `main_sequence`. Wrong
+about `acyclicity` in Go: 72 of the 86 Go clean-ups had no cycle before, and
+the part moved in 10. Wrong about `coupling`: it moves the right way and
+still does not beat the counts. Wrong that `fan_out` barely moves: it moved
+in 81 of 90 Rust clean-ups, 37 up and 44 down.
+
+The check. A second agent, GPT through the Codex CLI, was told to disagree.
+It recomputed the directions and the separations for four measures on Rust
+and on Go from the reports, and they matched. It struck two readings. That
+Go's rule against package cycles explains the Go result is not shown by
+these data; they show only that few Go clean-ups had a cycle to remove. And
+the gate is not blind to everything but cycles: the whole score passes it on
+two sets, so a part that fails has failed a test it could have passed. It
+also asked that three things be kept apart: moving the right way, separating
+from controls, and beating the counts. `coupling` does the first two and not
+the third.
+
+Limits. 119 of the 123 controls have identical reports before and after, so
+a control is "nothing moved" and the baseline to beat is "clean-ups add
+files". The sets were chosen by titles, most of them about cycles, and they
+chose rules of ascore before. A part that fails here has shown no gain on
+this material; it has not been shown useless. No weight changes. By property
+1 of issue 113 the parts other than `acyclicity` have no claim to their
+weight yet, and steps 2 to 5 must give each a set on which it can be tested.
+The edges of all 834 trees are kept outside git, so the parts of step 2 can
+be tried on them without fetching again.
