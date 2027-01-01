@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: drew2a/ai-review@f73dfae4e15f3e87b73ca862aa49311f6d4eedcf # v2.5.4
+      - uses: drew2a/ai-review@beb35218518488f79f45f060e3dd9769e8d5d195 # v2.6.0
         env:
           LLM_MODEL: ${{ vars.LLM_MODEL || 'openrouter/nvidia/nemotron-3.5-super-vl:free' }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
