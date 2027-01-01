@@ -54,14 +54,17 @@ def scan(git_dir, sha, edges_path):
         shutil.rmtree(tree, ignore_errors=True)
 
 
+def edges_path(pull, side):
+    return f"{SCRATCH}/edges/{pull['language']}@{pull['repository'].replace('/', '__')}@{pull['number']}@{side}.json.gz"
+
+
 def measure(pull, commits):
     repo = pull["repository"]
     clone = tempfile.mkdtemp(prefix="git_", dir=SCRATCH)
     try:
         run("git", "init", "-q", clone)
         run("git", "-C", clone, "fetch", "-q", "--depth", "1", f"https://github.com/{repo}.git", *commits.values())
-        name = f"{pull['language']}@{repo.replace('/', '__')}@{pull['number']}"
-        return [{**pull, "side": side, "commit": sha, "report": scan(clone, sha, f"{SCRATCH}/edges/{name}@{side}.json.gz")}
+        return [{**pull, "side": side, "commit": sha, "report": scan(clone, sha, edges_path(pull, side))}
                 for side, sha in commits.items()]
     finally:
         shutil.rmtree(clone, ignore_errors=True)
@@ -71,14 +74,19 @@ os.makedirs(f"{SCRATCH}/edges", exist_ok=True)
 key = lambda line: (line["language"], line["repository"], line["number"])
 with ThreadPoolExecutor(6) as pool, open(f"{HERE}/reports.jsonl", "a+") as reports, open(f"{HERE}/skipped.tsv", "w") as skipped:
     reports.seek(0)
-    done = {key(json.loads(line)) for line in reports}
-    jobs = {pool.submit(measure, pull, commits): pull for pull, commits in pull_requests() if key(pull) not in done}
+    reported = {key(json.loads(line)) for line in reports}
+    # The edges are kept outside git, so a fresh clone has the reports and must still fetch the trees.
+    has_edges = lambda pull: all(os.path.exists(edges_path(pull, side)) for side in ("before", "after"))
+    jobs = {pool.submit(measure, pull, commits): pull for pull, commits in pull_requests()
+            if key(pull) not in reported or not has_edges(pull)}
     for job in as_completed(jobs):
         pull = jobs[job]
         try:
             # Both sides in one write, so an interrupted run leaves no half of a pull request.
-            reports.write("".join(json.dumps(line) + "\n" for line in job.result()))
-            reports.flush()
+            lines = job.result()
+            if key(pull) not in reported:
+                reports.write("".join(json.dumps(line) + "\n" for line in lines))
+                reports.flush()
         except Exception as error:
             skipped.write("\t".join([pull["language"], pull["set"], pull["repository"], str(pull["number"]), " ".join(str(error).split())]) + "\n")
             skipped.flush()
