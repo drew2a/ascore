@@ -54,3 +54,15 @@ jobs:
       - run: rustup target add x86_64-unknown-linux-musl
       - run: cargo build --release --locked --target x86_64-unknown-linux-musl
       - run: python3 tools/speed/check.py target/x86_64-unknown-linux-musl/release/ascore
+
+  # Checks the proofs in formal/. Lean accepts a proof with a hole in it
+  # (`sorry`) and only warns, so the holes are searched for by name.
+  proofs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No proof may have a hole
+        run: "! grep -rnw -e sorry -e admit -e native_decide formal/ChangeCost"
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: formal
