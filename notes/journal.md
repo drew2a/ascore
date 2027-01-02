@@ -2325,3 +2325,55 @@ this material; it has not been shown useless. No weight changes. By property
 weight yet, and steps 2 to 5 must give each a set on which it can be tested.
 The edges of all 834 trees are kept outside git, so the parts of step 2 can
 be tried on them without fetching again.
+
+## 2 January 2027. The score derived from the cost of a change, and proved in Lean (issues 116 and 117)
+
+The owner said the work on measures had been too informal and asked whether a
+formal language could carry it. Three surveys were run: of the repository, of
+the tools, and of the theory.
+
+What the surveys found. The properties of the score are written in
+`docs/score.md` as prose; none was proved and no test checked one on generated
+graphs. The literature has ready sets of axioms, for coupling and cohesion
+(Briand, Morasca and Basili 1996), for clustering quality (Van Laarhoven and
+Marchiori 2014) and for centrality (Boldi and Vigna 2014). We found no
+property of a software metric proved in a proof assistant; that rests on a
+few searches. Issue 116 records the survey and a procedure for admitting a
+measure.
+
+The base. The owner's claim was that the principles of design exist to make a
+change cheap and to contain its errors. From it: a dependency is defined by
+what a change does. `p(v|u)` is the probability that a change starting in `u`
+forces an edit of `v`, and `π(u)` is how often a change starts in `u`. The
+cost of one change is reading everything that may break, editing what was
+forced, and the loss from forced edits that were missed. `Q` is the expected
+cost. The owner decided two things: the unit is the file for now and the
+function later, and history is for verification and calibration, not an input
+of the score.
+
+What followed. Seven statements, T1 to T7, in issue 117. Propagation cost is
+a special case: with every file equally likely to change and only reading
+counted, `Q = 1 + (n − 1) · PC`. Acyclicity enters the same term through
+reach, so the score counts it twice. Modularity, the main sequence and dead
+code, 37% of the weight, do not follow from the base as written.
+
+The check. All 4,165 directed graphs with up to 4 nodes were enumerated, each
+with a forcing matrix that keeps to the imports and one that does not, in
+exact arithmetic, and no statement failed. Then the model was written in
+Lean 4.37.1 with Mathlib, in `formal/`, and the statements were proved as 11
+theorems with no extra hypothesis.
+
+What the check caught. The formulas stood. Three sentences around them did
+not. The caption of T7 claimed the whole unseen error cost where the formula
+gives the surcharge for being hidden. The error sum includes the origin, so
+the model lets a person forget the file the change began in. And `Q` as a
+whole is not monotone in imports: enumeration found a graph on three nodes,
+and Lean a program of two units, where one added import lowers `Q`, because a
+hidden dependency became a declared one. Under the assumption that imports
+bound forcing this cannot happen; that is argued by hand and not yet proved.
+
+Limits. The proofs show that the statements follow from the definitions.
+They do not show that the definitions describe how programs change. That is
+five hypotheses in issue 117, the first of which may fail: in the Apache
+repository 91% of files that changed together had no direct call between
+them. Nothing in the formula of the score has changed.
